@@ -9,8 +9,10 @@ import type { BananaDayBonusConfig } from './banana-day-caps';
  * the arm is stored on the user (`bananaBonusArm`) the first time it matters.
  * Users created before the start keep the bonus (no arm).
  *
- * Env: BANANA_BONUS_AB=off stops new assignments (stored arms still apply,
- * so nobody flips mid-test); BANANA_BONUS_AB_START=<ISO time>.
+ * Env: BANANA_BONUS_AB defaults to off (set on/1/true to assign new users).
+ * Stored arms still apply so nobody flips mid-test.
+ * When off / unassigned, users get arm A economics (Day 0 +2 only).
+ * BANANA_BONUS_AB_START=<ISO time>.
  */
 export const BANANA_BONUS_EXPERIMENT = 'banana_bonus_2026_11';
 export const ENV_BANANA_BONUS_AB = 'BANANA_BONUS_AB';
@@ -26,7 +28,8 @@ export function parseBananaBonusAbSettings(
   startRaw?: string | null,
 ): BananaBonusAbSettings {
   const flag = (enabledRaw ?? '').trim().toLowerCase();
-  const enabled = !['off', '0', 'false', 'no'].includes(flag);
+  // Default off — experiment closed; opt in with on/1/true/yes.
+  const enabled = ['on', '1', 'true', 'yes'].includes(flag);
   const parsed = new Date((startRaw ?? '').trim() || DEFAULT_BANANA_BONUS_AB_START);
   const start = Number.isNaN(parsed.getTime()) ? new Date(DEFAULT_BANANA_BONUS_AB_START) : parsed;
   return { enabled, start };
@@ -48,12 +51,12 @@ export function bananaBonusArmFor(
   return hashBananaBonusArm(user.id);
 }
 
-/** Arm A: Day 0 +2 only. Arm B / null: full cfg (Day 0 +3 · Day 1–2 +2). */
+/** Arm B keeps full cfg. Arm A / null (test off): Day 0 +2 only. */
 export function applyBananaBonusArm(
   cfg: BananaDayBonusConfig,
   arm: BananaBonusArm | null,
 ): BananaDayBonusConfig {
-  return arm === 'A' ? { ...cfg, day0: 2, day1: 0, day2: 0 } : cfg;
+  return arm === 'B' ? cfg : { ...cfg, day0: 2, day1: 0, day2: 0 };
 }
 
 /** Two-sided p-value for a difference of two proportions (null if too few). */
