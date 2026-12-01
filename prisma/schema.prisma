@@ -128,9 +128,15 @@ model User {
 
   /**
    * How the learner found Banana English (onboarding acquisition survey):
-   * "tiktok" | "facebook" | "friend_line" | "google" | "app_store" | "other" | "skipped"
+   * "tiktok" | "facebook" | "instagram" | "threads" | "friend_line" | "google" | "app_store" | "other" | "skipped"
    */
   acquisitionSource String?
+
+  /**
+   * Optional follow-up for social sources (tiktok/facebook/instagram/threads):
+   * "ad" | "creator" | "friend_share" | "organic" | "other"
+   */
+  acquisitionDetail String?
 
   /**
    * Onboarding demographics survey:

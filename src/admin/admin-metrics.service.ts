@@ -880,6 +880,7 @@ export class AdminMetricsService {
       select: {
         id: true,
         acquisitionSource: true,
+        acquisitionDetail: true,
         selfReportedEnglishLevel: true,
         avatarId: true,
         onboardingCompleted: true,
@@ -888,6 +889,8 @@ export class AdminMetricsService {
     });
 
     const sources: Record<string, number> = {};
+    const details: Record<string, number> = {};
+    const sourceDetail: Record<string, Record<string, number>> = {};
     const levels: Record<string, number> = {};
     const avatars: Record<string, number> = {};
     const sourceLevel: Record<string, Record<string, number>> = {};
@@ -903,6 +906,15 @@ export class AdminMetricsService {
         }
       } else {
         sources[raw] = (sources[raw] ?? 0) + 1;
+      }
+      const detailRaw = (u as { acquisitionDetail?: string | null }).acquisitionDetail?.trim();
+      if (detailRaw) {
+        details[detailRaw] = (details[detailRaw] ?? 0) + 1;
+        if (raw) {
+          const row = sourceDetail[raw] ?? {};
+          row[detailRaw] = (row[detailRaw] ?? 0) + 1;
+          sourceDetail[raw] = row;
+        }
       }
       const level = u.selfReportedEnglishLevel?.trim() || 'unknown';
       levels[level] = (levels[level] ?? 0) + 1;
@@ -1044,6 +1056,16 @@ export class AdminMetricsService {
       sources: Object.entries(sources)
         .map(([source, count]) => ({ source, count }))
         .sort((a, b) => b.count - a.count),
+      details: Object.entries(details)
+        .map(([detail, count]) => ({ detail, count }))
+        .sort((a, b) => b.count - a.count),
+      sourceDetail: Object.entries(sourceDetail)
+        .map(([source, byDetail]) => ({
+          source,
+          total: Object.values(byDetail).reduce((s, n) => s + n, 0),
+          details: byDetail,
+        }))
+        .sort((a, b) => b.total - a.total),
       sourcesByDay: toTrendRows(byDay),
       sourcesByWeek: toTrendRows(byWeek),
       levels: Object.entries(levels)

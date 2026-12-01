@@ -66,11 +66,20 @@ export type SelfReportedEnglishLevel =
 export type AcquisitionSource =
   | 'tiktok'
   | 'facebook'
+  | 'instagram'
+  | 'threads'
   | 'friend_line'
   | 'google'
   | 'app_store'
   | 'other'
   | 'skipped';
+
+export type AcquisitionDetail =
+  | 'ad'
+  | 'creator'
+  | 'friend_share'
+  | 'organic'
+  | 'other';
 
 const SELF_REPORTED_ENGLISH_LEVELS = new Set<SelfReportedEnglishLevel>([
   'beginner',
@@ -82,11 +91,28 @@ const SELF_REPORTED_ENGLISH_LEVELS = new Set<SelfReportedEnglishLevel>([
 const ACQUISITION_SOURCES = new Set<AcquisitionSource>([
   'tiktok',
   'facebook',
+  'instagram',
+  'threads',
   'friend_line',
   'google',
   'app_store',
   'other',
   'skipped',
+]);
+
+const ACQUISITION_DETAILS = new Set<AcquisitionDetail>([
+  'ad',
+  'creator',
+  'friend_share',
+  'organic',
+  'other',
+]);
+
+const SOCIAL_ACQUISITION_SOURCES = new Set<AcquisitionSource>([
+  'tiktok',
+  'facebook',
+  'instagram',
+  'threads',
 ]);
 
 type SurveyGender = 'female' | 'male' | 'prefer_not_say';
@@ -143,9 +169,11 @@ export interface UserProfileResponse {
   selfReportedEnglishLevel?: string | null;
   /**
    * How the learner found Banana English:
-   * tiktok | facebook | friend_line | google | app_store | other | skipped
+   * tiktok | facebook | instagram | threads | friend_line | google | app_store | other | skipped
    */
   acquisitionSource?: string | null;
+  /** Social follow-up: ad | creator | friend_share | organic | other */
+  acquisitionDetail?: string | null;
   /** Onboarding demographics: female | male | prefer_not_say */
   surveyGender?: string | null;
   /** Onboarding age band: under_18 | 18_24 | 25_34 | 35_44 | 45_plus */
@@ -367,10 +395,25 @@ export class UsersService {
     if (!ACQUISITION_SOURCES.has(dto.source)) {
       throw new BadRequestException('Invalid acquisition source');
     }
+    let detail: AcquisitionDetail | null = null;
+    if (dto.detail != null) {
+      if (!ACQUISITION_DETAILS.has(dto.detail)) {
+        throw new BadRequestException('Invalid acquisition detail');
+      }
+      if (!SOCIAL_ACQUISITION_SOURCES.has(dto.source)) {
+        throw new BadRequestException(
+          'acquisition detail only allowed for social sources',
+        );
+      }
+      detail = dto.detail;
+    }
 
     const updated = await this.prisma.user.update({
       where: { id: user.id },
-      data: { acquisitionSource: dto.source },
+      data: {
+        acquisitionSource: dto.source,
+        acquisitionDetail: detail,
+      },
     });
     return this.getProfile(updated);
   }
@@ -862,6 +905,13 @@ export class UsersService {
       rawAcquisition && ACQUISITION_SOURCES.has(rawAcquisition as AcquisitionSource)
         ? rawAcquisition
         : null;
+    const rawDetail = (
+      user as User & { acquisitionDetail?: string | null }
+    ).acquisitionDetail;
+    const acquisitionDetail =
+      rawDetail && ACQUISITION_DETAILS.has(rawDetail as AcquisitionDetail)
+        ? rawDetail
+        : null;
     const rawGender = (user as User & { surveyGender?: string | null })
       .surveyGender;
     const surveyGender =
@@ -915,6 +965,7 @@ export class UsersService {
           : 'th',
       selfReportedEnglishLevel,
       acquisitionSource,
+      acquisitionDetail,
       surveyGender,
       surveyAgeRange,
       reminderSlot:
