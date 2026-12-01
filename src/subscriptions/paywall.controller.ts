@@ -13,7 +13,9 @@ import {
   parsePaywallAbSettings,
 } from './paywall-ab';
 
-type AuthedRequest = { user: User & { paywallArm?: string | null } };
+type AuthedRequest = {
+  user: User & { paywallArm?: string | null; paywallArmAt?: Date | null };
+};
 
 /** Which plan the membership paywall preselects (A/B test, see paywall-ab.ts). */
 @Controller('membership')
@@ -32,10 +34,14 @@ export class PaywallController {
     );
     const arm = paywallArmFor(req.user, settings);
     if (!arm) return { experiment: null, arm: null, ...PAYWALL_DEFAULT };
-    if (req.user.paywallArm !== arm) {
-      // First exposure: store the arm (never overwrite an existing one).
-      await this.prisma.user.updateMany({
-        where: { id: req.user.id, paywallArm: null },
+    const inCurrent =
+      req.user.paywallArm === arm &&
+      req.user.paywallArmAt != null &&
+      req.user.paywallArmAt.getTime() >= settings.start.getTime();
+    if (!inCurrent) {
+      // First exposure in this experiment (never keep a prior-experiment arm).
+      await this.prisma.user.update({
+        where: { id: req.user.id },
         data: { paywallArm: arm, paywallArmAt: new Date() },
       });
     }
