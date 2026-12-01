@@ -72,6 +72,8 @@ export class AcquisitionSourceSurveyDto {
   @IsIn([
     'tiktok',
     'facebook',
+    'instagram',
+    'threads',
     'friend_line',
     'google',
     'app_store',
@@ -81,11 +83,18 @@ export class AcquisitionSourceSurveyDto {
   source!:
     | 'tiktok'
     | 'facebook'
+    | 'instagram'
+    | 'threads'
     | 'friend_line'
     | 'google'
     | 'app_store'
     | 'other'
     | 'skipped';
+
+  @IsOptional()
+  @IsString()
+  @IsIn(['ad', 'creator', 'friend_share', 'organic', 'other'])
+  detail?: 'ad' | 'creator' | 'friend_share' | 'organic' | 'other';
 }
 
 export class DemographicsSurveyDto {
