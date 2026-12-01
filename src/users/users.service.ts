@@ -799,6 +799,9 @@ export class UsersService {
   async updateDisplayName(userId: string, displayName: string) {
     const trimmed = displayName.trim();
     if (!trimmed) return;
+    if (trimmed.length > 16) {
+      throw new BadRequestException('displayName must be at most 16 characters');
+    }
     // Intro path already sanitizes; still reject empty after trim.
     await this.prisma.user.update({
       where: { id: userId },

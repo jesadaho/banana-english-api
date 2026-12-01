@@ -13,7 +13,7 @@ export class UpsertUserDto {
   @IsOptional()
   @IsString()
   @MinLength(1)
-  @MaxLength(80)
+  @MaxLength(16)
   displayName?: string;
 
   @IsOptional()
@@ -57,7 +57,7 @@ export class CompleteOnboardingDto {
   @IsOptional()
   @IsString()
   @MinLength(1)
-  @MaxLength(80)
+  @MaxLength(16)
   displayName?: string;
 }
 
