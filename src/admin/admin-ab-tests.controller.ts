@@ -160,7 +160,8 @@ export class AdminAbTestsController {
                  AND coalesce(g."isSandbox", false) = false
                  AND g."createdAt" >= u."paywallArmAt") AS products
       FROM "User" u
-      WHERE u."paywallArm" IS NOT NULL`;
+      WHERE u."paywallArm" IS NOT NULL
+        AND u."paywallArmAt" >= ${settings.start}`;
 
     type Acc = { n: number; buyers: number; revenue: number; byProduct: Record<string, number> };
     const empty = (): Acc => ({ n: 0, buyers: 0, revenue: 0, byProduct: {} });
