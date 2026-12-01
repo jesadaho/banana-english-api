@@ -8,7 +8,7 @@ import {
   twoProportionPValue,
 } from './banana-bonus-ab';
 
-const settings = parseBananaBonusAbSettings(undefined, '2026-11-23T00:00:00+07:00');
+const settings = parseBananaBonusAbSettings('on', '2026-11-23T00:00:00+07:00');
 const after = new Date('2026-11-24T00:00:00Z');
 
 describe('banana bonus A/B', () => {
@@ -19,19 +19,23 @@ describe('banana bonus A/B', () => {
     assert.equal(hashBananaBonusArm('x'), hashBananaBonusArm('x'));
   });
 
-  it('only users created after the start join; stored arm wins; off stops new ones', () => {
+  it('defaults off; only users after start join when on; stored arm wins', () => {
+    assert.equal(parseBananaBonusAbSettings(undefined, '2026-11-23T00:00:00+07:00').enabled, false);
+    assert.equal(parseBananaBonusAbSettings('', '2026-11-23T00:00:00+07:00').enabled, false);
+    assert.equal(parseBananaBonusAbSettings('off', '2026-11-23T00:00:00+07:00').enabled, false);
+    assert.equal(settings.enabled, true);
     assert.equal(bananaBonusArmFor({ id: 'u1', createdAt: new Date('2026-11-01') }, settings), null);
     assert.equal(bananaBonusArmFor({ id: 'u1', createdAt: after, bananaBonusArm: 'A' }, settings), 'A');
-    const off = parseBananaBonusAbSettings('off', '2026-11-23T00:00:00+07:00');
+    const off = parseBananaBonusAbSettings(undefined, '2026-11-23T00:00:00+07:00');
     assert.equal(bananaBonusArmFor({ id: 'u1', createdAt: after }, off), null);
     assert.equal(bananaBonusArmFor({ id: 'u1', createdAt: after, bananaBonusArm: 'B' }, off), 'B');
   });
 
-  it('arm A gets Day 0 +2 only; B keeps the full schedule', () => {
+  it('arm A / null get Day 0 +2 only; B keeps the full schedule', () => {
     const cfg = { baseCap: 5, day0: 3, day1: 2, day2: 2 };
     assert.deepEqual(applyBananaBonusArm(cfg, 'A'), { baseCap: 5, day0: 2, day1: 0, day2: 0 });
     assert.deepEqual(applyBananaBonusArm(cfg, 'B'), cfg);
-    assert.deepEqual(applyBananaBonusArm(cfg, null), cfg);
+    assert.deepEqual(applyBananaBonusArm(cfg, null), { baseCap: 5, day0: 2, day1: 0, day2: 0 });
   });
 
   it('p-value: same rates ~1, big gap small', () => {
