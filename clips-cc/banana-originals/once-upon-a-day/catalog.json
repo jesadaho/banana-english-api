@@ -4,7 +4,7 @@
   "title": "Once Upon a Day",
   "channel": "Banana Original",
   "bunnyBase": "https://banana-english-cutscenes.b-cdn.net",
-  "uploadedAt": "2026-12-02T09:53:52.992870Z",
+  "uploadedAt": "2026-12-02T11:37:37.837808Z",
   "episodes": [
     {
       "id": "ouad_s1_ep01",
@@ -975,6 +975,259 @@
         }
       ],
       "videoSha256": "08f760b9128498695134a8426b785afbd64993af025db3496d512f4e2b323a37"
+    },
+    {
+      "id": "ouad_s1_ep05",
+      "episode": 5,
+      "episodeId": "EP05",
+      "title": "EP05 The Lonely Giant",
+      "titleTh": "EP05 ยักษ์ผู้โดดเดี่ยว",
+      "level": "A1",
+      "category": "once_upon_a_day",
+      "credit": "Banana Original",
+      "source": "video",
+      "sourceUrl": "banana-originals://once-upon-a-day/ep05",
+      "videoUrl": "https://banana-english-cutscenes.b-cdn.net/banana-originals/once-upon-a-day/v1/ep05/dc99b9968c68cc60/full.mp4",
+      "audioUrl": "https://banana-english-cutscenes.b-cdn.net/banana-originals/once-upon-a-day/v1/ep05/dc99b9968c68cc60/full.mp4",
+      "storagePath": "banana-originals/once-upon-a-day/v1/ep05/dc99b9968c68cc60/full.mp4",
+      "thumbnailUrl": "https://banana-english-cutscenes.b-cdn.net/banana-originals/once-upon-a-day/covers/ep05-8045d5241967ad97.jpg",
+      "durationSec": 120,
+      "sortOrder": 5,
+      "chapters": [],
+      "sentences": [
+        {
+          "idx": 0,
+          "startMs": 3800,
+          "endMs": 5965,
+          "text": "Finn follows the little map.",
+          "textTh": "ฟินน์เดินตามแผนที่เล็ก ๆ"
+        },
+        {
+          "idx": 1,
+          "startMs": 7400,
+          "endMs": 10607,
+          "text": "Soon, he comes to a very big house.",
+          "textTh": "ไม่นาน เขาก็มาถึงบ้านหลังใหญ่มาก"
+        },
+        {
+          "idx": 2,
+          "startMs": 12200,
+          "endMs": 13921,
+          "text": "He knocks on the door.",
+          "textTh": "เขาเคาะประตู"
+        },
+        {
+          "idx": 3,
+          "startMs": 15800,
+          "endMs": 17519,
+          "text": "The door opens.",
+          "textTh": "ประตูเปิดออก"
+        },
+        {
+          "idx": 4,
+          "startMs": 17600,
+          "endMs": 20235,
+          "text": "A big giant looks down at Finn.",
+          "textTh": "ยักษ์ตัวใหญ่มองลงมาที่ฟินน์"
+        },
+        {
+          "idx": 5,
+          "startMs": 20300,
+          "endMs": 22440,
+          "text": "Finn is a little afraid.",
+          "textTh": "ฟินน์รู้สึกกลัวเล็กน้อย"
+        },
+        {
+          "idx": 6,
+          "startMs": 22600,
+          "endMs": 25176,
+          "text": "But the giant has a kind face.",
+          "textTh": "แต่ยักษ์มีใบหน้าที่ใจดี"
+        },
+        {
+          "idx": 7,
+          "startMs": 26800,
+          "endMs": 29929,
+          "text": "Inside the house, there is a big table.",
+          "textTh": "ภายในบ้านมีโต๊ะตัวใหญ่"
+        },
+        {
+          "idx": 8,
+          "startMs": 30000,
+          "endMs": 31360,
+          "text": "There are many chairs,",
+          "textTh": "มีเก้าอี้หลายตัว"
+        },
+        {
+          "idx": 9,
+          "startMs": 31400,
+          "endMs": 33207,
+          "text": "but no one is there.",
+          "textTh": "แต่ไม่มีใครอยู่เลย"
+        },
+        {
+          "idx": 10,
+          "startMs": 33600,
+          "endMs": 36560,
+          "text": "On the table, there is a birthday cake.",
+          "textTh": "บนโต๊ะมีเค้กวันเกิด"
+        },
+        {
+          "idx": 11,
+          "startMs": 36600,
+          "endMs": 39141,
+          "text": "Today is the giant's birthday.",
+          "textTh": "วันนี้เป็นวันเกิดของยักษ์"
+        },
+        {
+          "idx": 12,
+          "startMs": 39200,
+          "endMs": 41213,
+          "text": "But he has no friends.",
+          "textTh": "แต่เขาไม่มีเพื่อนเลย"
+        },
+        {
+          "idx": 13,
+          "startMs": 41800,
+          "endMs": 44087,
+          "text": "Finn climbs onto a chair.",
+          "textTh": "ฟินน์ปีนขึ้นไปบนเก้าอี้"
+        },
+        {
+          "idx": 14,
+          "startMs": 47200,
+          "endMs": 49457,
+          "text": "He sits down and smiles.",
+          "textTh": "เขานั่งลงและยิ้ม"
+        },
+        {
+          "idx": 15,
+          "startMs": 57000,
+          "endMs": 59737,
+          "text": "The giant gives Finn a piece of cake.",
+          "textTh": "ยักษ์แบ่งเค้กชิ้นหนึ่งให้ฟินน์"
+        },
+        {
+          "idx": 16,
+          "startMs": 59800,
+          "endMs": 61702,
+          "text": "It is bigger than Finn!",
+          "textTh": "มันใหญ่กว่าตัวฟินน์เสียอีก!"
+        },
+        {
+          "idx": 17,
+          "startMs": 67000,
+          "endMs": 68645,
+          "text": "They eat together.",
+          "textTh": "ทั้งสองกินอาหารด้วยกัน"
+        },
+        {
+          "idx": 18,
+          "startMs": 71200,
+          "endMs": 72825,
+          "text": "They play together.",
+          "textTh": "ทั้งสองเล่นด้วยกัน"
+        },
+        {
+          "idx": 19,
+          "startMs": 75800,
+          "endMs": 77613,
+          "text": "And they laugh together.",
+          "textTh": "และทั้งสองหัวเราะด้วยกัน"
+        },
+        {
+          "idx": 20,
+          "startMs": 79800,
+          "endMs": 82160,
+          "text": "The giant is not sad anymore.",
+          "textTh": "ยักษ์ไม่เศร้าอีกต่อไปแล้ว"
+        },
+        {
+          "idx": 21,
+          "startMs": 82200,
+          "endMs": 84318,
+          "text": "Finn gives him a big hug.",
+          "textTh": "ฟินน์กอดเขาแน่น ๆ"
+        },
+        {
+          "idx": 22,
+          "startMs": 85400,
+          "endMs": 88492,
+          "text": "Well, Finn can only hug one finger.",
+          "textTh": "เอ่อ... จริง ๆ แล้วฟินน์กอดได้แค่นิ้วเดียว"
+        },
+        {
+          "idx": 23,
+          "startMs": 93400,
+          "endMs": 94940,
+          "text": "Before Finn goes home,",
+          "textTh": "ก่อนที่ฟินน์จะกลับบ้าน"
+        },
+        {
+          "idx": 24,
+          "startMs": 94980,
+          "endMs": 97287,
+          "text": "the giant gives him a box.",
+          "textTh": "ยักษ์มอบกล่องให้เขา"
+        },
+        {
+          "idx": 25,
+          "startMs": 98000,
+          "endMs": 99230,
+          "text": "Inside the box,",
+          "textTh": "ข้างในกล่อง"
+        },
+        {
+          "idx": 26,
+          "startMs": 99270,
+          "endMs": 101160,
+          "text": "there are two old shoes.",
+          "textTh": "มีรองเท้าเก่า ๆ สองข้าง"
+        },
+        {
+          "idx": 27,
+          "startMs": 101200,
+          "endMs": 102935,
+          "text": "Finn puts them on.",
+          "textTh": "ฟินน์สวมมัน"
+        },
+        {
+          "idx": 28,
+          "startMs": 103000,
+          "endMs": 105760,
+          "text": "Suddenly, the shoes begin to move.",
+          "textTh": "ทันใดนั้น รองเท้าก็เริ่มขยับ"
+        },
+        {
+          "idx": 29,
+          "startMs": 105800,
+          "endMs": 107735,
+          "text": "Finn tries to stop.",
+          "textTh": "ฟินน์พยายามหยุด"
+        },
+        {
+          "idx": 30,
+          "startMs": 107800,
+          "endMs": 109847,
+          "text": "But the shoes do not stop.",
+          "textTh": "แต่รองเท้าไม่ยอมหยุด"
+        },
+        {
+          "idx": 31,
+          "startMs": 111200,
+          "endMs": 113207,
+          "text": "They run out of the house.",
+          "textTh": "มันวิ่งออกจากบ้านไป"
+        },
+        {
+          "idx": 32,
+          "startMs": 114000,
+          "endMs": 115587,
+          "text": "Where are they going?",
+          "textTh": "พวกมันกำลังจะไปไหนกันนะ?"
+        }
+      ],
+      "videoSha256": "dc99b9968c68cc60bb54b4ad5ebcdc9d20e9cad4892c43d459a9486ec1b3b401"
     }
   ]
 }
