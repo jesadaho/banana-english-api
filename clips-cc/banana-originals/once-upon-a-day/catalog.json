@@ -4,7 +4,7 @@
   "title": "Once Upon a Day",
   "channel": "Banana Original",
   "bunnyBase": "https://banana-english-cutscenes.b-cdn.net",
-  "uploadedAt": "2026-12-02T06:02:08.474100Z",
+  "uploadedAt": "2026-12-02T06:55:37.171007Z",
   "episodes": [
     {
       "id": "ouad_s1_ep01",
@@ -13,7 +13,7 @@
       "title": "EP01 The Little Door",
       "titleTh": "EP01 ประตูน้อย",
       "level": "A2",
-      "category": "cartoons",
+      "category": "once_upon_a_day",
       "credit": "Banana Original",
       "source": "video",
       "sourceUrl": "banana-originals://once-upon-a-day/ep01",
@@ -251,6 +251,238 @@
         }
       ],
       "videoSha256": "b84ab338d76ed2eb5a55335ad4e04f86394eff9687f72ffdf162361301d3aea1"
+    },
+    {
+      "id": "ouad_s1_ep02",
+      "episode": 2,
+      "episodeId": "EP02",
+      "title": "EP02 The Lost Star",
+      "titleTh": "EP02 ดาวน้อยหลงทาง",
+      "level": "A1",
+      "category": "once_upon_a_day",
+      "credit": "Banana Original",
+      "source": "video",
+      "sourceUrl": "banana-originals://once-upon-a-day/ep02",
+      "videoUrl": "https://banana-english-cutscenes.b-cdn.net/banana-originals/once-upon-a-day/v1/ep02/828ffabcd1e35f25/full.mp4",
+      "audioUrl": "https://banana-english-cutscenes.b-cdn.net/banana-originals/once-upon-a-day/v1/ep02/828ffabcd1e35f25/full.mp4",
+      "storagePath": "banana-originals/once-upon-a-day/v1/ep02/828ffabcd1e35f25/full.mp4",
+      "thumbnailUrl": "https://banana-english-cutscenes.b-cdn.net/banana-originals/once-upon-a-day/covers/ep02-abfe54fe57ea64b9.jpg",
+      "durationSec": 120,
+      "sortOrder": 2,
+      "chapters": [],
+      "sentences": [
+        {
+          "idx": 0,
+          "startMs": 3600,
+          "endMs": 5904,
+          "text": "Finn looks at the little star.",
+          "textTh": "ฟินน์มองดาวดวงเล็ก"
+        },
+        {
+          "idx": 1,
+          "startMs": 6200,
+          "endMs": 8026,
+          "text": "The star is crying.",
+          "textTh": "ดาวกำลังร้องไห้"
+        },
+        {
+          "idx": 2,
+          "startMs": 9600,
+          "endMs": 11460,
+          "text": "Finn gives it some milk.",
+          "textTh": "ฟินน์ให้นมกับดาว"
+        },
+        {
+          "idx": 3,
+          "startMs": 11500,
+          "endMs": 13717,
+          "text": "But the star does not drink.",
+          "textTh": "แต่ดาวไม่ดื่ม"
+        },
+        {
+          "idx": 4,
+          "startMs": 15800,
+          "endMs": 17660,
+          "text": "He gives it a little toy.",
+          "textTh": "เขาให้ของเล่นชิ้นเล็ก ๆ"
+        },
+        {
+          "idx": 5,
+          "startMs": 17700,
+          "endMs": 19872,
+          "text": "But the star does not play.",
+          "textTh": "แต่ดาวไม่เล่น"
+        },
+        {
+          "idx": 6,
+          "startMs": 22000,
+          "endMs": 24260,
+          "text": "He makes a little bed for it.",
+          "textTh": "เขาทำเตียงเล็ก ๆ ให้ดาว"
+        },
+        {
+          "idx": 7,
+          "startMs": 24600,
+          "endMs": 26708,
+          "text": "But the star does not sleep.",
+          "textTh": "แต่ดาวไม่นอน"
+        },
+        {
+          "idx": 8,
+          "startMs": 29600,
+          "endMs": 32274,
+          "text": "Then the star looks out of the window.",
+          "textTh": "จากนั้นดาวก็มองออกไปนอกหน้าต่าง"
+        },
+        {
+          "idx": 9,
+          "startMs": 32400,
+          "endMs": 34420,
+          "text": "It looks up at the sky.",
+          "textTh": "มันเงยหน้ามองท้องฟ้า"
+        },
+        {
+          "idx": 10,
+          "startMs": 36400,
+          "endMs": 38593,
+          "text": "Now Finn understands.",
+          "textTh": "ตอนนี้ฟินน์เข้าใจแล้ว"
+        },
+        {
+          "idx": 11,
+          "startMs": 38800,
+          "endMs": 41400,
+          "text": "The little star wants to go home.",
+          "textTh": "ดาวดวงเล็กอยากกลับบ้าน"
+        },
+        {
+          "idx": 12,
+          "startMs": 43400,
+          "endMs": 45857,
+          "text": "Finn puts the star in his bag.",
+          "textTh": "ฟินน์นำดาวใส่กระเป๋าของเขา"
+        },
+        {
+          "idx": 13,
+          "startMs": 47600,
+          "endMs": 50360,
+          "text": "Together, they go into the forest.",
+          "textTh": "ทั้งสองออกเดินทางเข้าไปในป่าด้วยกัน"
+        },
+        {
+          "idx": 14,
+          "startMs": 50400,
+          "endMs": 51410,
+          "text": "It is dark,",
+          "textTh": "ป่ามืดมาก"
+        },
+        {
+          "idx": 15,
+          "startMs": 51450,
+          "endMs": 54155,
+          "text": "but the little star gives Finn light.",
+          "textTh": "แต่ดาวดวงเล็กให้แสงสว่างแก่ฟินน์"
+        },
+        {
+          "idx": 16,
+          "startMs": 57200,
+          "endMs": 59673,
+          "text": "Soon, they come to a river.",
+          "textTh": "ไม่นาน ทั้งสองก็มาถึงแม่น้ำ"
+        },
+        {
+          "idx": 17,
+          "startMs": 59800,
+          "endMs": 62496,
+          "text": "Finn puts a big leaf on the water.",
+          "textTh": "ฟินน์วางใบไม้ใบใหญ่ลงบนผิวน้ำ"
+        },
+        {
+          "idx": 18,
+          "startMs": 62800,
+          "endMs": 65861,
+          "text": "They sit on the leaf and go across the river.",
+          "textTh": "ทั้งสองนั่งบนใบไม้และข้ามแม่น้ำไป"
+        },
+        {
+          "idx": 19,
+          "startMs": 72400,
+          "endMs": 74852,
+          "text": "Then they walk up a big mountain.",
+          "textTh": "จากนั้นทั้งสองก็เดินขึ้นภูเขาลูกใหญ่"
+        },
+        {
+          "idx": 20,
+          "startMs": 78200,
+          "endMs": 81590,
+          "text": "At the top, Finn holds the star up high.",
+          "textTh": "เมื่อถึงยอดเขา ฟินน์ชูดาวขึ้นสูง"
+        },
+        {
+          "idx": 21,
+          "startMs": 82600,
+          "endMs": 85126,
+          "text": "The little star begins to fly.",
+          "textTh": "ดาวดวงเล็กเริ่มบินขึ้นไป"
+        },
+        {
+          "idx": 22,
+          "startMs": 85400,
+          "endMs": 87713,
+          "text": "It flies higher and higher.",
+          "textTh": "มันบินสูงขึ้นเรื่อย ๆ"
+        },
+        {
+          "idx": 23,
+          "startMs": 88600,
+          "endMs": 91156,
+          "text": "A big star is waiting for it.",
+          "textTh": "ดาวดวงใหญ่กำลังรอมันอยู่"
+        },
+        {
+          "idx": 24,
+          "startMs": 91600,
+          "endMs": 93992,
+          "text": "The little star is home again.",
+          "textTh": "ดาวดวงเล็กได้กลับบ้านอีกครั้ง"
+        },
+        {
+          "idx": 25,
+          "startMs": 95000,
+          "endMs": 97696,
+          "text": "Finn smiles and waves goodbye.",
+          "textTh": "ฟินน์ยิ้มและโบกมือลา"
+        },
+        {
+          "idx": 26,
+          "startMs": 99600,
+          "endMs": 102719,
+          "text": "But then, something falls from the sky.",
+          "textTh": "แต่แล้ว บางสิ่งก็ตกลงมาจากท้องฟ้า"
+        },
+        {
+          "idx": 27,
+          "startMs": 105800,
+          "endMs": 108067,
+          "text": "It is a little golden key.",
+          "textTh": "มันคือกุญแจสีทองดอกเล็ก ๆ"
+        },
+        {
+          "idx": 28,
+          "startMs": 111400,
+          "endMs": 113235,
+          "text": "Finn looks at the key.",
+          "textTh": "ฟินน์มองกุญแจ"
+        },
+        {
+          "idx": 29,
+          "startMs": 113600,
+          "endMs": 115248,
+          "text": "What does it open?",
+          "textTh": "มันใช้เปิดอะไรได้กันนะ?"
+        }
+      ],
+      "videoSha256": "828ffabcd1e35f25900c4c7dc2e1e5b41e55208aedca2bec2c903f6866a710fc"
     }
   ]
 }

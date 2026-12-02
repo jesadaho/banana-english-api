@@ -11,6 +11,7 @@ export const CLIP_CATEGORIES = [
   'songs',
   'learning',
   'listening',
+  'once_upon_a_day',
   'toeic',
   'ielts',
 ] as const;
@@ -26,6 +27,7 @@ export const CLIP_CATEGORY_TITLES: Record<ClipCategory, { en: string; th: string
   songs: { en: 'Songs', th: 'เพลง' },
   learning: { en: 'Learning', th: 'Learning' },
   listening: { en: 'Listening practice', th: 'ฝึกฟัง' },
+  once_upon_a_day: { en: 'Once Upon a Day', th: 'Once Upon a Day' },
   toeic: { en: 'TOEIC Listening Practice', th: 'TOEIC Listening Practice' },
   ielts: { en: 'IELTS Listening', th: 'IELTS Listening' },
 };
@@ -62,6 +64,9 @@ export function guessClipCategory(
 
   if (/toeic/i.test(t) || h.includes('toeic')) return 'toeic';
   if (/ielts/i.test(t) || h.includes('ielts')) return 'ielts';
+  if (/once upon a day/i.test(t) || h.includes('once_upon_a_day') || h.includes('once-upon-a-day')) {
+    return 'once_upon_a_day';
+  }
 
   if (
     /official (music )?video|lyrics?\b|\bsong\b|karaoke|sing along|music video/i.test(t) ||

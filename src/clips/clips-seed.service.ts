@@ -6,7 +6,11 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CcImportService } from './cc-import.service';
 import { MAX_LINE_WORDS } from './cc-import.rules';
 import { loadBananaOriginalsCatalog } from './banana-originals-catalog';
-import { guessClipCategory, normalizeDictation } from './clips.rules';
+import {
+  guessClipCategory,
+  normalizeClipCategory,
+  normalizeDictation,
+} from './clips.rules';
 import { ClipsService } from './clips.service';
 
 type ClipMeta = {
@@ -164,8 +168,9 @@ export class ClipsSeedService implements OnModuleInit {
         continue;
       }
       const source = ep.source === 'video' ? 'video' : 'audio';
-      const category =
-        ep.category || (source === 'video' ? 'cartoons' : 'toeic');
+      const category = normalizeClipCategory(
+        ep.category || (source === 'video' ? 'cartoons' : 'toeic'),
+      );
       try {
         await this.prisma.clip.upsert({
           where: { id: ep.id },

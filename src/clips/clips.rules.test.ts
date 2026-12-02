@@ -30,6 +30,11 @@ describe('clips rules', () => {
     assert.equal(guessClipCategory('What day is it today?', 'Daily English Conversation'), 'daily');
     assert.equal(normalizeClipCategory('news'), 'learning');
     assert.equal(normalizeClipCategory('stories'), 'cartoons');
+    assert.equal(normalizeClipCategory('once_upon_a_day'), 'once_upon_a_day');
+    assert.equal(
+      guessClipCategory('EP02 The Lost Star', 'once-upon-a-day'),
+      'once_upon_a_day',
+    );
   });
 
   it('parses YouTube ids from common URLs', () => {
