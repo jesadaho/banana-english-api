@@ -4,7 +4,7 @@
   "title": "Once Upon a Day",
   "channel": "Banana Original",
   "bunnyBase": "https://banana-english-cutscenes.b-cdn.net",
-  "uploadedAt": "2026-12-02T06:55:37.171007Z",
+  "uploadedAt": "2026-12-02T08:06:48.229320Z",
   "episodes": [
     {
       "id": "ouad_s1_ep01",
@@ -483,6 +483,252 @@
         }
       ],
       "videoSha256": "828ffabcd1e35f25900c4c7dc2e1e5b41e55208aedca2bec2c903f6866a710fc"
+    },
+    {
+      "id": "ouad_s1_ep03",
+      "episode": 3,
+      "episodeId": "EP03",
+      "title": "EP03 The Last Seed",
+      "titleTh": "EP03 เมล็ดพันธุ์สุดท้าย",
+      "level": "A1",
+      "category": "once_upon_a_day",
+      "credit": "Banana Original",
+      "source": "video",
+      "sourceUrl": "banana-originals://once-upon-a-day/ep03",
+      "videoUrl": "https://banana-english-cutscenes.b-cdn.net/banana-originals/once-upon-a-day/v1/ep03/b92dc884e2d704d7/full.mp4",
+      "audioUrl": "https://banana-english-cutscenes.b-cdn.net/banana-originals/once-upon-a-day/v1/ep03/b92dc884e2d704d7/full.mp4",
+      "storagePath": "banana-originals/once-upon-a-day/v1/ep03/b92dc884e2d704d7/full.mp4",
+      "thumbnailUrl": "https://banana-english-cutscenes.b-cdn.net/banana-originals/once-upon-a-day/covers/ep03-c679acf490ac2dbc.jpg",
+      "durationSec": 120,
+      "sortOrder": 3,
+      "chapters": [],
+      "sentences": [
+        {
+          "idx": 0,
+          "startMs": 3600,
+          "endMs": 5532,
+          "text": "Finn opens his bag.",
+          "textTh": "ฟินน์เปิดกระเป๋าของเขา"
+        },
+        {
+          "idx": 1,
+          "startMs": 5600,
+          "endMs": 8260,
+          "text": "There is a little wooden box inside.",
+          "textTh": "ข้างในมีกล่องไม้เล็ก ๆ"
+        },
+        {
+          "idx": 2,
+          "startMs": 8300,
+          "endMs": 10960,
+          "text": "He opens it with his golden key.",
+          "textTh": "เขาเปิดมันด้วยกุญแจสีทอง"
+        },
+        {
+          "idx": 3,
+          "startMs": 11000,
+          "endMs": 14360,
+          "text": "Inside the box, there is one little seed.",
+          "textTh": "ข้างในกล่องมีเมล็ดพันธุ์เล็ก ๆ หนึ่งเมล็ด"
+        },
+        {
+          "idx": 4,
+          "startMs": 14400,
+          "endMs": 16527,
+          "text": "The key begins to shine.",
+          "textTh": "กุญแจเริ่มเปล่งแสง"
+        },
+        {
+          "idx": 5,
+          "startMs": 18600,
+          "endMs": 21646,
+          "text": "Finn follows the light to a big old wall.",
+          "textTh": "ฟินน์เดินตามแสงไปจนถึงกำแพงเก่าขนาดใหญ่"
+        },
+        {
+          "idx": 6,
+          "startMs": 22600,
+          "endMs": 25008,
+          "text": "A little green door opens.",
+          "textTh": "ประตูสีเขียวบานเล็กเปิดออก"
+        },
+        {
+          "idx": 7,
+          "startMs": 27400,
+          "endMs": 29960,
+          "text": "Behind the door, there is a garden.",
+          "textTh": "หลังประตูนั้นมีสวนอยู่"
+        },
+        {
+          "idx": 8,
+          "startMs": 30000,
+          "endMs": 32133,
+          "text": "But all the flowers are dead.",
+          "textTh": "แต่ดอกไม้ทั้งหมดตายแล้ว"
+        },
+        {
+          "idx": 9,
+          "startMs": 32200,
+          "endMs": 34960,
+          "text": "An old rabbit is trying to water them.",
+          "textTh": "กระต่ายชรากำลังพยายามรดน้ำให้พวกมัน"
+        },
+        {
+          "idx": 10,
+          "startMs": 35000,
+          "endMs": 37820,
+          "text": "There is no water in his little can.",
+          "textTh": "ไม่มีน้ำอยู่ในบัวรดน้ำของเขาเลย"
+        },
+        {
+          "idx": 11,
+          "startMs": 38000,
+          "endMs": 39955,
+          "text": "Not even one drop.",
+          "textTh": "แม้แต่หยดเดียว"
+        },
+        {
+          "idx": 12,
+          "startMs": 42600,
+          "endMs": 44646,
+          "text": "Finn shows him the seed.",
+          "textTh": "ฟินน์ให้เขาดูเมล็ดพันธุ์"
+        },
+        {
+          "idx": 13,
+          "startMs": 45000,
+          "endMs": 46946,
+          "text": "They put it in the ground.",
+          "textTh": "ทั้งสองนำมันใส่ลงในดิน"
+        },
+        {
+          "idx": 14,
+          "startMs": 48600,
+          "endMs": 50523,
+          "text": "But nothing happens.",
+          "textTh": "แต่ไม่มีอะไรเกิดขึ้น"
+        },
+        {
+          "idx": 15,
+          "startMs": 53600,
+          "endMs": 55308,
+          "text": "Finn looks around.",
+          "textTh": "ฟินน์มองไปรอบ ๆ"
+        },
+        {
+          "idx": 16,
+          "startMs": 56200,
+          "endMs": 59092,
+          "text": "He sees a little river behind the wall.",
+          "textTh": "เขาเห็นแม่น้ำสายเล็กอยู่หลังกำแพง"
+        },
+        {
+          "idx": 17,
+          "startMs": 59600,
+          "endMs": 62468,
+          "text": "The water cannot come into the garden.",
+          "textTh": "น้ำไม่สามารถไหลเข้ามาในสวนได้"
+        },
+        {
+          "idx": 18,
+          "startMs": 62600,
+          "endMs": 64687,
+          "text": "A big rock is in the way.",
+          "textTh": "มีก้อนหินใหญ่ขวางทางอยู่"
+        },
+        {
+          "idx": 19,
+          "startMs": 66600,
+          "endMs": 68558,
+          "text": "Finn pushes the rock.",
+          "textTh": "ฟินน์ผลักก้อนหิน"
+        },
+        {
+          "idx": 20,
+          "startMs": 69200,
+          "endMs": 71339,
+          "text": "The old rabbit helps him.",
+          "textTh": "กระต่ายชราเข้ามาช่วยเขา"
+        },
+        {
+          "idx": 21,
+          "startMs": 72200,
+          "endMs": 74574,
+          "text": "One, two, three!",
+          "textTh": "หนึ่ง สอง สาม!"
+        },
+        {
+          "idx": 22,
+          "startMs": 75000,
+          "endMs": 76570,
+          "text": "The rock moves.",
+          "textTh": "ก้อนหินขยับแล้ว"
+        },
+        {
+          "idx": 23,
+          "startMs": 77200,
+          "endMs": 79636,
+          "text": "Water runs into the garden.",
+          "textTh": "น้ำไหลเข้าสู่สวน"
+        },
+        {
+          "idx": 24,
+          "startMs": 80200,
+          "endMs": 82676,
+          "text": "The little seed begins to grow.",
+          "textTh": "เมล็ดพันธุ์เล็ก ๆ เริ่มเติบโต"
+        },
+        {
+          "idx": 25,
+          "startMs": 83600,
+          "endMs": 86665,
+          "text": "Soon, the garden is full of flowers.",
+          "textTh": "ไม่นานสวนก็เต็มไปด้วยดอกไม้"
+        },
+        {
+          "idx": 26,
+          "startMs": 87400,
+          "endMs": 90060,
+          "text": "The old rabbit jumps up and down.",
+          "textTh": "กระต่ายชรากระโดดขึ้นลงด้วยความดีใจ"
+        },
+        {
+          "idx": 27,
+          "startMs": 92600,
+          "endMs": 94966,
+          "text": "But one flower is different.",
+          "textTh": "แต่มีดอกไม้ดอกหนึ่งที่แตกต่างออกไป"
+        },
+        {
+          "idx": 28,
+          "startMs": 95400,
+          "endMs": 97193,
+          "text": "It opens slowly.",
+          "textTh": "มันค่อย ๆ บานออก"
+        },
+        {
+          "idx": 29,
+          "startMs": 98400,
+          "endMs": 100725,
+          "text": "There is a little moon inside.",
+          "textTh": "ข้างในมีดวงจันทร์ดวงเล็ก"
+        },
+        {
+          "idx": 30,
+          "startMs": 101600,
+          "endMs": 104001,
+          "text": "And on the moon, there is a shop.",
+          "textTh": "และบนดวงจันทร์นั้นมีร้านค้าอยู่"
+        },
+        {
+          "idx": 31,
+          "startMs": 104600,
+          "endMs": 106247,
+          "text": "The shop is open.",
+          "textTh": "ร้านค้าเปิดแล้ว"
+        }
+      ],
+      "videoSha256": "b92dc884e2d704d71d3bc1146b5b23e85830cffa4afcc03c7d11aaed318f863c"
     }
   ]
 }
