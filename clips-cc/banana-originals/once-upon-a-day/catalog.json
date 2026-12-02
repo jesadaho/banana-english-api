@@ -4,7 +4,7 @@
   "title": "Once Upon a Day",
   "channel": "Banana Original",
   "bunnyBase": "https://banana-english-cutscenes.b-cdn.net",
-  "uploadedAt": "2026-12-02T11:37:37.837808Z",
+  "uploadedAt": "2026-12-02T16:14:53.846871Z",
   "episodes": [
     {
       "id": "ouad_s1_ep01",
@@ -1228,6 +1228,252 @@
         }
       ],
       "videoSha256": "dc99b9968c68cc60bb54b4ad5ebcdc9d20e9cad4892c43d459a9486ec1b3b401"
+    },
+    {
+      "id": "ouad_s1_ep06",
+      "episode": 6,
+      "episodeId": "EP06",
+      "title": "EP06 The Magic Shoes",
+      "titleTh": "EP06 รองเท้าวิเศษ",
+      "level": "A1",
+      "category": "once_upon_a_day",
+      "credit": "Banana Original",
+      "source": "video",
+      "sourceUrl": "banana-originals://once-upon-a-day/ep06",
+      "videoUrl": "https://banana-english-cutscenes.b-cdn.net/banana-originals/once-upon-a-day/v1/ep06/48f1c25900106080/full.mp4",
+      "audioUrl": "https://banana-english-cutscenes.b-cdn.net/banana-originals/once-upon-a-day/v1/ep06/48f1c25900106080/full.mp4",
+      "storagePath": "banana-originals/once-upon-a-day/v1/ep06/48f1c25900106080/full.mp4",
+      "thumbnailUrl": "https://banana-english-cutscenes.b-cdn.net/banana-originals/once-upon-a-day/covers/ep06-b60fa9d79bed5023.jpg",
+      "durationSec": 120,
+      "sortOrder": 6,
+      "chapters": [],
+      "sentences": [
+        {
+          "idx": 0,
+          "startMs": 3600,
+          "endMs": 5830,
+          "text": "Finn cannot stop running.",
+          "textTh": "ฟินน์หยุดวิ่งไม่ได้"
+        },
+        {
+          "idx": 1,
+          "startMs": 6000,
+          "endMs": 8960,
+          "text": "His new shoes take him into the forest.",
+          "textTh": "รองเท้าคู่ใหม่พาเขาเข้าไปในป่า"
+        },
+        {
+          "idx": 2,
+          "startMs": 9000,
+          "endMs": 10860,
+          "text": "He wants to go left.",
+          "textTh": "เขาอยากไปทางซ้าย"
+        },
+        {
+          "idx": 3,
+          "startMs": 10900,
+          "endMs": 12837,
+          "text": "But the shoes go right.",
+          "textTh": "แต่รองเท้ากลับไปทางขวา"
+        },
+        {
+          "idx": 4,
+          "startMs": 13300,
+          "endMs": 15060,
+          "text": "He wants to go home.",
+          "textTh": "เขาอยากกลับบ้าน"
+        },
+        {
+          "idx": 5,
+          "startMs": 15100,
+          "endMs": 17602,
+          "text": "But the shoes take him far away.",
+          "textTh": "แต่รองเท้ากลับพาเขาไปไกลแสนไกล"
+        },
+        {
+          "idx": 6,
+          "startMs": 19200,
+          "endMs": 21771,
+          "text": "They run through a field of flowers.",
+          "textTh": "พวกมันวิ่งผ่านทุ่งดอกไม้"
+        },
+        {
+          "idx": 7,
+          "startMs": 23800,
+          "endMs": 26163,
+          "text": "They run across a hot desert.",
+          "textTh": "พวกมันวิ่งข้ามทะเลทรายที่ร้อนระอุ"
+        },
+        {
+          "idx": 8,
+          "startMs": 28600,
+          "endMs": 31094,
+          "text": "They even run around a big tree.",
+          "textTh": "พวกมันยังวิ่งวนรอบต้นไม้ใหญ่ด้วย"
+        },
+        {
+          "idx": 9,
+          "startMs": 31800,
+          "endMs": 33506,
+          "text": "Again and again!",
+          "textTh": "ซ้ำแล้วซ้ำอีก!"
+        },
+        {
+          "idx": 10,
+          "startMs": 34900,
+          "endMs": 36846,
+          "text": "Finn is very tired.",
+          "textTh": "ฟินน์เหนื่อยมาก"
+        },
+        {
+          "idx": 11,
+          "startMs": 39600,
+          "endMs": 42218,
+          "text": "He sits down and holds his feet.",
+          "textTh": "เขานั่งลงและจับเท้าของตัวเองไว้"
+        },
+        {
+          "idx": 12,
+          "startMs": 43400,
+          "endMs": 45510,
+          "text": "But the shoes keep moving.",
+          "textTh": "แต่รองเท้าก็ยังขยับต่อไป"
+        },
+        {
+          "idx": 13,
+          "startMs": 52400,
+          "endMs": 54813,
+          "text": "Then Finn closes his eyes.",
+          "textTh": "จากนั้นฟินน์ก็หลับตา"
+        },
+        {
+          "idx": 14,
+          "startMs": 55300,
+          "endMs": 57050,
+          "text": "He takes a deep breath.",
+          "textTh": "เขาสูดหายใจลึก ๆ"
+        },
+        {
+          "idx": 15,
+          "startMs": 57600,
+          "endMs": 60039,
+          "text": "He thinks about his little home.",
+          "textTh": "เขานึกถึงบ้านหลังเล็กของตัวเอง"
+        },
+        {
+          "idx": 16,
+          "startMs": 61600,
+          "endMs": 63145,
+          "text": "The shoes stop.",
+          "textTh": "รองเท้าหยุดแล้ว"
+        },
+        {
+          "idx": 17,
+          "startMs": 63600,
+          "endMs": 64948,
+          "text": "At last!",
+          "textTh": "ในที่สุด!"
+        },
+        {
+          "idx": 18,
+          "startMs": 67600,
+          "endMs": 70107,
+          "text": "But then Finn hears a little bird.",
+          "textTh": "แต่แล้วฟินน์ก็ได้ยินเสียงลูกนกตัวเล็ก"
+        },
+        {
+          "idx": 19,
+          "startMs": 71400,
+          "endMs": 73824,
+          "text": "It cannot get back to its home.",
+          "textTh": "มันกลับไปที่บ้านของตัวเองไม่ได้"
+        },
+        {
+          "idx": 20,
+          "startMs": 75000,
+          "endMs": 77028,
+          "text": "Finn looks up at the tree.",
+          "textTh": "ฟินน์เงยหน้ามองต้นไม้"
+        },
+        {
+          "idx": 21,
+          "startMs": 80600,
+          "endMs": 82792,
+          "text": "His shoes begin to shine.",
+          "textTh": "รองเท้าของเขาเริ่มเปล่งแสง"
+        },
+        {
+          "idx": 22,
+          "startMs": 83400,
+          "endMs": 85338,
+          "text": "They take him up the tree.",
+          "textTh": "พวกมันพาเขาขึ้นไปบนต้นไม้"
+        },
+        {
+          "idx": 23,
+          "startMs": 89800,
+          "endMs": 92559,
+          "text": "Finn puts the bird back in its nest.",
+          "textTh": "ฟินน์พาลูกนกกลับไปไว้ในรัง"
+        },
+        {
+          "idx": 24,
+          "startMs": 96800,
+          "endMs": 99412,
+          "text": "Now Finn is ready to go home.",
+          "textTh": "ตอนนี้ฟินน์พร้อมกลับบ้านแล้ว"
+        },
+        {
+          "idx": 25,
+          "startMs": 99900,
+          "endMs": 102336,
+          "text": "But the shoes have another idea.",
+          "textTh": "แต่รองเท้ากลับมีความคิดอีกอย่างหนึ่ง"
+        },
+        {
+          "idx": 26,
+          "startMs": 103000,
+          "endMs": 104984,
+          "text": "They run into the sky!",
+          "textTh": "พวกมันวิ่งขึ้นไปบนท้องฟ้า!"
+        },
+        {
+          "idx": 27,
+          "startMs": 108200,
+          "endMs": 109410,
+          "text": "Above the clouds,",
+          "textTh": "เหนือหมู่เมฆ"
+        },
+        {
+          "idx": 28,
+          "startMs": 109450,
+          "endMs": 111560,
+          "text": "Finn sees a big building.",
+          "textTh": "ฟินน์เห็นอาคารขนาดใหญ่"
+        },
+        {
+          "idx": 29,
+          "startMs": 111600,
+          "endMs": 112890,
+          "text": "There are many pipes,",
+          "textTh": "มีท่ออยู่มากมาย"
+        },
+        {
+          "idx": 30,
+          "startMs": 112930,
+          "endMs": 114860,
+          "text": "but no clouds come out.",
+          "textTh": "แต่ไม่มีเมฆออกมาเลย"
+        },
+        {
+          "idx": 31,
+          "startMs": 114900,
+          "endMs": 116530,
+          "text": "Something is wrong.",
+          "textTh": "มีบางอย่างผิดปกติ"
+        }
+      ],
+      "videoSha256": "48f1c25900106080ec237adab88588b52972b98a86d4902e5470bd9f344477cd"
     }
   ]
 }
