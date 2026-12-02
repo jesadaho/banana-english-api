@@ -1,0 +1,256 @@
+{
+  "series": "once-upon-a-day",
+  "season": 1,
+  "title": "Once Upon a Day",
+  "channel": "Banana Original",
+  "bunnyBase": "https://banana-english-cutscenes.b-cdn.net",
+  "uploadedAt": "2026-12-02T04:46:44.530095Z",
+  "episodes": [
+    {
+      "id": "ouad_s1_ep01",
+      "episode": 1,
+      "episodeId": "EP01",
+      "title": "EP01 The Little Door",
+      "titleTh": "EP01 ประตูน้อย",
+      "level": "A2",
+      "category": "cartoons",
+      "credit": "Banana Original",
+      "source": "video",
+      "sourceUrl": "banana-originals://once-upon-a-day/ep01",
+      "videoUrl": "https://banana-english-cutscenes.b-cdn.net/banana-originals/once-upon-a-day/v1/ep01/b84ab338d76ed2eb/full.mp4",
+      "audioUrl": "https://banana-english-cutscenes.b-cdn.net/banana-originals/once-upon-a-day/v1/ep01/b84ab338d76ed2eb/full.mp4",
+      "storagePath": "banana-originals/once-upon-a-day/v1/ep01/b84ab338d76ed2eb/full.mp4",
+      "thumbnailUrl": "https://banana-english-cutscenes.b-cdn.net/banana-originals/once-upon-a-day/covers/ep01.jpg",
+      "durationSec": 120,
+      "sortOrder": 1,
+      "chapters": [],
+      "sentences": [
+        {
+          "idx": 0,
+          "startMs": 3000,
+          "endMs": 6487,
+          "text": "One day, Finn goes for a walk in the forest.",
+          "textTh": "วันหนึ่ง ฟินน์ออกไปเดินเล่นในป่า"
+        },
+        {
+          "idx": 1,
+          "startMs": 7000,
+          "endMs": 8850,
+          "text": "He has a little lamp.",
+          "textTh": "เขามีตะเกียงดวงเล็ก ๆ"
+        },
+        {
+          "idx": 2,
+          "startMs": 9000,
+          "endMs": 10921,
+          "text": "He takes it everywhere.",
+          "textTh": "เขาพกมันไปทุกที่"
+        },
+        {
+          "idx": 3,
+          "startMs": 13000,
+          "endMs": 16672,
+          "text": "Under a big tree, Finn sees a little blue door.",
+          "textTh": "ใต้ต้นไม้ใหญ่ ฟินน์เห็นประตูสีฟ้าบานเล็ก"
+        },
+        {
+          "idx": 4,
+          "startMs": 17800,
+          "endMs": 19906,
+          "text": "It was not there yesterday.",
+          "textTh": "เมื่อวานมันยังไม่อยู่ตรงนี้เลย"
+        },
+        {
+          "idx": 5,
+          "startMs": 24600,
+          "endMs": 27366,
+          "text": "Finn knocks on the door three times.",
+          "textTh": "ฟินน์เคาะประตูสามครั้ง"
+        },
+        {
+          "idx": 6,
+          "startMs": 29000,
+          "endMs": 30240,
+          "text": "The door opens,",
+          "textTh": "ประตูเปิดออก"
+        },
+        {
+          "idx": 7,
+          "startMs": 30280,
+          "endMs": 32764,
+          "text": "and Finn gets smaller and smaller.",
+          "textTh": "และฟินน์ก็ตัวเล็กลงเรื่อย ๆ"
+        },
+        {
+          "idx": 8,
+          "startMs": 37000,
+          "endMs": 40025,
+          "text": "Behind the door, there is a little town.",
+          "textTh": "หลังประตูนั้น มีเมืองเล็ก ๆ อยู่"
+        },
+        {
+          "idx": 9,
+          "startMs": 40600,
+          "endMs": 43920,
+          "text": "There are many houses, but there are no lights.",
+          "textTh": "มีบ้านหลายหลัง แต่ไม่มีแสงไฟเลย"
+        },
+        {
+          "idx": 10,
+          "startMs": 44400,
+          "endMs": 46702,
+          "text": "A little mouse comes to Finn.",
+          "textTh": "หนูตัวเล็กเดินเข้ามาหาฟินน์"
+        },
+        {
+          "idx": 11,
+          "startMs": 47000,
+          "endMs": 50339,
+          "text": "The town has no light because its star is gone.",
+          "textTh": "เมืองนี้ไม่มีแสงสว่าง เพราะดวงดาวของเมืองหายไป"
+        },
+        {
+          "idx": 12,
+          "startMs": 51600,
+          "endMs": 53544,
+          "text": "Finn looks at his lamp.",
+          "textTh": "ฟินน์มองตะเกียงของเขา"
+        },
+        {
+          "idx": 13,
+          "startMs": 53800,
+          "endMs": 55830,
+          "text": "He loves his little lamp.",
+          "textTh": "เขารักตะเกียงดวงเล็กนี้"
+        },
+        {
+          "idx": 14,
+          "startMs": 56000,
+          "endMs": 58009,
+          "text": "He does not like the dark.",
+          "textTh": "เขาไม่ชอบความมืด"
+        },
+        {
+          "idx": 15,
+          "startMs": 58600,
+          "endMs": 61077,
+          "text": "But he sees two sad children.",
+          "textTh": "แต่เขาเห็นเด็กสองคนที่กำลังเศร้า"
+        },
+        {
+          "idx": 16,
+          "startMs": 61200,
+          "endMs": 63305,
+          "text": "They cannot read their book.",
+          "textTh": "พวกเขาอ่านหนังสือไม่ได้"
+        },
+        {
+          "idx": 17,
+          "startMs": 63600,
+          "endMs": 66715,
+          "text": "Finn puts his lamp in the middle of the town.",
+          "textTh": "ฟินน์วางตะเกียงไว้กลางเมือง"
+        },
+        {
+          "idx": 18,
+          "startMs": 68000,
+          "endMs": 71627,
+          "text": "Suddenly, a little light goes up into the sky.",
+          "textTh": "ทันใดนั้น แสงเล็ก ๆ ก็ลอยขึ้นไปบนท้องฟ้า"
+        },
+        {
+          "idx": 19,
+          "startMs": 74000,
+          "endMs": 76860,
+          "text": "One light becomes a hundred lights.",
+          "textTh": "แสงหนึ่งดวงกลายเป็นแสงนับร้อยดวง"
+        },
+        {
+          "idx": 20,
+          "startMs": 80600,
+          "endMs": 82902,
+          "text": "Every house has a light again.",
+          "textTh": "บ้านทุกหลังกลับมามีแสงไฟอีกครั้ง"
+        },
+        {
+          "idx": 21,
+          "startMs": 83600,
+          "endMs": 85423,
+          "text": "The children smile.",
+          "textTh": "เด็ก ๆ ยิ้ม"
+        },
+        {
+          "idx": 22,
+          "startMs": 86200,
+          "endMs": 88374,
+          "text": "Finn smiles, too.",
+          "textTh": "ฟินน์ก็ยิ้มเช่นกัน"
+        },
+        {
+          "idx": 23,
+          "startMs": 90600,
+          "endMs": 92260,
+          "text": "Before Finn goes home,",
+          "textTh": "ก่อนที่ฟินน์จะกลับบ้าน"
+        },
+        {
+          "idx": 24,
+          "startMs": 92300,
+          "endMs": 94518,
+          "text": "the mouse gives him a little seed.",
+          "textTh": "เจ้าหนูมอบเมล็ดพันธุ์เล็ก ๆ ให้เขา"
+        },
+        {
+          "idx": 25,
+          "startMs": 97600,
+          "endMs": 100904,
+          "text": "That night, Finn puts the seed in a pot.",
+          "textTh": "คืนนั้น ฟินน์นำเมล็ดพันธุ์ใส่กระถาง"
+        },
+        {
+          "idx": 26,
+          "startMs": 101400,
+          "endMs": 103167,
+          "text": "Then he goes to bed.",
+          "textTh": "จากนั้นเขาก็เข้านอน"
+        },
+        {
+          "idx": 27,
+          "startMs": 104600,
+          "endMs": 106518,
+          "text": "But something happens.",
+          "textTh": "แต่แล้วบางอย่างก็เกิดขึ้น"
+        },
+        {
+          "idx": 28,
+          "startMs": 106600,
+          "endMs": 109266,
+          "text": "A little light comes out of the pot.",
+          "textTh": "แสงเล็ก ๆ ส่องออกมาจากกระถาง"
+        },
+        {
+          "idx": 29,
+          "startMs": 109600,
+          "endMs": 111372,
+          "text": "It is not a plant.",
+          "textTh": "มันไม่ใช่ต้นไม้"
+        },
+        {
+          "idx": 30,
+          "startMs": 111600,
+          "endMs": 113454,
+          "text": "It is a little star.",
+          "textTh": "มันคือดาวดวงเล็ก ๆ"
+        },
+        {
+          "idx": 31,
+          "startMs": 113600,
+          "endMs": 115204,
+          "text": "And it is crying.",
+          "textTh": "และมันกำลังร้องไห้"
+        }
+      ],
+      "videoSha256": "b84ab338d76ed2eb5a55335ad4e04f86394eff9687f72ffdf162361301d3aea1"
+    }
+  ]
+}
