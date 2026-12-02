@@ -4,7 +4,7 @@
   "title": "Once Upon a Day",
   "channel": "Banana Original",
   "bunnyBase": "https://banana-english-cutscenes.b-cdn.net",
-  "uploadedAt": "2026-12-02T16:14:53.846871Z",
+  "uploadedAt": "2026-12-02T18:02:37.651588Z",
   "episodes": [
     {
       "id": "ouad_s1_ep01",
@@ -7336,6 +7336,1169 @@
         }
       ],
       "videoSha256": "48f1c25900106080ec237adab88588b52972b98a86d4902e5470bd9f344477cd"
+    },
+    {
+      "id": "ouad_s1_ep07",
+      "episode": 7,
+      "episodeId": "EP07",
+      "title": "EP07 The Cloud Maker",
+      "titleTh": "EP07 เครื่องสร้างเมฆ",
+      "level": "A1",
+      "category": "once_upon_a_day",
+      "credit": "Banana Original",
+      "source": "video",
+      "sourceUrl": "banana-originals://once-upon-a-day/ep07",
+      "videoUrl": "https://banana-english-cutscenes.b-cdn.net/banana-originals/once-upon-a-day/v1/ep07/aee9429298ff209b/full.mp4",
+      "audioUrl": "https://banana-english-cutscenes.b-cdn.net/banana-originals/once-upon-a-day/v1/ep07/aee9429298ff209b/full.mp4",
+      "storagePath": "banana-originals/once-upon-a-day/v1/ep07/aee9429298ff209b/full.mp4",
+      "thumbnailUrl": "https://banana-english-cutscenes.b-cdn.net/banana-originals/once-upon-a-day/covers/ep07-df56af48a1aaa2d4.jpg",
+      "durationSec": 120,
+      "sortOrder": 7,
+      "chapters": [],
+      "sentences": [
+        {
+          "idx": 0,
+          "startMs": 3400,
+          "endMs": 5944,
+          "text": "Finn walks into the big building.",
+          "textTh": "ฟินน์เดินเข้าไปในอาคารขนาดใหญ่",
+          "words": [
+            {
+              "text": "Finn",
+              "startMs": 3400,
+              "endMs": 3680
+            },
+            {
+              "text": "walks",
+              "startMs": 3680,
+              "endMs": 4140
+            },
+            {
+              "text": "into",
+              "startMs": 4140,
+              "endMs": 4410
+            },
+            {
+              "text": "the",
+              "startMs": 4410,
+              "endMs": 4550
+            },
+            {
+              "text": "big",
+              "startMs": 4550,
+              "endMs": 4820
+            },
+            {
+              "text": "building.",
+              "startMs": 4820,
+              "endMs": 5740
+            }
+          ]
+        },
+        {
+          "idx": 1,
+          "startMs": 7900,
+          "endMs": 10460,
+          "text": "Inside, he sees a little sheep.",
+          "textTh": "ข้างในเขาเห็นแกะตัวเล็กตัวหนึ่ง",
+          "words": [
+            {
+              "text": "Inside,",
+              "startMs": 7900,
+              "endMs": 8830
+            },
+            {
+              "text": "he",
+              "startMs": 8830,
+              "endMs": 8970
+            },
+            {
+              "text": "sees",
+              "startMs": 8970,
+              "endMs": 9320
+            },
+            {
+              "text": "a",
+              "startMs": 9320,
+              "endMs": 9390
+            },
+            {
+              "text": "little",
+              "startMs": 9390,
+              "endMs": 9720
+            },
+            {
+              "text": "sheep.",
+              "startMs": 9720,
+              "endMs": 10270
+            }
+          ]
+        },
+        {
+          "idx": 2,
+          "startMs": 10500,
+          "endMs": 13399,
+          "text": "The sheep is trying to fix a big machine.",
+          "textTh": "แกะกำลังพยายามซ่อมเครื่องจักรขนาดใหญ่",
+          "words": [
+            {
+              "text": "The",
+              "startMs": 10500,
+              "endMs": 10550
+            },
+            {
+              "text": "sheep",
+              "startMs": 10550,
+              "endMs": 10890
+            },
+            {
+              "text": "is",
+              "startMs": 10890,
+              "endMs": 11020
+            },
+            {
+              "text": "trying",
+              "startMs": 11020,
+              "endMs": 11360
+            },
+            {
+              "text": "to",
+              "startMs": 11360,
+              "endMs": 11480
+            },
+            {
+              "text": "fix",
+              "startMs": 11480,
+              "endMs": 11860
+            },
+            {
+              "text": "a",
+              "startMs": 11860,
+              "endMs": 11960
+            },
+            {
+              "text": "big",
+              "startMs": 11960,
+              "endMs": 12210
+            },
+            {
+              "text": "machine.",
+              "startMs": 12210,
+              "endMs": 13200
+            }
+          ]
+        },
+        {
+          "idx": 3,
+          "startMs": 14600,
+          "endMs": 16692,
+          "text": "He pushes a red button.",
+          "textTh": "เขากดปุ่มสีแดง",
+          "words": [
+            {
+              "text": "He",
+              "startMs": 14600,
+              "endMs": 14700
+            },
+            {
+              "text": "pushes",
+              "startMs": 14700,
+              "endMs": 15220
+            },
+            {
+              "text": "a",
+              "startMs": 15220,
+              "endMs": 15310
+            },
+            {
+              "text": "red",
+              "startMs": 15310,
+              "endMs": 15620
+            },
+            {
+              "text": "button.",
+              "startMs": 15620,
+              "endMs": 16490
+            }
+          ]
+        },
+        {
+          "idx": 4,
+          "startMs": 16900,
+          "endMs": 18560,
+          "text": "A cloud comes out.",
+          "textTh": "เมฆก้อนหนึ่งลอยออกมา",
+          "words": [
+            {
+              "text": "A",
+              "startMs": 16900,
+              "endMs": 16940
+            },
+            {
+              "text": "cloud",
+              "startMs": 16940,
+              "endMs": 17420
+            },
+            {
+              "text": "comes",
+              "startMs": 17420,
+              "endMs": 17770
+            },
+            {
+              "text": "out.",
+              "startMs": 17770,
+              "endMs": 18360
+            }
+          ]
+        },
+        {
+          "idx": 5,
+          "startMs": 18600,
+          "endMs": 20606,
+          "text": "But it looks like a fish!",
+          "textTh": "แต่มันดูเหมือนปลา!",
+          "words": [
+            {
+              "text": "But",
+              "startMs": 18600,
+              "endMs": 18670
+            },
+            {
+              "text": "it",
+              "startMs": 18670,
+              "endMs": 18850
+            },
+            {
+              "text": "looks",
+              "startMs": 18850,
+              "endMs": 19160
+            },
+            {
+              "text": "like",
+              "startMs": 19160,
+              "endMs": 19400
+            },
+            {
+              "text": "a",
+              "startMs": 19400,
+              "endMs": 19480
+            },
+            {
+              "text": "fish!",
+              "startMs": 19480,
+              "endMs": 20400
+            }
+          ]
+        },
+        {
+          "idx": 6,
+          "startMs": 24200,
+          "endMs": 26160,
+          "text": "He pushes a blue button.",
+          "textTh": "เขากดปุ่มสีฟ้า",
+          "words": [
+            {
+              "text": "He",
+              "startMs": 24200,
+              "endMs": 24300
+            },
+            {
+              "text": "pushes",
+              "startMs": 24300,
+              "endMs": 24820
+            },
+            {
+              "text": "a",
+              "startMs": 24820,
+              "endMs": 24920
+            },
+            {
+              "text": "blue",
+              "startMs": 24920,
+              "endMs": 25190
+            },
+            {
+              "text": "button.",
+              "startMs": 25190,
+              "endMs": 25970
+            }
+          ]
+        },
+        {
+          "idx": 7,
+          "startMs": 26200,
+          "endMs": 28847,
+          "text": "This time, it looks like a duck.",
+          "textTh": "คราวนี้มันดูเหมือนเป็ด",
+          "words": [
+            {
+              "text": "This",
+              "startMs": 26200,
+              "endMs": 26410
+            },
+            {
+              "text": "time,",
+              "startMs": 26410,
+              "endMs": 27140
+            },
+            {
+              "text": "it",
+              "startMs": 27140,
+              "endMs": 27250
+            },
+            {
+              "text": "looks",
+              "startMs": 27250,
+              "endMs": 27520
+            },
+            {
+              "text": "like",
+              "startMs": 27520,
+              "endMs": 27750
+            },
+            {
+              "text": "a",
+              "startMs": 27750,
+              "endMs": 27830
+            },
+            {
+              "text": "duck.",
+              "startMs": 27830,
+              "endMs": 28630
+            }
+          ]
+        },
+        {
+          "idx": 8,
+          "startMs": 30200,
+          "endMs": 32598,
+          "text": "Then a dark cloud comes out.",
+          "textTh": "จากนั้นเมฆสีดำก้อนหนึ่งก็ลอยออกมา",
+          "words": [
+            {
+              "text": "Then",
+              "startMs": 30200,
+              "endMs": 30370
+            },
+            {
+              "text": "a",
+              "startMs": 30370,
+              "endMs": 30460
+            },
+            {
+              "text": "dark",
+              "startMs": 30460,
+              "endMs": 30840
+            },
+            {
+              "text": "cloud",
+              "startMs": 30840,
+              "endMs": 31290
+            },
+            {
+              "text": "comes",
+              "startMs": 31290,
+              "endMs": 31600
+            },
+            {
+              "text": "out.",
+              "startMs": 31600,
+              "endMs": 32390
+            }
+          ]
+        },
+        {
+          "idx": 9,
+          "startMs": 32800,
+          "endMs": 35796,
+          "text": "Oh no! It is raining inside!",
+          "textTh": "โอ้ ไม่นะ! ฝนกำลังตกอยู่ข้างใน!",
+          "words": [
+            {
+              "text": "Oh",
+              "startMs": 32800,
+              "endMs": 32910
+            },
+            {
+              "text": "no!",
+              "startMs": 32910,
+              "endMs": 33660
+            },
+            {
+              "text": "It",
+              "startMs": 33660,
+              "endMs": 33820
+            },
+            {
+              "text": "is",
+              "startMs": 33820,
+              "endMs": 34010
+            },
+            {
+              "text": "raining",
+              "startMs": 34010,
+              "endMs": 34500
+            },
+            {
+              "text": "inside!",
+              "startMs": 34500,
+              "endMs": 35600
+            }
+          ]
+        },
+        {
+          "idx": 10,
+          "startMs": 41000,
+          "endMs": 43212,
+          "text": "Finn looks at the big pipes.",
+          "textTh": "ฟินน์มองไปที่ท่อขนาดใหญ่",
+          "words": [
+            {
+              "text": "Finn",
+              "startMs": 41000,
+              "endMs": 41270
+            },
+            {
+              "text": "looks",
+              "startMs": 41270,
+              "endMs": 41580
+            },
+            {
+              "text": "at",
+              "startMs": 41580,
+              "endMs": 41690
+            },
+            {
+              "text": "the",
+              "startMs": 41690,
+              "endMs": 41810
+            },
+            {
+              "text": "big",
+              "startMs": 41810,
+              "endMs": 42070
+            },
+            {
+              "text": "pipes.",
+              "startMs": 42070,
+              "endMs": 43020
+            }
+          ]
+        },
+        {
+          "idx": 11,
+          "startMs": 43600,
+          "endMs": 45592,
+          "text": "He hears a little sound.",
+          "textTh": "เขาได้ยินเสียงเบา ๆ",
+          "words": [
+            {
+              "text": "He",
+              "startMs": 43600,
+              "endMs": 43710
+            },
+            {
+              "text": "hears",
+              "startMs": 43710,
+              "endMs": 44020
+            },
+            {
+              "text": "a",
+              "startMs": 44020,
+              "endMs": 44090
+            },
+            {
+              "text": "little",
+              "startMs": 44090,
+              "endMs": 44460
+            },
+            {
+              "text": "sound.",
+              "startMs": 44460,
+              "endMs": 45390
+            }
+          ]
+        },
+        {
+          "idx": 12,
+          "startMs": 45800,
+          "endMs": 48192,
+          "text": "Something is sleeping inside.",
+          "textTh": "มีบางสิ่งกำลังนอนหลับอยู่ข้างใน",
+          "words": [
+            {
+              "text": "Something",
+              "startMs": 45800,
+              "endMs": 46290
+            },
+            {
+              "text": "is",
+              "startMs": 46290,
+              "endMs": 46430
+            },
+            {
+              "text": "sleeping",
+              "startMs": 46430,
+              "endMs": 46930
+            },
+            {
+              "text": "inside.",
+              "startMs": 46930,
+              "endMs": 47990
+            }
+          ]
+        },
+        {
+          "idx": 13,
+          "startMs": 52000,
+          "endMs": 54397,
+          "text": "Finn and the sheep open a pipe.",
+          "textTh": "ฟินน์และแกะช่วยกันเปิดท่อ",
+          "words": [
+            {
+              "text": "Finn",
+              "startMs": 52000,
+              "endMs": 52410
+            },
+            {
+              "text": "and",
+              "startMs": 52410,
+              "endMs": 52590
+            },
+            {
+              "text": "the",
+              "startMs": 52590,
+              "endMs": 52700
+            },
+            {
+              "text": "sheep",
+              "startMs": 52700,
+              "endMs": 53110
+            },
+            {
+              "text": "open",
+              "startMs": 53110,
+              "endMs": 53420
+            },
+            {
+              "text": "a",
+              "startMs": 53420,
+              "endMs": 53500
+            },
+            {
+              "text": "pipe.",
+              "startMs": 53500,
+              "endMs": 54200
+            }
+          ]
+        },
+        {
+          "idx": 14,
+          "startMs": 55000,
+          "endMs": 57472,
+          "text": "A little cloud is sleeping there.",
+          "textTh": "มีเมฆก้อนเล็กกำลังนอนหลับอยู่ตรงนั้น",
+          "words": [
+            {
+              "text": "A",
+              "startMs": 55000,
+              "endMs": 55030
+            },
+            {
+              "text": "little",
+              "startMs": 55030,
+              "endMs": 55410
+            },
+            {
+              "text": "cloud",
+              "startMs": 55410,
+              "endMs": 55870
+            },
+            {
+              "text": "is",
+              "startMs": 55870,
+              "endMs": 56050
+            },
+            {
+              "text": "sleeping",
+              "startMs": 56050,
+              "endMs": 56570
+            },
+            {
+              "text": "there.",
+              "startMs": 56570,
+              "endMs": 57280
+            }
+          ]
+        },
+        {
+          "idx": 15,
+          "startMs": 58600,
+          "endMs": 60692,
+          "text": "Finn touches the cloud.",
+          "textTh": "ฟินน์สัมผัสเมฆเบา ๆ",
+          "words": [
+            {
+              "text": "Finn",
+              "startMs": 58600,
+              "endMs": 58960
+            },
+            {
+              "text": "touches",
+              "startMs": 58960,
+              "endMs": 59460
+            },
+            {
+              "text": "the",
+              "startMs": 59460,
+              "endMs": 59580
+            },
+            {
+              "text": "cloud.",
+              "startMs": 59580,
+              "endMs": 60490
+            }
+          ]
+        },
+        {
+          "idx": 16,
+          "startMs": 60800,
+          "endMs": 63458,
+          "text": "The little cloud opens its eyes.",
+          "textTh": "เมฆก้อนเล็กลืมตาขึ้น",
+          "words": [
+            {
+              "text": "The",
+              "startMs": 60800,
+              "endMs": 60850
+            },
+            {
+              "text": "little",
+              "startMs": 60850,
+              "endMs": 61240
+            },
+            {
+              "text": "cloud",
+              "startMs": 61240,
+              "endMs": 61690
+            },
+            {
+              "text": "opens",
+              "startMs": 61690,
+              "endMs": 62140
+            },
+            {
+              "text": "its",
+              "startMs": 62140,
+              "endMs": 62360
+            },
+            {
+              "text": "eyes.",
+              "startMs": 62360,
+              "endMs": 63260
+            }
+          ]
+        },
+        {
+          "idx": 17,
+          "startMs": 64200,
+          "endMs": 67061,
+          "text": "It gives a big yawn and floats away.",
+          "textTh": "มันหาวครั้งใหญ่แล้วลอยออกไป",
+          "words": [
+            {
+              "text": "It",
+              "startMs": 64200,
+              "endMs": 64310
+            },
+            {
+              "text": "gives",
+              "startMs": 64310,
+              "endMs": 64600
+            },
+            {
+              "text": "a",
+              "startMs": 64600,
+              "endMs": 64690
+            },
+            {
+              "text": "big",
+              "startMs": 64690,
+              "endMs": 64950
+            },
+            {
+              "text": "yawn",
+              "startMs": 64950,
+              "endMs": 65410
+            },
+            {
+              "text": "and",
+              "startMs": 65410,
+              "endMs": 65600
+            },
+            {
+              "text": "floats",
+              "startMs": 65600,
+              "endMs": 66040
+            },
+            {
+              "text": "away.",
+              "startMs": 66040,
+              "endMs": 66870
+            }
+          ]
+        },
+        {
+          "idx": 18,
+          "startMs": 71000,
+          "endMs": 73518,
+          "text": "The machine starts to work again.",
+          "textTh": "เครื่องจักรเริ่มทำงานอีกครั้ง",
+          "words": [
+            {
+              "text": "The",
+              "startMs": 71000,
+              "endMs": 71050
+            },
+            {
+              "text": "machine",
+              "startMs": 71050,
+              "endMs": 71620
+            },
+            {
+              "text": "starts",
+              "startMs": 71620,
+              "endMs": 72100
+            },
+            {
+              "text": "to",
+              "startMs": 72100,
+              "endMs": 72220
+            },
+            {
+              "text": "work",
+              "startMs": 72220,
+              "endMs": 72500
+            },
+            {
+              "text": "again.",
+              "startMs": 72500,
+              "endMs": 73310
+            }
+          ]
+        },
+        {
+          "idx": 19,
+          "startMs": 76800,
+          "endMs": 79097,
+          "text": "White clouds fill the sky.",
+          "textTh": "เมฆสีขาวลอยเต็มท้องฟ้า",
+          "words": [
+            {
+              "text": "White",
+              "startMs": 76800,
+              "endMs": 77100
+            },
+            {
+              "text": "clouds",
+              "startMs": 77100,
+              "endMs": 77660
+            },
+            {
+              "text": "fill",
+              "startMs": 77660,
+              "endMs": 77860
+            },
+            {
+              "text": "the",
+              "startMs": 77860,
+              "endMs": 77980
+            },
+            {
+              "text": "sky.",
+              "startMs": 77980,
+              "endMs": 78900
+            }
+          ]
+        },
+        {
+          "idx": 20,
+          "startMs": 81600,
+          "endMs": 84956,
+          "text": "Rain falls on the trees and flowers below.",
+          "textTh": "ฝนตกลงบนต้นไม้และดอกไม้เบื้องล่าง",
+          "words": [
+            {
+              "text": "Rain",
+              "startMs": 81600,
+              "endMs": 81900
+            },
+            {
+              "text": "falls",
+              "startMs": 81900,
+              "endMs": 82330
+            },
+            {
+              "text": "on",
+              "startMs": 82330,
+              "endMs": 82480
+            },
+            {
+              "text": "the",
+              "startMs": 82480,
+              "endMs": 82590
+            },
+            {
+              "text": "trees",
+              "startMs": 82590,
+              "endMs": 83150
+            },
+            {
+              "text": "and",
+              "startMs": 83150,
+              "endMs": 83340
+            },
+            {
+              "text": "flowers",
+              "startMs": 83340,
+              "endMs": 83840
+            },
+            {
+              "text": "below.",
+              "startMs": 83840,
+              "endMs": 84750
+            }
+          ]
+        },
+        {
+          "idx": 21,
+          "startMs": 90400,
+          "endMs": 92494,
+          "text": "The sheep is very happy.",
+          "textTh": "แกะมีความสุขมาก",
+          "words": [
+            {
+              "text": "The",
+              "startMs": 90400,
+              "endMs": 90460
+            },
+            {
+              "text": "sheep",
+              "startMs": 90460,
+              "endMs": 90840
+            },
+            {
+              "text": "is",
+              "startMs": 90840,
+              "endMs": 91030
+            },
+            {
+              "text": "very",
+              "startMs": 91030,
+              "endMs": 91340
+            },
+            {
+              "text": "happy.",
+              "startMs": 91340,
+              "endMs": 92290
+            }
+          ]
+        },
+        {
+          "idx": 22,
+          "startMs": 95600,
+          "endMs": 97560,
+          "text": "But one cloud is different.",
+          "textTh": "แต่มีเมฆก้อนหนึ่งที่แตกต่างออกไป",
+          "words": [
+            {
+              "text": "But",
+              "startMs": 95600,
+              "endMs": 95740
+            },
+            {
+              "text": "one",
+              "startMs": 95740,
+              "endMs": 96040
+            },
+            {
+              "text": "cloud",
+              "startMs": 96040,
+              "endMs": 96490
+            },
+            {
+              "text": "is",
+              "startMs": 96490,
+              "endMs": 96650
+            },
+            {
+              "text": "different.",
+              "startMs": 96650,
+              "endMs": 97350
+            }
+          ]
+        },
+        {
+          "idx": 23,
+          "startMs": 97600,
+          "endMs": 99702,
+          "text": "It is small and golden.",
+          "textTh": "มันมีขนาดเล็กและเป็นสีทอง",
+          "words": [
+            {
+              "text": "It",
+              "startMs": 97600,
+              "endMs": 97690
+            },
+            {
+              "text": "is",
+              "startMs": 97690,
+              "endMs": 97870
+            },
+            {
+              "text": "small",
+              "startMs": 97870,
+              "endMs": 98370
+            },
+            {
+              "text": "and",
+              "startMs": 98370,
+              "endMs": 98520
+            },
+            {
+              "text": "golden.",
+              "startMs": 98520,
+              "endMs": 99500
+            }
+          ]
+        },
+        {
+          "idx": 24,
+          "startMs": 99800,
+          "endMs": 102308,
+          "text": "The golden cloud floats away.",
+          "textTh": "เมฆสีทองลอยออกไป",
+          "words": [
+            {
+              "text": "The",
+              "startMs": 99800,
+              "endMs": 99870
+            },
+            {
+              "text": "golden",
+              "startMs": 99870,
+              "endMs": 100390
+            },
+            {
+              "text": "cloud",
+              "startMs": 100390,
+              "endMs": 100850
+            },
+            {
+              "text": "floats",
+              "startMs": 100850,
+              "endMs": 101290
+            },
+            {
+              "text": "away.",
+              "startMs": 101290,
+              "endMs": 102110
+            }
+          ]
+        },
+        {
+          "idx": 25,
+          "startMs": 105200,
+          "endMs": 107860,
+          "text": "Finn follows it in his magic shoes.",
+          "textTh": "ฟินน์ใช้รองเท้ามหัศจรรย์ตามมันไป",
+          "words": [
+            {
+              "text": "Finn",
+              "startMs": 105200,
+              "endMs": 105530
+            },
+            {
+              "text": "follows",
+              "startMs": 105530,
+              "endMs": 105990
+            },
+            {
+              "text": "it",
+              "startMs": 105990,
+              "endMs": 106220
+            },
+            {
+              "text": "in",
+              "startMs": 106220,
+              "endMs": 106400
+            },
+            {
+              "text": "his",
+              "startMs": 106400,
+              "endMs": 106580
+            },
+            {
+              "text": "magic",
+              "startMs": 106580,
+              "endMs": 107050
+            },
+            {
+              "text": "shoes.",
+              "startMs": 107050,
+              "endMs": 107660
+            }
+          ]
+        },
+        {
+          "idx": 26,
+          "startMs": 107900,
+          "endMs": 111160,
+          "text": "Soon, he sees a little island in the sky.",
+          "textTh": "ไม่นาน เขาก็เห็นเกาะเล็ก ๆ บนท้องฟ้า",
+          "words": [
+            {
+              "text": "Soon,",
+              "startMs": 107900,
+              "endMs": 108680
+            },
+            {
+              "text": "he",
+              "startMs": 108680,
+              "endMs": 108820
+            },
+            {
+              "text": "sees",
+              "startMs": 108820,
+              "endMs": 109150
+            },
+            {
+              "text": "a",
+              "startMs": 109150,
+              "endMs": 109220
+            },
+            {
+              "text": "little",
+              "startMs": 109220,
+              "endMs": 109630
+            },
+            {
+              "text": "island",
+              "startMs": 109630,
+              "endMs": 110090
+            },
+            {
+              "text": "in",
+              "startMs": 110090,
+              "endMs": 110210
+            },
+            {
+              "text": "the",
+              "startMs": 110210,
+              "endMs": 110320
+            },
+            {
+              "text": "sky.",
+              "startMs": 110320,
+              "endMs": 110970
+            }
+          ]
+        },
+        {
+          "idx": 27,
+          "startMs": 111200,
+          "endMs": 113560,
+          "text": "There is only one tree on the island.",
+          "textTh": "บนเกาะมีต้นไม้เพียงต้นเดียว",
+          "words": [
+            {
+              "text": "There",
+              "startMs": 111200,
+              "endMs": 111290
+            },
+            {
+              "text": "is",
+              "startMs": 111290,
+              "endMs": 111480
+            },
+            {
+              "text": "only",
+              "startMs": 111480,
+              "endMs": 111760
+            },
+            {
+              "text": "one",
+              "startMs": 111760,
+              "endMs": 112060
+            },
+            {
+              "text": "tree",
+              "startMs": 112060,
+              "endMs": 112410
+            },
+            {
+              "text": "on",
+              "startMs": 112410,
+              "endMs": 112560
+            },
+            {
+              "text": "the",
+              "startMs": 112560,
+              "endMs": 112710
+            },
+            {
+              "text": "island.",
+              "startMs": 112710,
+              "endMs": 113350
+            }
+          ]
+        },
+        {
+          "idx": 28,
+          "startMs": 113600,
+          "endMs": 116530,
+          "text": "And something is shining in its branches.",
+          "textTh": "และมีบางสิ่งกำลังเปล่งแสงอยู่บนกิ่งไม้",
+          "words": [
+            {
+              "text": "And",
+              "startMs": 113600,
+              "endMs": 113720
+            },
+            {
+              "text": "something",
+              "startMs": 113720,
+              "endMs": 114250
+            },
+            {
+              "text": "is",
+              "startMs": 114250,
+              "endMs": 114400
+            },
+            {
+              "text": "shining",
+              "startMs": 114400,
+              "endMs": 114960
+            },
+            {
+              "text": "in",
+              "startMs": 114960,
+              "endMs": 115070
+            },
+            {
+              "text": "its",
+              "startMs": 115070,
+              "endMs": 115270
+            },
+            {
+              "text": "branches.",
+              "startMs": 115270,
+              "endMs": 116330
+            }
+          ]
+        }
+      ],
+      "videoSha256": "aee9429298ff209b4a9e78f06d7e23c75e8d8ea5cdf80cce8b446f278d12ad77"
     }
   ]
 }
