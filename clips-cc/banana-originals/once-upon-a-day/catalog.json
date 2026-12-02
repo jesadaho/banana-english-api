@@ -4,7 +4,7 @@
   "title": "Once Upon a Day",
   "channel": "Banana Original",
   "bunnyBase": "https://banana-english-cutscenes.b-cdn.net",
-  "uploadedAt": "2026-12-02T08:06:48.229320Z",
+  "uploadedAt": "2026-12-02T08:14:02.603027Z",
   "episodes": [
     {
       "id": "ouad_s1_ep01",
@@ -17,13 +17,13 @@
       "credit": "Banana Original",
       "source": "video",
       "sourceUrl": "banana-originals://once-upon-a-day/ep01",
-      "videoUrl": "https://banana-english-cutscenes.b-cdn.net/banana-originals/once-upon-a-day/v1/ep01/b84ab338d76ed2eb/full.mp4",
-      "audioUrl": "https://banana-english-cutscenes.b-cdn.net/banana-originals/once-upon-a-day/v1/ep01/b84ab338d76ed2eb/full.mp4",
-      "storagePath": "banana-originals/once-upon-a-day/v1/ep01/b84ab338d76ed2eb/full.mp4",
       "thumbnailUrl": "https://banana-english-cutscenes.b-cdn.net/banana-originals/once-upon-a-day/covers/ep01-d4ac883ffba7ea11.jpg",
-      "durationSec": 120,
       "sortOrder": 1,
       "chapters": [],
+      "videoUrl": "https://banana-english-cutscenes.b-cdn.net/banana-originals/once-upon-a-day/v1/ep01/4a9bdeec76d03dc1/full.mp4",
+      "audioUrl": "https://banana-english-cutscenes.b-cdn.net/banana-originals/once-upon-a-day/v1/ep01/4a9bdeec76d03dc1/full.mp4",
+      "storagePath": "banana-originals/once-upon-a-day/v1/ep01/4a9bdeec76d03dc1/full.mp4",
+      "durationSec": 120,
       "sentences": [
         {
           "idx": 0,
@@ -42,7 +42,7 @@
         {
           "idx": 2,
           "startMs": 9000,
-          "endMs": 10921,
+          "endMs": 10920,
           "text": "He takes it everywhere.",
           "textTh": "เขาพกมันไปทุกที่"
         },
@@ -126,7 +126,7 @@
         {
           "idx": 14,
           "startMs": 56000,
-          "endMs": 58009,
+          "endMs": 58010,
           "text": "He does not like the dark.",
           "textTh": "เขาไม่ชอบความมืด"
         },
@@ -210,14 +210,14 @@
         {
           "idx": 26,
           "startMs": 101400,
-          "endMs": 103167,
+          "endMs": 103166,
           "text": "Then he goes to bed.",
           "textTh": "จากนั้นเขาก็เข้านอน"
         },
         {
           "idx": 27,
           "startMs": 104600,
-          "endMs": 106518,
+          "endMs": 106516,
           "text": "But something happens.",
           "textTh": "แต่แล้วบางอย่างก็เกิดขึ้น"
         },
@@ -231,7 +231,7 @@
         {
           "idx": 29,
           "startMs": 109600,
-          "endMs": 111372,
+          "endMs": 111373,
           "text": "It is not a plant.",
           "textTh": "มันไม่ใช่ต้นไม้"
         },
@@ -250,7 +250,7 @@
           "textTh": "และมันกำลังร้องไห้"
         }
       ],
-      "videoSha256": "b84ab338d76ed2eb5a55335ad4e04f86394eff9687f72ffdf162361301d3aea1"
+      "videoSha256": "4a9bdeec76d03dc117a69dda0a01caf20ad177ab90fe3ac69ec7068f0c9be403"
     },
     {
       "id": "ouad_s1_ep02",
