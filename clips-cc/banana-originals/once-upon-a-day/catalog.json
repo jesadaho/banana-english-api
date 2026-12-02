@@ -30,224 +30,1273 @@
           "startMs": 3000,
           "endMs": 6487,
           "text": "One day, Finn goes for a walk in the forest.",
-          "textTh": "วันหนึ่ง ฟินน์ออกไปเดินเล่นในป่า"
+          "textTh": "วันหนึ่ง ฟินน์ออกไปเดินเล่นในป่า",
+          "words": [
+            {
+              "text": "One",
+              "startMs": 3000,
+              "endMs": 3240
+            },
+            {
+              "text": "day,",
+              "startMs": 3240,
+              "endMs": 3920
+            },
+            {
+              "text": "Finn",
+              "startMs": 3920,
+              "endMs": 4190
+            },
+            {
+              "text": "goes",
+              "startMs": 4190,
+              "endMs": 4500
+            },
+            {
+              "text": "for",
+              "startMs": 4500,
+              "endMs": 4630
+            },
+            {
+              "text": "a",
+              "startMs": 4630,
+              "endMs": 4700
+            },
+            {
+              "text": "walk",
+              "startMs": 4700,
+              "endMs": 5050
+            },
+            {
+              "text": "in",
+              "startMs": 5050,
+              "endMs": 5140
+            },
+            {
+              "text": "the",
+              "startMs": 5140,
+              "endMs": 5250
+            },
+            {
+              "text": "forest.",
+              "startMs": 5250,
+              "endMs": 6270
+            }
+          ]
         },
         {
           "idx": 1,
           "startMs": 7000,
           "endMs": 8850,
           "text": "He has a little lamp.",
-          "textTh": "เขามีตะเกียงดวงเล็ก ๆ"
+          "textTh": "เขามีตะเกียงดวงเล็ก ๆ",
+          "words": [
+            {
+              "text": "He",
+              "startMs": 7000,
+              "endMs": 7100
+            },
+            {
+              "text": "has",
+              "startMs": 7100,
+              "endMs": 7340
+            },
+            {
+              "text": "a",
+              "startMs": 7340,
+              "endMs": 7420
+            },
+            {
+              "text": "little",
+              "startMs": 7420,
+              "endMs": 7830
+            },
+            {
+              "text": "lamp.",
+              "startMs": 7830,
+              "endMs": 8650
+            }
+          ]
         },
         {
           "idx": 2,
           "startMs": 9000,
           "endMs": 10920,
           "text": "He takes it everywhere.",
-          "textTh": "เขาพกมันไปทุกที่"
+          "textTh": "เขาพกมันไปทุกที่",
+          "words": [
+            {
+              "text": "He",
+              "startMs": 9000,
+              "endMs": 9090
+            },
+            {
+              "text": "takes",
+              "startMs": 9090,
+              "endMs": 9480
+            },
+            {
+              "text": "it",
+              "startMs": 9480,
+              "endMs": 9670
+            },
+            {
+              "text": "everywhere.",
+              "startMs": 9670,
+              "endMs": 10720
+            }
+          ]
         },
         {
           "idx": 3,
           "startMs": 13000,
           "endMs": 16672,
           "text": "Under a big tree, Finn sees a little blue door.",
-          "textTh": "ใต้ต้นไม้ใหญ่ ฟินน์เห็นประตูสีฟ้าบานเล็ก"
+          "textTh": "ใต้ต้นไม้ใหญ่ ฟินน์เห็นประตูสีฟ้าบานเล็ก",
+          "words": [
+            {
+              "text": "Under",
+              "startMs": 13000,
+              "endMs": 13260
+            },
+            {
+              "text": "a",
+              "startMs": 13260,
+              "endMs": 13360
+            },
+            {
+              "text": "big",
+              "startMs": 13360,
+              "endMs": 13620
+            },
+            {
+              "text": "tree,",
+              "startMs": 13620,
+              "endMs": 14410
+            },
+            {
+              "text": "Finn",
+              "startMs": 14410,
+              "endMs": 14720
+            },
+            {
+              "text": "sees",
+              "startMs": 14720,
+              "endMs": 15060
+            },
+            {
+              "text": "a",
+              "startMs": 15060,
+              "endMs": 15130
+            },
+            {
+              "text": "little",
+              "startMs": 15130,
+              "endMs": 15430
+            },
+            {
+              "text": "blue",
+              "startMs": 15430,
+              "endMs": 15700
+            },
+            {
+              "text": "door.",
+              "startMs": 15700,
+              "endMs": 16480
+            }
+          ]
         },
         {
           "idx": 4,
           "startMs": 17800,
           "endMs": 19906,
           "text": "It was not there yesterday.",
-          "textTh": "เมื่อวานมันยังไม่อยู่ตรงนี้เลย"
+          "textTh": "เมื่อวานมันยังไม่อยู่ตรงนี้เลย",
+          "words": [
+            {
+              "text": "It",
+              "startMs": 17800,
+              "endMs": 17900
+            },
+            {
+              "text": "was",
+              "startMs": 17900,
+              "endMs": 18090
+            },
+            {
+              "text": "not",
+              "startMs": 18090,
+              "endMs": 18390
+            },
+            {
+              "text": "there",
+              "startMs": 18390,
+              "endMs": 18570
+            },
+            {
+              "text": "yesterday.",
+              "startMs": 18570,
+              "endMs": 19710
+            }
+          ]
         },
         {
           "idx": 5,
           "startMs": 24600,
           "endMs": 27366,
           "text": "Finn knocks on the door three times.",
-          "textTh": "ฟินน์เคาะประตูสามครั้ง"
+          "textTh": "ฟินน์เคาะประตูสามครั้ง",
+          "words": [
+            {
+              "text": "Finn",
+              "startMs": 24600,
+              "endMs": 24890
+            },
+            {
+              "text": "knocks",
+              "startMs": 24890,
+              "endMs": 25260
+            },
+            {
+              "text": "on",
+              "startMs": 25260,
+              "endMs": 25410
+            },
+            {
+              "text": "the",
+              "startMs": 25410,
+              "endMs": 25530
+            },
+            {
+              "text": "door",
+              "startMs": 25530,
+              "endMs": 25840
+            },
+            {
+              "text": "three",
+              "startMs": 25840,
+              "endMs": 26170
+            },
+            {
+              "text": "times.",
+              "startMs": 26170,
+              "endMs": 27170
+            }
+          ]
         },
         {
           "idx": 6,
           "startMs": 29000,
           "endMs": 30240,
           "text": "The door opens,",
-          "textTh": "ประตูเปิดออก"
+          "textTh": "ประตูเปิดออก",
+          "words": [
+            {
+              "text": "The",
+              "startMs": 29000,
+              "endMs": 29060
+            },
+            {
+              "text": "door",
+              "startMs": 29060,
+              "endMs": 29350
+            },
+            {
+              "text": "opens,",
+              "startMs": 29350,
+              "endMs": 30040
+            }
+          ]
         },
         {
           "idx": 7,
           "startMs": 30280,
           "endMs": 32764,
           "text": "and Finn gets smaller and smaller.",
-          "textTh": "และฟินน์ก็ตัวเล็กลงเรื่อย ๆ"
+          "textTh": "และฟินน์ก็ตัวเล็กลงเรื่อย ๆ",
+          "words": [
+            {
+              "text": "and",
+              "startMs": 30280,
+              "endMs": 30350
+            },
+            {
+              "text": "Finn",
+              "startMs": 30350,
+              "endMs": 30660
+            },
+            {
+              "text": "gets",
+              "startMs": 30660,
+              "endMs": 30960
+            },
+            {
+              "text": "smaller",
+              "startMs": 30960,
+              "endMs": 31450
+            },
+            {
+              "text": "and",
+              "startMs": 31450,
+              "endMs": 31610
+            },
+            {
+              "text": "smaller.",
+              "startMs": 31610,
+              "endMs": 32560
+            }
+          ]
         },
         {
           "idx": 8,
           "startMs": 37000,
           "endMs": 40025,
           "text": "Behind the door, there is a little town.",
-          "textTh": "หลังประตูนั้น มีเมืองเล็ก ๆ อยู่"
+          "textTh": "หลังประตูนั้น มีเมืองเล็ก ๆ อยู่",
+          "words": [
+            {
+              "text": "Behind",
+              "startMs": 37000,
+              "endMs": 37380
+            },
+            {
+              "text": "the",
+              "startMs": 37380,
+              "endMs": 37520
+            },
+            {
+              "text": "door,",
+              "startMs": 37520,
+              "endMs": 38200
+            },
+            {
+              "text": "there",
+              "startMs": 38200,
+              "endMs": 38340
+            },
+            {
+              "text": "is",
+              "startMs": 38340,
+              "endMs": 38500
+            },
+            {
+              "text": "a",
+              "startMs": 38500,
+              "endMs": 38570
+            },
+            {
+              "text": "little",
+              "startMs": 38570,
+              "endMs": 38950
+            },
+            {
+              "text": "town.",
+              "startMs": 38950,
+              "endMs": 39830
+            }
+          ]
         },
         {
           "idx": 9,
           "startMs": 40600,
           "endMs": 43920,
           "text": "There are many houses, but there are no lights.",
-          "textTh": "มีบ้านหลายหลัง แต่ไม่มีแสงไฟเลย"
+          "textTh": "มีบ้านหลายหลัง แต่ไม่มีแสงไฟเลย",
+          "words": [
+            {
+              "text": "There",
+              "startMs": 40600,
+              "endMs": 40680
+            },
+            {
+              "text": "are",
+              "startMs": 40680,
+              "endMs": 40800
+            },
+            {
+              "text": "many",
+              "startMs": 40800,
+              "endMs": 41100
+            },
+            {
+              "text": "houses,",
+              "startMs": 41100,
+              "endMs": 42070
+            },
+            {
+              "text": "but",
+              "startMs": 42070,
+              "endMs": 42250
+            },
+            {
+              "text": "there",
+              "startMs": 42250,
+              "endMs": 42370
+            },
+            {
+              "text": "are",
+              "startMs": 42370,
+              "endMs": 42490
+            },
+            {
+              "text": "no",
+              "startMs": 42490,
+              "endMs": 42710
+            },
+            {
+              "text": "lights.",
+              "startMs": 42710,
+              "endMs": 43730
+            }
+          ]
         },
         {
           "idx": 10,
           "startMs": 44400,
           "endMs": 46702,
           "text": "A little mouse comes to Finn.",
-          "textTh": "หนูตัวเล็กเดินเข้ามาหาฟินน์"
+          "textTh": "หนูตัวเล็กเดินเข้ามาหาฟินน์",
+          "words": [
+            {
+              "text": "A",
+              "startMs": 44400,
+              "endMs": 44420
+            },
+            {
+              "text": "little",
+              "startMs": 44420,
+              "endMs": 44790
+            },
+            {
+              "text": "mouse",
+              "startMs": 44790,
+              "endMs": 45230
+            },
+            {
+              "text": "comes",
+              "startMs": 45230,
+              "endMs": 45570
+            },
+            {
+              "text": "to",
+              "startMs": 45570,
+              "endMs": 45710
+            },
+            {
+              "text": "Finn.",
+              "startMs": 45710,
+              "endMs": 46520
+            }
+          ]
         },
         {
           "idx": 11,
           "startMs": 47000,
           "endMs": 50339,
           "text": "The town has no light because its star is gone.",
-          "textTh": "เมืองนี้ไม่มีแสงสว่าง เพราะดวงดาวของเมืองหายไป"
+          "textTh": "เมืองนี้ไม่มีแสงสว่าง เพราะดวงดาวของเมืองหายไป",
+          "words": [
+            {
+              "text": "The",
+              "startMs": 47000,
+              "endMs": 47070
+            },
+            {
+              "text": "town",
+              "startMs": 47070,
+              "endMs": 47440
+            },
+            {
+              "text": "has",
+              "startMs": 47440,
+              "endMs": 47660
+            },
+            {
+              "text": "no",
+              "startMs": 47660,
+              "endMs": 47840
+            },
+            {
+              "text": "light",
+              "startMs": 47840,
+              "endMs": 48360
+            },
+            {
+              "text": "because",
+              "startMs": 48360,
+              "endMs": 48660
+            },
+            {
+              "text": "its",
+              "startMs": 48660,
+              "endMs": 48850
+            },
+            {
+              "text": "star",
+              "startMs": 48850,
+              "endMs": 49180
+            },
+            {
+              "text": "is",
+              "startMs": 49180,
+              "endMs": 49360
+            },
+            {
+              "text": "gone.",
+              "startMs": 49360,
+              "endMs": 50160
+            }
+          ]
         },
         {
           "idx": 12,
           "startMs": 51600,
           "endMs": 53544,
           "text": "Finn looks at his lamp.",
-          "textTh": "ฟินน์มองตะเกียงของเขา"
+          "textTh": "ฟินน์มองตะเกียงของเขา",
+          "words": [
+            {
+              "text": "Finn",
+              "startMs": 51600,
+              "endMs": 51880
+            },
+            {
+              "text": "looks",
+              "startMs": 51880,
+              "endMs": 52210
+            },
+            {
+              "text": "at",
+              "startMs": 52210,
+              "endMs": 52340
+            },
+            {
+              "text": "his",
+              "startMs": 52340,
+              "endMs": 52540
+            },
+            {
+              "text": "lamp.",
+              "startMs": 52540,
+              "endMs": 53340
+            }
+          ]
         },
         {
           "idx": 13,
           "startMs": 53800,
           "endMs": 55830,
           "text": "He loves his little lamp.",
-          "textTh": "เขารักตะเกียงดวงเล็กนี้"
+          "textTh": "เขารักตะเกียงดวงเล็กนี้",
+          "words": [
+            {
+              "text": "He",
+              "startMs": 53800,
+              "endMs": 53880
+            },
+            {
+              "text": "loves",
+              "startMs": 53880,
+              "endMs": 54260
+            },
+            {
+              "text": "his",
+              "startMs": 54260,
+              "endMs": 54480
+            },
+            {
+              "text": "little",
+              "startMs": 54480,
+              "endMs": 54830
+            },
+            {
+              "text": "lamp.",
+              "startMs": 54830,
+              "endMs": 55630
+            }
+          ]
         },
         {
           "idx": 14,
           "startMs": 56000,
           "endMs": 58010,
           "text": "He does not like the dark.",
-          "textTh": "เขาไม่ชอบความมืด"
+          "textTh": "เขาไม่ชอบความมืด",
+          "words": [
+            {
+              "text": "He",
+              "startMs": 56000,
+              "endMs": 56060
+            },
+            {
+              "text": "does",
+              "startMs": 56060,
+              "endMs": 56280
+            },
+            {
+              "text": "not",
+              "startMs": 56280,
+              "endMs": 56570
+            },
+            {
+              "text": "like",
+              "startMs": 56570,
+              "endMs": 56830
+            },
+            {
+              "text": "the",
+              "startMs": 56830,
+              "endMs": 56970
+            },
+            {
+              "text": "dark.",
+              "startMs": 56970,
+              "endMs": 57820
+            }
+          ]
         },
         {
           "idx": 15,
           "startMs": 58600,
           "endMs": 61077,
           "text": "But he sees two sad children.",
-          "textTh": "แต่เขาเห็นเด็กสองคนที่กำลังเศร้า"
+          "textTh": "แต่เขาเห็นเด็กสองคนที่กำลังเศร้า",
+          "words": [
+            {
+              "text": "But",
+              "startMs": 58600,
+              "endMs": 58690
+            },
+            {
+              "text": "he",
+              "startMs": 58690,
+              "endMs": 58870
+            },
+            {
+              "text": "sees",
+              "startMs": 58870,
+              "endMs": 59320
+            },
+            {
+              "text": "two",
+              "startMs": 59320,
+              "endMs": 59590
+            },
+            {
+              "text": "sad",
+              "startMs": 59590,
+              "endMs": 59920
+            },
+            {
+              "text": "children.",
+              "startMs": 59920,
+              "endMs": 60880
+            }
+          ]
         },
         {
           "idx": 16,
           "startMs": 61200,
           "endMs": 63305,
           "text": "They cannot read their book.",
-          "textTh": "พวกเขาอ่านหนังสือไม่ได้"
+          "textTh": "พวกเขาอ่านหนังสือไม่ได้",
+          "words": [
+            {
+              "text": "They",
+              "startMs": 61200,
+              "endMs": 61290
+            },
+            {
+              "text": "cannot",
+              "startMs": 61290,
+              "endMs": 61780
+            },
+            {
+              "text": "read",
+              "startMs": 61780,
+              "endMs": 62080
+            },
+            {
+              "text": "their",
+              "startMs": 62080,
+              "endMs": 62260
+            },
+            {
+              "text": "book.",
+              "startMs": 62260,
+              "endMs": 63110
+            }
+          ]
         },
         {
           "idx": 17,
           "startMs": 63600,
           "endMs": 66715,
           "text": "Finn puts his lamp in the middle of the town.",
-          "textTh": "ฟินน์วางตะเกียงไว้กลางเมือง"
+          "textTh": "ฟินน์วางตะเกียงไว้กลางเมือง",
+          "words": [
+            {
+              "text": "Finn",
+              "startMs": 63600,
+              "endMs": 63900
+            },
+            {
+              "text": "puts",
+              "startMs": 63900,
+              "endMs": 64200
+            },
+            {
+              "text": "his",
+              "startMs": 64200,
+              "endMs": 64390
+            },
+            {
+              "text": "lamp",
+              "startMs": 64390,
+              "endMs": 64850
+            },
+            {
+              "text": "in",
+              "startMs": 64850,
+              "endMs": 64990
+            },
+            {
+              "text": "the",
+              "startMs": 64990,
+              "endMs": 65100
+            },
+            {
+              "text": "middle",
+              "startMs": 65100,
+              "endMs": 65430
+            },
+            {
+              "text": "of",
+              "startMs": 65430,
+              "endMs": 65550
+            },
+            {
+              "text": "the",
+              "startMs": 65550,
+              "endMs": 65670
+            },
+            {
+              "text": "town.",
+              "startMs": 65670,
+              "endMs": 66520
+            }
+          ]
         },
         {
           "idx": 18,
           "startMs": 68000,
           "endMs": 71627,
           "text": "Suddenly, a little light goes up into the sky.",
-          "textTh": "ทันใดนั้น แสงเล็ก ๆ ก็ลอยขึ้นไปบนท้องฟ้า"
+          "textTh": "ทันใดนั้น แสงเล็ก ๆ ก็ลอยขึ้นไปบนท้องฟ้า",
+          "words": [
+            {
+              "text": "Suddenly,",
+              "startMs": 68000,
+              "endMs": 68910
+            },
+            {
+              "text": "a",
+              "startMs": 68910,
+              "endMs": 68950
+            },
+            {
+              "text": "little",
+              "startMs": 68950,
+              "endMs": 69300
+            },
+            {
+              "text": "light",
+              "startMs": 69300,
+              "endMs": 69690
+            },
+            {
+              "text": "goes",
+              "startMs": 69690,
+              "endMs": 69960
+            },
+            {
+              "text": "up",
+              "startMs": 69960,
+              "endMs": 70150
+            },
+            {
+              "text": "into",
+              "startMs": 70150,
+              "endMs": 70400
+            },
+            {
+              "text": "the",
+              "startMs": 70400,
+              "endMs": 70520
+            },
+            {
+              "text": "sky.",
+              "startMs": 70520,
+              "endMs": 71420
+            }
+          ]
         },
         {
           "idx": 19,
           "startMs": 74000,
           "endMs": 76860,
           "text": "One light becomes a hundred lights.",
-          "textTh": "แสงหนึ่งดวงกลายเป็นแสงนับร้อยดวง"
+          "textTh": "แสงหนึ่งดวงกลายเป็นแสงนับร้อยดวง",
+          "words": [
+            {
+              "text": "One",
+              "startMs": 74000,
+              "endMs": 74240
+            },
+            {
+              "text": "light",
+              "startMs": 74240,
+              "endMs": 74670
+            },
+            {
+              "text": "becomes",
+              "startMs": 74670,
+              "endMs": 75150
+            },
+            {
+              "text": "a",
+              "startMs": 75150,
+              "endMs": 75220
+            },
+            {
+              "text": "hundred",
+              "startMs": 75220,
+              "endMs": 75680
+            },
+            {
+              "text": "lights.",
+              "startMs": 75680,
+              "endMs": 76660
+            }
+          ]
         },
         {
           "idx": 20,
           "startMs": 80600,
           "endMs": 82902,
           "text": "Every house has a light again.",
-          "textTh": "บ้านทุกหลังกลับมามีแสงไฟอีกครั้ง"
+          "textTh": "บ้านทุกหลังกลับมามีแสงไฟอีกครั้ง",
+          "words": [
+            {
+              "text": "Every",
+              "startMs": 80600,
+              "endMs": 80830
+            },
+            {
+              "text": "house",
+              "startMs": 80830,
+              "endMs": 81260
+            },
+            {
+              "text": "has",
+              "startMs": 81260,
+              "endMs": 81450
+            },
+            {
+              "text": "a",
+              "startMs": 81450,
+              "endMs": 81520
+            },
+            {
+              "text": "light",
+              "startMs": 81520,
+              "endMs": 81860
+            },
+            {
+              "text": "again.",
+              "startMs": 81860,
+              "endMs": 82700
+            }
+          ]
         },
         {
           "idx": 21,
           "startMs": 83600,
           "endMs": 85423,
           "text": "The children smile.",
-          "textTh": "เด็ก ๆ ยิ้ม"
+          "textTh": "เด็ก ๆ ยิ้ม",
+          "words": [
+            {
+              "text": "The",
+              "startMs": 83600,
+              "endMs": 83670
+            },
+            {
+              "text": "children",
+              "startMs": 83670,
+              "endMs": 84250
+            },
+            {
+              "text": "smile.",
+              "startMs": 84250,
+              "endMs": 85220
+            }
+          ]
         },
         {
           "idx": 22,
           "startMs": 86200,
           "endMs": 88374,
           "text": "Finn smiles, too.",
-          "textTh": "ฟินน์ก็ยิ้มเช่นกัน"
+          "textTh": "ฟินน์ก็ยิ้มเช่นกัน",
+          "words": [
+            {
+              "text": "Finn",
+              "startMs": 86200,
+              "endMs": 86480
+            },
+            {
+              "text": "smiles,",
+              "startMs": 86480,
+              "endMs": 87390
+            },
+            {
+              "text": "too.",
+              "startMs": 87390,
+              "endMs": 88170
+            }
+          ]
         },
         {
           "idx": 23,
           "startMs": 90600,
           "endMs": 92260,
           "text": "Before Finn goes home,",
-          "textTh": "ก่อนที่ฟินน์จะกลับบ้าน"
+          "textTh": "ก่อนที่ฟินน์จะกลับบ้าน",
+          "words": [
+            {
+              "text": "Before",
+              "startMs": 90600,
+              "endMs": 90890
+            },
+            {
+              "text": "Finn",
+              "startMs": 90890,
+              "endMs": 91220
+            },
+            {
+              "text": "goes",
+              "startMs": 91220,
+              "endMs": 91500
+            },
+            {
+              "text": "home,",
+              "startMs": 91500,
+              "endMs": 92050
+            }
+          ]
         },
         {
           "idx": 24,
           "startMs": 92300,
           "endMs": 94518,
           "text": "the mouse gives him a little seed.",
-          "textTh": "เจ้าหนูมอบเมล็ดพันธุ์เล็ก ๆ ให้เขา"
+          "textTh": "เจ้าหนูมอบเมล็ดพันธุ์เล็ก ๆ ให้เขา",
+          "words": [
+            {
+              "text": "the",
+              "startMs": 92300,
+              "endMs": 92320
+            },
+            {
+              "text": "mouse",
+              "startMs": 92320,
+              "endMs": 92670
+            },
+            {
+              "text": "gives",
+              "startMs": 92670,
+              "endMs": 92940
+            },
+            {
+              "text": "him",
+              "startMs": 92940,
+              "endMs": 93090
+            },
+            {
+              "text": "a",
+              "startMs": 93090,
+              "endMs": 93140
+            },
+            {
+              "text": "little",
+              "startMs": 93140,
+              "endMs": 93470
+            },
+            {
+              "text": "seed.",
+              "startMs": 93470,
+              "endMs": 94310
+            }
+          ]
         },
         {
           "idx": 25,
           "startMs": 97600,
           "endMs": 100904,
           "text": "That night, Finn puts the seed in a pot.",
-          "textTh": "คืนนั้น ฟินน์นำเมล็ดพันธุ์ใส่กระถาง"
+          "textTh": "คืนนั้น ฟินน์นำเมล็ดพันธุ์ใส่กระถาง",
+          "words": [
+            {
+              "text": "That",
+              "startMs": 97600,
+              "endMs": 97850
+            },
+            {
+              "text": "night,",
+              "startMs": 97850,
+              "endMs": 98620
+            },
+            {
+              "text": "Finn",
+              "startMs": 98620,
+              "endMs": 98900
+            },
+            {
+              "text": "puts",
+              "startMs": 98900,
+              "endMs": 99190
+            },
+            {
+              "text": "the",
+              "startMs": 99190,
+              "endMs": 99330
+            },
+            {
+              "text": "seed",
+              "startMs": 99330,
+              "endMs": 99670
+            },
+            {
+              "text": "in",
+              "startMs": 99670,
+              "endMs": 99780
+            },
+            {
+              "text": "a",
+              "startMs": 99780,
+              "endMs": 99860
+            },
+            {
+              "text": "pot.",
+              "startMs": 99860,
+              "endMs": 100710
+            }
+          ]
         },
         {
           "idx": 26,
           "startMs": 101400,
           "endMs": 103166,
           "text": "Then he goes to bed.",
-          "textTh": "จากนั้นเขาก็เข้านอน"
+          "textTh": "จากนั้นเขาก็เข้านอน",
+          "words": [
+            {
+              "text": "Then",
+              "startMs": 101400,
+              "endMs": 101590
+            },
+            {
+              "text": "he",
+              "startMs": 101590,
+              "endMs": 101740
+            },
+            {
+              "text": "goes",
+              "startMs": 101740,
+              "endMs": 102040
+            },
+            {
+              "text": "to",
+              "startMs": 102040,
+              "endMs": 102180
+            },
+            {
+              "text": "bed.",
+              "startMs": 102180,
+              "endMs": 102980
+            }
+          ]
         },
         {
           "idx": 27,
           "startMs": 104600,
           "endMs": 106516,
           "text": "But something happens.",
-          "textTh": "แต่แล้วบางอย่างก็เกิดขึ้น"
+          "textTh": "แต่แล้วบางอย่างก็เกิดขึ้น",
+          "words": [
+            {
+              "text": "But",
+              "startMs": 104600,
+              "endMs": 104730
+            },
+            {
+              "text": "something",
+              "startMs": 104730,
+              "endMs": 105220
+            },
+            {
+              "text": "happens.",
+              "startMs": 105220,
+              "endMs": 106320
+            }
+          ]
         },
         {
           "idx": 28,
           "startMs": 106600,
           "endMs": 109266,
           "text": "A little light comes out of the pot.",
-          "textTh": "แสงเล็ก ๆ ส่องออกมาจากกระถาง"
+          "textTh": "แสงเล็ก ๆ ส่องออกมาจากกระถาง",
+          "words": [
+            {
+              "text": "A",
+              "startMs": 106600,
+              "endMs": 106620
+            },
+            {
+              "text": "little",
+              "startMs": 106620,
+              "endMs": 107000
+            },
+            {
+              "text": "light",
+              "startMs": 107000,
+              "endMs": 107420
+            },
+            {
+              "text": "comes",
+              "startMs": 107420,
+              "endMs": 107750
+            },
+            {
+              "text": "out",
+              "startMs": 107750,
+              "endMs": 107970
+            },
+            {
+              "text": "of",
+              "startMs": 107970,
+              "endMs": 108080
+            },
+            {
+              "text": "the",
+              "startMs": 108080,
+              "endMs": 108200
+            },
+            {
+              "text": "pot.",
+              "startMs": 108200,
+              "endMs": 109070
+            }
+          ]
         },
         {
           "idx": 29,
           "startMs": 109600,
           "endMs": 111373,
           "text": "It is not a plant.",
-          "textTh": "มันไม่ใช่ต้นไม้"
+          "textTh": "มันไม่ใช่ต้นไม้",
+          "words": [
+            {
+              "text": "It",
+              "startMs": 109600,
+              "endMs": 109690
+            },
+            {
+              "text": "is",
+              "startMs": 109690,
+              "endMs": 109850
+            },
+            {
+              "text": "not",
+              "startMs": 109850,
+              "endMs": 110110
+            },
+            {
+              "text": "a",
+              "startMs": 110110,
+              "endMs": 110200
+            },
+            {
+              "text": "plant.",
+              "startMs": 110200,
+              "endMs": 111170
+            }
+          ]
         },
         {
           "idx": 30,
           "startMs": 111600,
           "endMs": 113454,
           "text": "It is a little star.",
-          "textTh": "มันคือดาวดวงเล็ก ๆ"
+          "textTh": "มันคือดาวดวงเล็ก ๆ",
+          "words": [
+            {
+              "text": "It",
+              "startMs": 111600,
+              "endMs": 111690
+            },
+            {
+              "text": "is",
+              "startMs": 111690,
+              "endMs": 111840
+            },
+            {
+              "text": "a",
+              "startMs": 111840,
+              "endMs": 111920
+            },
+            {
+              "text": "little",
+              "startMs": 111920,
+              "endMs": 112330
+            },
+            {
+              "text": "star.",
+              "startMs": 112330,
+              "endMs": 113250
+            }
+          ]
         },
         {
           "idx": 31,
           "startMs": 113600,
           "endMs": 115204,
           "text": "And it is crying.",
-          "textTh": "และมันกำลังร้องไห้"
+          "textTh": "และมันกำลังร้องไห้",
+          "words": [
+            {
+              "text": "And",
+              "startMs": 113600,
+              "endMs": 113700
+            },
+            {
+              "text": "it",
+              "startMs": 113700,
+              "endMs": 113850
+            },
+            {
+              "text": "is",
+              "startMs": 113850,
+              "endMs": 114030
+            },
+            {
+              "text": "crying.",
+              "startMs": 114030,
+              "endMs": 115010
+            }
+          ]
         }
       ],
       "videoSha256": "4a9bdeec76d03dc117a69dda0a01caf20ad177ab90fe3ac69ec7068f0c9be403"
@@ -276,210 +1325,1190 @@
           "startMs": 3600,
           "endMs": 5904,
           "text": "Finn looks at the little star.",
-          "textTh": "ฟินน์มองดาวดวงเล็ก"
+          "textTh": "ฟินน์มองดาวดวงเล็ก",
+          "words": [
+            {
+              "text": "Finn",
+              "startMs": 3600,
+              "endMs": 3910
+            },
+            {
+              "text": "looks",
+              "startMs": 3910,
+              "endMs": 4260
+            },
+            {
+              "text": "at",
+              "startMs": 4260,
+              "endMs": 4380
+            },
+            {
+              "text": "the",
+              "startMs": 4380,
+              "endMs": 4490
+            },
+            {
+              "text": "little",
+              "startMs": 4490,
+              "endMs": 4860
+            },
+            {
+              "text": "star.",
+              "startMs": 4860,
+              "endMs": 5710
+            }
+          ]
         },
         {
           "idx": 1,
           "startMs": 6200,
           "endMs": 8026,
           "text": "The star is crying.",
-          "textTh": "ดาวกำลังร้องไห้"
+          "textTh": "ดาวกำลังร้องไห้",
+          "words": [
+            {
+              "text": "The",
+              "startMs": 6200,
+              "endMs": 6270
+            },
+            {
+              "text": "star",
+              "startMs": 6270,
+              "endMs": 6650
+            },
+            {
+              "text": "is",
+              "startMs": 6650,
+              "endMs": 6850
+            },
+            {
+              "text": "crying.",
+              "startMs": 6850,
+              "endMs": 7820
+            }
+          ]
         },
         {
           "idx": 2,
           "startMs": 9600,
           "endMs": 11460,
           "text": "Finn gives it some milk.",
-          "textTh": "ฟินน์ให้นมกับดาว"
+          "textTh": "ฟินน์ให้นมกับดาว",
+          "words": [
+            {
+              "text": "Finn",
+              "startMs": 9600,
+              "endMs": 9910
+            },
+            {
+              "text": "gives",
+              "startMs": 9910,
+              "endMs": 10210
+            },
+            {
+              "text": "it",
+              "startMs": 10210,
+              "endMs": 10370
+            },
+            {
+              "text": "some",
+              "startMs": 10370,
+              "endMs": 10600
+            },
+            {
+              "text": "milk.",
+              "startMs": 10600,
+              "endMs": 11250
+            }
+          ]
         },
         {
           "idx": 3,
           "startMs": 11500,
           "endMs": 13717,
           "text": "But the star does not drink.",
-          "textTh": "แต่ดาวไม่ดื่ม"
+          "textTh": "แต่ดาวไม่ดื่ม",
+          "words": [
+            {
+              "text": "But",
+              "startMs": 11500,
+              "endMs": 11600
+            },
+            {
+              "text": "the",
+              "startMs": 11600,
+              "endMs": 11740
+            },
+            {
+              "text": "star",
+              "startMs": 11740,
+              "endMs": 12130
+            },
+            {
+              "text": "does",
+              "startMs": 12130,
+              "endMs": 12370
+            },
+            {
+              "text": "not",
+              "startMs": 12370,
+              "endMs": 12640
+            },
+            {
+              "text": "drink.",
+              "startMs": 12640,
+              "endMs": 13510
+            }
+          ]
         },
         {
           "idx": 4,
           "startMs": 15800,
           "endMs": 17660,
           "text": "He gives it a little toy.",
-          "textTh": "เขาให้ของเล่นชิ้นเล็ก ๆ"
+          "textTh": "เขาให้ของเล่นชิ้นเล็ก ๆ",
+          "words": [
+            {
+              "text": "He",
+              "startMs": 15800,
+              "endMs": 15880
+            },
+            {
+              "text": "gives",
+              "startMs": 15880,
+              "endMs": 16190
+            },
+            {
+              "text": "it",
+              "startMs": 16190,
+              "endMs": 16370
+            },
+            {
+              "text": "a",
+              "startMs": 16370,
+              "endMs": 16450
+            },
+            {
+              "text": "little",
+              "startMs": 16450,
+              "endMs": 16840
+            },
+            {
+              "text": "toy.",
+              "startMs": 16840,
+              "endMs": 17460
+            }
+          ]
         },
         {
           "idx": 5,
           "startMs": 17700,
           "endMs": 19872,
           "text": "But the star does not play.",
-          "textTh": "แต่ดาวไม่เล่น"
+          "textTh": "แต่ดาวไม่เล่น",
+          "words": [
+            {
+              "text": "But",
+              "startMs": 17700,
+              "endMs": 17800
+            },
+            {
+              "text": "the",
+              "startMs": 17800,
+              "endMs": 17940
+            },
+            {
+              "text": "star",
+              "startMs": 17940,
+              "endMs": 18320
+            },
+            {
+              "text": "does",
+              "startMs": 18320,
+              "endMs": 18550
+            },
+            {
+              "text": "not",
+              "startMs": 18550,
+              "endMs": 18840
+            },
+            {
+              "text": "play.",
+              "startMs": 18840,
+              "endMs": 19680
+            }
+          ]
         },
         {
           "idx": 6,
           "startMs": 22000,
           "endMs": 24260,
           "text": "He makes a little bed for it.",
-          "textTh": "เขาทำเตียงเล็ก ๆ ให้ดาว"
+          "textTh": "เขาทำเตียงเล็ก ๆ ให้ดาว",
+          "words": [
+            {
+              "text": "He",
+              "startMs": 22000,
+              "endMs": 22080
+            },
+            {
+              "text": "makes",
+              "startMs": 22080,
+              "endMs": 22430
+            },
+            {
+              "text": "a",
+              "startMs": 22430,
+              "endMs": 22500
+            },
+            {
+              "text": "little",
+              "startMs": 22500,
+              "endMs": 22840
+            },
+            {
+              "text": "bed",
+              "startMs": 22840,
+              "endMs": 23100
+            },
+            {
+              "text": "for",
+              "startMs": 23100,
+              "endMs": 23390
+            },
+            {
+              "text": "it.",
+              "startMs": 23390,
+              "endMs": 24060
+            }
+          ]
         },
         {
           "idx": 7,
           "startMs": 24600,
           "endMs": 26708,
           "text": "But the star does not sleep.",
-          "textTh": "แต่ดาวไม่นอน"
+          "textTh": "แต่ดาวไม่นอน",
+          "words": [
+            {
+              "text": "But",
+              "startMs": 24600,
+              "endMs": 24700
+            },
+            {
+              "text": "the",
+              "startMs": 24700,
+              "endMs": 24840
+            },
+            {
+              "text": "star",
+              "startMs": 24840,
+              "endMs": 25220
+            },
+            {
+              "text": "does",
+              "startMs": 25220,
+              "endMs": 25460
+            },
+            {
+              "text": "not",
+              "startMs": 25460,
+              "endMs": 25730
+            },
+            {
+              "text": "sleep.",
+              "startMs": 25730,
+              "endMs": 26500
+            }
+          ]
         },
         {
           "idx": 8,
           "startMs": 29600,
           "endMs": 32274,
           "text": "Then the star looks out of the window.",
-          "textTh": "จากนั้นดาวก็มองออกไปนอกหน้าต่าง"
+          "textTh": "จากนั้นดาวก็มองออกไปนอกหน้าต่าง",
+          "words": [
+            {
+              "text": "Then",
+              "startMs": 29600,
+              "endMs": 29800
+            },
+            {
+              "text": "the",
+              "startMs": 29800,
+              "endMs": 29920
+            },
+            {
+              "text": "star",
+              "startMs": 29920,
+              "endMs": 30360
+            },
+            {
+              "text": "looks",
+              "startMs": 30360,
+              "endMs": 30690
+            },
+            {
+              "text": "out",
+              "startMs": 30690,
+              "endMs": 30890
+            },
+            {
+              "text": "of",
+              "startMs": 30890,
+              "endMs": 31000
+            },
+            {
+              "text": "the",
+              "startMs": 31000,
+              "endMs": 31110
+            },
+            {
+              "text": "window.",
+              "startMs": 31110,
+              "endMs": 32080
+            }
+          ]
         },
         {
           "idx": 9,
           "startMs": 32400,
           "endMs": 34420,
           "text": "It looks up at the sky.",
-          "textTh": "มันเงยหน้ามองท้องฟ้า"
+          "textTh": "มันเงยหน้ามองท้องฟ้า",
+          "words": [
+            {
+              "text": "It",
+              "startMs": 32400,
+              "endMs": 32520
+            },
+            {
+              "text": "looks",
+              "startMs": 32520,
+              "endMs": 32830
+            },
+            {
+              "text": "up",
+              "startMs": 32830,
+              "endMs": 33030
+            },
+            {
+              "text": "at",
+              "startMs": 33030,
+              "endMs": 33170
+            },
+            {
+              "text": "the",
+              "startMs": 33170,
+              "endMs": 33290
+            },
+            {
+              "text": "sky.",
+              "startMs": 33290,
+              "endMs": 34220
+            }
+          ]
         },
         {
           "idx": 10,
           "startMs": 36400,
           "endMs": 38593,
           "text": "Now Finn understands.",
-          "textTh": "ตอนนี้ฟินน์เข้าใจแล้ว"
+          "textTh": "ตอนนี้ฟินน์เข้าใจแล้ว",
+          "words": [
+            {
+              "text": "Now",
+              "startMs": 36400,
+              "endMs": 36630
+            },
+            {
+              "text": "Finn",
+              "startMs": 36630,
+              "endMs": 37010
+            },
+            {
+              "text": "understands.",
+              "startMs": 37010,
+              "endMs": 38390
+            }
+          ]
         },
         {
           "idx": 11,
           "startMs": 38800,
           "endMs": 41400,
           "text": "The little star wants to go home.",
-          "textTh": "ดาวดวงเล็กอยากกลับบ้าน"
+          "textTh": "ดาวดวงเล็กอยากกลับบ้าน",
+          "words": [
+            {
+              "text": "The",
+              "startMs": 38800,
+              "endMs": 38850
+            },
+            {
+              "text": "little",
+              "startMs": 38850,
+              "endMs": 39230
+            },
+            {
+              "text": "star",
+              "startMs": 39230,
+              "endMs": 39640
+            },
+            {
+              "text": "wants",
+              "startMs": 39640,
+              "endMs": 39980
+            },
+            {
+              "text": "to",
+              "startMs": 39980,
+              "endMs": 40100
+            },
+            {
+              "text": "go",
+              "startMs": 40100,
+              "endMs": 40320
+            },
+            {
+              "text": "home.",
+              "startMs": 40320,
+              "endMs": 41200
+            }
+          ]
         },
         {
           "idx": 12,
           "startMs": 43400,
           "endMs": 45857,
           "text": "Finn puts the star in his bag.",
-          "textTh": "ฟินน์นำดาวใส่กระเป๋าของเขา"
+          "textTh": "ฟินน์นำดาวใส่กระเป๋าของเขา",
+          "words": [
+            {
+              "text": "Finn",
+              "startMs": 43400,
+              "endMs": 43710
+            },
+            {
+              "text": "puts",
+              "startMs": 43710,
+              "endMs": 44020
+            },
+            {
+              "text": "the",
+              "startMs": 44020,
+              "endMs": 44160
+            },
+            {
+              "text": "star",
+              "startMs": 44160,
+              "endMs": 44540
+            },
+            {
+              "text": "in",
+              "startMs": 44540,
+              "endMs": 44670
+            },
+            {
+              "text": "his",
+              "startMs": 44670,
+              "endMs": 44870
+            },
+            {
+              "text": "bag.",
+              "startMs": 44870,
+              "endMs": 45650
+            }
+          ]
         },
         {
           "idx": 13,
           "startMs": 47600,
           "endMs": 50360,
           "text": "Together, they go into the forest.",
-          "textTh": "ทั้งสองออกเดินทางเข้าไปในป่าด้วยกัน"
+          "textTh": "ทั้งสองออกเดินทางเข้าไปในป่าด้วยกัน",
+          "words": [
+            {
+              "text": "Together,",
+              "startMs": 47600,
+              "endMs": 48410
+            },
+            {
+              "text": "they",
+              "startMs": 48410,
+              "endMs": 48560
+            },
+            {
+              "text": "go",
+              "startMs": 48560,
+              "endMs": 48780
+            },
+            {
+              "text": "into",
+              "startMs": 48780,
+              "endMs": 49070
+            },
+            {
+              "text": "the",
+              "startMs": 49070,
+              "endMs": 49190
+            },
+            {
+              "text": "forest.",
+              "startMs": 49190,
+              "endMs": 50170
+            }
+          ]
         },
         {
           "idx": 14,
           "startMs": 50400,
           "endMs": 51410,
           "text": "It is dark,",
-          "textTh": "ป่ามืดมาก"
+          "textTh": "ป่ามืดมาก",
+          "words": [
+            {
+              "text": "It",
+              "startMs": 50400,
+              "endMs": 50490
+            },
+            {
+              "text": "is",
+              "startMs": 50490,
+              "endMs": 50670
+            },
+            {
+              "text": "dark,",
+              "startMs": 50670,
+              "endMs": 51210
+            }
+          ]
         },
         {
           "idx": 15,
           "startMs": 51450,
           "endMs": 54155,
           "text": "but the little star gives Finn light.",
-          "textTh": "แต่ดาวดวงเล็กให้แสงสว่างแก่ฟินน์"
+          "textTh": "แต่ดาวดวงเล็กให้แสงสว่างแก่ฟินน์",
+          "words": [
+            {
+              "text": "but",
+              "startMs": 51450,
+              "endMs": 51630
+            },
+            {
+              "text": "the",
+              "startMs": 51630,
+              "endMs": 51740
+            },
+            {
+              "text": "little",
+              "startMs": 51740,
+              "endMs": 52080
+            },
+            {
+              "text": "star",
+              "startMs": 52080,
+              "endMs": 52500
+            },
+            {
+              "text": "gives",
+              "startMs": 52500,
+              "endMs": 52830
+            },
+            {
+              "text": "Finn",
+              "startMs": 52830,
+              "endMs": 53090
+            },
+            {
+              "text": "light.",
+              "startMs": 53090,
+              "endMs": 53950
+            }
+          ]
         },
         {
           "idx": 16,
           "startMs": 57200,
           "endMs": 59673,
           "text": "Soon, they come to a river.",
-          "textTh": "ไม่นาน ทั้งสองก็มาถึงแม่น้ำ"
+          "textTh": "ไม่นาน ทั้งสองก็มาถึงแม่น้ำ",
+          "words": [
+            {
+              "text": "Soon,",
+              "startMs": 57200,
+              "endMs": 57940
+            },
+            {
+              "text": "they",
+              "startMs": 57940,
+              "endMs": 58080
+            },
+            {
+              "text": "come",
+              "startMs": 58080,
+              "endMs": 58380
+            },
+            {
+              "text": "to",
+              "startMs": 58380,
+              "endMs": 58560
+            },
+            {
+              "text": "a",
+              "startMs": 58560,
+              "endMs": 58650
+            },
+            {
+              "text": "river.",
+              "startMs": 58650,
+              "endMs": 59480
+            }
+          ]
         },
         {
           "idx": 17,
           "startMs": 59800,
           "endMs": 62496,
           "text": "Finn puts a big leaf on the water.",
-          "textTh": "ฟินน์วางใบไม้ใบใหญ่ลงบนผิวน้ำ"
+          "textTh": "ฟินน์วางใบไม้ใบใหญ่ลงบนผิวน้ำ",
+          "words": [
+            {
+              "text": "Finn",
+              "startMs": 59800,
+              "endMs": 60150
+            },
+            {
+              "text": "puts",
+              "startMs": 60150,
+              "endMs": 60450
+            },
+            {
+              "text": "a",
+              "startMs": 60450,
+              "endMs": 60550
+            },
+            {
+              "text": "big",
+              "startMs": 60550,
+              "endMs": 60780
+            },
+            {
+              "text": "leaf",
+              "startMs": 60780,
+              "endMs": 61110
+            },
+            {
+              "text": "on",
+              "startMs": 61110,
+              "endMs": 61240
+            },
+            {
+              "text": "the",
+              "startMs": 61240,
+              "endMs": 61340
+            },
+            {
+              "text": "water.",
+              "startMs": 61340,
+              "endMs": 62300
+            }
+          ]
         },
         {
           "idx": 18,
           "startMs": 62800,
           "endMs": 65861,
           "text": "They sit on the leaf and go across the river.",
-          "textTh": "ทั้งสองนั่งบนใบไม้และข้ามแม่น้ำไป"
+          "textTh": "ทั้งสองนั่งบนใบไม้และข้ามแม่น้ำไป",
+          "words": [
+            {
+              "text": "They",
+              "startMs": 62800,
+              "endMs": 62890
+            },
+            {
+              "text": "sit",
+              "startMs": 62890,
+              "endMs": 63220
+            },
+            {
+              "text": "on",
+              "startMs": 63220,
+              "endMs": 63370
+            },
+            {
+              "text": "the",
+              "startMs": 63370,
+              "endMs": 63480
+            },
+            {
+              "text": "leaf",
+              "startMs": 63480,
+              "endMs": 63930
+            },
+            {
+              "text": "and",
+              "startMs": 63930,
+              "endMs": 64110
+            },
+            {
+              "text": "go",
+              "startMs": 64110,
+              "endMs": 64330
+            },
+            {
+              "text": "across",
+              "startMs": 64330,
+              "endMs": 64720
+            },
+            {
+              "text": "the",
+              "startMs": 64720,
+              "endMs": 64860
+            },
+            {
+              "text": "river.",
+              "startMs": 64860,
+              "endMs": 65670
+            }
+          ]
         },
         {
           "idx": 19,
           "startMs": 72400,
           "endMs": 74852,
           "text": "Then they walk up a big mountain.",
-          "textTh": "จากนั้นทั้งสองก็เดินขึ้นภูเขาลูกใหญ่"
+          "textTh": "จากนั้นทั้งสองก็เดินขึ้นภูเขาลูกใหญ่",
+          "words": [
+            {
+              "text": "Then",
+              "startMs": 72400,
+              "endMs": 72590
+            },
+            {
+              "text": "they",
+              "startMs": 72590,
+              "endMs": 72740
+            },
+            {
+              "text": "walk",
+              "startMs": 72740,
+              "endMs": 73080
+            },
+            {
+              "text": "up",
+              "startMs": 73080,
+              "endMs": 73260
+            },
+            {
+              "text": "a",
+              "startMs": 73260,
+              "endMs": 73370
+            },
+            {
+              "text": "big",
+              "startMs": 73370,
+              "endMs": 73630
+            },
+            {
+              "text": "mountain.",
+              "startMs": 73630,
+              "endMs": 74660
+            }
+          ]
         },
         {
           "idx": 20,
           "startMs": 78200,
           "endMs": 81590,
           "text": "At the top, Finn holds the star up high.",
-          "textTh": "เมื่อถึงยอดเขา ฟินน์ชูดาวขึ้นสูง"
+          "textTh": "เมื่อถึงยอดเขา ฟินน์ชูดาวขึ้นสูง",
+          "words": [
+            {
+              "text": "At",
+              "startMs": 78200,
+              "endMs": 78290
+            },
+            {
+              "text": "the",
+              "startMs": 78290,
+              "endMs": 78410
+            },
+            {
+              "text": "top,",
+              "startMs": 78410,
+              "endMs": 79170
+            },
+            {
+              "text": "Finn",
+              "startMs": 79170,
+              "endMs": 79470
+            },
+            {
+              "text": "holds",
+              "startMs": 79470,
+              "endMs": 79850
+            },
+            {
+              "text": "the",
+              "startMs": 79850,
+              "endMs": 79970
+            },
+            {
+              "text": "star",
+              "startMs": 79970,
+              "endMs": 80360
+            },
+            {
+              "text": "up",
+              "startMs": 80360,
+              "endMs": 80550
+            },
+            {
+              "text": "high.",
+              "startMs": 80550,
+              "endMs": 81380
+            }
+          ]
         },
         {
           "idx": 21,
           "startMs": 82600,
           "endMs": 85126,
           "text": "The little star begins to fly.",
-          "textTh": "ดาวดวงเล็กเริ่มบินขึ้นไป"
+          "textTh": "ดาวดวงเล็กเริ่มบินขึ้นไป",
+          "words": [
+            {
+              "text": "The",
+              "startMs": 82600,
+              "endMs": 82650
+            },
+            {
+              "text": "little",
+              "startMs": 82650,
+              "endMs": 83030
+            },
+            {
+              "text": "star",
+              "startMs": 83030,
+              "endMs": 83450
+            },
+            {
+              "text": "begins",
+              "startMs": 83450,
+              "endMs": 83910
+            },
+            {
+              "text": "to",
+              "startMs": 83910,
+              "endMs": 84030
+            },
+            {
+              "text": "fly.",
+              "startMs": 84030,
+              "endMs": 84920
+            }
+          ]
         },
         {
           "idx": 22,
           "startMs": 85400,
           "endMs": 87713,
           "text": "It flies higher and higher.",
-          "textTh": "มันบินสูงขึ้นเรื่อย ๆ"
+          "textTh": "มันบินสูงขึ้นเรื่อย ๆ",
+          "words": [
+            {
+              "text": "It",
+              "startMs": 85400,
+              "endMs": 85500
+            },
+            {
+              "text": "flies",
+              "startMs": 85500,
+              "endMs": 85940
+            },
+            {
+              "text": "higher",
+              "startMs": 85940,
+              "endMs": 86440
+            },
+            {
+              "text": "and",
+              "startMs": 86440,
+              "endMs": 86600
+            },
+            {
+              "text": "higher.",
+              "startMs": 86600,
+              "endMs": 87510
+            }
+          ]
         },
         {
           "idx": 23,
           "startMs": 88600,
           "endMs": 91156,
           "text": "A big star is waiting for it.",
-          "textTh": "ดาวดวงใหญ่กำลังรอมันอยู่"
+          "textTh": "ดาวดวงใหญ่กำลังรอมันอยู่",
+          "words": [
+            {
+              "text": "A",
+              "startMs": 88600,
+              "endMs": 88650
+            },
+            {
+              "text": "big",
+              "startMs": 88650,
+              "endMs": 88910
+            },
+            {
+              "text": "star",
+              "startMs": 88910,
+              "endMs": 89330
+            },
+            {
+              "text": "is",
+              "startMs": 89330,
+              "endMs": 89550
+            },
+            {
+              "text": "waiting",
+              "startMs": 89550,
+              "endMs": 90010
+            },
+            {
+              "text": "for",
+              "startMs": 90010,
+              "endMs": 90270
+            },
+            {
+              "text": "it.",
+              "startMs": 90270,
+              "endMs": 90960
+            }
+          ]
         },
         {
           "idx": 24,
           "startMs": 91600,
           "endMs": 93992,
           "text": "The little star is home again.",
-          "textTh": "ดาวดวงเล็กได้กลับบ้านอีกครั้ง"
+          "textTh": "ดาวดวงเล็กได้กลับบ้านอีกครั้ง",
+          "words": [
+            {
+              "text": "The",
+              "startMs": 91600,
+              "endMs": 91650
+            },
+            {
+              "text": "little",
+              "startMs": 91650,
+              "endMs": 92030
+            },
+            {
+              "text": "star",
+              "startMs": 92030,
+              "endMs": 92460
+            },
+            {
+              "text": "is",
+              "startMs": 92460,
+              "endMs": 92680
+            },
+            {
+              "text": "home",
+              "startMs": 92680,
+              "endMs": 92950
+            },
+            {
+              "text": "again.",
+              "startMs": 92950,
+              "endMs": 93790
+            }
+          ]
         },
         {
           "idx": 25,
           "startMs": 95000,
           "endMs": 97696,
           "text": "Finn smiles and waves goodbye.",
-          "textTh": "ฟินน์ยิ้มและโบกมือลา"
+          "textTh": "ฟินน์ยิ้มและโบกมือลา",
+          "words": [
+            {
+              "text": "Finn",
+              "startMs": 95000,
+              "endMs": 95280
+            },
+            {
+              "text": "smiles",
+              "startMs": 95280,
+              "endMs": 95950
+            },
+            {
+              "text": "and",
+              "startMs": 95950,
+              "endMs": 96110
+            },
+            {
+              "text": "waves",
+              "startMs": 96110,
+              "endMs": 96550
+            },
+            {
+              "text": "goodbye.",
+              "startMs": 96550,
+              "endMs": 97500
+            }
+          ]
         },
         {
           "idx": 26,
           "startMs": 99600,
           "endMs": 102719,
           "text": "But then, something falls from the sky.",
-          "textTh": "แต่แล้ว บางสิ่งก็ตกลงมาจากท้องฟ้า"
+          "textTh": "แต่แล้ว บางสิ่งก็ตกลงมาจากท้องฟ้า",
+          "words": [
+            {
+              "text": "But",
+              "startMs": 99600,
+              "endMs": 99730
+            },
+            {
+              "text": "then,",
+              "startMs": 99730,
+              "endMs": 100420
+            },
+            {
+              "text": "something",
+              "startMs": 100420,
+              "endMs": 100880
+            },
+            {
+              "text": "falls",
+              "startMs": 100880,
+              "endMs": 101290
+            },
+            {
+              "text": "from",
+              "startMs": 101290,
+              "endMs": 101510
+            },
+            {
+              "text": "the",
+              "startMs": 101510,
+              "endMs": 101620
+            },
+            {
+              "text": "sky.",
+              "startMs": 101620,
+              "endMs": 102520
+            }
+          ]
         },
         {
           "idx": 27,
           "startMs": 105800,
           "endMs": 108067,
           "text": "It is a little golden key.",
-          "textTh": "มันคือกุญแจสีทองดอกเล็ก ๆ"
+          "textTh": "มันคือกุญแจสีทองดอกเล็ก ๆ",
+          "words": [
+            {
+              "text": "It",
+              "startMs": 105800,
+              "endMs": 105890
+            },
+            {
+              "text": "is",
+              "startMs": 105890,
+              "endMs": 106050
+            },
+            {
+              "text": "a",
+              "startMs": 106050,
+              "endMs": 106130
+            },
+            {
+              "text": "little",
+              "startMs": 106130,
+              "endMs": 106540
+            },
+            {
+              "text": "golden",
+              "startMs": 106540,
+              "endMs": 107060
+            },
+            {
+              "text": "key.",
+              "startMs": 107060,
+              "endMs": 107860
+            }
+          ]
         },
         {
           "idx": 28,
           "startMs": 111400,
           "endMs": 113235,
           "text": "Finn looks at the key.",
-          "textTh": "ฟินน์มองกุญแจ"
+          "textTh": "ฟินน์มองกุญแจ",
+          "words": [
+            {
+              "text": "Finn",
+              "startMs": 111400,
+              "endMs": 111680
+            },
+            {
+              "text": "looks",
+              "startMs": 111680,
+              "endMs": 112010
+            },
+            {
+              "text": "at",
+              "startMs": 112010,
+              "endMs": 112130
+            },
+            {
+              "text": "the",
+              "startMs": 112130,
+              "endMs": 112250
+            },
+            {
+              "text": "key.",
+              "startMs": 112250,
+              "endMs": 113040
+            }
+          ]
         },
         {
           "idx": 29,
           "startMs": 113600,
           "endMs": 115248,
           "text": "What does it open?",
-          "textTh": "มันใช้เปิดอะไรได้กันนะ?"
+          "textTh": "มันใช้เปิดอะไรได้กันนะ?",
+          "words": [
+            {
+              "text": "What",
+              "startMs": 113600,
+              "endMs": 113770
+            },
+            {
+              "text": "does",
+              "startMs": 113770,
+              "endMs": 113970
+            },
+            {
+              "text": "it",
+              "startMs": 113970,
+              "endMs": 114160
+            },
+            {
+              "text": "open?",
+              "startMs": 114160,
+              "endMs": 115050
+            }
+          ]
         }
       ],
       "videoSha256": "828ffabcd1e35f25900c4c7dc2e1e5b41e55208aedca2bec2c903f6866a710fc"
@@ -508,224 +2537,1203 @@
           "startMs": 3600,
           "endMs": 5532,
           "text": "Finn opens his bag.",
-          "textTh": "ฟินน์เปิดกระเป๋าของเขา"
+          "textTh": "ฟินน์เปิดกระเป๋าของเขา",
+          "words": [
+            {
+              "text": "Finn",
+              "startMs": 3600,
+              "endMs": 3880
+            },
+            {
+              "text": "opens",
+              "startMs": 3880,
+              "endMs": 4340
+            },
+            {
+              "text": "his",
+              "startMs": 4340,
+              "endMs": 4530
+            },
+            {
+              "text": "bag.",
+              "startMs": 4530,
+              "endMs": 5330
+            }
+          ]
         },
         {
           "idx": 1,
           "startMs": 5600,
           "endMs": 8260,
           "text": "There is a little wooden box inside.",
-          "textTh": "ข้างในมีกล่องไม้เล็ก ๆ"
+          "textTh": "ข้างในมีกล่องไม้เล็ก ๆ",
+          "words": [
+            {
+              "text": "There",
+              "startMs": 5600,
+              "endMs": 5700
+            },
+            {
+              "text": "is",
+              "startMs": 5700,
+              "endMs": 5860
+            },
+            {
+              "text": "a",
+              "startMs": 5860,
+              "endMs": 5930
+            },
+            {
+              "text": "little",
+              "startMs": 5930,
+              "endMs": 6340
+            },
+            {
+              "text": "wooden",
+              "startMs": 6340,
+              "endMs": 6690
+            },
+            {
+              "text": "box",
+              "startMs": 6690,
+              "endMs": 7110
+            },
+            {
+              "text": "inside.",
+              "startMs": 7110,
+              "endMs": 8060
+            }
+          ]
         },
         {
           "idx": 2,
           "startMs": 8300,
           "endMs": 10960,
           "text": "He opens it with his golden key.",
-          "textTh": "เขาเปิดมันด้วยกุญแจสีทอง"
+          "textTh": "เขาเปิดมันด้วยกุญแจสีทอง",
+          "words": [
+            {
+              "text": "He",
+              "startMs": 8300,
+              "endMs": 8450
+            },
+            {
+              "text": "opens",
+              "startMs": 8450,
+              "endMs": 8930
+            },
+            {
+              "text": "it",
+              "startMs": 8930,
+              "endMs": 9190
+            },
+            {
+              "text": "with",
+              "startMs": 9190,
+              "endMs": 9380
+            },
+            {
+              "text": "his",
+              "startMs": 9380,
+              "endMs": 9570
+            },
+            {
+              "text": "golden",
+              "startMs": 9570,
+              "endMs": 10070
+            },
+            {
+              "text": "key.",
+              "startMs": 10070,
+              "endMs": 10760
+            }
+          ]
         },
         {
           "idx": 3,
           "startMs": 11000,
           "endMs": 14360,
           "text": "Inside the box, there is one little seed.",
-          "textTh": "ข้างในกล่องมีเมล็ดพันธุ์เล็ก ๆ หนึ่งเมล็ด"
+          "textTh": "ข้างในกล่องมีเมล็ดพันธุ์เล็ก ๆ หนึ่งเมล็ด",
+          "words": [
+            {
+              "text": "Inside",
+              "startMs": 11000,
+              "endMs": 11460
+            },
+            {
+              "text": "the",
+              "startMs": 11460,
+              "endMs": 11580
+            },
+            {
+              "text": "box,",
+              "startMs": 11580,
+              "endMs": 12380
+            },
+            {
+              "text": "there",
+              "startMs": 12380,
+              "endMs": 12530
+            },
+            {
+              "text": "is",
+              "startMs": 12530,
+              "endMs": 12720
+            },
+            {
+              "text": "one",
+              "startMs": 12720,
+              "endMs": 12990
+            },
+            {
+              "text": "little",
+              "startMs": 12990,
+              "endMs": 13330
+            },
+            {
+              "text": "seed.",
+              "startMs": 13330,
+              "endMs": 14150
+            }
+          ]
         },
         {
           "idx": 4,
           "startMs": 14400,
           "endMs": 16527,
           "text": "The key begins to shine.",
-          "textTh": "กุญแจเริ่มเปล่งแสง"
+          "textTh": "กุญแจเริ่มเปล่งแสง",
+          "words": [
+            {
+              "text": "The",
+              "startMs": 14400,
+              "endMs": 14480
+            },
+            {
+              "text": "key",
+              "startMs": 14480,
+              "endMs": 14790
+            },
+            {
+              "text": "begins",
+              "startMs": 14790,
+              "endMs": 15250
+            },
+            {
+              "text": "to",
+              "startMs": 15250,
+              "endMs": 15390
+            },
+            {
+              "text": "shine.",
+              "startMs": 15390,
+              "endMs": 16330
+            }
+          ]
         },
         {
           "idx": 5,
           "startMs": 18600,
           "endMs": 21646,
           "text": "Finn follows the light to a big old wall.",
-          "textTh": "ฟินน์เดินตามแสงไปจนถึงกำแพงเก่าขนาดใหญ่"
+          "textTh": "ฟินน์เดินตามแสงไปจนถึงกำแพงเก่าขนาดใหญ่",
+          "words": [
+            {
+              "text": "Finn",
+              "startMs": 18600,
+              "endMs": 18910
+            },
+            {
+              "text": "follows",
+              "startMs": 18910,
+              "endMs": 19340
+            },
+            {
+              "text": "the",
+              "startMs": 19340,
+              "endMs": 19460
+            },
+            {
+              "text": "light",
+              "startMs": 19460,
+              "endMs": 19910
+            },
+            {
+              "text": "to",
+              "startMs": 19910,
+              "endMs": 20070
+            },
+            {
+              "text": "a",
+              "startMs": 20070,
+              "endMs": 20170
+            },
+            {
+              "text": "big",
+              "startMs": 20170,
+              "endMs": 20410
+            },
+            {
+              "text": "old",
+              "startMs": 20410,
+              "endMs": 20670
+            },
+            {
+              "text": "wall.",
+              "startMs": 20670,
+              "endMs": 21440
+            }
+          ]
         },
         {
           "idx": 6,
           "startMs": 22600,
           "endMs": 25008,
           "text": "A little green door opens.",
-          "textTh": "ประตูสีเขียวบานเล็กเปิดออก"
+          "textTh": "ประตูสีเขียวบานเล็กเปิดออก",
+          "words": [
+            {
+              "text": "A",
+              "startMs": 22600,
+              "endMs": 22620
+            },
+            {
+              "text": "little",
+              "startMs": 22620,
+              "endMs": 23000
+            },
+            {
+              "text": "green",
+              "startMs": 23000,
+              "endMs": 23380
+            },
+            {
+              "text": "door",
+              "startMs": 23380,
+              "endMs": 23720
+            },
+            {
+              "text": "opens.",
+              "startMs": 23720,
+              "endMs": 24810
+            }
+          ]
         },
         {
           "idx": 7,
           "startMs": 27400,
           "endMs": 29960,
           "text": "Behind the door, there is a garden.",
-          "textTh": "หลังประตูนั้นมีสวนอยู่"
+          "textTh": "หลังประตูนั้นมีสวนอยู่",
+          "words": [
+            {
+              "text": "Behind",
+              "startMs": 27400,
+              "endMs": 27780
+            },
+            {
+              "text": "the",
+              "startMs": 27780,
+              "endMs": 27910
+            },
+            {
+              "text": "door,",
+              "startMs": 27910,
+              "endMs": 28600
+            },
+            {
+              "text": "there",
+              "startMs": 28600,
+              "endMs": 28740
+            },
+            {
+              "text": "is",
+              "startMs": 28740,
+              "endMs": 28900
+            },
+            {
+              "text": "a",
+              "startMs": 28900,
+              "endMs": 28980
+            },
+            {
+              "text": "garden.",
+              "startMs": 28980,
+              "endMs": 29750
+            }
+          ]
         },
         {
           "idx": 8,
           "startMs": 30000,
           "endMs": 32133,
           "text": "But all the flowers are dead.",
-          "textTh": "แต่ดอกไม้ทั้งหมดตายแล้ว"
+          "textTh": "แต่ดอกไม้ทั้งหมดตายแล้ว",
+          "words": [
+            {
+              "text": "But",
+              "startMs": 30000,
+              "endMs": 30140
+            },
+            {
+              "text": "all",
+              "startMs": 30140,
+              "endMs": 30340
+            },
+            {
+              "text": "the",
+              "startMs": 30340,
+              "endMs": 30460
+            },
+            {
+              "text": "flowers",
+              "startMs": 30460,
+              "endMs": 31020
+            },
+            {
+              "text": "are",
+              "startMs": 31020,
+              "endMs": 31100
+            },
+            {
+              "text": "dead.",
+              "startMs": 31100,
+              "endMs": 31930
+            }
+          ]
         },
         {
           "idx": 9,
           "startMs": 32200,
           "endMs": 34960,
           "text": "An old rabbit is trying to water them.",
-          "textTh": "กระต่ายชรากำลังพยายามรดน้ำให้พวกมัน"
+          "textTh": "กระต่ายชรากำลังพยายามรดน้ำให้พวกมัน",
+          "words": [
+            {
+              "text": "An",
+              "startMs": 32200,
+              "endMs": 32320
+            },
+            {
+              "text": "old",
+              "startMs": 32320,
+              "endMs": 32580
+            },
+            {
+              "text": "rabbit",
+              "startMs": 32580,
+              "endMs": 33110
+            },
+            {
+              "text": "is",
+              "startMs": 33110,
+              "endMs": 33260
+            },
+            {
+              "text": "trying",
+              "startMs": 33260,
+              "endMs": 33630
+            },
+            {
+              "text": "to",
+              "startMs": 33630,
+              "endMs": 33750
+            },
+            {
+              "text": "water",
+              "startMs": 33750,
+              "endMs": 34170
+            },
+            {
+              "text": "them.",
+              "startMs": 34170,
+              "endMs": 34770
+            }
+          ]
         },
         {
           "idx": 10,
           "startMs": 35000,
           "endMs": 37820,
           "text": "There is no water in his little can.",
-          "textTh": "ไม่มีน้ำอยู่ในบัวรดน้ำของเขาเลย"
+          "textTh": "ไม่มีน้ำอยู่ในบัวรดน้ำของเขาเลย",
+          "words": [
+            {
+              "text": "There",
+              "startMs": 35000,
+              "endMs": 35100
+            },
+            {
+              "text": "is",
+              "startMs": 35100,
+              "endMs": 35290
+            },
+            {
+              "text": "no",
+              "startMs": 35290,
+              "endMs": 35510
+            },
+            {
+              "text": "water",
+              "startMs": 35510,
+              "endMs": 36040
+            },
+            {
+              "text": "in",
+              "startMs": 36040,
+              "endMs": 36220
+            },
+            {
+              "text": "his",
+              "startMs": 36220,
+              "endMs": 36420
+            },
+            {
+              "text": "little",
+              "startMs": 36420,
+              "endMs": 36760
+            },
+            {
+              "text": "can.",
+              "startMs": 36760,
+              "endMs": 37620
+            }
+          ]
         },
         {
           "idx": 11,
           "startMs": 38000,
           "endMs": 39955,
           "text": "Not even one drop.",
-          "textTh": "แม้แต่หยดเดียว"
+          "textTh": "แม้แต่หยดเดียว",
+          "words": [
+            {
+              "text": "Not",
+              "startMs": 38000,
+              "endMs": 38250
+            },
+            {
+              "text": "even",
+              "startMs": 38250,
+              "endMs": 38580
+            },
+            {
+              "text": "one",
+              "startMs": 38580,
+              "endMs": 38880
+            },
+            {
+              "text": "drop.",
+              "startMs": 38880,
+              "endMs": 39760
+            }
+          ]
         },
         {
           "idx": 12,
           "startMs": 42600,
           "endMs": 44646,
           "text": "Finn shows him the seed.",
-          "textTh": "ฟินน์ให้เขาดูเมล็ดพันธุ์"
+          "textTh": "ฟินน์ให้เขาดูเมล็ดพันธุ์",
+          "words": [
+            {
+              "text": "Finn",
+              "startMs": 42600,
+              "endMs": 42940
+            },
+            {
+              "text": "shows",
+              "startMs": 42940,
+              "endMs": 43320
+            },
+            {
+              "text": "him",
+              "startMs": 43320,
+              "endMs": 43500
+            },
+            {
+              "text": "the",
+              "startMs": 43500,
+              "endMs": 43620
+            },
+            {
+              "text": "seed.",
+              "startMs": 43620,
+              "endMs": 44450
+            }
+          ]
         },
         {
           "idx": 13,
           "startMs": 45000,
           "endMs": 46946,
           "text": "They put it in the ground.",
-          "textTh": "ทั้งสองนำมันใส่ลงในดิน"
+          "textTh": "ทั้งสองนำมันใส่ลงในดิน",
+          "words": [
+            {
+              "text": "They",
+              "startMs": 45000,
+              "endMs": 45080
+            },
+            {
+              "text": "put",
+              "startMs": 45080,
+              "endMs": 45370
+            },
+            {
+              "text": "it",
+              "startMs": 45370,
+              "endMs": 45550
+            },
+            {
+              "text": "in",
+              "startMs": 45550,
+              "endMs": 45690
+            },
+            {
+              "text": "the",
+              "startMs": 45690,
+              "endMs": 45800
+            },
+            {
+              "text": "ground.",
+              "startMs": 45800,
+              "endMs": 46760
+            }
+          ]
         },
         {
           "idx": 14,
           "startMs": 48600,
           "endMs": 50523,
           "text": "But nothing happens.",
-          "textTh": "แต่ไม่มีอะไรเกิดขึ้น"
+          "textTh": "แต่ไม่มีอะไรเกิดขึ้น",
+          "words": [
+            {
+              "text": "But",
+              "startMs": 48600,
+              "endMs": 48740
+            },
+            {
+              "text": "nothing",
+              "startMs": 48740,
+              "endMs": 49220
+            },
+            {
+              "text": "happens.",
+              "startMs": 49220,
+              "endMs": 50330
+            }
+          ]
         },
         {
           "idx": 15,
           "startMs": 53600,
           "endMs": 55308,
           "text": "Finn looks around.",
-          "textTh": "ฟินน์มองไปรอบ ๆ"
+          "textTh": "ฟินน์มองไปรอบ ๆ",
+          "words": [
+            {
+              "text": "Finn",
+              "startMs": 53600,
+              "endMs": 53890
+            },
+            {
+              "text": "looks",
+              "startMs": 53890,
+              "endMs": 54190
+            },
+            {
+              "text": "around.",
+              "startMs": 54190,
+              "endMs": 55110
+            }
+          ]
         },
         {
           "idx": 16,
           "startMs": 56200,
           "endMs": 59092,
           "text": "He sees a little river behind the wall.",
-          "textTh": "เขาเห็นแม่น้ำสายเล็กอยู่หลังกำแพง"
+          "textTh": "เขาเห็นแม่น้ำสายเล็กอยู่หลังกำแพง",
+          "words": [
+            {
+              "text": "He",
+              "startMs": 56200,
+              "endMs": 56310
+            },
+            {
+              "text": "sees",
+              "startMs": 56310,
+              "endMs": 56690
+            },
+            {
+              "text": "a",
+              "startMs": 56690,
+              "endMs": 56770
+            },
+            {
+              "text": "little",
+              "startMs": 56770,
+              "endMs": 57180
+            },
+            {
+              "text": "river",
+              "startMs": 57180,
+              "endMs": 57570
+            },
+            {
+              "text": "behind",
+              "startMs": 57570,
+              "endMs": 58000
+            },
+            {
+              "text": "the",
+              "startMs": 58000,
+              "endMs": 58100
+            },
+            {
+              "text": "wall.",
+              "startMs": 58100,
+              "endMs": 58890
+            }
+          ]
         },
         {
           "idx": 17,
           "startMs": 59600,
           "endMs": 62468,
           "text": "The water cannot come into the garden.",
-          "textTh": "น้ำไม่สามารถไหลเข้ามาในสวนได้"
+          "textTh": "น้ำไม่สามารถไหลเข้ามาในสวนได้",
+          "words": [
+            {
+              "text": "The",
+              "startMs": 59600,
+              "endMs": 59660
+            },
+            {
+              "text": "water",
+              "startMs": 59660,
+              "endMs": 60230
+            },
+            {
+              "text": "cannot",
+              "startMs": 60230,
+              "endMs": 60710
+            },
+            {
+              "text": "come",
+              "startMs": 60710,
+              "endMs": 60940
+            },
+            {
+              "text": "into",
+              "startMs": 60940,
+              "endMs": 61230
+            },
+            {
+              "text": "the",
+              "startMs": 61230,
+              "endMs": 61350
+            },
+            {
+              "text": "garden.",
+              "startMs": 61350,
+              "endMs": 62270
+            }
+          ]
         },
         {
           "idx": 18,
           "startMs": 62600,
           "endMs": 64687,
           "text": "A big rock is in the way.",
-          "textTh": "มีก้อนหินใหญ่ขวางทางอยู่"
+          "textTh": "มีก้อนหินใหญ่ขวางทางอยู่",
+          "words": [
+            {
+              "text": "A",
+              "startMs": 62600,
+              "endMs": 62660
+            },
+            {
+              "text": "big",
+              "startMs": 62660,
+              "endMs": 62900
+            },
+            {
+              "text": "rock",
+              "startMs": 62900,
+              "endMs": 63280
+            },
+            {
+              "text": "is",
+              "startMs": 63280,
+              "endMs": 63420
+            },
+            {
+              "text": "in",
+              "startMs": 63420,
+              "endMs": 63570
+            },
+            {
+              "text": "the",
+              "startMs": 63570,
+              "endMs": 63680
+            },
+            {
+              "text": "way.",
+              "startMs": 63680,
+              "endMs": 64490
+            }
+          ]
         },
         {
           "idx": 19,
           "startMs": 66600,
           "endMs": 68558,
           "text": "Finn pushes the rock.",
-          "textTh": "ฟินน์ผลักก้อนหิน"
+          "textTh": "ฟินน์ผลักก้อนหิน",
+          "words": [
+            {
+              "text": "Finn",
+              "startMs": 66600,
+              "endMs": 66960
+            },
+            {
+              "text": "pushes",
+              "startMs": 66960,
+              "endMs": 67420
+            },
+            {
+              "text": "the",
+              "startMs": 67420,
+              "endMs": 67560
+            },
+            {
+              "text": "rock.",
+              "startMs": 67560,
+              "endMs": 68360
+            }
+          ]
         },
         {
           "idx": 20,
           "startMs": 69200,
           "endMs": 71339,
           "text": "The old rabbit helps him.",
-          "textTh": "กระต่ายชราเข้ามาช่วยเขา"
+          "textTh": "กระต่ายชราเข้ามาช่วยเขา",
+          "words": [
+            {
+              "text": "The",
+              "startMs": 69200,
+              "endMs": 69330
+            },
+            {
+              "text": "old",
+              "startMs": 69330,
+              "endMs": 69590
+            },
+            {
+              "text": "rabbit",
+              "startMs": 69590,
+              "endMs": 70080
+            },
+            {
+              "text": "helps",
+              "startMs": 70080,
+              "endMs": 70460
+            },
+            {
+              "text": "him.",
+              "startMs": 70460,
+              "endMs": 71140
+            }
+          ]
         },
         {
           "idx": 21,
           "startMs": 72200,
           "endMs": 74574,
           "text": "One, two, three!",
-          "textTh": "หนึ่ง สอง สาม!"
+          "textTh": "หนึ่ง สอง สาม!",
+          "words": [
+            {
+              "text": "One,",
+              "startMs": 72200,
+              "endMs": 72890
+            },
+            {
+              "text": "two,",
+              "startMs": 72890,
+              "endMs": 73540
+            },
+            {
+              "text": "three!",
+              "startMs": 73540,
+              "endMs": 74380
+            }
+          ]
         },
         {
           "idx": 22,
           "startMs": 75000,
           "endMs": 76570,
           "text": "The rock moves.",
-          "textTh": "ก้อนหินขยับแล้ว"
+          "textTh": "ก้อนหินขยับแล้ว",
+          "words": [
+            {
+              "text": "The",
+              "startMs": 75000,
+              "endMs": 75070
+            },
+            {
+              "text": "rock",
+              "startMs": 75070,
+              "endMs": 75400
+            },
+            {
+              "text": "moves.",
+              "startMs": 75400,
+              "endMs": 76380
+            }
+          ]
         },
         {
           "idx": 23,
           "startMs": 77200,
           "endMs": 79636,
           "text": "Water runs into the garden.",
-          "textTh": "น้ำไหลเข้าสู่สวน"
+          "textTh": "น้ำไหลเข้าสู่สวน",
+          "words": [
+            {
+              "text": "Water",
+              "startMs": 77200,
+              "endMs": 77630
+            },
+            {
+              "text": "runs",
+              "startMs": 77630,
+              "endMs": 78060
+            },
+            {
+              "text": "into",
+              "startMs": 78060,
+              "endMs": 78330
+            },
+            {
+              "text": "the",
+              "startMs": 78330,
+              "endMs": 78450
+            },
+            {
+              "text": "garden.",
+              "startMs": 78450,
+              "endMs": 79420
+            }
+          ]
         },
         {
           "idx": 24,
           "startMs": 80200,
           "endMs": 82676,
           "text": "The little seed begins to grow.",
-          "textTh": "เมล็ดพันธุ์เล็ก ๆ เริ่มเติบโต"
+          "textTh": "เมล็ดพันธุ์เล็ก ๆ เริ่มเติบโต",
+          "words": [
+            {
+              "text": "The",
+              "startMs": 80200,
+              "endMs": 80250
+            },
+            {
+              "text": "little",
+              "startMs": 80250,
+              "endMs": 80620
+            },
+            {
+              "text": "seed",
+              "startMs": 80620,
+              "endMs": 81060
+            },
+            {
+              "text": "begins",
+              "startMs": 81060,
+              "endMs": 81510
+            },
+            {
+              "text": "to",
+              "startMs": 81510,
+              "endMs": 81650
+            },
+            {
+              "text": "grow.",
+              "startMs": 81650,
+              "endMs": 82490
+            }
+          ]
         },
         {
           "idx": 25,
           "startMs": 83600,
           "endMs": 86665,
           "text": "Soon, the garden is full of flowers.",
-          "textTh": "ไม่นานสวนก็เต็มไปด้วยดอกไม้"
+          "textTh": "ไม่นานสวนก็เต็มไปด้วยดอกไม้",
+          "words": [
+            {
+              "text": "Soon,",
+              "startMs": 83600,
+              "endMs": 84340
+            },
+            {
+              "text": "the",
+              "startMs": 84340,
+              "endMs": 84450
+            },
+            {
+              "text": "garden",
+              "startMs": 84450,
+              "endMs": 84910
+            },
+            {
+              "text": "is",
+              "startMs": 84910,
+              "endMs": 85100
+            },
+            {
+              "text": "full",
+              "startMs": 85100,
+              "endMs": 85300
+            },
+            {
+              "text": "of",
+              "startMs": 85300,
+              "endMs": 85410
+            },
+            {
+              "text": "flowers.",
+              "startMs": 85410,
+              "endMs": 86460
+            }
+          ]
         },
         {
           "idx": 26,
           "startMs": 87400,
           "endMs": 90060,
           "text": "The old rabbit jumps up and down.",
-          "textTh": "กระต่ายชรากระโดดขึ้นลงด้วยความดีใจ"
+          "textTh": "กระต่ายชรากระโดดขึ้นลงด้วยความดีใจ",
+          "words": [
+            {
+              "text": "The",
+              "startMs": 87400,
+              "endMs": 87500
+            },
+            {
+              "text": "old",
+              "startMs": 87500,
+              "endMs": 87760
+            },
+            {
+              "text": "rabbit",
+              "startMs": 87760,
+              "endMs": 88320
+            },
+            {
+              "text": "jumps",
+              "startMs": 88320,
+              "endMs": 88700
+            },
+            {
+              "text": "up",
+              "startMs": 88700,
+              "endMs": 88860
+            },
+            {
+              "text": "and",
+              "startMs": 88860,
+              "endMs": 89000
+            },
+            {
+              "text": "down.",
+              "startMs": 89000,
+              "endMs": 89860
+            }
+          ]
         },
         {
           "idx": 27,
           "startMs": 92600,
           "endMs": 94966,
           "text": "But one flower is different.",
-          "textTh": "แต่มีดอกไม้ดอกหนึ่งที่แตกต่างออกไป"
+          "textTh": "แต่มีดอกไม้ดอกหนึ่งที่แตกต่างออกไป",
+          "words": [
+            {
+              "text": "But",
+              "startMs": 92600,
+              "endMs": 92740
+            },
+            {
+              "text": "one",
+              "startMs": 92740,
+              "endMs": 93040
+            },
+            {
+              "text": "flower",
+              "startMs": 93040,
+              "endMs": 93560
+            },
+            {
+              "text": "is",
+              "startMs": 93560,
+              "endMs": 93750
+            },
+            {
+              "text": "different.",
+              "startMs": 93750,
+              "endMs": 94770
+            }
+          ]
         },
         {
           "idx": 28,
           "startMs": 95400,
           "endMs": 97193,
           "text": "It opens slowly.",
-          "textTh": "มันค่อย ๆ บานออก"
+          "textTh": "มันค่อย ๆ บานออก",
+          "words": [
+            {
+              "text": "It",
+              "startMs": 95400,
+              "endMs": 95520
+            },
+            {
+              "text": "opens",
+              "startMs": 95520,
+              "endMs": 96010
+            },
+            {
+              "text": "slowly.",
+              "startMs": 96010,
+              "endMs": 96990
+            }
+          ]
         },
         {
           "idx": 29,
           "startMs": 98400,
           "endMs": 100725,
           "text": "There is a little moon inside.",
-          "textTh": "ข้างในมีดวงจันทร์ดวงเล็ก"
+          "textTh": "ข้างในมีดวงจันทร์ดวงเล็ก",
+          "words": [
+            {
+              "text": "There",
+              "startMs": 98400,
+              "endMs": 98500
+            },
+            {
+              "text": "is",
+              "startMs": 98500,
+              "endMs": 98680
+            },
+            {
+              "text": "a",
+              "startMs": 98680,
+              "endMs": 98750
+            },
+            {
+              "text": "little",
+              "startMs": 98750,
+              "endMs": 99130
+            },
+            {
+              "text": "moon",
+              "startMs": 99130,
+              "endMs": 99470
+            },
+            {
+              "text": "inside.",
+              "startMs": 99470,
+              "endMs": 100530
+            }
+          ]
         },
         {
           "idx": 30,
           "startMs": 101600,
           "endMs": 104001,
           "text": "And on the moon, there is a shop.",
-          "textTh": "และบนดวงจันทร์นั้นมีร้านค้าอยู่"
+          "textTh": "และบนดวงจันทร์นั้นมีร้านค้าอยู่",
+          "words": [
+            {
+              "text": "And",
+              "startMs": 101600,
+              "endMs": 101730
+            },
+            {
+              "text": "on",
+              "startMs": 101730,
+              "endMs": 101890
+            },
+            {
+              "text": "the",
+              "startMs": 101890,
+              "endMs": 102000
+            },
+            {
+              "text": "moon,",
+              "startMs": 102000,
+              "endMs": 102690
+            },
+            {
+              "text": "there",
+              "startMs": 102690,
+              "endMs": 102830
+            },
+            {
+              "text": "is",
+              "startMs": 102830,
+              "endMs": 103010
+            },
+            {
+              "text": "a",
+              "startMs": 103010,
+              "endMs": 103080
+            },
+            {
+              "text": "shop.",
+              "startMs": 103080,
+              "endMs": 103810
+            }
+          ]
         },
         {
           "idx": 31,
           "startMs": 104600,
           "endMs": 106247,
           "text": "The shop is open.",
-          "textTh": "ร้านค้าเปิดแล้ว"
+          "textTh": "ร้านค้าเปิดแล้ว",
+          "words": [
+            {
+              "text": "The",
+              "startMs": 104600,
+              "endMs": 104660
+            },
+            {
+              "text": "shop",
+              "startMs": 104660,
+              "endMs": 105010
+            },
+            {
+              "text": "is",
+              "startMs": 105010,
+              "endMs": 105170
+            },
+            {
+              "text": "open.",
+              "startMs": 105170,
+              "endMs": 106050
+            }
+          ]
         }
       ],
       "videoSha256": "b92dc884e2d704d71d3bc1146b5b23e85830cffa4afcc03c7d11aaed318f863c"
@@ -754,224 +3762,1218 @@
           "startMs": 3600,
           "endMs": 6360,
           "text": "Finn looks at the little shop on the moon.",
-          "textTh": "ฟินน์มองร้านค้าเล็ก ๆ บนดวงจันทร์"
+          "textTh": "ฟินน์มองร้านค้าเล็ก ๆ บนดวงจันทร์",
+          "words": [
+            {
+              "text": "Finn",
+              "startMs": 3600,
+              "endMs": 3890
+            },
+            {
+              "text": "looks",
+              "startMs": 3890,
+              "endMs": 4260
+            },
+            {
+              "text": "at",
+              "startMs": 4260,
+              "endMs": 4380
+            },
+            {
+              "text": "the",
+              "startMs": 4380,
+              "endMs": 4490
+            },
+            {
+              "text": "little",
+              "startMs": 4490,
+              "endMs": 4860
+            },
+            {
+              "text": "shop",
+              "startMs": 4860,
+              "endMs": 5210
+            },
+            {
+              "text": "on",
+              "startMs": 5210,
+              "endMs": 5360
+            },
+            {
+              "text": "the",
+              "startMs": 5360,
+              "endMs": 5450
+            },
+            {
+              "text": "moon.",
+              "startMs": 5450,
+              "endMs": 6160
+            }
+          ]
         },
         {
           "idx": 1,
           "startMs": 6400,
           "endMs": 7560,
           "text": "The door opens,",
-          "textTh": "ประตูเปิดออก"
+          "textTh": "ประตูเปิดออก",
+          "words": [
+            {
+              "text": "The",
+              "startMs": 6400,
+              "endMs": 6480
+            },
+            {
+              "text": "door",
+              "startMs": 6480,
+              "endMs": 6780
+            },
+            {
+              "text": "opens,",
+              "startMs": 6780,
+              "endMs": 7360
+            }
+          ]
         },
         {
           "idx": 2,
           "startMs": 7600,
           "endMs": 9960,
           "text": "and a little ladder comes down.",
-          "textTh": "และบันไดเล็ก ๆ ก็เลื่อนลงมา"
+          "textTh": "และบันไดเล็ก ๆ ก็เลื่อนลงมา",
+          "words": [
+            {
+              "text": "and",
+              "startMs": 7600,
+              "endMs": 7750
+            },
+            {
+              "text": "a",
+              "startMs": 7750,
+              "endMs": 7800
+            },
+            {
+              "text": "little",
+              "startMs": 7800,
+              "endMs": 8150
+            },
+            {
+              "text": "ladder",
+              "startMs": 8150,
+              "endMs": 8530
+            },
+            {
+              "text": "comes",
+              "startMs": 8530,
+              "endMs": 8880
+            },
+            {
+              "text": "down.",
+              "startMs": 8880,
+              "endMs": 9690
+            }
+          ]
         },
         {
           "idx": 3,
           "startMs": 10000,
           "endMs": 11734,
           "text": "Finn climbs up.",
-          "textTh": "ฟินน์ปีนขึ้นไป"
+          "textTh": "ฟินน์ปีนขึ้นไป",
+          "words": [
+            {
+              "text": "Finn",
+              "startMs": 10000,
+              "endMs": 10350
+            },
+            {
+              "text": "climbs",
+              "startMs": 10350,
+              "endMs": 10850
+            },
+            {
+              "text": "up.",
+              "startMs": 10850,
+              "endMs": 11530
+            }
+          ]
         },
         {
           "idx": 4,
           "startMs": 15200,
           "endMs": 16460,
           "text": "Inside the shop,",
-          "textTh": "ภายในร้าน"
+          "textTh": "ภายในร้าน",
+          "words": [
+            {
+              "text": "Inside",
+              "startMs": 15200,
+              "endMs": 15670
+            },
+            {
+              "text": "the",
+              "startMs": 15670,
+              "endMs": 15780
+            },
+            {
+              "text": "shop,",
+              "startMs": 15780,
+              "endMs": 16260
+            }
+          ]
         },
         {
           "idx": 5,
           "startMs": 16500,
           "endMs": 18957,
           "text": "an old owl is waiting for him.",
-          "textTh": "มีนกฮูกชรากำลังรอเขาอยู่"
+          "textTh": "มีนกฮูกชรากำลังรอเขาอยู่",
+          "words": [
+            {
+              "text": "an",
+              "startMs": 16500,
+              "endMs": 16640
+            },
+            {
+              "text": "old",
+              "startMs": 16640,
+              "endMs": 16910
+            },
+            {
+              "text": "owl",
+              "startMs": 16910,
+              "endMs": 17240
+            },
+            {
+              "text": "is",
+              "startMs": 17240,
+              "endMs": 17390
+            },
+            {
+              "text": "waiting",
+              "startMs": 17390,
+              "endMs": 17810
+            },
+            {
+              "text": "for",
+              "startMs": 17810,
+              "endMs": 17990
+            },
+            {
+              "text": "him.",
+              "startMs": 17990,
+              "endMs": 18700
+            }
+          ]
         },
         {
           "idx": 6,
           "startMs": 19000,
           "endMs": 21669,
           "text": "There are many strange things in the shop.",
-          "textTh": "ในร้านมีสิ่งของแปลก ๆ มากมาย"
+          "textTh": "ในร้านมีสิ่งของแปลก ๆ มากมาย",
+          "words": [
+            {
+              "text": "There",
+              "startMs": 19000,
+              "endMs": 19090
+            },
+            {
+              "text": "are",
+              "startMs": 19090,
+              "endMs": 19230
+            },
+            {
+              "text": "many",
+              "startMs": 19230,
+              "endMs": 19610
+            },
+            {
+              "text": "strange",
+              "startMs": 19610,
+              "endMs": 20170
+            },
+            {
+              "text": "things",
+              "startMs": 20170,
+              "endMs": 20540
+            },
+            {
+              "text": "in",
+              "startMs": 20540,
+              "endMs": 20660
+            },
+            {
+              "text": "the",
+              "startMs": 20660,
+              "endMs": 20750
+            },
+            {
+              "text": "shop.",
+              "startMs": 20750,
+              "endMs": 21470
+            }
+          ]
         },
         {
           "idx": 7,
           "startMs": 23400,
           "endMs": 25946,
           "text": "A little cloud lives in a bottle.",
-          "textTh": "เมฆก้อนเล็กอาศัยอยู่ในขวด"
+          "textTh": "เมฆก้อนเล็กอาศัยอยู่ในขวด",
+          "words": [
+            {
+              "text": "A",
+              "startMs": 23400,
+              "endMs": 23430
+            },
+            {
+              "text": "little",
+              "startMs": 23430,
+              "endMs": 23820
+            },
+            {
+              "text": "cloud",
+              "startMs": 23820,
+              "endMs": 24340
+            },
+            {
+              "text": "lives",
+              "startMs": 24340,
+              "endMs": 24650
+            },
+            {
+              "text": "in",
+              "startMs": 24650,
+              "endMs": 24760
+            },
+            {
+              "text": "a",
+              "startMs": 24760,
+              "endMs": 24840
+            },
+            {
+              "text": "bottle.",
+              "startMs": 24840,
+              "endMs": 25750
+            }
+          ]
         },
         {
           "idx": 8,
           "startMs": 28400,
           "endMs": 31389,
           "text": "Two shoes walk around by themselves.",
-          "textTh": "รองเท้าสองข้างเดินไปมาได้เอง"
+          "textTh": "รองเท้าสองข้างเดินไปมาได้เอง",
+          "words": [
+            {
+              "text": "Two",
+              "startMs": 28400,
+              "endMs": 28570
+            },
+            {
+              "text": "shoes",
+              "startMs": 28570,
+              "endMs": 28960
+            },
+            {
+              "text": "walk",
+              "startMs": 28960,
+              "endMs": 29300
+            },
+            {
+              "text": "around",
+              "startMs": 29300,
+              "endMs": 29750
+            },
+            {
+              "text": "by",
+              "startMs": 29750,
+              "endMs": 29950
+            },
+            {
+              "text": "themselves.",
+              "startMs": 29950,
+              "endMs": 31180
+            }
+          ]
         },
         {
           "idx": 9,
           "startMs": 33200,
           "endMs": 36140,
           "text": "And a golden lamp shines like the sun.",
-          "textTh": "และตะเกียงสีทองส่องแสงเหมือนดวงอาทิตย์"
+          "textTh": "และตะเกียงสีทองส่องแสงเหมือนดวงอาทิตย์",
+          "words": [
+            {
+              "text": "And",
+              "startMs": 33200,
+              "endMs": 33290
+            },
+            {
+              "text": "a",
+              "startMs": 33290,
+              "endMs": 33370
+            },
+            {
+              "text": "golden",
+              "startMs": 33370,
+              "endMs": 33860
+            },
+            {
+              "text": "lamp",
+              "startMs": 33860,
+              "endMs": 34270
+            },
+            {
+              "text": "shines",
+              "startMs": 34270,
+              "endMs": 34770
+            },
+            {
+              "text": "like",
+              "startMs": 34770,
+              "endMs": 34990
+            },
+            {
+              "text": "the",
+              "startMs": 34990,
+              "endMs": 35110
+            },
+            {
+              "text": "sun.",
+              "startMs": 35110,
+              "endMs": 35940
+            }
+          ]
         },
         {
           "idx": 10,
           "startMs": 38400,
           "endMs": 40160,
           "text": "Finn wants the lamp.",
-          "textTh": "ฟินน์อยากได้ตะเกียง"
+          "textTh": "ฟินน์อยากได้ตะเกียง",
+          "words": [
+            {
+              "text": "Finn",
+              "startMs": 38400,
+              "endMs": 38710
+            },
+            {
+              "text": "wants",
+              "startMs": 38710,
+              "endMs": 39060
+            },
+            {
+              "text": "the",
+              "startMs": 39060,
+              "endMs": 39180
+            },
+            {
+              "text": "lamp.",
+              "startMs": 39180,
+              "endMs": 39960
+            }
+          ]
         },
         {
           "idx": 11,
           "startMs": 40200,
           "endMs": 42644,
           "text": "He takes some money from his bag.",
-          "textTh": "เขาหยิบเงินออกมาจากกระเป๋า"
+          "textTh": "เขาหยิบเงินออกมาจากกระเป๋า",
+          "words": [
+            {
+              "text": "He",
+              "startMs": 40200,
+              "endMs": 40280
+            },
+            {
+              "text": "takes",
+              "startMs": 40280,
+              "endMs": 40650
+            },
+            {
+              "text": "some",
+              "startMs": 40650,
+              "endMs": 40840
+            },
+            {
+              "text": "money",
+              "startMs": 40840,
+              "endMs": 41210
+            },
+            {
+              "text": "from",
+              "startMs": 41210,
+              "endMs": 41440
+            },
+            {
+              "text": "his",
+              "startMs": 41440,
+              "endMs": 41630
+            },
+            {
+              "text": "bag.",
+              "startMs": 41630,
+              "endMs": 42450
+            }
+          ]
         },
         {
           "idx": 12,
           "startMs": 42800,
           "endMs": 44976,
           "text": "But the owl shakes his head.",
-          "textTh": "แต่นกฮูกส่ายหัว"
+          "textTh": "แต่นกฮูกส่ายหัว",
+          "words": [
+            {
+              "text": "But",
+              "startMs": 42800,
+              "endMs": 42900
+            },
+            {
+              "text": "the",
+              "startMs": 42900,
+              "endMs": 43090
+            },
+            {
+              "text": "owl",
+              "startMs": 43090,
+              "endMs": 43440
+            },
+            {
+              "text": "shakes",
+              "startMs": 43440,
+              "endMs": 43850
+            },
+            {
+              "text": "his",
+              "startMs": 43850,
+              "endMs": 44010
+            },
+            {
+              "text": "head.",
+              "startMs": 44010,
+              "endMs": 44770
+            }
+          ]
         },
         {
           "idx": 13,
           "startMs": 47200,
           "endMs": 49091,
           "text": "He does not want money.",
-          "textTh": "เขาไม่ต้องการเงิน"
+          "textTh": "เขาไม่ต้องการเงิน",
+          "words": [
+            {
+              "text": "He",
+              "startMs": 47200,
+              "endMs": 47260
+            },
+            {
+              "text": "does",
+              "startMs": 47260,
+              "endMs": 47490
+            },
+            {
+              "text": "not",
+              "startMs": 47490,
+              "endMs": 47780
+            },
+            {
+              "text": "want",
+              "startMs": 47780,
+              "endMs": 48120
+            },
+            {
+              "text": "money.",
+              "startMs": 48120,
+              "endMs": 48890
+            }
+          ]
         },
         {
           "idx": 14,
           "startMs": 51200,
           "endMs": 53326,
           "text": "Then Finn hears a sound.",
-          "textTh": "จากนั้นฟินน์ก็ได้ยินเสียงบางอย่าง"
+          "textTh": "จากนั้นฟินน์ก็ได้ยินเสียงบางอย่าง",
+          "words": [
+            {
+              "text": "Then",
+              "startMs": 51200,
+              "endMs": 51470
+            },
+            {
+              "text": "Finn",
+              "startMs": 51470,
+              "endMs": 51820
+            },
+            {
+              "text": "hears",
+              "startMs": 51820,
+              "endMs": 52090
+            },
+            {
+              "text": "a",
+              "startMs": 52090,
+              "endMs": 52170
+            },
+            {
+              "text": "sound.",
+              "startMs": 52170,
+              "endMs": 53120
+            }
+          ]
         },
         {
           "idx": 15,
           "startMs": 53400,
           "endMs": 55145,
           "text": "Someone is crying.",
-          "textTh": "มีใครบางคนกำลังร้องไห้"
+          "textTh": "มีใครบางคนกำลังร้องไห้",
+          "words": [
+            {
+              "text": "Someone",
+              "startMs": 53400,
+              "endMs": 53800
+            },
+            {
+              "text": "is",
+              "startMs": 53800,
+              "endMs": 53960
+            },
+            {
+              "text": "crying.",
+              "startMs": 53960,
+              "endMs": 54950
+            }
+          ]
         },
         {
           "idx": 16,
           "startMs": 55200,
           "endMs": 57955,
           "text": "The sound comes from a little bottle.",
-          "textTh": "เสียงนั้นดังมาจากขวดใบเล็ก"
+          "textTh": "เสียงนั้นดังมาจากขวดใบเล็ก",
+          "words": [
+            {
+              "text": "The",
+              "startMs": 55200,
+              "endMs": 55290
+            },
+            {
+              "text": "sound",
+              "startMs": 55290,
+              "endMs": 55830
+            },
+            {
+              "text": "comes",
+              "startMs": 55830,
+              "endMs": 56220
+            },
+            {
+              "text": "from",
+              "startMs": 56220,
+              "endMs": 56420
+            },
+            {
+              "text": "a",
+              "startMs": 56420,
+              "endMs": 56470
+            },
+            {
+              "text": "little",
+              "startMs": 56470,
+              "endMs": 56850
+            },
+            {
+              "text": "bottle.",
+              "startMs": 56850,
+              "endMs": 57740
+            }
+          ]
         },
         {
           "idx": 17,
           "startMs": 58000,
           "endMs": 59760,
           "text": "Finn looks inside.",
-          "textTh": "ฟินน์มองเข้าไปข้างใน"
+          "textTh": "ฟินน์มองเข้าไปข้างใน",
+          "words": [
+            {
+              "text": "Finn",
+              "startMs": 58000,
+              "endMs": 58270
+            },
+            {
+              "text": "looks",
+              "startMs": 58270,
+              "endMs": 58610
+            },
+            {
+              "text": "inside.",
+              "startMs": 58610,
+              "endMs": 59560
+            }
+          ]
         },
         {
           "idx": 18,
           "startMs": 59800,
           "endMs": 62281,
           "text": "There is a big giant in the bottle.",
-          "textTh": "มียักษ์ตัวใหญ่อยู่ในขวด"
+          "textTh": "มียักษ์ตัวใหญ่อยู่ในขวด",
+          "words": [
+            {
+              "text": "There",
+              "startMs": 59800,
+              "endMs": 59890
+            },
+            {
+              "text": "is",
+              "startMs": 59890,
+              "endMs": 60070
+            },
+            {
+              "text": "a",
+              "startMs": 60070,
+              "endMs": 60180
+            },
+            {
+              "text": "big",
+              "startMs": 60180,
+              "endMs": 60450
+            },
+            {
+              "text": "giant",
+              "startMs": 60450,
+              "endMs": 60980
+            },
+            {
+              "text": "in",
+              "startMs": 60980,
+              "endMs": 61100
+            },
+            {
+              "text": "the",
+              "startMs": 61100,
+              "endMs": 61210
+            },
+            {
+              "text": "bottle.",
+              "startMs": 61210,
+              "endMs": 62080
+            }
+          ]
         },
         {
           "idx": 19,
           "startMs": 62400,
           "endMs": 64187,
           "text": "He is sitting alone.",
-          "textTh": "เขากำลังนั่งอยู่คนเดียว"
+          "textTh": "เขากำลังนั่งอยู่คนเดียว",
+          "words": [
+            {
+              "text": "He",
+              "startMs": 62400,
+              "endMs": 62520
+            },
+            {
+              "text": "is",
+              "startMs": 62520,
+              "endMs": 62680
+            },
+            {
+              "text": "sitting",
+              "startMs": 62680,
+              "endMs": 63110
+            },
+            {
+              "text": "alone.",
+              "startMs": 63110,
+              "endMs": 63980
+            }
+          ]
         },
         {
           "idx": 20,
           "startMs": 66400,
           "endMs": 68571,
           "text": "Finn looks at the lamp again.",
-          "textTh": "ฟินน์มองตะเกียงอีกครั้ง"
+          "textTh": "ฟินน์มองตะเกียงอีกครั้ง",
+          "words": [
+            {
+              "text": "Finn",
+              "startMs": 66400,
+              "endMs": 66680
+            },
+            {
+              "text": "looks",
+              "startMs": 66680,
+              "endMs": 66990
+            },
+            {
+              "text": "at",
+              "startMs": 66990,
+              "endMs": 67110
+            },
+            {
+              "text": "the",
+              "startMs": 67110,
+              "endMs": 67220
+            },
+            {
+              "text": "lamp",
+              "startMs": 67220,
+              "endMs": 67560
+            },
+            {
+              "text": "again.",
+              "startMs": 67560,
+              "endMs": 68370
+            }
+          ]
         },
         {
           "idx": 21,
           "startMs": 70200,
           "endMs": 72021,
           "text": "Then he puts it back.",
-          "textTh": "จากนั้นเขาก็วางมันกลับที่เดิม"
+          "textTh": "จากนั้นเขาก็วางมันกลับที่เดิม",
+          "words": [
+            {
+              "text": "Then",
+              "startMs": 70200,
+              "endMs": 70370
+            },
+            {
+              "text": "he",
+              "startMs": 70370,
+              "endMs": 70520
+            },
+            {
+              "text": "puts",
+              "startMs": 70520,
+              "endMs": 70830
+            },
+            {
+              "text": "it",
+              "startMs": 70830,
+              "endMs": 70990
+            },
+            {
+              "text": "back.",
+              "startMs": 70990,
+              "endMs": 71820
+            }
+          ]
         },
         {
           "idx": 22,
           "startMs": 72600,
           "endMs": 74667,
           "text": "He takes the little bottle.",
-          "textTh": "เขาหยิบขวดใบเล็กขึ้นมา"
+          "textTh": "เขาหยิบขวดใบเล็กขึ้นมา",
+          "words": [
+            {
+              "text": "He",
+              "startMs": 72600,
+              "endMs": 72710
+            },
+            {
+              "text": "takes",
+              "startMs": 72710,
+              "endMs": 73100
+            },
+            {
+              "text": "the",
+              "startMs": 73100,
+              "endMs": 73220
+            },
+            {
+              "text": "little",
+              "startMs": 73220,
+              "endMs": 73600
+            },
+            {
+              "text": "bottle.",
+              "startMs": 73600,
+              "endMs": 74460
+            }
+          ]
         },
         {
           "idx": 23,
           "startMs": 79000,
           "endMs": 82275,
           "text": "The owl smiles and points at Finn's face.",
-          "textTh": "นกฮูกยิ้มและชี้ไปที่ใบหน้าของฟินน์"
+          "textTh": "นกฮูกยิ้มและชี้ไปที่ใบหน้าของฟินน์",
+          "words": [
+            {
+              "text": "The",
+              "startMs": 79000,
+              "endMs": 79120
+            },
+            {
+              "text": "owl",
+              "startMs": 79120,
+              "endMs": 79410
+            },
+            {
+              "text": "smiles",
+              "startMs": 79410,
+              "endMs": 80010
+            },
+            {
+              "text": "and",
+              "startMs": 80010,
+              "endMs": 80150
+            },
+            {
+              "text": "points",
+              "startMs": 80150,
+              "endMs": 80650
+            },
+            {
+              "text": "at",
+              "startMs": 80650,
+              "endMs": 80800
+            },
+            {
+              "text": "Finn's",
+              "startMs": 80800,
+              "endMs": 81180
+            },
+            {
+              "text": "face.",
+              "startMs": 81180,
+              "endMs": 82090
+            }
+          ]
         },
         {
           "idx": 24,
           "startMs": 83400,
           "endMs": 85634,
           "text": "Finn gives him a big smile.",
-          "textTh": "ฟินน์ยิ้มกว้างให้เขา"
+          "textTh": "ฟินน์ยิ้มกว้างให้เขา",
+          "words": [
+            {
+              "text": "Finn",
+              "startMs": 83400,
+              "endMs": 83690
+            },
+            {
+              "text": "gives",
+              "startMs": 83690,
+              "endMs": 83970
+            },
+            {
+              "text": "him",
+              "startMs": 83970,
+              "endMs": 84150
+            },
+            {
+              "text": "a",
+              "startMs": 84150,
+              "endMs": 84240
+            },
+            {
+              "text": "big",
+              "startMs": 84240,
+              "endMs": 84480
+            },
+            {
+              "text": "smile.",
+              "startMs": 84480,
+              "endMs": 85420
+            }
+          ]
         },
         {
           "idx": 25,
           "startMs": 88000,
           "endMs": 90198,
           "text": "That is all the owl wants.",
-          "textTh": "นั่นคือทั้งหมดที่นกฮูกต้องการ"
+          "textTh": "นั่นคือทั้งหมดที่นกฮูกต้องการ",
+          "words": [
+            {
+              "text": "That",
+              "startMs": 88000,
+              "endMs": 88170
+            },
+            {
+              "text": "is",
+              "startMs": 88170,
+              "endMs": 88350
+            },
+            {
+              "text": "all",
+              "startMs": 88350,
+              "endMs": 88550
+            },
+            {
+              "text": "the",
+              "startMs": 88550,
+              "endMs": 88730
+            },
+            {
+              "text": "owl",
+              "startMs": 88730,
+              "endMs": 89030
+            },
+            {
+              "text": "wants.",
+              "startMs": 89030,
+              "endMs": 90000
+            }
+          ]
         },
         {
           "idx": 26,
           "startMs": 94000,
           "endMs": 96024,
           "text": "Finn opens the bottle.",
-          "textTh": "ฟินน์เปิดขวด"
+          "textTh": "ฟินน์เปิดขวด",
+          "words": [
+            {
+              "text": "Finn",
+              "startMs": 94000,
+              "endMs": 94340
+            },
+            {
+              "text": "opens",
+              "startMs": 94340,
+              "endMs": 94810
+            },
+            {
+              "text": "the",
+              "startMs": 94810,
+              "endMs": 94950
+            },
+            {
+              "text": "bottle.",
+              "startMs": 94950,
+              "endMs": 95820
+            }
+          ]
         },
         {
           "idx": 27,
           "startMs": 96200,
           "endMs": 98340,
           "text": "A little map flies out.",
-          "textTh": "แผนที่เล็ก ๆ บินออกมา"
+          "textTh": "แผนที่เล็ก ๆ บินออกมา",
+          "words": [
+            {
+              "text": "A",
+              "startMs": 96200,
+              "endMs": 96220
+            },
+            {
+              "text": "little",
+              "startMs": 96220,
+              "endMs": 96600
+            },
+            {
+              "text": "map",
+              "startMs": 96600,
+              "endMs": 96930
+            },
+            {
+              "text": "flies",
+              "startMs": 96930,
+              "endMs": 97360
+            },
+            {
+              "text": "out.",
+              "startMs": 97360,
+              "endMs": 98140
+            }
+          ]
         },
         {
           "idx": 28,
           "startMs": 99400,
           "endMs": 101545,
           "text": "There is a big house on the map.",
-          "textTh": "บนแผนที่มีบ้านหลังใหญ่อยู่"
+          "textTh": "บนแผนที่มีบ้านหลังใหญ่อยู่",
+          "words": [
+            {
+              "text": "There",
+              "startMs": 99400,
+              "endMs": 99490
+            },
+            {
+              "text": "is",
+              "startMs": 99490,
+              "endMs": 99670
+            },
+            {
+              "text": "a",
+              "startMs": 99670,
+              "endMs": 99780
+            },
+            {
+              "text": "big",
+              "startMs": 99780,
+              "endMs": 100030
+            },
+            {
+              "text": "house",
+              "startMs": 100030,
+              "endMs": 100420
+            },
+            {
+              "text": "on",
+              "startMs": 100420,
+              "endMs": 100570
+            },
+            {
+              "text": "the",
+              "startMs": 100570,
+              "endMs": 100680
+            },
+            {
+              "text": "map.",
+              "startMs": 100680,
+              "endMs": 101350
+            }
+          ]
         },
         {
           "idx": 29,
           "startMs": 105000,
           "endMs": 107160,
           "text": "Finn looks out of the window.",
-          "textTh": "ฟินน์มองออกไปนอกหน้าต่าง"
+          "textTh": "ฟินน์มองออกไปนอกหน้าต่าง",
+          "words": [
+            {
+              "text": "Finn",
+              "startMs": 105000,
+              "endMs": 105310
+            },
+            {
+              "text": "looks",
+              "startMs": 105310,
+              "endMs": 105640
+            },
+            {
+              "text": "out",
+              "startMs": 105640,
+              "endMs": 105860
+            },
+            {
+              "text": "of",
+              "startMs": 105860,
+              "endMs": 105970
+            },
+            {
+              "text": "the",
+              "startMs": 105970,
+              "endMs": 106080
+            },
+            {
+              "text": "window.",
+              "startMs": 106080,
+              "endMs": 106970
+            }
+          ]
         },
         {
           "idx": 30,
           "startMs": 107200,
           "endMs": 110293,
           "text": "Far away, he sees the same house.",
-          "textTh": "ไกลออกไป เขาเห็นบ้านหลังเดียวกัน"
+          "textTh": "ไกลออกไป เขาเห็นบ้านหลังเดียวกัน",
+          "words": [
+            {
+              "text": "Far",
+              "startMs": 107200,
+              "endMs": 107460
+            },
+            {
+              "text": "away,",
+              "startMs": 107460,
+              "endMs": 108230
+            },
+            {
+              "text": "he",
+              "startMs": 108230,
+              "endMs": 108370
+            },
+            {
+              "text": "sees",
+              "startMs": 108370,
+              "endMs": 108710
+            },
+            {
+              "text": "the",
+              "startMs": 108710,
+              "endMs": 108850
+            },
+            {
+              "text": "same",
+              "startMs": 108850,
+              "endMs": 109180
+            },
+            {
+              "text": "house.",
+              "startMs": 109180,
+              "endMs": 110100
+            }
+          ]
         },
         {
           "idx": 31,
           "startMs": 110600,
           "endMs": 113572,
           "text": "And someone very big is looking at him.",
-          "textTh": "และมีใครบางคนที่ตัวใหญ่มากกำลังมองเขาอยู่"
+          "textTh": "และมีใครบางคนที่ตัวใหญ่มากกำลังมองเขาอยู่",
+          "words": [
+            {
+              "text": "And",
+              "startMs": 110600,
+              "endMs": 110720
+            },
+            {
+              "text": "someone",
+              "startMs": 110720,
+              "endMs": 111220
+            },
+            {
+              "text": "very",
+              "startMs": 111220,
+              "endMs": 111570
+            },
+            {
+              "text": "big",
+              "startMs": 111570,
+              "endMs": 111910
+            },
+            {
+              "text": "is",
+              "startMs": 111910,
+              "endMs": 112090
+            },
+            {
+              "text": "looking",
+              "startMs": 112090,
+              "endMs": 112470
+            },
+            {
+              "text": "at",
+              "startMs": 112470,
+              "endMs": 112670
+            },
+            {
+              "text": "him.",
+              "startMs": 112670,
+              "endMs": 113370
+            }
+          ]
         }
       ],
       "videoSha256": "08f760b9128498695134a8426b785afbd64993af025db3496d512f4e2b323a37"
@@ -1000,231 +5002,1172 @@
           "startMs": 3800,
           "endMs": 5965,
           "text": "Finn follows the little map.",
-          "textTh": "ฟินน์เดินตามแผนที่เล็ก ๆ"
+          "textTh": "ฟินน์เดินตามแผนที่เล็ก ๆ",
+          "words": [
+            {
+              "text": "Finn",
+              "startMs": 3800,
+              "endMs": 4130
+            },
+            {
+              "text": "follows",
+              "startMs": 4130,
+              "endMs": 4660
+            },
+            {
+              "text": "the",
+              "startMs": 4660,
+              "endMs": 4780
+            },
+            {
+              "text": "little",
+              "startMs": 4780,
+              "endMs": 5130
+            },
+            {
+              "text": "map.",
+              "startMs": 5130,
+              "endMs": 5760
+            }
+          ]
         },
         {
           "idx": 1,
           "startMs": 7400,
           "endMs": 10607,
           "text": "Soon, he comes to a very big house.",
-          "textTh": "ไม่นาน เขาก็มาถึงบ้านหลังใหญ่มาก"
+          "textTh": "ไม่นาน เขาก็มาถึงบ้านหลังใหญ่มาก",
+          "words": [
+            {
+              "text": "Soon,",
+              "startMs": 7400,
+              "endMs": 8160
+            },
+            {
+              "text": "he",
+              "startMs": 8160,
+              "endMs": 8270
+            },
+            {
+              "text": "comes",
+              "startMs": 8270,
+              "endMs": 8610
+            },
+            {
+              "text": "to",
+              "startMs": 8610,
+              "endMs": 8770
+            },
+            {
+              "text": "a",
+              "startMs": 8770,
+              "endMs": 8850
+            },
+            {
+              "text": "very",
+              "startMs": 8850,
+              "endMs": 9220
+            },
+            {
+              "text": "big",
+              "startMs": 9220,
+              "endMs": 9450
+            },
+            {
+              "text": "house.",
+              "startMs": 9450,
+              "endMs": 10410
+            }
+          ]
         },
         {
           "idx": 2,
           "startMs": 12200,
           "endMs": 13921,
           "text": "He knocks on the door.",
-          "textTh": "เขาเคาะประตู"
+          "textTh": "เขาเคาะประตู",
+          "words": [
+            {
+              "text": "He",
+              "startMs": 12200,
+              "endMs": 12280
+            },
+            {
+              "text": "knocks",
+              "startMs": 12280,
+              "endMs": 12660
+            },
+            {
+              "text": "on",
+              "startMs": 12660,
+              "endMs": 12820
+            },
+            {
+              "text": "the",
+              "startMs": 12820,
+              "endMs": 12940
+            },
+            {
+              "text": "door.",
+              "startMs": 12940,
+              "endMs": 13710
+            }
+          ]
         },
         {
           "idx": 3,
           "startMs": 15800,
           "endMs": 17519,
           "text": "The door opens.",
-          "textTh": "ประตูเปิดออก"
+          "textTh": "ประตูเปิดออก",
+          "words": [
+            {
+              "text": "The",
+              "startMs": 15800,
+              "endMs": 15870
+            },
+            {
+              "text": "door",
+              "startMs": 15870,
+              "endMs": 16200
+            },
+            {
+              "text": "opens.",
+              "startMs": 16200,
+              "endMs": 17320
+            }
+          ]
         },
         {
           "idx": 4,
           "startMs": 17600,
           "endMs": 20235,
           "text": "A big giant looks down at Finn.",
-          "textTh": "ยักษ์ตัวใหญ่มองลงมาที่ฟินน์"
+          "textTh": "ยักษ์ตัวใหญ่มองลงมาที่ฟินน์",
+          "words": [
+            {
+              "text": "A",
+              "startMs": 17600,
+              "endMs": 17650
+            },
+            {
+              "text": "big",
+              "startMs": 17650,
+              "endMs": 17920
+            },
+            {
+              "text": "giant",
+              "startMs": 17920,
+              "endMs": 18450
+            },
+            {
+              "text": "looks",
+              "startMs": 18450,
+              "endMs": 18740
+            },
+            {
+              "text": "down",
+              "startMs": 18740,
+              "endMs": 19050
+            },
+            {
+              "text": "at",
+              "startMs": 19050,
+              "endMs": 19200
+            },
+            {
+              "text": "Finn.",
+              "startMs": 19200,
+              "endMs": 20030
+            }
+          ]
         },
         {
           "idx": 5,
           "startMs": 20300,
           "endMs": 22440,
           "text": "Finn is a little afraid.",
-          "textTh": "ฟินน์รู้สึกกลัวเล็กน้อย"
+          "textTh": "ฟินน์รู้สึกกลัวเล็กน้อย",
+          "words": [
+            {
+              "text": "Finn",
+              "startMs": 20300,
+              "endMs": 20670
+            },
+            {
+              "text": "is",
+              "startMs": 20670,
+              "endMs": 20850
+            },
+            {
+              "text": "a",
+              "startMs": 20850,
+              "endMs": 20930
+            },
+            {
+              "text": "little",
+              "startMs": 20930,
+              "endMs": 21300
+            },
+            {
+              "text": "afraid.",
+              "startMs": 21300,
+              "endMs": 22250
+            }
+          ]
         },
         {
           "idx": 6,
           "startMs": 22600,
           "endMs": 25176,
           "text": "But the giant has a kind face.",
-          "textTh": "แต่ยักษ์มีใบหน้าที่ใจดี"
+          "textTh": "แต่ยักษ์มีใบหน้าที่ใจดี",
+          "words": [
+            {
+              "text": "But",
+              "startMs": 22600,
+              "endMs": 22690
+            },
+            {
+              "text": "the",
+              "startMs": 22690,
+              "endMs": 22830
+            },
+            {
+              "text": "giant",
+              "startMs": 22830,
+              "endMs": 23320
+            },
+            {
+              "text": "has",
+              "startMs": 23320,
+              "endMs": 23510
+            },
+            {
+              "text": "a",
+              "startMs": 23510,
+              "endMs": 23590
+            },
+            {
+              "text": "kind",
+              "startMs": 23590,
+              "endMs": 24010
+            },
+            {
+              "text": "face.",
+              "startMs": 24010,
+              "endMs": 24980
+            }
+          ]
         },
         {
           "idx": 7,
           "startMs": 26800,
           "endMs": 29929,
           "text": "Inside the house, there is a big table.",
-          "textTh": "ภายในบ้านมีโต๊ะตัวใหญ่"
+          "textTh": "ภายในบ้านมีโต๊ะตัวใหญ่",
+          "words": [
+            {
+              "text": "Inside",
+              "startMs": 26800,
+              "endMs": 27250
+            },
+            {
+              "text": "the",
+              "startMs": 27250,
+              "endMs": 27360
+            },
+            {
+              "text": "house,",
+              "startMs": 27360,
+              "endMs": 28150
+            },
+            {
+              "text": "there",
+              "startMs": 28150,
+              "endMs": 28300
+            },
+            {
+              "text": "is",
+              "startMs": 28300,
+              "endMs": 28460
+            },
+            {
+              "text": "a",
+              "startMs": 28460,
+              "endMs": 28550
+            },
+            {
+              "text": "big",
+              "startMs": 28550,
+              "endMs": 28810
+            },
+            {
+              "text": "table.",
+              "startMs": 28810,
+              "endMs": 29720
+            }
+          ]
         },
         {
           "idx": 8,
           "startMs": 30000,
           "endMs": 31360,
           "text": "There are many chairs,",
-          "textTh": "มีเก้าอี้หลายตัว"
+          "textTh": "มีเก้าอี้หลายตัว",
+          "words": [
+            {
+              "text": "There",
+              "startMs": 30000,
+              "endMs": 30100
+            },
+            {
+              "text": "are",
+              "startMs": 30100,
+              "endMs": 30240
+            },
+            {
+              "text": "many",
+              "startMs": 30240,
+              "endMs": 30580
+            },
+            {
+              "text": "chairs,",
+              "startMs": 30580,
+              "endMs": 31170
+            }
+          ]
         },
         {
           "idx": 9,
           "startMs": 31400,
           "endMs": 33207,
           "text": "but no one is there.",
-          "textTh": "แต่ไม่มีใครอยู่เลย"
+          "textTh": "แต่ไม่มีใครอยู่เลย",
+          "words": [
+            {
+              "text": "but",
+              "startMs": 31400,
+              "endMs": 31620
+            },
+            {
+              "text": "no",
+              "startMs": 31620,
+              "endMs": 31840
+            },
+            {
+              "text": "one",
+              "startMs": 31840,
+              "endMs": 32060
+            },
+            {
+              "text": "is",
+              "startMs": 32060,
+              "endMs": 32240
+            },
+            {
+              "text": "there.",
+              "startMs": 32240,
+              "endMs": 32980
+            }
+          ]
         },
         {
           "idx": 10,
           "startMs": 33600,
           "endMs": 36560,
           "text": "On the table, there is a birthday cake.",
-          "textTh": "บนโต๊ะมีเค้กวันเกิด"
+          "textTh": "บนโต๊ะมีเค้กวันเกิด",
+          "words": [
+            {
+              "text": "On",
+              "startMs": 33600,
+              "endMs": 33720
+            },
+            {
+              "text": "the",
+              "startMs": 33720,
+              "endMs": 33840
+            },
+            {
+              "text": "table,",
+              "startMs": 33840,
+              "endMs": 34630
+            },
+            {
+              "text": "there",
+              "startMs": 34630,
+              "endMs": 34760
+            },
+            {
+              "text": "is",
+              "startMs": 34760,
+              "endMs": 34920
+            },
+            {
+              "text": "a",
+              "startMs": 34920,
+              "endMs": 35020
+            },
+            {
+              "text": "birthday",
+              "startMs": 35020,
+              "endMs": 35540
+            },
+            {
+              "text": "cake.",
+              "startMs": 35540,
+              "endMs": 36360
+            }
+          ]
         },
         {
           "idx": 11,
           "startMs": 36600,
           "endMs": 39141,
           "text": "Today is the giant's birthday.",
-          "textTh": "วันนี้เป็นวันเกิดของยักษ์"
+          "textTh": "วันนี้เป็นวันเกิดของยักษ์",
+          "words": [
+            {
+              "text": "Today",
+              "startMs": 36600,
+              "endMs": 37070
+            },
+            {
+              "text": "is",
+              "startMs": 37070,
+              "endMs": 37270
+            },
+            {
+              "text": "the",
+              "startMs": 37270,
+              "endMs": 37420
+            },
+            {
+              "text": "giant's",
+              "startMs": 37420,
+              "endMs": 37920
+            },
+            {
+              "text": "birthday.",
+              "startMs": 37920,
+              "endMs": 38940
+            }
+          ]
         },
         {
           "idx": 12,
           "startMs": 39200,
           "endMs": 41213,
           "text": "But he has no friends.",
-          "textTh": "แต่เขาไม่มีเพื่อนเลย"
+          "textTh": "แต่เขาไม่มีเพื่อนเลย",
+          "words": [
+            {
+              "text": "But",
+              "startMs": 39200,
+              "endMs": 39300
+            },
+            {
+              "text": "he",
+              "startMs": 39300,
+              "endMs": 39480
+            },
+            {
+              "text": "has",
+              "startMs": 39480,
+              "endMs": 39710
+            },
+            {
+              "text": "no",
+              "startMs": 39710,
+              "endMs": 39930
+            },
+            {
+              "text": "friends.",
+              "startMs": 39930,
+              "endMs": 41010
+            }
+          ]
         },
         {
           "idx": 13,
           "startMs": 41800,
           "endMs": 44087,
           "text": "Finn climbs onto a chair.",
-          "textTh": "ฟินน์ปีนขึ้นไปบนเก้าอี้"
+          "textTh": "ฟินน์ปีนขึ้นไปบนเก้าอี้",
+          "words": [
+            {
+              "text": "Finn",
+              "startMs": 41800,
+              "endMs": 42090
+            },
+            {
+              "text": "climbs",
+              "startMs": 42090,
+              "endMs": 42650
+            },
+            {
+              "text": "onto",
+              "startMs": 42650,
+              "endMs": 42990
+            },
+            {
+              "text": "a",
+              "startMs": 42990,
+              "endMs": 43070
+            },
+            {
+              "text": "chair.",
+              "startMs": 43070,
+              "endMs": 43890
+            }
+          ]
         },
         {
           "idx": 14,
           "startMs": 47200,
           "endMs": 49457,
           "text": "He sits down and smiles.",
-          "textTh": "เขานั่งลงและยิ้ม"
+          "textTh": "เขานั่งลงและยิ้ม",
+          "words": [
+            {
+              "text": "He",
+              "startMs": 47200,
+              "endMs": 47280
+            },
+            {
+              "text": "sits",
+              "startMs": 47280,
+              "endMs": 47630
+            },
+            {
+              "text": "down",
+              "startMs": 47630,
+              "endMs": 48010
+            },
+            {
+              "text": "and",
+              "startMs": 48010,
+              "endMs": 48150
+            },
+            {
+              "text": "smiles.",
+              "startMs": 48150,
+              "endMs": 49260
+            }
+          ]
         },
         {
           "idx": 15,
           "startMs": 57000,
           "endMs": 59737,
           "text": "The giant gives Finn a piece of cake.",
-          "textTh": "ยักษ์แบ่งเค้กชิ้นหนึ่งให้ฟินน์"
+          "textTh": "ยักษ์แบ่งเค้กชิ้นหนึ่งให้ฟินน์",
+          "words": [
+            {
+              "text": "The",
+              "startMs": 57000,
+              "endMs": 57080
+            },
+            {
+              "text": "giant",
+              "startMs": 57080,
+              "endMs": 57640
+            },
+            {
+              "text": "gives",
+              "startMs": 57640,
+              "endMs": 57970
+            },
+            {
+              "text": "Finn",
+              "startMs": 57970,
+              "endMs": 58210
+            },
+            {
+              "text": "a",
+              "startMs": 58210,
+              "endMs": 58290
+            },
+            {
+              "text": "piece",
+              "startMs": 58290,
+              "endMs": 58570
+            },
+            {
+              "text": "of",
+              "startMs": 58570,
+              "endMs": 58690
+            },
+            {
+              "text": "cake.",
+              "startMs": 58690,
+              "endMs": 59530
+            }
+          ]
         },
         {
           "idx": 16,
           "startMs": 59800,
           "endMs": 61702,
           "text": "It is bigger than Finn!",
-          "textTh": "มันใหญ่กว่าตัวฟินน์เสียอีก!"
+          "textTh": "มันใหญ่กว่าตัวฟินน์เสียอีก!",
+          "words": [
+            {
+              "text": "It",
+              "startMs": 59800,
+              "endMs": 59890
+            },
+            {
+              "text": "is",
+              "startMs": 59890,
+              "endMs": 60080
+            },
+            {
+              "text": "bigger",
+              "startMs": 60080,
+              "endMs": 60430
+            },
+            {
+              "text": "than",
+              "startMs": 60430,
+              "endMs": 60670
+            },
+            {
+              "text": "Finn!",
+              "startMs": 60670,
+              "endMs": 61490
+            }
+          ]
         },
         {
           "idx": 17,
           "startMs": 67000,
           "endMs": 68645,
           "text": "They eat together.",
-          "textTh": "ทั้งสองกินอาหารด้วยกัน"
+          "textTh": "ทั้งสองกินอาหารด้วยกัน",
+          "words": [
+            {
+              "text": "They",
+              "startMs": 67000,
+              "endMs": 67140
+            },
+            {
+              "text": "eat",
+              "startMs": 67140,
+              "endMs": 67490
+            },
+            {
+              "text": "together.",
+              "startMs": 67490,
+              "endMs": 68450
+            }
+          ]
         },
         {
           "idx": 18,
           "startMs": 71200,
           "endMs": 72825,
           "text": "They play together.",
-          "textTh": "ทั้งสองเล่นด้วยกัน"
+          "textTh": "ทั้งสองเล่นด้วยกัน",
+          "words": [
+            {
+              "text": "They",
+              "startMs": 71200,
+              "endMs": 71310
+            },
+            {
+              "text": "play",
+              "startMs": 71310,
+              "endMs": 71620
+            },
+            {
+              "text": "together.",
+              "startMs": 71620,
+              "endMs": 72620
+            }
+          ]
         },
         {
           "idx": 19,
           "startMs": 75800,
           "endMs": 77613,
           "text": "And they laugh together.",
-          "textTh": "และทั้งสองหัวเราะด้วยกัน"
+          "textTh": "และทั้งสองหัวเราะด้วยกัน",
+          "words": [
+            {
+              "text": "And",
+              "startMs": 75800,
+              "endMs": 75890
+            },
+            {
+              "text": "they",
+              "startMs": 75890,
+              "endMs": 76040
+            },
+            {
+              "text": "laugh",
+              "startMs": 76040,
+              "endMs": 76450
+            },
+            {
+              "text": "together.",
+              "startMs": 76450,
+              "endMs": 77410
+            }
+          ]
         },
         {
           "idx": 20,
           "startMs": 79800,
           "endMs": 82160,
           "text": "The giant is not sad anymore.",
-          "textTh": "ยักษ์ไม่เศร้าอีกต่อไปแล้ว"
+          "textTh": "ยักษ์ไม่เศร้าอีกต่อไปแล้ว",
+          "words": [
+            {
+              "text": "The",
+              "startMs": 79800,
+              "endMs": 79870
+            },
+            {
+              "text": "giant",
+              "startMs": 79870,
+              "endMs": 80400
+            },
+            {
+              "text": "is",
+              "startMs": 80400,
+              "endMs": 80560
+            },
+            {
+              "text": "not",
+              "startMs": 80560,
+              "endMs": 80830
+            },
+            {
+              "text": "sad",
+              "startMs": 80830,
+              "endMs": 81180
+            },
+            {
+              "text": "anymore.",
+              "startMs": 81180,
+              "endMs": 81950
+            }
+          ]
         },
         {
           "idx": 21,
           "startMs": 82200,
           "endMs": 84318,
           "text": "Finn gives him a big hug.",
-          "textTh": "ฟินน์กอดเขาแน่น ๆ"
+          "textTh": "ฟินน์กอดเขาแน่น ๆ",
+          "words": [
+            {
+              "text": "Finn",
+              "startMs": 82200,
+              "endMs": 82510
+            },
+            {
+              "text": "gives",
+              "startMs": 82510,
+              "endMs": 82810
+            },
+            {
+              "text": "him",
+              "startMs": 82810,
+              "endMs": 82990
+            },
+            {
+              "text": "a",
+              "startMs": 82990,
+              "endMs": 83080
+            },
+            {
+              "text": "big",
+              "startMs": 83080,
+              "endMs": 83330
+            },
+            {
+              "text": "hug.",
+              "startMs": 83330,
+              "endMs": 84130
+            }
+          ]
         },
         {
           "idx": 22,
           "startMs": 85400,
           "endMs": 88492,
           "text": "Well, Finn can only hug one finger.",
-          "textTh": "เอ่อ... จริง ๆ แล้วฟินน์กอดได้แค่นิ้วเดียว"
+          "textTh": "เอ่อ... จริง ๆ แล้วฟินน์กอดได้แค่นิ้วเดียว",
+          "words": [
+            {
+              "text": "Well,",
+              "startMs": 85400,
+              "endMs": 86080
+            },
+            {
+              "text": "Finn",
+              "startMs": 86080,
+              "endMs": 86370
+            },
+            {
+              "text": "can",
+              "startMs": 86370,
+              "endMs": 86560
+            },
+            {
+              "text": "only",
+              "startMs": 86560,
+              "endMs": 86830
+            },
+            {
+              "text": "hug",
+              "startMs": 86830,
+              "endMs": 87120
+            },
+            {
+              "text": "one",
+              "startMs": 87120,
+              "endMs": 87380
+            },
+            {
+              "text": "finger.",
+              "startMs": 87380,
+              "endMs": 88300
+            }
+          ]
         },
         {
           "idx": 23,
           "startMs": 93400,
           "endMs": 94940,
           "text": "Before Finn goes home,",
-          "textTh": "ก่อนที่ฟินน์จะกลับบ้าน"
+          "textTh": "ก่อนที่ฟินน์จะกลับบ้าน",
+          "words": [
+            {
+              "text": "Before",
+              "startMs": 93400,
+              "endMs": 93700
+            },
+            {
+              "text": "Finn",
+              "startMs": 93700,
+              "endMs": 94030
+            },
+            {
+              "text": "goes",
+              "startMs": 94030,
+              "endMs": 94310
+            },
+            {
+              "text": "home,",
+              "startMs": 94310,
+              "endMs": 94740
+            }
+          ]
         },
         {
           "idx": 24,
           "startMs": 94980,
           "endMs": 97287,
           "text": "the giant gives him a box.",
-          "textTh": "ยักษ์มอบกล่องให้เขา"
+          "textTh": "ยักษ์มอบกล่องให้เขา",
+          "words": [
+            {
+              "text": "the",
+              "startMs": 94980,
+              "endMs": 95100
+            },
+            {
+              "text": "giant",
+              "startMs": 95100,
+              "endMs": 95590
+            },
+            {
+              "text": "gives",
+              "startMs": 95590,
+              "endMs": 95850
+            },
+            {
+              "text": "him",
+              "startMs": 95850,
+              "endMs": 96000
+            },
+            {
+              "text": "a",
+              "startMs": 96000,
+              "endMs": 96080
+            },
+            {
+              "text": "box.",
+              "startMs": 96080,
+              "endMs": 97040
+            }
+          ]
         },
         {
           "idx": 25,
           "startMs": 98000,
           "endMs": 99230,
           "text": "Inside the box,",
-          "textTh": "ข้างในกล่อง"
+          "textTh": "ข้างในกล่อง",
+          "words": [
+            {
+              "text": "Inside",
+              "startMs": 98000,
+              "endMs": 98420
+            },
+            {
+              "text": "the",
+              "startMs": 98420,
+              "endMs": 98540
+            },
+            {
+              "text": "box,",
+              "startMs": 98540,
+              "endMs": 99030
+            }
+          ]
         },
         {
           "idx": 26,
           "startMs": 99270,
           "endMs": 101160,
           "text": "there are two old shoes.",
-          "textTh": "มีรองเท้าเก่า ๆ สองข้าง"
+          "textTh": "มีรองเท้าเก่า ๆ สองข้าง",
+          "words": [
+            {
+              "text": "there",
+              "startMs": 99270,
+              "endMs": 99380
+            },
+            {
+              "text": "are",
+              "startMs": 99380,
+              "endMs": 99490
+            },
+            {
+              "text": "two",
+              "startMs": 99490,
+              "endMs": 99800
+            },
+            {
+              "text": "old",
+              "startMs": 99800,
+              "endMs": 100040
+            },
+            {
+              "text": "shoes.",
+              "startMs": 100040,
+              "endMs": 100910
+            }
+          ]
         },
         {
           "idx": 27,
           "startMs": 101200,
           "endMs": 102935,
           "text": "Finn puts them on.",
-          "textTh": "ฟินน์สวมมัน"
+          "textTh": "ฟินน์สวมมัน",
+          "words": [
+            {
+              "text": "Finn",
+              "startMs": 101200,
+              "endMs": 101510
+            },
+            {
+              "text": "puts",
+              "startMs": 101510,
+              "endMs": 101840
+            },
+            {
+              "text": "them",
+              "startMs": 101840,
+              "endMs": 102000
+            },
+            {
+              "text": "on.",
+              "startMs": 102000,
+              "endMs": 102740
+            }
+          ]
         },
         {
           "idx": 28,
           "startMs": 103000,
           "endMs": 105760,
           "text": "Suddenly, the shoes begin to move.",
-          "textTh": "ทันใดนั้น รองเท้าก็เริ่มขยับ"
+          "textTh": "ทันใดนั้น รองเท้าก็เริ่มขยับ",
+          "words": [
+            {
+              "text": "Suddenly,",
+              "startMs": 103000,
+              "endMs": 103910
+            },
+            {
+              "text": "the",
+              "startMs": 103910,
+              "endMs": 104020
+            },
+            {
+              "text": "shoes",
+              "startMs": 104020,
+              "endMs": 104440
+            },
+            {
+              "text": "begin",
+              "startMs": 104440,
+              "endMs": 104790
+            },
+            {
+              "text": "to",
+              "startMs": 104790,
+              "endMs": 104930
+            },
+            {
+              "text": "move.",
+              "startMs": 104930,
+              "endMs": 105560
+            }
+          ]
         },
         {
           "idx": 29,
           "startMs": 105800,
           "endMs": 107735,
           "text": "Finn tries to stop.",
-          "textTh": "ฟินน์พยายามหยุด"
+          "textTh": "ฟินน์พยายามหยุด",
+          "words": [
+            {
+              "text": "Finn",
+              "startMs": 105800,
+              "endMs": 106140
+            },
+            {
+              "text": "tries",
+              "startMs": 106140,
+              "endMs": 106550
+            },
+            {
+              "text": "to",
+              "startMs": 106550,
+              "endMs": 106690
+            },
+            {
+              "text": "stop.",
+              "startMs": 106690,
+              "endMs": 107540
+            }
+          ]
         },
         {
           "idx": 30,
           "startMs": 107800,
           "endMs": 109847,
           "text": "But the shoes do not stop.",
-          "textTh": "แต่รองเท้าไม่ยอมหยุด"
+          "textTh": "แต่รองเท้าไม่ยอมหยุด",
+          "words": [
+            {
+              "text": "But",
+              "startMs": 107800,
+              "endMs": 107900
+            },
+            {
+              "text": "the",
+              "startMs": 107900,
+              "endMs": 108010
+            },
+            {
+              "text": "shoes",
+              "startMs": 108010,
+              "endMs": 108440
+            },
+            {
+              "text": "do",
+              "startMs": 108440,
+              "endMs": 108600
+            },
+            {
+              "text": "not",
+              "startMs": 108600,
+              "endMs": 108870
+            },
+            {
+              "text": "stop.",
+              "startMs": 108870,
+              "endMs": 109640
+            }
+          ]
         },
         {
           "idx": 31,
           "startMs": 111200,
           "endMs": 113207,
           "text": "They run out of the house.",
-          "textTh": "มันวิ่งออกจากบ้านไป"
+          "textTh": "มันวิ่งออกจากบ้านไป",
+          "words": [
+            {
+              "text": "They",
+              "startMs": 111200,
+              "endMs": 111290
+            },
+            {
+              "text": "run",
+              "startMs": 111290,
+              "endMs": 111600
+            },
+            {
+              "text": "out",
+              "startMs": 111600,
+              "endMs": 111830
+            },
+            {
+              "text": "of",
+              "startMs": 111830,
+              "endMs": 111940
+            },
+            {
+              "text": "the",
+              "startMs": 111940,
+              "endMs": 112030
+            },
+            {
+              "text": "house.",
+              "startMs": 112030,
+              "endMs": 113000
+            }
+          ]
         },
         {
           "idx": 32,
           "startMs": 114000,
           "endMs": 115587,
           "text": "Where are they going?",
-          "textTh": "พวกมันกำลังจะไปไหนกันนะ?"
+          "textTh": "พวกมันกำลังจะไปไหนกันนะ?",
+          "words": [
+            {
+              "text": "Where",
+              "startMs": 114000,
+              "endMs": 114120
+            },
+            {
+              "text": "are",
+              "startMs": 114120,
+              "endMs": 114280
+            },
+            {
+              "text": "they",
+              "startMs": 114280,
+              "endMs": 114470
+            },
+            {
+              "text": "going?",
+              "startMs": 114470,
+              "endMs": 115380
+            }
+          ]
         }
       ],
       "videoSha256": "dc99b9968c68cc60bb54b4ad5ebcdc9d20e9cad4892c43d459a9486ec1b3b401"
@@ -1253,224 +6196,1143 @@
           "startMs": 3600,
           "endMs": 5830,
           "text": "Finn cannot stop running.",
-          "textTh": "ฟินน์หยุดวิ่งไม่ได้"
+          "textTh": "ฟินน์หยุดวิ่งไม่ได้",
+          "words": [
+            {
+              "text": "Finn",
+              "startMs": 3600,
+              "endMs": 3980
+            },
+            {
+              "text": "cannot",
+              "startMs": 3980,
+              "endMs": 4430
+            },
+            {
+              "text": "stop",
+              "startMs": 4430,
+              "endMs": 4780
+            },
+            {
+              "text": "running.",
+              "startMs": 4780,
+              "endMs": 5630
+            }
+          ]
         },
         {
           "idx": 1,
           "startMs": 6000,
           "endMs": 8960,
           "text": "His new shoes take him into the forest.",
-          "textTh": "รองเท้าคู่ใหม่พาเขาเข้าไปในป่า"
+          "textTh": "รองเท้าคู่ใหม่พาเขาเข้าไปในป่า",
+          "words": [
+            {
+              "text": "His",
+              "startMs": 6000,
+              "endMs": 6150
+            },
+            {
+              "text": "new",
+              "startMs": 6150,
+              "endMs": 6410
+            },
+            {
+              "text": "shoes",
+              "startMs": 6410,
+              "endMs": 6910
+            },
+            {
+              "text": "take",
+              "startMs": 6910,
+              "endMs": 7220
+            },
+            {
+              "text": "him",
+              "startMs": 7220,
+              "endMs": 7400
+            },
+            {
+              "text": "into",
+              "startMs": 7400,
+              "endMs": 7660
+            },
+            {
+              "text": "the",
+              "startMs": 7660,
+              "endMs": 7780
+            },
+            {
+              "text": "forest.",
+              "startMs": 7780,
+              "endMs": 8760
+            }
+          ]
         },
         {
           "idx": 2,
           "startMs": 9000,
           "endMs": 10860,
           "text": "He wants to go left.",
-          "textTh": "เขาอยากไปทางซ้าย"
+          "textTh": "เขาอยากไปทางซ้าย",
+          "words": [
+            {
+              "text": "He",
+              "startMs": 9000,
+              "endMs": 9080
+            },
+            {
+              "text": "wants",
+              "startMs": 9080,
+              "endMs": 9430
+            },
+            {
+              "text": "to",
+              "startMs": 9430,
+              "endMs": 9550
+            },
+            {
+              "text": "go",
+              "startMs": 9550,
+              "endMs": 9740
+            },
+            {
+              "text": "left.",
+              "startMs": 9740,
+              "endMs": 10650
+            }
+          ]
         },
         {
           "idx": 3,
           "startMs": 10900,
           "endMs": 12837,
           "text": "But the shoes go right.",
-          "textTh": "แต่รองเท้ากลับไปทางขวา"
+          "textTh": "แต่รองเท้ากลับไปทางขวา",
+          "words": [
+            {
+              "text": "But",
+              "startMs": 10900,
+              "endMs": 11000
+            },
+            {
+              "text": "the",
+              "startMs": 11000,
+              "endMs": 11110
+            },
+            {
+              "text": "shoes",
+              "startMs": 11110,
+              "endMs": 11530
+            },
+            {
+              "text": "go",
+              "startMs": 11530,
+              "endMs": 11760
+            },
+            {
+              "text": "right.",
+              "startMs": 11760,
+              "endMs": 12630
+            }
+          ]
         },
         {
           "idx": 4,
           "startMs": 13300,
           "endMs": 15060,
           "text": "He wants to go home.",
-          "textTh": "เขาอยากกลับบ้าน"
+          "textTh": "เขาอยากกลับบ้าน",
+          "words": [
+            {
+              "text": "He",
+              "startMs": 13300,
+              "endMs": 13370
+            },
+            {
+              "text": "wants",
+              "startMs": 13370,
+              "endMs": 13700
+            },
+            {
+              "text": "to",
+              "startMs": 13700,
+              "endMs": 13820
+            },
+            {
+              "text": "go",
+              "startMs": 13820,
+              "endMs": 14040
+            },
+            {
+              "text": "home.",
+              "startMs": 14040,
+              "endMs": 14870
+            }
+          ]
         },
         {
           "idx": 5,
           "startMs": 15100,
           "endMs": 17602,
           "text": "But the shoes take him far away.",
-          "textTh": "แต่รองเท้ากลับพาเขาไปไกลแสนไกล"
+          "textTh": "แต่รองเท้ากลับพาเขาไปไกลแสนไกล",
+          "words": [
+            {
+              "text": "But",
+              "startMs": 15100,
+              "endMs": 15200
+            },
+            {
+              "text": "the",
+              "startMs": 15200,
+              "endMs": 15310
+            },
+            {
+              "text": "shoes",
+              "startMs": 15310,
+              "endMs": 15770
+            },
+            {
+              "text": "take",
+              "startMs": 15770,
+              "endMs": 16060
+            },
+            {
+              "text": "him",
+              "startMs": 16060,
+              "endMs": 16240
+            },
+            {
+              "text": "far",
+              "startMs": 16240,
+              "endMs": 16540
+            },
+            {
+              "text": "away.",
+              "startMs": 16540,
+              "endMs": 17410
+            }
+          ]
         },
         {
           "idx": 6,
           "startMs": 19200,
           "endMs": 21771,
           "text": "They run through a field of flowers.",
-          "textTh": "พวกมันวิ่งผ่านทุ่งดอกไม้"
+          "textTh": "พวกมันวิ่งผ่านทุ่งดอกไม้",
+          "words": [
+            {
+              "text": "They",
+              "startMs": 19200,
+              "endMs": 19300
+            },
+            {
+              "text": "run",
+              "startMs": 19300,
+              "endMs": 19640
+            },
+            {
+              "text": "through",
+              "startMs": 19640,
+              "endMs": 19930
+            },
+            {
+              "text": "a",
+              "startMs": 19930,
+              "endMs": 20010
+            },
+            {
+              "text": "field",
+              "startMs": 20010,
+              "endMs": 20380
+            },
+            {
+              "text": "of",
+              "startMs": 20380,
+              "endMs": 20500
+            },
+            {
+              "text": "flowers.",
+              "startMs": 20500,
+              "endMs": 21570
+            }
+          ]
         },
         {
           "idx": 7,
           "startMs": 23800,
           "endMs": 26163,
           "text": "They run across a hot desert.",
-          "textTh": "พวกมันวิ่งข้ามทะเลทรายที่ร้อนระอุ"
+          "textTh": "พวกมันวิ่งข้ามทะเลทรายที่ร้อนระอุ",
+          "words": [
+            {
+              "text": "They",
+              "startMs": 23800,
+              "endMs": 23900
+            },
+            {
+              "text": "run",
+              "startMs": 23900,
+              "endMs": 24190
+            },
+            {
+              "text": "across",
+              "startMs": 24190,
+              "endMs": 24630
+            },
+            {
+              "text": "a",
+              "startMs": 24630,
+              "endMs": 24700
+            },
+            {
+              "text": "hot",
+              "startMs": 24700,
+              "endMs": 25040
+            },
+            {
+              "text": "desert.",
+              "startMs": 25040,
+              "endMs": 25970
+            }
+          ]
         },
         {
           "idx": 8,
           "startMs": 28600,
           "endMs": 31094,
           "text": "They even run around a big tree.",
-          "textTh": "พวกมันยังวิ่งวนรอบต้นไม้ใหญ่ด้วย"
+          "textTh": "พวกมันยังวิ่งวนรอบต้นไม้ใหญ่ด้วย",
+          "words": [
+            {
+              "text": "They",
+              "startMs": 28600,
+              "endMs": 28710
+            },
+            {
+              "text": "even",
+              "startMs": 28710,
+              "endMs": 29080
+            },
+            {
+              "text": "run",
+              "startMs": 29080,
+              "endMs": 29320
+            },
+            {
+              "text": "around",
+              "startMs": 29320,
+              "endMs": 29730
+            },
+            {
+              "text": "a",
+              "startMs": 29730,
+              "endMs": 29810
+            },
+            {
+              "text": "big",
+              "startMs": 29810,
+              "endMs": 30070
+            },
+            {
+              "text": "tree.",
+              "startMs": 30070,
+              "endMs": 30900
+            }
+          ]
         },
         {
           "idx": 9,
           "startMs": 31800,
           "endMs": 33506,
           "text": "Again and again!",
-          "textTh": "ซ้ำแล้วซ้ำอีก!"
+          "textTh": "ซ้ำแล้วซ้ำอีก!",
+          "words": [
+            {
+              "text": "Again",
+              "startMs": 31800,
+              "endMs": 32230
+            },
+            {
+              "text": "and",
+              "startMs": 32230,
+              "endMs": 32410
+            },
+            {
+              "text": "again!",
+              "startMs": 32410,
+              "endMs": 33310
+            }
+          ]
         },
         {
           "idx": 10,
           "startMs": 34900,
           "endMs": 36846,
           "text": "Finn is very tired.",
-          "textTh": "ฟินน์เหนื่อยมาก"
+          "textTh": "ฟินน์เหนื่อยมาก",
+          "words": [
+            {
+              "text": "Finn",
+              "startMs": 34900,
+              "endMs": 35210
+            },
+            {
+              "text": "is",
+              "startMs": 35210,
+              "endMs": 35400
+            },
+            {
+              "text": "very",
+              "startMs": 35400,
+              "endMs": 35710
+            },
+            {
+              "text": "tired.",
+              "startMs": 35710,
+              "endMs": 36650
+            }
+          ]
         },
         {
           "idx": 11,
           "startMs": 39600,
           "endMs": 42218,
           "text": "He sits down and holds his feet.",
-          "textTh": "เขานั่งลงและจับเท้าของตัวเองไว้"
+          "textTh": "เขานั่งลงและจับเท้าของตัวเองไว้",
+          "words": [
+            {
+              "text": "He",
+              "startMs": 39600,
+              "endMs": 39680
+            },
+            {
+              "text": "sits",
+              "startMs": 39680,
+              "endMs": 40030
+            },
+            {
+              "text": "down",
+              "startMs": 40030,
+              "endMs": 40460
+            },
+            {
+              "text": "and",
+              "startMs": 40460,
+              "endMs": 40620
+            },
+            {
+              "text": "holds",
+              "startMs": 40620,
+              "endMs": 40990
+            },
+            {
+              "text": "his",
+              "startMs": 40990,
+              "endMs": 41190
+            },
+            {
+              "text": "feet.",
+              "startMs": 41190,
+              "endMs": 42000
+            }
+          ]
         },
         {
           "idx": 12,
           "startMs": 43400,
           "endMs": 45510,
           "text": "But the shoes keep moving.",
-          "textTh": "แต่รองเท้าก็ยังขยับต่อไป"
+          "textTh": "แต่รองเท้าก็ยังขยับต่อไป",
+          "words": [
+            {
+              "text": "But",
+              "startMs": 43400,
+              "endMs": 43500
+            },
+            {
+              "text": "the",
+              "startMs": 43500,
+              "endMs": 43610
+            },
+            {
+              "text": "shoes",
+              "startMs": 43610,
+              "endMs": 44070
+            },
+            {
+              "text": "keep",
+              "startMs": 44070,
+              "endMs": 44380
+            },
+            {
+              "text": "moving.",
+              "startMs": 44380,
+              "endMs": 45300
+            }
+          ]
         },
         {
           "idx": 13,
           "startMs": 52400,
           "endMs": 54813,
           "text": "Then Finn closes his eyes.",
-          "textTh": "จากนั้นฟินน์ก็หลับตา"
+          "textTh": "จากนั้นฟินน์ก็หลับตา",
+          "words": [
+            {
+              "text": "Then",
+              "startMs": 52400,
+              "endMs": 52660
+            },
+            {
+              "text": "Finn",
+              "startMs": 52660,
+              "endMs": 53030
+            },
+            {
+              "text": "closes",
+              "startMs": 53030,
+              "endMs": 53550
+            },
+            {
+              "text": "his",
+              "startMs": 53550,
+              "endMs": 53740
+            },
+            {
+              "text": "eyes.",
+              "startMs": 53740,
+              "endMs": 54630
+            }
+          ]
         },
         {
           "idx": 14,
           "startMs": 55300,
           "endMs": 57050,
           "text": "He takes a deep breath.",
-          "textTh": "เขาสูดหายใจลึก ๆ"
+          "textTh": "เขาสูดหายใจลึก ๆ",
+          "words": [
+            {
+              "text": "He",
+              "startMs": 55300,
+              "endMs": 55390
+            },
+            {
+              "text": "takes",
+              "startMs": 55390,
+              "endMs": 55770
+            },
+            {
+              "text": "a",
+              "startMs": 55770,
+              "endMs": 55860
+            },
+            {
+              "text": "deep",
+              "startMs": 55860,
+              "endMs": 56170
+            },
+            {
+              "text": "breath.",
+              "startMs": 56170,
+              "endMs": 56840
+            }
+          ]
         },
         {
           "idx": 15,
           "startMs": 57600,
           "endMs": 60039,
           "text": "He thinks about his little home.",
-          "textTh": "เขานึกถึงบ้านหลังเล็กของตัวเอง"
+          "textTh": "เขานึกถึงบ้านหลังเล็กของตัวเอง",
+          "words": [
+            {
+              "text": "He",
+              "startMs": 57600,
+              "endMs": 57710
+            },
+            {
+              "text": "thinks",
+              "startMs": 57710,
+              "endMs": 58100
+            },
+            {
+              "text": "about",
+              "startMs": 58100,
+              "endMs": 58470
+            },
+            {
+              "text": "his",
+              "startMs": 58470,
+              "endMs": 58660
+            },
+            {
+              "text": "little",
+              "startMs": 58660,
+              "endMs": 59010
+            },
+            {
+              "text": "home.",
+              "startMs": 59010,
+              "endMs": 59840
+            }
+          ]
         },
         {
           "idx": 16,
           "startMs": 61600,
           "endMs": 63145,
           "text": "The shoes stop.",
-          "textTh": "รองเท้าหยุดแล้ว"
+          "textTh": "รองเท้าหยุดแล้ว",
+          "words": [
+            {
+              "text": "The",
+              "startMs": 61600,
+              "endMs": 61660
+            },
+            {
+              "text": "shoes",
+              "startMs": 61660,
+              "endMs": 62080
+            },
+            {
+              "text": "stop.",
+              "startMs": 62080,
+              "endMs": 62940
+            }
+          ]
         },
         {
           "idx": 17,
           "startMs": 63600,
           "endMs": 64948,
           "text": "At last!",
-          "textTh": "ในที่สุด!"
+          "textTh": "ในที่สุด!",
+          "words": [
+            {
+              "text": "At",
+              "startMs": 63600,
+              "endMs": 63750
+            },
+            {
+              "text": "last!",
+              "startMs": 63750,
+              "endMs": 64750
+            }
+          ]
         },
         {
           "idx": 18,
           "startMs": 67600,
           "endMs": 70107,
           "text": "But then Finn hears a little bird.",
-          "textTh": "แต่แล้วฟินน์ก็ได้ยินเสียงลูกนกตัวเล็ก"
+          "textTh": "แต่แล้วฟินน์ก็ได้ยินเสียงลูกนกตัวเล็ก",
+          "words": [
+            {
+              "text": "But",
+              "startMs": 67600,
+              "endMs": 67710
+            },
+            {
+              "text": "then",
+              "startMs": 67710,
+              "endMs": 67990
+            },
+            {
+              "text": "Finn",
+              "startMs": 67990,
+              "endMs": 68360
+            },
+            {
+              "text": "hears",
+              "startMs": 68360,
+              "endMs": 68670
+            },
+            {
+              "text": "a",
+              "startMs": 68670,
+              "endMs": 68740
+            },
+            {
+              "text": "little",
+              "startMs": 68740,
+              "endMs": 69070
+            },
+            {
+              "text": "bird.",
+              "startMs": 69070,
+              "endMs": 69910
+            }
+          ]
         },
         {
           "idx": 19,
           "startMs": 71400,
           "endMs": 73824,
           "text": "It cannot get back to its home.",
-          "textTh": "มันกลับไปที่บ้านของตัวเองไม่ได้"
+          "textTh": "มันกลับไปที่บ้านของตัวเองไม่ได้",
+          "words": [
+            {
+              "text": "It",
+              "startMs": 71400,
+              "endMs": 71490
+            },
+            {
+              "text": "cannot",
+              "startMs": 71490,
+              "endMs": 71900
+            },
+            {
+              "text": "get",
+              "startMs": 71900,
+              "endMs": 72150
+            },
+            {
+              "text": "back",
+              "startMs": 72150,
+              "endMs": 72450
+            },
+            {
+              "text": "to",
+              "startMs": 72450,
+              "endMs": 72610
+            },
+            {
+              "text": "its",
+              "startMs": 72610,
+              "endMs": 72790
+            },
+            {
+              "text": "home.",
+              "startMs": 72790,
+              "endMs": 73630
+            }
+          ]
         },
         {
           "idx": 20,
           "startMs": 75000,
           "endMs": 77028,
           "text": "Finn looks up at the tree.",
-          "textTh": "ฟินน์เงยหน้ามองต้นไม้"
+          "textTh": "ฟินน์เงยหน้ามองต้นไม้",
+          "words": [
+            {
+              "text": "Finn",
+              "startMs": 75000,
+              "endMs": 75270
+            },
+            {
+              "text": "looks",
+              "startMs": 75270,
+              "endMs": 75600
+            },
+            {
+              "text": "up",
+              "startMs": 75600,
+              "endMs": 75780
+            },
+            {
+              "text": "at",
+              "startMs": 75780,
+              "endMs": 75900
+            },
+            {
+              "text": "the",
+              "startMs": 75900,
+              "endMs": 76020
+            },
+            {
+              "text": "tree.",
+              "startMs": 76020,
+              "endMs": 76830
+            }
+          ]
         },
         {
           "idx": 21,
           "startMs": 80600,
           "endMs": 82792,
           "text": "His shoes begin to shine.",
-          "textTh": "รองเท้าของเขาเริ่มเปล่งแสง"
+          "textTh": "รองเท้าของเขาเริ่มเปล่งแสง",
+          "words": [
+            {
+              "text": "His",
+              "startMs": 80600,
+              "endMs": 80750
+            },
+            {
+              "text": "shoes",
+              "startMs": 80750,
+              "endMs": 81170
+            },
+            {
+              "text": "begin",
+              "startMs": 81170,
+              "endMs": 81520
+            },
+            {
+              "text": "to",
+              "startMs": 81520,
+              "endMs": 81660
+            },
+            {
+              "text": "shine.",
+              "startMs": 81660,
+              "endMs": 82590
+            }
+          ]
         },
         {
           "idx": 22,
           "startMs": 83400,
           "endMs": 85338,
           "text": "They take him up the tree.",
-          "textTh": "พวกมันพาเขาขึ้นไปบนต้นไม้"
+          "textTh": "พวกมันพาเขาขึ้นไปบนต้นไม้",
+          "words": [
+            {
+              "text": "They",
+              "startMs": 83400,
+              "endMs": 83490
+            },
+            {
+              "text": "take",
+              "startMs": 83490,
+              "endMs": 83830
+            },
+            {
+              "text": "him",
+              "startMs": 83830,
+              "endMs": 83980
+            },
+            {
+              "text": "up",
+              "startMs": 83980,
+              "endMs": 84170
+            },
+            {
+              "text": "the",
+              "startMs": 84170,
+              "endMs": 84290
+            },
+            {
+              "text": "tree.",
+              "startMs": 84290,
+              "endMs": 85140
+            }
+          ]
         },
         {
           "idx": 23,
           "startMs": 89800,
           "endMs": 92559,
           "text": "Finn puts the bird back in its nest.",
-          "textTh": "ฟินน์พาลูกนกกลับไปไว้ในรัง"
+          "textTh": "ฟินน์พาลูกนกกลับไปไว้ในรัง",
+          "words": [
+            {
+              "text": "Finn",
+              "startMs": 89800,
+              "endMs": 90090
+            },
+            {
+              "text": "puts",
+              "startMs": 90090,
+              "endMs": 90400
+            },
+            {
+              "text": "the",
+              "startMs": 90400,
+              "endMs": 90540
+            },
+            {
+              "text": "bird",
+              "startMs": 90540,
+              "endMs": 90890
+            },
+            {
+              "text": "back",
+              "startMs": 90890,
+              "endMs": 91190
+            },
+            {
+              "text": "in",
+              "startMs": 91190,
+              "endMs": 91300
+            },
+            {
+              "text": "its",
+              "startMs": 91300,
+              "endMs": 91530
+            },
+            {
+              "text": "nest.",
+              "startMs": 91530,
+              "endMs": 92360
+            }
+          ]
         },
         {
           "idx": 24,
           "startMs": 96800,
           "endMs": 99412,
           "text": "Now Finn is ready to go home.",
-          "textTh": "ตอนนี้ฟินน์พร้อมกลับบ้านแล้ว"
+          "textTh": "ตอนนี้ฟินน์พร้อมกลับบ้านแล้ว",
+          "words": [
+            {
+              "text": "Now",
+              "startMs": 96800,
+              "endMs": 97030
+            },
+            {
+              "text": "Finn",
+              "startMs": 97030,
+              "endMs": 97450
+            },
+            {
+              "text": "is",
+              "startMs": 97450,
+              "endMs": 97640
+            },
+            {
+              "text": "ready",
+              "startMs": 97640,
+              "endMs": 97970
+            },
+            {
+              "text": "to",
+              "startMs": 97970,
+              "endMs": 98120
+            },
+            {
+              "text": "go",
+              "startMs": 98120,
+              "endMs": 98320
+            },
+            {
+              "text": "home.",
+              "startMs": 98320,
+              "endMs": 99210
+            }
+          ]
         },
         {
           "idx": 25,
           "startMs": 99900,
           "endMs": 102336,
           "text": "But the shoes have another idea.",
-          "textTh": "แต่รองเท้ากลับมีความคิดอีกอย่างหนึ่ง"
+          "textTh": "แต่รองเท้ากลับมีความคิดอีกอย่างหนึ่ง",
+          "words": [
+            {
+              "text": "But",
+              "startMs": 99900,
+              "endMs": 100000
+            },
+            {
+              "text": "the",
+              "startMs": 100000,
+              "endMs": 100110
+            },
+            {
+              "text": "shoes",
+              "startMs": 100110,
+              "endMs": 100570
+            },
+            {
+              "text": "have",
+              "startMs": 100570,
+              "endMs": 100770
+            },
+            {
+              "text": "another",
+              "startMs": 100770,
+              "endMs": 101180
+            },
+            {
+              "text": "idea.",
+              "startMs": 101180,
+              "endMs": 102140
+            }
+          ]
         },
         {
           "idx": 26,
           "startMs": 103000,
           "endMs": 104984,
           "text": "They run into the sky!",
-          "textTh": "พวกมันวิ่งขึ้นไปบนท้องฟ้า!"
+          "textTh": "พวกมันวิ่งขึ้นไปบนท้องฟ้า!",
+          "words": [
+            {
+              "text": "They",
+              "startMs": 103000,
+              "endMs": 103090
+            },
+            {
+              "text": "run",
+              "startMs": 103090,
+              "endMs": 103400
+            },
+            {
+              "text": "into",
+              "startMs": 103400,
+              "endMs": 103730
+            },
+            {
+              "text": "the",
+              "startMs": 103730,
+              "endMs": 103880
+            },
+            {
+              "text": "sky!",
+              "startMs": 103880,
+              "endMs": 104780
+            }
+          ]
         },
         {
           "idx": 27,
           "startMs": 108200,
           "endMs": 109410,
           "text": "Above the clouds,",
-          "textTh": "เหนือหมู่เมฆ"
+          "textTh": "เหนือหมู่เมฆ",
+          "words": [
+            {
+              "text": "Above",
+              "startMs": 108200,
+              "endMs": 108500
+            },
+            {
+              "text": "the",
+              "startMs": 108500,
+              "endMs": 108620
+            },
+            {
+              "text": "clouds,",
+              "startMs": 108620,
+              "endMs": 109210
+            }
+          ]
         },
         {
           "idx": 28,
           "startMs": 109450,
           "endMs": 111560,
           "text": "Finn sees a big building.",
-          "textTh": "ฟินน์เห็นอาคารขนาดใหญ่"
+          "textTh": "ฟินน์เห็นอาคารขนาดใหญ่",
+          "words": [
+            {
+              "text": "Finn",
+              "startMs": 109450,
+              "endMs": 109750
+            },
+            {
+              "text": "sees",
+              "startMs": 109750,
+              "endMs": 110050
+            },
+            {
+              "text": "a",
+              "startMs": 110050,
+              "endMs": 110140
+            },
+            {
+              "text": "big",
+              "startMs": 110140,
+              "endMs": 110390
+            },
+            {
+              "text": "building.",
+              "startMs": 110390,
+              "endMs": 111240
+            }
+          ]
         },
         {
           "idx": 29,
           "startMs": 111600,
           "endMs": 112890,
           "text": "There are many pipes,",
-          "textTh": "มีท่ออยู่มากมาย"
+          "textTh": "มีท่ออยู่มากมาย",
+          "words": [
+            {
+              "text": "There",
+              "startMs": 111600,
+              "endMs": 111700
+            },
+            {
+              "text": "are",
+              "startMs": 111700,
+              "endMs": 111840
+            },
+            {
+              "text": "many",
+              "startMs": 111840,
+              "endMs": 112180
+            },
+            {
+              "text": "pipes,",
+              "startMs": 112180,
+              "endMs": 112700
+            }
+          ]
         },
         {
           "idx": 30,
           "startMs": 112930,
           "endMs": 114860,
           "text": "but no clouds come out.",
-          "textTh": "แต่ไม่มีเมฆออกมาเลย"
+          "textTh": "แต่ไม่มีเมฆออกมาเลย",
+          "words": [
+            {
+              "text": "but",
+              "startMs": 112930,
+              "endMs": 113150
+            },
+            {
+              "text": "no",
+              "startMs": 113150,
+              "endMs": 113380
+            },
+            {
+              "text": "clouds",
+              "startMs": 113380,
+              "endMs": 113860
+            },
+            {
+              "text": "come",
+              "startMs": 113860,
+              "endMs": 114060
+            },
+            {
+              "text": "out.",
+              "startMs": 114060,
+              "endMs": 114550
+            }
+          ]
         },
         {
           "idx": 31,
           "startMs": 114900,
           "endMs": 116530,
           "text": "Something is wrong.",
-          "textTh": "มีบางอย่างผิดปกติ"
+          "textTh": "มีบางอย่างผิดปกติ",
+          "words": [
+            {
+              "text": "Something",
+              "startMs": 114900,
+              "endMs": 115420
+            },
+            {
+              "text": "is",
+              "startMs": 115420,
+              "endMs": 115600
+            },
+            {
+              "text": "wrong.",
+              "startMs": 115600,
+              "endMs": 116330
+            }
+          ]
         }
       ],
       "videoSha256": "48f1c25900106080ec237adab88588b52972b98a86d4902e5470bd9f344477cd"

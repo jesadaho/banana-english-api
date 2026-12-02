@@ -42,6 +42,24 @@ import {
 
 type ClipRow = Prisma.ClipGetPayload<{ include: { _count: { select: { sentences: true } } } }>;
 
+/** Karaoke times stored on the sentence. Drops a bad entry instead of the line. */
+function karaokeWords(
+  raw: unknown,
+): { text: string; startMs: number; endMs: number }[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const out: { text: string; startMs: number; endMs: number }[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const o = item as Record<string, unknown>;
+    const text = String(o.text ?? '').trim();
+    const startMs = Math.round(Number(o.startMs));
+    const endMs = Math.round(Number(o.endMs));
+    if (!text || !Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs < startMs) continue;
+    out.push({ text, startMs, endMs });
+  }
+  return out.length ? out : undefined;
+}
+
 @Injectable()
 export class ClipsService {
   private readonly logger = new Logger(ClipsService.name);
@@ -187,6 +205,29 @@ export class ClipsService {
     });
   }
 
+  private sentenceView(s: {
+    idx: number;
+    startMs: number;
+    endMs: number;
+    text: string;
+    textTh: string;
+    dictation: unknown;
+    highlights: unknown;
+    words?: unknown;
+  }) {
+    const words = karaokeWords(s.words);
+    return {
+      idx: s.idx,
+      startMs: s.startMs,
+      endMs: s.endMs,
+      text: s.text,
+      textTh: s.textTh,
+      dictation: normalizeDictation(s.dictation, s.text),
+      highlights: normalizeHighlights(s.highlights, s.text),
+      ...(words ? { words } : {}),
+    };
+  }
+
   async getForUser(userId: string, clipId: string, client?: ClientInfo) {
     const clip = await this.prisma.clip.findFirst({
       where: { id: clipId, status: 'published' },
@@ -203,15 +244,7 @@ export class ClipsService {
       clip: this.cardView(clip, progress),
       chapters: bananaOriginalsChaptersFor(clip.id),
       stills: bananaOriginalsStillsFor(clip.id),
-      sentences: clip.sentences.map((s) => ({
-        idx: s.idx,
-        startMs: s.startMs,
-        endMs: s.endMs,
-        text: s.text,
-        textTh: s.textTh,
-        dictation: normalizeDictation(s.dictation, s.text),
-        highlights: normalizeHighlights(s.highlights, s.text),
-      })),
+      sentences: clip.sentences.map((s) => this.sentenceView(s)),
     };
   }
 
@@ -335,15 +368,7 @@ export class ClipsService {
         status: clip.status,
         sortOrder: clip.sortOrder,
       },
-      sentences: clip.sentences.map((s) => ({
-        idx: s.idx,
-        startMs: s.startMs,
-        endMs: s.endMs,
-        text: s.text,
-        textTh: s.textTh,
-        dictation: normalizeDictation(s.dictation, s.text),
-        highlights: normalizeHighlights(s.highlights, s.text),
-      })),
+      sentences: clip.sentences.map((s) => this.sentenceView(s)),
     };
   }
 

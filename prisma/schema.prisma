@@ -1181,6 +1181,8 @@ model ClipSentence {
   dictation Json?
   /** Transcript learning highlights: phrases / patterns (JSON array). */
   highlights Json?
+  /** Karaoke word times: [{ text, startMs, endMs }]. Null = estimate in the app. */
+  words Json?
 
   clip    Clip            @relation(fields: [clipId], references: [id], onDelete: Cascade)
   glosses ClipWordGloss[]
