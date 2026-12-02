@@ -148,24 +148,25 @@ export class ClipsSeedService implements OnModuleInit {
       await this.backfillMissingThai();
     }
 
-    // After remap/import so Banana Originals keep category=toeic.
+    // After remap/import so Banana Originals keep their catalog categories.
     await this.seedBananaOriginals(root);
   }
 
-  /** Draft Banana Originals clips when the seed catalog is not shipped. */
+  /** Draft Banana Originals clips when no series catalog is shipped. */
   private async unpublishBananaOriginalsWithoutCatalog(root: string) {
-    const catalogPath = join(
-      root,
-      'banana-originals',
-      'toeic-listening',
-      'catalog.json',
-    );
-    if (existsSync(catalogPath)) return;
+    const dir = join(root, 'banana-originals');
+    const hasCatalog =
+      existsSync(dir) &&
+      readdirSync(dir).some((name) =>
+        existsSync(join(dir, name, 'catalog.json')),
+      );
+    if (hasCatalog) return;
     const result = await this.prisma.clip.updateMany({
       where: {
         status: 'published',
         OR: [
           { id: { startsWith: 'toeic_s1_' } },
+          { id: { startsWith: 'ouad_s1_' } },
           { sourceUrl: { startsWith: 'banana-originals://' } },
           { credit: { equals: 'Banana Original' } },
         ],
@@ -179,7 +180,7 @@ export class ClipsSeedService implements OnModuleInit {
     }
   }
 
-  /** Publish Banana Originals · TOEIC Listening Season 1 from catalog.json. */
+  /** Publish Banana Originals from every series catalog under clips-cc/banana-originals/. */
   private async seedBananaOriginals(root: string) {
     const catalog = loadBananaOriginalsCatalog(root);
     if (!catalog?.episodes?.length) {
@@ -188,34 +189,42 @@ export class ClipsSeedService implements OnModuleInit {
     }
     let upserted = 0;
     for (const ep of catalog.episodes) {
+      const mediaUrl = (ep.videoUrl || ep.audioUrl || '').trim();
+      if (!mediaUrl) {
+        this.logger.warn(`Banana Originals seed skip ${ep.id}: missing media URL`);
+        continue;
+      }
+      const source = ep.source === 'video' ? 'video' : 'audio';
+      const category =
+        ep.category || (source === 'video' ? 'cartoons' : 'toeic');
       try {
         await this.prisma.clip.upsert({
           where: { id: ep.id },
           create: {
             id: ep.id,
-            source: 'audio',
+            source,
             youtubeId: '',
-            videoUrl: ep.audioUrl,
+            videoUrl: mediaUrl,
             sourceUrl: ep.sourceUrl,
             credit: ep.credit || 'Banana Original',
             title: ep.title,
             titleTh: ep.titleTh ?? '',
             level: ep.level || 'A2',
-            category: ep.category || 'toeic',
+            category,
             durationSec: ep.durationSec,
             thumbnailUrl: ep.thumbnailUrl,
             status: 'published',
             sortOrder: ep.sortOrder,
           },
           update: {
-            source: 'audio',
-            videoUrl: ep.audioUrl,
+            source,
+            videoUrl: mediaUrl,
             sourceUrl: ep.sourceUrl,
             credit: ep.credit || 'Banana Original',
             title: ep.title,
             titleTh: ep.titleTh ?? '',
             level: ep.level || 'A2',
-            category: ep.category || 'toeic',
+            category,
             durationSec: ep.durationSec,
             thumbnailUrl: ep.thumbnailUrl,
             status: 'published',
