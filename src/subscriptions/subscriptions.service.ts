@@ -162,8 +162,10 @@ export class SubscriptionsService {
       });
       if (existing) {
         if (existing.userId !== user.id) return { applied: false, user };
+        // Same receipt again (restore, webhook retry). The fill already
+        // happened with the original purchase, so do not grant again.
         if (existing.expiresAt >= params.expiresAt) {
-          return { applied: false, user: await this.maybeFillProBananas(tx, product.tier, user, txId) };
+          return { applied: false, user };
         }
         await tx.subscriptionGrant.update({
           where: { id: existing.id },
