@@ -3,6 +3,13 @@ import { createHmac, timingSafeEqual } from 'crypto';
 export const PRO_BANANA_CAP = 25;
 export const PRO_REFILL_HOURS = 1;
 
+/** Free bananas still needed to reach the Pro cap. Purchase fills this at once. */
+export function proBananaTopUp(freeBalance: number, cap = PRO_BANANA_CAP): number {
+  if (!Number.isFinite(freeBalance) || cap <= 0) return 0;
+  const free = Math.max(0, Math.floor(freeBalance));
+  return Math.max(0, cap - free);
+}
+
 /** Web / PromptPay Pro Max promotion price (฿/year). */
 export const FOUNDER_PRESALE_PRICE_THB = 700;
 export const FOUNDER_PRESALE_SEATS = 30;
