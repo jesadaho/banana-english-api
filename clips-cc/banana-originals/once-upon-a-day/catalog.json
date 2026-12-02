@@ -4,7 +4,7 @@
   "title": "Once Upon a Day",
   "channel": "Banana Original",
   "bunnyBase": "https://banana-english-cutscenes.b-cdn.net",
-  "uploadedAt": "2026-12-02T08:14:02.603027Z",
+  "uploadedAt": "2026-12-02T09:53:52.992870Z",
   "episodes": [
     {
       "id": "ouad_s1_ep01",
@@ -729,6 +729,252 @@
         }
       ],
       "videoSha256": "b92dc884e2d704d71d3bc1146b5b23e85830cffa4afcc03c7d11aaed318f863c"
+    },
+    {
+      "id": "ouad_s1_ep04",
+      "episode": 4,
+      "episodeId": "EP04",
+      "title": "EP04 The Moon Shop",
+      "titleTh": "EP04 ร้านค้าบนดวงจันทร์",
+      "level": "A1",
+      "category": "once_upon_a_day",
+      "credit": "Banana Original",
+      "source": "video",
+      "sourceUrl": "banana-originals://once-upon-a-day/ep04",
+      "videoUrl": "https://banana-english-cutscenes.b-cdn.net/banana-originals/once-upon-a-day/v1/ep04/08f760b912849869/full.mp4",
+      "audioUrl": "https://banana-english-cutscenes.b-cdn.net/banana-originals/once-upon-a-day/v1/ep04/08f760b912849869/full.mp4",
+      "storagePath": "banana-originals/once-upon-a-day/v1/ep04/08f760b912849869/full.mp4",
+      "thumbnailUrl": "https://banana-english-cutscenes.b-cdn.net/banana-originals/once-upon-a-day/covers/ep04-38ad14eb4d60d821.jpg",
+      "durationSec": 120,
+      "sortOrder": 4,
+      "chapters": [],
+      "sentences": [
+        {
+          "idx": 0,
+          "startMs": 3600,
+          "endMs": 6360,
+          "text": "Finn looks at the little shop on the moon.",
+          "textTh": "ฟินน์มองร้านค้าเล็ก ๆ บนดวงจันทร์"
+        },
+        {
+          "idx": 1,
+          "startMs": 6400,
+          "endMs": 7560,
+          "text": "The door opens,",
+          "textTh": "ประตูเปิดออก"
+        },
+        {
+          "idx": 2,
+          "startMs": 7600,
+          "endMs": 9960,
+          "text": "and a little ladder comes down.",
+          "textTh": "และบันไดเล็ก ๆ ก็เลื่อนลงมา"
+        },
+        {
+          "idx": 3,
+          "startMs": 10000,
+          "endMs": 11734,
+          "text": "Finn climbs up.",
+          "textTh": "ฟินน์ปีนขึ้นไป"
+        },
+        {
+          "idx": 4,
+          "startMs": 15200,
+          "endMs": 16460,
+          "text": "Inside the shop,",
+          "textTh": "ภายในร้าน"
+        },
+        {
+          "idx": 5,
+          "startMs": 16500,
+          "endMs": 18957,
+          "text": "an old owl is waiting for him.",
+          "textTh": "มีนกฮูกชรากำลังรอเขาอยู่"
+        },
+        {
+          "idx": 6,
+          "startMs": 19000,
+          "endMs": 21669,
+          "text": "There are many strange things in the shop.",
+          "textTh": "ในร้านมีสิ่งของแปลก ๆ มากมาย"
+        },
+        {
+          "idx": 7,
+          "startMs": 23400,
+          "endMs": 25946,
+          "text": "A little cloud lives in a bottle.",
+          "textTh": "เมฆก้อนเล็กอาศัยอยู่ในขวด"
+        },
+        {
+          "idx": 8,
+          "startMs": 28400,
+          "endMs": 31389,
+          "text": "Two shoes walk around by themselves.",
+          "textTh": "รองเท้าสองข้างเดินไปมาได้เอง"
+        },
+        {
+          "idx": 9,
+          "startMs": 33200,
+          "endMs": 36140,
+          "text": "And a golden lamp shines like the sun.",
+          "textTh": "และตะเกียงสีทองส่องแสงเหมือนดวงอาทิตย์"
+        },
+        {
+          "idx": 10,
+          "startMs": 38400,
+          "endMs": 40160,
+          "text": "Finn wants the lamp.",
+          "textTh": "ฟินน์อยากได้ตะเกียง"
+        },
+        {
+          "idx": 11,
+          "startMs": 40200,
+          "endMs": 42644,
+          "text": "He takes some money from his bag.",
+          "textTh": "เขาหยิบเงินออกมาจากกระเป๋า"
+        },
+        {
+          "idx": 12,
+          "startMs": 42800,
+          "endMs": 44976,
+          "text": "But the owl shakes his head.",
+          "textTh": "แต่นกฮูกส่ายหัว"
+        },
+        {
+          "idx": 13,
+          "startMs": 47200,
+          "endMs": 49091,
+          "text": "He does not want money.",
+          "textTh": "เขาไม่ต้องการเงิน"
+        },
+        {
+          "idx": 14,
+          "startMs": 51200,
+          "endMs": 53326,
+          "text": "Then Finn hears a sound.",
+          "textTh": "จากนั้นฟินน์ก็ได้ยินเสียงบางอย่าง"
+        },
+        {
+          "idx": 15,
+          "startMs": 53400,
+          "endMs": 55145,
+          "text": "Someone is crying.",
+          "textTh": "มีใครบางคนกำลังร้องไห้"
+        },
+        {
+          "idx": 16,
+          "startMs": 55200,
+          "endMs": 57955,
+          "text": "The sound comes from a little bottle.",
+          "textTh": "เสียงนั้นดังมาจากขวดใบเล็ก"
+        },
+        {
+          "idx": 17,
+          "startMs": 58000,
+          "endMs": 59760,
+          "text": "Finn looks inside.",
+          "textTh": "ฟินน์มองเข้าไปข้างใน"
+        },
+        {
+          "idx": 18,
+          "startMs": 59800,
+          "endMs": 62281,
+          "text": "There is a big giant in the bottle.",
+          "textTh": "มียักษ์ตัวใหญ่อยู่ในขวด"
+        },
+        {
+          "idx": 19,
+          "startMs": 62400,
+          "endMs": 64187,
+          "text": "He is sitting alone.",
+          "textTh": "เขากำลังนั่งอยู่คนเดียว"
+        },
+        {
+          "idx": 20,
+          "startMs": 66400,
+          "endMs": 68571,
+          "text": "Finn looks at the lamp again.",
+          "textTh": "ฟินน์มองตะเกียงอีกครั้ง"
+        },
+        {
+          "idx": 21,
+          "startMs": 70200,
+          "endMs": 72021,
+          "text": "Then he puts it back.",
+          "textTh": "จากนั้นเขาก็วางมันกลับที่เดิม"
+        },
+        {
+          "idx": 22,
+          "startMs": 72600,
+          "endMs": 74667,
+          "text": "He takes the little bottle.",
+          "textTh": "เขาหยิบขวดใบเล็กขึ้นมา"
+        },
+        {
+          "idx": 23,
+          "startMs": 79000,
+          "endMs": 82275,
+          "text": "The owl smiles and points at Finn's face.",
+          "textTh": "นกฮูกยิ้มและชี้ไปที่ใบหน้าของฟินน์"
+        },
+        {
+          "idx": 24,
+          "startMs": 83400,
+          "endMs": 85634,
+          "text": "Finn gives him a big smile.",
+          "textTh": "ฟินน์ยิ้มกว้างให้เขา"
+        },
+        {
+          "idx": 25,
+          "startMs": 88000,
+          "endMs": 90198,
+          "text": "That is all the owl wants.",
+          "textTh": "นั่นคือทั้งหมดที่นกฮูกต้องการ"
+        },
+        {
+          "idx": 26,
+          "startMs": 94000,
+          "endMs": 96024,
+          "text": "Finn opens the bottle.",
+          "textTh": "ฟินน์เปิดขวด"
+        },
+        {
+          "idx": 27,
+          "startMs": 96200,
+          "endMs": 98340,
+          "text": "A little map flies out.",
+          "textTh": "แผนที่เล็ก ๆ บินออกมา"
+        },
+        {
+          "idx": 28,
+          "startMs": 99400,
+          "endMs": 101545,
+          "text": "There is a big house on the map.",
+          "textTh": "บนแผนที่มีบ้านหลังใหญ่อยู่"
+        },
+        {
+          "idx": 29,
+          "startMs": 105000,
+          "endMs": 107160,
+          "text": "Finn looks out of the window.",
+          "textTh": "ฟินน์มองออกไปนอกหน้าต่าง"
+        },
+        {
+          "idx": 30,
+          "startMs": 107200,
+          "endMs": 110293,
+          "text": "Far away, he sees the same house.",
+          "textTh": "ไกลออกไป เขาเห็นบ้านหลังเดียวกัน"
+        },
+        {
+          "idx": 31,
+          "startMs": 110600,
+          "endMs": 113572,
+          "text": "And someone very big is looking at him.",
+          "textTh": "และมีใครบางคนที่ตัวใหญ่มากกำลังมองเขาอยู่"
+        }
+      ],
+      "videoSha256": "08f760b9128498695134a8426b785afbd64993af025db3496d512f4e2b323a37"
     }
   ]
 }
