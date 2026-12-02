@@ -24,6 +24,8 @@ export type BananaOriginalsSentence = {
   text: string;
   textTh?: string;
   section?: string;
+  /** Per-word karaoke times. Absent on clips that only have a line range. */
+  words?: { text: string; startMs: number; endMs: number }[];
 };
 
 export type BananaOriginalsEpisode = {

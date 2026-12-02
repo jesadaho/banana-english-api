@@ -247,6 +247,9 @@ export class ClipsSeedService implements OnModuleInit {
               text: s.text,
               textTh: s.textTh ?? '',
               dictation: normalizeDictation(null, s.text) as Prisma.InputJsonValue,
+              ...(s.words?.length
+                ? { words: s.words as Prisma.InputJsonValue }
+                : {}),
             })),
           });
         }
