@@ -7,6 +7,7 @@ import {
   PRO_BANANA_CAP,
   PRO_REFILL_HOURS,
   effectiveSubscriptionTier,
+  proBananaTopUp,
 } from '../subscriptions/subscription.constants';
 import { canonicalFoundationV7RewardId, foundationV7RewardAliases } from '../learn-path/foundation-v7-path.data';
 import {
@@ -251,6 +252,59 @@ export class EconomyService {
     return effectiveSubscriptionTier(user) === 'PRO'
       ? PRO_REFILL_HOURS
       : this.bananaRefillHours();
+  }
+
+  /**
+   * Pro purchase: fill the free pool to PRO_BANANA_CAP immediately.
+   * One ledger row per store transaction, so webhook retries do not add again.
+   */
+  async fillProBananas(
+    userId: string,
+    referenceId: string,
+    tx?: Prisma.TransactionClient,
+  ): Promise<User> {
+    const ref = referenceId.trim();
+    if (!ref) {
+      const db = tx ?? this.prisma;
+      return db.user.findUniqueOrThrow({ where: { id: userId } });
+    }
+    if (tx) return this.fillProBananasIn(tx, userId, ref);
+    return this.prisma.$transaction((inner) => this.fillProBananasIn(inner, userId, ref));
+  }
+
+  private async fillProBananasIn(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    referenceId: string,
+  ): Promise<User> {
+    const user = await tx.user.findUniqueOrThrow({ where: { id: userId } });
+    if (effectiveSubscriptionTier(user) !== 'PRO') return user;
+    const existing = await tx.economyTransaction.findFirst({
+      where: {
+        userId,
+        source: 'pro_banana_fill',
+        referenceId,
+        currency: Currency.BANANA,
+      },
+    });
+    if (existing) return user;
+    const credit = proBananaTopUp(user.freeBananaBalance);
+    await this.recordTransaction(tx, {
+      userId,
+      currency: Currency.BANANA,
+      amount: credit,
+      source: 'pro_banana_fill',
+      referenceId,
+    });
+    if (credit <= 0) return user;
+    return tx.user.update({
+      where: { id: userId },
+      data: {
+        bananaBalance: { increment: credit },
+        freeBananaBalance: { increment: credit },
+        lastBananaRefillAt: new Date(),
+      },
+    });
   }
 
   /** When the next free banana lands, or null while the free pool is full. */

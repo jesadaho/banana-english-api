@@ -5,6 +5,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { Prisma, SubscriptionTier, User } from '@prisma/client';
+import { EconomyService } from '../economy/economy.service';
 import { FirebaseAdminService } from '../firebase/firebase-admin.service';
 import { TelegramNotifier } from '../notifications/telegram.notifier';
 import { placementRetestStatus } from '../placement/placement.access';
@@ -62,6 +63,7 @@ export class SubscriptionsService {
     private readonly firebase: FirebaseAdminService,
     private readonly beam: BeamClient,
     private readonly telegram: TelegramNotifier,
+    private readonly economy: EconomyService,
   ) {}
 
   async grant(params: {
@@ -118,15 +120,16 @@ export class SubscriptionsService {
     if (!product || !txId) return { applied: false, user: null };
     if (params.expiresAt.getTime() <= Date.now()) return { applied: false, user: null };
 
-    return this.prisma.$transaction(async (tx) => {
+    const result = await this.prisma.$transaction(async (tx) => {
       const user = await tx.user.findUnique({ where: { id: params.userId } });
       if (!user) return { applied: false, user: null };
       const existing = await tx.subscriptionGrant.findUnique({
         where: { storeTransactionId: txId },
       });
       if (existing) {
-        if (existing.userId !== user.id || existing.expiresAt >= params.expiresAt) {
-          return { applied: false, user };
+        if (existing.userId !== user.id) return { applied: false, user };
+        if (existing.expiresAt >= params.expiresAt) {
+          return { applied: false, user: await this.maybeFillProBananas(tx, product.tier, user, txId) };
         }
         await tx.subscriptionGrant.update({
           where: { id: existing.id },
@@ -155,16 +158,32 @@ export class SubscriptionsService {
         newTier: product.tier,
         newExpiresAt: params.expiresAt,
       });
-      if (!merged.changed) return { applied: true, user };
-      const updated = await tx.user.update({
-        where: { id: user.id },
-        data: {
-          subscriptionTier: merged.tier as SubscriptionTier,
-          subscriptionExpiresAt: merged.expiresAt,
-        },
-      });
-      return { applied: true, user: updated };
+      const current = !merged.changed
+        ? user
+        : await tx.user.update({
+            where: { id: user.id },
+            data: {
+              subscriptionTier: merged.tier as SubscriptionTier,
+              subscriptionExpiresAt: merged.expiresAt,
+            },
+          });
+      return {
+        applied: true,
+        user: await this.maybeFillProBananas(tx, product.tier, current, txId),
+      };
     });
+    return result;
+  }
+
+  /** Top the free pool up to 25 once per Pro store transaction. */
+  private async maybeFillProBananas(
+    tx: Prisma.TransactionClient,
+    tier: 'PRO' | 'PRO_MAX',
+    user: User,
+    storeTransactionId: string,
+  ): Promise<User> {
+    if (tier !== 'PRO' || effectiveSubscriptionTier(user) !== 'PRO') return user;
+    return this.economy.fillProBananas(user.id, storeTransactionId, tx);
   }
 
   /**

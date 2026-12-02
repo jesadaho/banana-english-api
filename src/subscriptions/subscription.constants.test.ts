@@ -9,10 +9,26 @@ import {
   presaleChargeAmountOk,
   presaleIsClosed,
   presaleSeatsRemaining,
+  proBananaTopUp,
 } from './subscription.constants';
 
 const future = new Date(Date.now() + 86_400_000);
 const past = new Date(Date.now() - 86_400_000);
+
+describe('proBananaTopUp', () => {
+  it('fills an empty pool to the Pro cap', () => {
+    assert.equal(proBananaTopUp(0), 25);
+  });
+
+  it('tops up whatever free bananas are already there', () => {
+    assert.equal(proBananaTopUp(5), 20);
+  });
+
+  it('adds nothing once the pool is already full', () => {
+    assert.equal(proBananaTopUp(25), 0);
+    assert.equal(proBananaTopUp(30), 0);
+  });
+});
 
 describe('effectiveSubscriptionTier', () => {
   it('keeps an unexpired Pro Max grant', () => {
