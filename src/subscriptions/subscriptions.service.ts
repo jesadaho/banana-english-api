@@ -11,6 +11,7 @@ import { TelegramNotifier } from '../notifications/telegram.notifier';
 import { placementRetestStatus } from '../placement/placement.access';
 import { PrismaService } from '../prisma/prisma.service';
 import { BeamClient } from './beam.client';
+import { buyerMix } from './buyer-mix';
 import { placementBandFromResult } from '../placement/placement-band';
 import {
   addYears,
@@ -258,7 +259,7 @@ export class SubscriptionsService {
         select: { userId: true, priceThb: true },
       }),
     ]);
-    const [pro, proMax, expiringSoon, paidOrders, grants, orders, rangeGrants, rangePresale] =
+    const [pro, proMax, expiringSoon, paidOrders, grants, orders, rangeGrants, rangePresale, paidBuyerGrants] =
       await Promise.all([
         this.prisma.user.count({
           where: { ...activeWhere, subscriptionTier: SubscriptionTier.PRO },
@@ -307,6 +308,23 @@ export class SubscriptionsService {
           },
           select: { paidAt: true, priceThb: true },
         }),
+        this.prisma.subscriptionGrant.findMany({
+          where: {
+            isSandbox: { not: true },
+            source: { in: ['revenuecat', 'founder_presale'] },
+          },
+          select: {
+            userId: true,
+            platform: true,
+            user: {
+              select: {
+                appPlatform: true,
+                surveyAgeRange: true,
+                acquisitionSource: true,
+              },
+            },
+          },
+        }),
       ]);
     const presaleRevenueThb = paidOrders.reduce((sum, row) => sum + row.priceThb, 0);
     return {
@@ -325,6 +343,15 @@ export class SubscriptionsService {
         earlyBirdRevenueThb: earlyBirdGrants.reduce((sum, row) => sum + (row.priceThb ?? 0), 0),
       },
       daily: this.buildSubscriptionDaily(rangeGrants, rangePresale, range.from, range.to),
+      buyerMix: buyerMix(
+        paidBuyerGrants.map((row) => ({
+          userId: row.userId,
+          platform: row.platform,
+          appPlatform: row.user.appPlatform,
+          ageRange: row.user.surveyAgeRange,
+          source: row.user.acquisitionSource,
+        })),
+      ),
       grants: grants.map((row) => ({
         id: row.id,
         userId: row.userId,
