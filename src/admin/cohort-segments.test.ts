@@ -51,6 +51,15 @@ describe('cohort segments', () => {
     assert.equal(s.acts7, 10); // 2nd user's day 7 is not over
   });
 
+  it('averages revenue across everyone in the group, including people who paid nothing', () => {
+    const s = overallStats([
+      { ...row([0]), revenueThb: 299 },
+      { ...row([0]), revenueThb: 0 },
+    ]);
+    assert.equal(s.revenuePerUser, 149.5);
+    assert.equal(overallStats([row([0])]).revenuePerUser, null);
+  });
+
   it('groups by value and hides small groups', () => {
     const rows = [...Array(20)].map(() => row([0, 1], 10, false, 'big')).concat([row([0], 10, false, 'small')]);
     const seg = segmentStats(rows, ['g'], 15);
