@@ -1,5 +1,6 @@
 import { BadRequestException, Controller, Get, Query, UseGuards } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { subscriptionProduct } from '../subscriptions/subscription-products';
 import { AdminAuthGuard } from './admin-auth.guard';
 import { parseDateRange } from './admin-metrics.util';
 import { overallStats, segmentStats, type CohortUserRow } from './cohort-segments';
@@ -23,7 +24,24 @@ type SqlRow = {
   signed_in: boolean;
   reminder: string | null;
   teaching: string | null;
+  grants: { productId: string | null; priceThb: number | null }[] | null;
 };
+
+function revenueThb(raw: unknown): number {
+  const grants = Array.isArray(raw) ? raw : [];
+  let sum = 0;
+  for (const item of grants) {
+    if (!item || typeof item !== 'object') continue;
+    const grant = item as { productId?: string | null; priceThb?: number | null };
+    const stored = grant.priceThb;
+    if (typeof stored === 'number' && stored > 0) {
+      sum += stored;
+      continue;
+    }
+    sum += subscriptionProduct(grant.productId)?.priceThb ?? 0;
+  }
+  return sum;
+}
 
 const DIMENSIONS = [
   'tier',
@@ -121,6 +139,15 @@ export class AdminCohortsController {
         FROM "EconomyTransaction" t JOIN c ON c.id = t."userId"
         WHERE t.currency = 'BANANA'
         GROUP BY t."userId", c.d0
+      ),
+      rev AS (
+        SELECT g."userId",
+               jsonb_agg(jsonb_build_object('productId', g."productId", 'priceThb', g."priceThb")) AS grants
+        FROM "SubscriptionGrant" g
+        JOIN c ON c.id = g."userId"
+        WHERE g.source IN ('revenuecat', 'founder_presale')
+          AND coalesce(g."isSandbox", false) = false
+        GROUP BY g."userId"
       )
       SELECT ((now() AT TIME ZONE 'Asia/Bangkok')::date - c.d0)::int AS age_days,
         (SELECT array_agg(a.dn ORDER BY a.dn) FROM act a WHERE a."userId" = c.id AND a.dn BETWEEN 0 AND 7) AS active_days,
@@ -134,8 +161,11 @@ export class AdminCohortsController {
                 AND g.source IN ('revenuecat', 'founder_presale')
                 AND coalesce(g."isSandbox", false) = false) AS paid,
         c.placement, c.self_level, c.age, c.gender, c.source, c.platform,
-        c.signed_in, c.reminder, c.teaching
-      FROM c LEFT JOIN bn ON bn."userId" = c.id`;
+        c.signed_in, c.reminder, c.teaching,
+        rev.grants
+      FROM c
+      LEFT JOIN bn ON bn."userId" = c.id
+      LEFT JOIN rev ON rev."userId" = c.id`;
 
     const all: CohortUserRow[] = sql.map((r) => ({
       ageDays: Number(r.age_days),
@@ -145,6 +175,7 @@ export class AdminCohortsController {
       activities7: Number(r.acts7),
       bananasSpent0: Number(r.spent0),
       outOfBananas0: Number(r.bal0) <= 0,
+      revenueThb: revenueThb(r.grants),
       dims: {
         tier: r.paid ? 'paid' : 'free',
         placement: r.placement ?? 'no test',
@@ -178,6 +209,8 @@ export class AdminCohortsController {
         acts7: 'average learning activities on days 0–7, of users whose day 7 is over',
         bananas0: 'average bananas spent on signup day (Bangkok)',
         outOfBananas0: 'banana balance ≤ 0 at the end of signup day',
+        revenuePerUser:
+          'average THB per person in the group: non-sandbox store and presale grants, renewals included, receipt price when stored otherwise list price',
       },
     };
   }

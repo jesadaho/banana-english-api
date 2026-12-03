@@ -15,6 +15,8 @@ export type CohortUserRow = {
   bananasSpent0?: number;
   /** Banana balance at the end of signup day ≤ 0 (optional). */
   outOfBananas0?: boolean;
+  /** Store + presale revenue in THB (optional). 0 means they paid nothing. */
+  revenueThb?: number;
   dims: Record<string, string>;
 };
 
@@ -38,6 +40,8 @@ export type RetentionStats = {
   bananas0: number | null;
   /** Ended signup day with 0 bananas (%). */
   outOfBananas0: number | null;
+  /** Average revenue per person in the group (THB). */
+  revenuePerUser: number | null;
 };
 
 type Acc = {
@@ -50,6 +54,8 @@ type Acc = {
   bn: number;
   bSum: number;
   bOut: number;
+  rn: number;
+  rSum: number;
   m: Record<'d1' | 'd2' | 'd3' | 'd7' | 'drop' | 'come', number>;
   x: Record<'d1' | 'd2' | 'd3' | 'd7' | 'drop' | 'come', number>;
 };
@@ -64,6 +70,8 @@ const empty = (): Acc => ({
   bn: 0,
   bSum: 0,
   bOut: 0,
+  rn: 0,
+  rSum: 0,
   m: { d1: 0, d2: 0, d3: 0, d7: 0, drop: 0, come: 0 },
   x: { d1: 0, d2: 0, d3: 0, d7: 0, drop: 0, come: 0 },
 });
@@ -88,6 +96,10 @@ function add(acc: Acc, row: CohortUserRow) {
     acc.bn++;
     acc.bSum += row.bananasSpent0;
     if (row.outOfBananas0) acc.bOut++;
+  }
+  if (row.revenueThb != null) {
+    acc.rn++;
+    acc.rSum += row.revenueThb;
   }
   for (const [k, d] of [['d1', 1], ['d2', 2], ['d3', 3], ['d7', 7]] as const) {
     if (!done(d)) continue;
@@ -119,6 +131,7 @@ function stats(acc: Acc): RetentionStats {
     acts7: acc.an7 > 0 ? Math.round((acc.aSum7 / acc.an7) * 10) / 10 : null,
     bananas0: acc.bn > 0 ? Math.round((acc.bSum / acc.bn) * 10) / 10 : null,
     outOfBananas0: pct(acc.bOut, acc.bn),
+    revenuePerUser: acc.rn > 0 ? Math.round((acc.rSum / acc.n) * 10) / 10 : null,
   };
 }
 
