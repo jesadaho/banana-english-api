@@ -111,7 +111,7 @@ export class AdminCohortsController {
         WHERE e."createdAt" >= c."createdAt" - interval '1 day'
           AND e."createdAt" < c."createdAt" + interval '9 days'
         GROUP BY 1, 2
-      )
+      ),
       bn AS (
         SELECT t."userId",
                coalesce(-sum(t.amount) FILTER (WHERE t.amount < 0
@@ -120,7 +120,7 @@ export class AdminCohortsController {
                  ((t."createdAt" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Bangkok')::date <= c.d0), 0)::int AS bal0
         FROM "EconomyTransaction" t JOIN c ON c.id = t."userId"
         WHERE t.currency = 'BANANA'
-        GROUP BY 1
+        GROUP BY t."userId", c.d0
       )
       SELECT ((now() AT TIME ZONE 'Asia/Bangkok')::date - c.d0)::int AS age_days,
         (SELECT array_agg(a.dn ORDER BY a.dn) FROM act a WHERE a."userId" = c.id AND a.dn BETWEEN 0 AND 7) AS active_days,
