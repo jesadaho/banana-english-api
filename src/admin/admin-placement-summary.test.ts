@@ -17,6 +17,7 @@ describe('admin placement summary', () => {
         createdAt: at,
         placementEntryNodeId: 'v7_u01n01',
         placementEntryPathId: 'foundation_v7',
+        acquisitionSource: 'tiktok',
         placementResult: {
           publicResult: 'Seed',
           stopReason: 'early_zero_streak',
@@ -39,6 +40,7 @@ describe('admin placement summary', () => {
         createdAt: at,
         placementEntryNodeId: 'a2_c01n01',
         placementEntryPathId: 'adventure_a2',
+        acquisitionSource: 'instagram',
         placementResult: {
           publicResult: 'A1',
           stopReason: 'band_not_confirmed',
@@ -73,6 +75,14 @@ describe('admin placement summary', () => {
     assert.equal(summary.totals.inRange, 3);
     assert.equal(summary.totals.completed, 2);
     assert.equal(summary.totals.startedOnly, 1);
+    assert.deepEqual(summary.sourceByBand.bands, ['Seed', 'A1']);
+    assert.deepEqual(
+      summary.sourceByBand.rows.map((row) => [row.source, row.total, row.bands]),
+      [
+        ['tiktok', 1, { Seed: 1, A1: 0 }],
+        ['instagram', 1, { Seed: 0, A1: 1 }],
+      ],
+    );
     assert.deepEqual(
       summary.publicResults.map((row) => [row.key, row.count]),
       [

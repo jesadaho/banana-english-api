@@ -2301,6 +2301,7 @@ export class AdminMetricsService {
         placementEntryNodeId: true,
         placementEntryPathId: true,
         placementResult: true,
+        acquisitionSource: true,
       },
       take: 5000,
     });
