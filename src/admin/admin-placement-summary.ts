@@ -24,6 +24,7 @@ export type PlacementSummaryRow = {
   placementEntryNodeId: string | null;
   placementEntryPathId: string | null;
   placementResult: unknown;
+  acquisitionSource?: string | null;
 };
 
 type QuestionAgg = {
@@ -150,6 +151,50 @@ export function summarizePlacementRows(rows: PlacementSummaryRow[]) {
     }
   }
 
+  const sourceBands: Record<string, Record<string, number>> = {};
+  for (const row of rows) {
+    if (!asRecord(row.placementResult)) continue;
+    const source = row.acquisitionSource?.trim() || '(none)';
+    const band = publicResultFromJson(row.placementResult) || 'none';
+    const bucket = sourceBands[source] ?? {};
+    bucket[band] = (bucket[band] ?? 0) + 1;
+    sourceBands[source] = bucket;
+  }
+  const bandKeys = [
+    ...PLACEMENT_BAND_ORDER.filter((band) =>
+      Object.values(sourceBands).some((counts) => (counts[band] ?? 0) > 0),
+    ),
+    ...(Object.values(sourceBands).some((counts) => (counts.none ?? 0) > 0)
+      ? ['none']
+      : []),
+  ];
+  const sourceOrder = [
+    'tiktok',
+    'facebook',
+    'instagram',
+    'threads',
+    'friend_line',
+    'google',
+    'app_store',
+    'other',
+    'skipped',
+    '(none)',
+  ];
+  const sourceByBand = Object.entries(sourceBands)
+    .map(([source, counts]) => ({
+      source,
+      total: Object.values(counts).reduce((sum, n) => sum + n, 0),
+      bands: Object.fromEntries(bandKeys.map((band) => [band, counts[band] ?? 0])),
+    }))
+    .sort((a, b) => {
+      const ai = sourceOrder.indexOf(a.source);
+      const bi = sourceOrder.indexOf(b.source);
+      if (ai === -1 && bi === -1) return b.total - a.total;
+      if (ai === -1) return 1;
+      if (bi === -1) return -1;
+      return ai - bi;
+    });
+
   const recent = [...rows]
     .sort((a, b) => {
       const at = (a.lastPlacementTestAt ?? a.createdAt).getTime();
@@ -200,6 +245,7 @@ export function summarizePlacementRows(rows: PlacementSummaryRow[]) {
       inconclusive,
     },
     publicResults: ranked(bands, PLACEMENT_BAND_ORDER),
+    sourceByBand: { bands: bandKeys, rows: sourceByBand },
     stopReasons: ranked(stopReasons),
     entrySources: ranked(entrySources, [
       'onboarding',
