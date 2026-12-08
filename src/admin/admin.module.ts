@@ -22,6 +22,7 @@ import { AdminSessionMixExtraController } from './admin-session-mix-extra.contro
 import { AdminGaErrorsController, GaErrorsService } from './admin-ga-errors.controller';
 import { AdminAbTestsController } from './admin-ab-tests.controller';
 import { AdminCohortsController } from './admin-cohorts.controller';
+import { AdminLlmCostController, BillingExportService } from './admin-llm-cost.controller';
 import { AdminMetricsService } from './admin-metrics.service';
 import { AdminReferralsController } from './admin-referrals.controller';
 import { AdminSubscriptionsController } from './admin-subscriptions.controller';
@@ -43,6 +44,7 @@ import { AdminEventsController } from './admin-events.controller';
   controllers: [
     AdminAbTestsController,
     AdminCohortsController,
+    AdminLlmCostController,
     AdminMetricsController,
     AdminSessionMixExtraController,
     AdminGaErrorsController,
@@ -57,6 +59,12 @@ import { AdminEventsController } from './admin-events.controller';
     AdminLiveTalkController,
     ...(eventsApiEnabled() ? [AdminEventsController] : []),
   ],
-  providers: [AdminMetricsService, AdminLedgerService, AdminAuthGuard, GaErrorsService],
+  providers: [
+    AdminMetricsService,
+    AdminLedgerService,
+    AdminAuthGuard,
+    GaErrorsService,
+    BillingExportService,
+  ],
 })
 export class AdminModule {}
