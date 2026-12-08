@@ -13,6 +13,7 @@ import { ConfigService } from '@nestjs/config';
 import { AdminAuthGuard } from './admin-auth.guard';
 import { parseDateRange } from './admin-metrics.util';
 import {
+  billingProjects,
   billingTableId,
   geminiBillingSql,
   summarizeGeminiBill,
@@ -62,15 +63,22 @@ export class BillingExportService {
       };
     }
 
+    let projects: string[];
+    try {
+      projects = billingProjects(this.config.get<string>('BILLING_PROJECTS'));
+    } catch {
+      throw new ServiceUnavailableException('billing_projects_invalid');
+    }
+
     const fromKey = from.toISOString().slice(0, 10);
     const toKey = to.toISOString().slice(0, 10);
-    const cacheKey = `${table}|${fromKey}|${toKey}`;
+    const cacheKey = `${table}|${projects.join(',')}|${fromKey}|${toKey}`;
     const hit = this.cache.get(cacheKey);
     if (hit && Date.now() - hit.at < BillingExportService.CACHE_MS) return hit.value;
 
     const projectId = table.split('.')[0]!;
     const location = this.location();
-    const rows = await this.query(projectId, location, geminiBillingSql(table), from, to);
+    const rows = await this.query(projectId, location, geminiBillingSql(table), from, to, projects);
     const summary = summarizeGeminiBill(rows, fromKey, toKey);
     this.cache.set(cacheKey, { at: Date.now(), value: summary });
     return summary;
@@ -163,6 +171,7 @@ export class BillingExportService {
     query: string,
     from: Date,
     to: Date,
+    projects: string[],
   ): Promise<BillingUsageRow[]> {
     const token = await this.accessToken();
     const res = await fetch(
@@ -189,6 +198,11 @@ export class BillingExportService {
               name: 'to',
               parameterType: { type: 'TIMESTAMP' },
               parameterValue: { value: to.toISOString() },
+            },
+            {
+              name: 'projects',
+              parameterType: { type: 'ARRAY', arrayType: { type: 'STRING' } },
+              parameterValue: { arrayValues: projects.map((value) => ({ value })) },
             },
           ],
         }),

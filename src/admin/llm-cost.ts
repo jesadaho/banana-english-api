@@ -11,6 +11,23 @@ export function billingTableId(raw: string | undefined): string | null {
   return value;
 }
 
+const PROJECT_ID = /^[a-z][a-z0-9-]{4,28}[a-z0-9]$/;
+
+/**
+ * BILLING_PROJECTS: comma list of GCP project ids to count. The export covers the
+ * whole billing account (other apps included); empty means every project.
+ */
+export function billingProjects(raw: string | undefined): string[] {
+  const ids = (raw ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  for (const id of ids) {
+    if (!PROJECT_ID.test(id)) throw new Error('invalid_billing_projects');
+  }
+  return [...new Set(ids)];
+}
+
 /**
  * Gemini Developer API bills as "Generative Language API".
  * Vertex and Cloud TTS Gemini models show up on the SKU name.
@@ -38,6 +55,7 @@ FROM \`${id}\`
 WHERE usage_start_time >= @from
   AND usage_start_time <= @to
   AND IFNULL(cost_type, 'regular') = 'regular'
+  AND (ARRAY_LENGTH(@projects) = 0 OR project.id IN UNNEST(@projects))
   AND (
 ${GEMINI_BILLING_FILTER}
   )
