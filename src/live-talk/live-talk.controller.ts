@@ -12,7 +12,7 @@ import { User } from '@prisma/client';
 import { AnonymousUserGuard } from '../users/anonymous-user.guard';
 import { SubmitLiveTalkRatingDto } from './dto/live-talk-rating.dto';
 import { LiveTalkScheduleService } from './live-talk-schedule.service';
-import { LiveTalkService } from './live-talk.service';
+import { CreateLiveTalkRoomInput, LiveTalkService } from './live-talk.service';
 
 type AuthedRequest = { user: User };
 
@@ -118,10 +118,14 @@ export class LiveTalkController {
   @Post('rooms')
   createRoom(
     @Req() req: AuthedRequest,
-    @Body()
-    body: { title?: string; description?: string; minSpeakLevel?: string },
+    @Body() body: CreateLiveTalkRoomInput,
   ) {
     return this.liveTalk.createRoom(req.user, body);
+  }
+
+  @Post('rooms/:id/start')
+  startRoom(@Req() req: AuthedRequest, @Param('id') id: string) {
+    return this.liveTalk.startRoom(req.user, id);
   }
 
   @Post('rooms/:id/join')
