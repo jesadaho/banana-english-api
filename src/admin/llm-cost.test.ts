@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  billingProjects,
   billingTableId,
   geminiBillingSql,
   summarizeGeminiBill,
@@ -23,6 +24,17 @@ describe('billing export table id', () => {
   });
 });
 
+describe('billingProjects', () => {
+  it('parses a comma list and rejects bad ids', () => {
+    assert.deepEqual(billingProjects(undefined), []);
+    assert.deepEqual(billingProjects(' banana-english-ecf11 , gen-lang-client-0559706827,banana-english-ecf11 '), [
+      'banana-english-ecf11',
+      'gen-lang-client-0559706827',
+    ]);
+    assert.throws(() => billingProjects("x'; DROP"));
+  });
+});
+
 describe('gemini billing sql', () => {
   it('keeps the query on Gemini charges and the named date params', () => {
     const sql = geminiBillingSql(
@@ -32,6 +44,7 @@ describe('gemini billing sql', () => {
     assert.match(sql, /gemini/i);
     assert.match(sql, /@from/);
     assert.match(sql, /@to/);
+    assert.match(sql, /project\.id IN UNNEST\(@projects\)/);
     assert.doesNotMatch(sql, /Groq/);
   });
 });
