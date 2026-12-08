@@ -24,6 +24,8 @@ import {
   LIVE_TALK_COHOST_CAP,
   LIVE_TALK_INVITE_TTL_MS,
   LIVE_TALK_LISTENER_CAP,
+  LIVE_TALK_MAX_SPEAKERS,
+  LIVE_TALK_MIN_SPEAKERS,
   LIVE_TALK_RECONNECT_GRACE_MS,
   liveTalkSpeakerCap,
   canChangeHostLevel,
@@ -45,6 +47,14 @@ import {
   type LiveTalkRole,
 } from './live-talk.rules';
 import { liveKitConfigFromEnv, mintLiveKitJwt } from './live-talk.token';
+
+export type CreateLiveTalkRoomInput = {
+  title?: string;
+  description?: string;
+  minSpeakLevel?: string;
+  speakerCap?: number;
+  startsAt?: string;
+};
 
 type UserRow = {
   id: string;
@@ -137,6 +147,7 @@ export class LiveTalkService {
   @Cron('*/2 * * * *')
   async cronSweepStaleRooms() {
     try {
+      await this.openDueLobbies();
       const ended = await this.sweepStaleRooms();
       if (ended > 0) {
         this.logger.log(`Ended ${ended} stale Live Talk room(s)`);
@@ -148,6 +159,9 @@ export class LiveTalkService {
 
   async getRoom(roomId: string, user?: UserRow) {
     const room = await this.requireRoom(roomId);
+    if (room.status === 'live' && room.waitingUntil && room.waitingUntil <= new Date()) {
+      await this.openLobby(room);
+    }
     const myInvite = user ? await this.pendingInviteFor(user.id, room.id) : null;
     // Whether *I* may step up to speak myself (room level). Host can still
     // invite anyone (see [setSpeaker]).
@@ -162,6 +176,7 @@ export class LiveTalkService {
 
   async listRooms() {
     await this.sweepStaleRoomsIfDue();
+    await this.openDueLobbies();
     const rooms = await this.prisma.liveTalkRoom.findMany({
       where: { status: 'live' },
       orderBy: { createdAt: 'desc' },
@@ -178,10 +193,7 @@ export class LiveTalkService {
     return { rooms: rooms.map((room) => this.toRoomView(room)) };
   }
 
-  async createRoom(
-    user: UserRow,
-    body: { title?: string; description?: string; minSpeakLevel?: string },
-  ) {
+  async createRoom(user: UserRow, body: CreateLiveTalkRoomInput) {
     if (!canCreateLiveTalkRoom(user)) {
       throw new ForbiddenException('host_only');
     }
@@ -191,12 +203,27 @@ export class LiveTalkService {
     if (!isLiveTalkMinLevel(minSpeakLevel)) {
       throw new BadRequestException('minSpeakLevel must be a1, a2, or listen_all');
     }
+    const speakerCap = body.speakerCap === undefined
+      ? Math.min(LIVE_TALK_MAX_SPEAKERS, Math.max(LIVE_TALK_MIN_SPEAKERS, liveTalkSpeakerCap()))
+      : body.speakerCap;
+    if (!Number.isInteger(speakerCap) ||
+        speakerCap < LIVE_TALK_MIN_SPEAKERS ||
+        speakerCap > LIVE_TALK_MAX_SPEAKERS) {
+      throw new BadRequestException('speaker_cap_invalid');
+    }
+    const waitingUntil = body.startsAt === undefined ? null : new Date(body.startsAt);
+    if (waitingUntil && (typeof body.startsAt !== 'string' ||
+        !Number.isFinite(waitingUntil.getTime()) || waitingUntil <= new Date())) {
+      throw new BadRequestException('starts_at_invalid');
+    }
     const room = await this.prisma.liveTalkRoom.create({
       data: {
         title: title.slice(0, 50),
         description: (body.description ?? '').trim().slice(0, 160),
         minSpeakLevel,
         hostUserId: user.id,
+        speakerCap,
+        waitingUntil,
         livekitRoomName: `lt_${randomUUID().replace(/-/g, '').slice(0, 16)}`,
         participants: {
           create: { userId: user.id, role: 'host' },
@@ -214,13 +241,47 @@ export class LiveTalkService {
     });
     this.pingRoomsChanged();
     this.announceRoomOpened(room.id, room.title, user);
-    // Captions (CC): host-only STT agent on LiveKit Cloud. Never blocks create.
-    void dispatchCaptionsAgent(room.livekitRoomName, user.id).catch(() => false);
+    // Captions start with Live. A scheduled room waits so the agent is not
+    // listening to the lobby.
+    if (!waitingUntil) {
+      void dispatchCaptionsAgent(room.livekitRoomName, user.id).catch(() => false);
+    }
     return {
       room: this.toRoomView(room),
       role: 'host' as const,
-      ...this.tokenFor(user, room.livekitRoomName, true),
+      ...this.tokenFor(user, room.livekitRoomName, !waitingUntil),
     };
+  }
+
+  async startRoom(user: UserRow, roomId: string) {
+    const room = await this.requireLiveRoom(roomId);
+    if (room.hostUserId !== user.id) throw new ForbiddenException('host_only');
+    if (room.waitingUntil) await this.openLobby(room);
+    return { room: this.toRoomView(await this.requireLiveRoom(roomId)) };
+  }
+
+  private async openDueLobbies(now = new Date()) {
+    const due = await this.prisma.liveTalkRoom.findMany({
+      where: { status: 'live', waitingUntil: { lte: now } },
+      select: { id: true, waitingUntil: true, livekitRoomName: true, hostUserId: true },
+    });
+    for (const room of due) await this.openLobby(room);
+  }
+
+  private async openLobby(room: {
+    id: string;
+    waitingUntil: Date | null;
+    livekitRoomName: string;
+    hostUserId: string;
+  }) {
+    const result = await this.prisma.liveTalkRoom.updateMany({
+      where: { id: room.id, status: 'live', waitingUntil: room.waitingUntil },
+      data: { waitingUntil: null },
+    });
+    if (result.count > 0) {
+      this.pingRoomsChanged();
+      void dispatchCaptionsAgent(room.livekitRoomName, room.hostUserId).catch(() => false);
+    }
   }
 
   async joinRoom(
@@ -248,6 +309,7 @@ export class LiveTalkService {
       : decideJoin({
       requested,
       roomStatus: room.status,
+      speakerCap: room.speakerCap,
       speakerCount: existing && countsAsSpeaker(existing.role)
         ? speakerCount - 1
         : speakerCount,
@@ -287,7 +349,7 @@ export class LiveTalkService {
       ...this.tokenFor(
         user,
         room.livekitRoomName,
-        this.canPublish(decision.role, next?.mutedByHost ?? prior?.mutedByHost),
+        this.canPublish(fresh, decision.role, next?.mutedByHost ?? prior?.mutedByHost),
       ),
     };
   }
@@ -324,6 +386,7 @@ export class LiveTalkService {
         countsAsSpeaker(p.role),
       ).length;
       const decision = decidePromote({
+        speakerCap: room.speakerCap,
         speakerCount: countsAsSpeaker(existing.role)
           ? speakerCount - 1
           : speakerCount,
@@ -347,7 +410,7 @@ export class LiveTalkService {
       ...this.tokenFor(
         user,
         room.livekitRoomName,
-        this.canPublish(nextRole, next?.mutedByHost),
+        this.canPublish(fresh, nextRole, next?.mutedByHost),
       ),
     };
   }
@@ -453,7 +516,7 @@ export class LiveTalkService {
               role: { in: ['host', 'cohost', 'speaker'] },
             },
           });
-          if (speakers >= liveTalkSpeakerCap()) {
+          if (speakers >= (room.speakerCap ?? liveTalkSpeakerCap())) {
             throw new ForbiddenException('speaker_full');
           }
           await tx.liveTalkParticipant.update({
@@ -461,7 +524,9 @@ export class LiveTalkService {
             data: { role: 'speaker' },
           });
         });
-        await grantLiveKitPublish(room.livekitRoomName, target.userId);
+        if (!this.isWaiting(room)) {
+          await grantLiveKitPublish(room.livekitRoomName, target.userId);
+        }
       }
     } else if (countsAsSpeaker(target.role)) {
       if (target.role === 'cohost' && !isRoomHost) {
@@ -584,7 +649,7 @@ export class LiveTalkService {
       ...this.tokenFor(
         user,
         room.livekitRoomName,
-        this.canPublish(role, next?.mutedByHost),
+        this.canPublish(fresh, role, next?.mutedByHost),
       ),
     };
   }
@@ -648,7 +713,7 @@ export class LiveTalkService {
    * both see 1 co-host and end at 3. Same speaker-level rule as joining.
    */
   private async makeCohost(
-    room: { id: string; livekitRoomName: string; minSpeakLevel: string },
+    room: { id: string; livekitRoomName: string; minSpeakLevel: string; speakerCap?: number },
     target: { id: string; userId: string; role: string },
   ) {
     if (!countsAsSpeaker(target.role)) {
@@ -685,7 +750,7 @@ export class LiveTalkService {
             role: { in: ['host', 'cohost', 'speaker'] },
           },
         });
-        if (speakers >= liveTalkSpeakerCap()) {
+        if (speakers >= (room.speakerCap ?? liveTalkSpeakerCap())) {
           throw new ForbiddenException('speaker_full');
         }
       }
@@ -1197,8 +1262,16 @@ export class LiveTalkService {
     return target;
   }
 
-  private canPublish(role: string, mutedByHost?: boolean) {
-    return countsAsSpeaker(role) && !mutedByHost;
+  private isWaiting(room: { waitingUntil?: Date | null }) {
+    return room.waitingUntil != null && room.waitingUntil > new Date();
+  }
+
+  private canPublish(
+    room: { waitingUntil?: Date | null },
+    role: string,
+    mutedByHost?: boolean,
+  ) {
+    return !this.isWaiting(room) && countsAsSpeaker(role) && !mutedByHost;
   }
 
   private isReconnecting(livekitRoomName: string, userId: string, now = Date.now()) {
@@ -1249,6 +1322,8 @@ export class LiveTalkService {
     livekitRoomName: string;
     status: string;
     createdAt: Date;
+    speakerCap?: number;
+    waitingUntil?: Date | null;
     host: PersonRow;
     participants: Array<{
       role: string;
@@ -1264,12 +1339,13 @@ export class LiveTalkService {
       description: room.description,
       minSpeakLevel: room.minSpeakLevel,
       status: room.status,
-      speakerCap: liveTalkSpeakerCap(),
+      speakerCap: room.speakerCap ?? liveTalkSpeakerCap(),
+      waitingUntil: this.isWaiting(room) ? room.waitingUntil!.toISOString() : null,
       speakerCount: speakers.length,
       listenerCap: LIVE_TALK_LISTENER_CAP,
       listenerCount: listeners.length,
       host: this.person(room.host, true, false, 'host'),
-      speakers: speakers.slice(0, liveTalkSpeakerCap()).map((p) =>
+      speakers: speakers.slice(0, room.speakerCap ?? liveTalkSpeakerCap()).map((p) =>
         this.person(p.user, p.role === 'host', p.mutedByHost, p.role),
       ),
       listeners: listeners.slice(0, LIVE_TALK_LISTENER_CAP).map((p) =>

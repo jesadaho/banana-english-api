@@ -16,6 +16,9 @@ export function liveTalkSpeakerCap(
 
 /** @deprecated Prefer liveTalkSpeakerCap() so env overrides apply. */
 export const LIVE_TALK_SPEAKER_CAP = DEFAULT_LIVE_TALK_SPEAKER_CAP;
+/** Host picks the stage size, including themselves. */
+export const LIVE_TALK_MIN_SPEAKERS = 3;
+export const LIVE_TALK_MAX_SPEAKERS = 10;
 export const LIVE_TALK_LISTENER_CAP = 50;
 /** Leave-sheet thumbs: listen this long before we may ask. */
 export const LIVE_TALK_RATING_MIN_LISTEN_MS = 3 * 60 * 1000;
@@ -137,6 +140,7 @@ export function decideJoin(input: {
   requested: 'speaker' | 'listener';
   roomStatus: string;
   speakerCount: number;
+  speakerCap?: number;
   listenerCount?: number;
   band: string | null;
   minSpeakLevel: LiveTalkMinSpeakLevel;
@@ -153,7 +157,7 @@ export function decideJoin(input: {
   if (!canSpeakAtLevel(input.band, input.minSpeakLevel)) {
     return { ok: false, reason: 'level_too_low' };
   }
-  if (input.speakerCount >= liveTalkSpeakerCap()) {
+  if (input.speakerCount >= (input.speakerCap ?? liveTalkSpeakerCap())) {
     return { ok: false, reason: 'speaker_full' };
   }
   return { ok: true, role: 'speaker' };
@@ -161,6 +165,7 @@ export function decideJoin(input: {
 
 export function decidePromote(input: {
   speakerCount: number;
+  speakerCap?: number;
   band: string | null;
   minSpeakLevel: LiveTalkMinSpeakLevel;
 }): JoinDecision {
@@ -168,6 +173,7 @@ export function decidePromote(input: {
     requested: 'speaker',
     roomStatus: 'live',
     speakerCount: input.speakerCount,
+    speakerCap: input.speakerCap,
     band: input.band,
     minSpeakLevel: input.minSpeakLevel,
     isHost: false,

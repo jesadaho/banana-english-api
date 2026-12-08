@@ -828,6 +828,10 @@ model LiveTalkRoom {
   livekitRoomName String    @unique
   /** live | ended */
   status          String    @default("live")
+  /** Speakers including the host. Existing rooms stay at the previous cap. */
+  speakerCap      Int       @default(10)
+  /** Set while the room is open but Live has not started. Null means Live. */
+  waitingUntil    DateTime?
   createdAt       DateTime  @default(now())
   endedAt         DateTime?
 

@@ -118,6 +118,112 @@ describe('LiveTalkService.createRoom', () => {
   });
 });
 
+function withRoomTransaction<T extends object>(db: T): PrismaService {
+  const tx = { ...db, $queryRaw: async () => [] };
+  return {
+    ...db,
+    $transaction: async (action: (client: typeof tx) => unknown) => action(tx),
+  } as unknown as PrismaService;
+}
+
+describe('LiveTalk lobby', () => {
+  it('stores the schedule and blocks publishing until the Host starts', async () => {
+    const startsAt = new Date(Date.now() + 300_000);
+    let waitingUntil: Date | null = startsAt;
+    let starts = 0;
+    const current = () => roomRow({ speakerCap: 3, waitingUntil });
+    const prisma = withRoomTransaction({
+      liveTalkRoom: {
+        create: async ({ data }: { data: { speakerCap: number; waitingUntil: Date } }) => {
+          assert.equal(data.speakerCap, 3);
+          assert.deepEqual(data.waitingUntil, startsAt);
+          return current();
+        },
+        findUnique: async () => current(),
+        updateMany: async () => {
+          waitingUntil = null;
+          starts++;
+          return { count: 1 };
+        },
+      },
+    });
+    const vars = {
+      LIVEKIT_URL: 'wss://livekit.invalid',
+      LIVEKIT_API_KEY: 'test-key',
+      LIVEKIT_API_SECRET: 'test-secret',
+      LIVE_TALK_CAPTIONS_AGENT: 'off',
+    };
+    const previous = Object.fromEntries(Object.keys(vars).map((key) => [key, process.env[key]]));
+    Object.assign(process.env, vars);
+    const allowsMic = (token: string) =>
+      JSON.parse(Buffer.from(token.split('.')[1]!, 'base64url').toString()).video.canPublish;
+    try {
+      const service = new LiveTalkService(prisma);
+      const result = await service.createRoom(adminUser(), {
+        title: 'Coffee chat', speakerCap: 3, startsAt: startsAt.toISOString(),
+      });
+      assert.equal(result.room.waitingUntil, startsAt.toISOString());
+      assert.equal(result.room.listenerCap, 50);
+      assert.equal(allowsMic(result.token), false);
+      assert.equal(allowsMic((await service.changeRole(adminUser(), 'room-1', 'speaker')).token), false);
+      await assert.rejects(() => service.startRoom(guestUser(), 'room-1'), /host_only/);
+      assert.equal((await service.startRoom(adminUser(), 'room-1')).room.waitingUntil, null);
+      await service.startRoom(adminUser(), 'room-1');
+      assert.equal(starts, 1);
+      assert.equal(allowsMic((await service.changeRole(adminUser(), 'room-1', 'speaker')).token), true);
+    } finally {
+      for (const [key, value] of Object.entries(previous)) {
+        if (value === undefined) delete process.env[key];
+        else process.env[key] = value;
+      }
+    }
+  });
+
+  it('opens a due lobby on the room poll', async () => {
+    let waitingUntil: Date | null = new Date(Date.now() - 1000);
+    const service = new LiveTalkService({
+      liveTalkRoom: {
+        findUnique: async () => roomRow({ waitingUntil }),
+        updateMany: async () => {
+          waitingUntil = null;
+          return { count: 1 };
+        },
+      },
+    } as unknown as PrismaService);
+    assert.equal((await service.getRoom('room-1')).room.waitingUntil, null);
+    assert.equal(waitingUntil, null);
+  });
+
+  it('rejects invalid caps and past starts', async () => {
+    const service = new LiveTalkService({} as PrismaService);
+    for (const speakerCap of [2, 11, 4.5]) {
+      await assert.rejects(() => service.createRoom(adminUser(), { title: 'Talk', speakerCap }), /speaker_cap_invalid/);
+    }
+    await assert.rejects(() => service.createRoom(adminUser(), {
+      title: 'Talk', startsAt: '2026-01-01T00:00:00Z',
+    }), /starts_at_invalid/);
+  });
+
+  it('enforces the custom speaker limit when joining, switching, and called up', async () => {
+    const guest = guestUser();
+    const participants = [
+      ...roomRow().participants,
+      ...['a', 'b'].map((id) => ({ id, userId: id, role: 'speaker', user: { ...guest, id } })),
+      { id: 'p-guest', userId: guest.id, role: 'listener', user: guest },
+    ];
+    const service = new LiveTalkService(withRoomTransaction({
+      liveTalkRoom: { findUnique: async () => roomRow({ minSpeakLevel: 'listen_all', speakerCap: 3, participants }) },
+      liveTalkParticipant: {
+        findFirst: async () => null,
+        count: async () => 3,
+      },
+    }));
+    await assert.rejects(() => service.joinRoom(guest, 'room-1', 'speaker'), /speaker_full/);
+    await assert.rejects(() => service.changeRole(guest, 'room-1', 'speaker'), /speaker_full/);
+    await assert.rejects(() => service.setSpeaker(adminUser(), 'room-1', guest.id, true), /speaker_full/);
+  });
+});
+
 describe('LiveTalkService.sweepStaleRooms', () => {
   it('ends live rooms with no active participants', async () => {
     const ended: string[][] = [];
