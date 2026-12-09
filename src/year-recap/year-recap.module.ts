@@ -3,6 +3,7 @@ import type { User } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { AnonymousUserGuard } from '../users/anonymous-user.guard';
 import { YEAR_RECAP_YEAR } from './year-recap.rules';
+import { YearRecapRefreshService } from './year-recap.refresh';
 
 @Controller('year-recap')
 @UseGuards(AnonymousUserGuard)
@@ -24,5 +25,5 @@ class YearRecapController {
   }
 }
 
-@Module({ controllers: [YearRecapController] })
+@Module({ controllers: [YearRecapController], providers: [YearRecapRefreshService] })
 export class YearRecapModule {}

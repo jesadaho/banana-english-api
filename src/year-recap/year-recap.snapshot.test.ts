@@ -3,8 +3,9 @@ import { test } from 'node:test';
 import type { Prisma, PrismaClient } from '@prisma/client';
 import { buildYearRecap } from './year-recap.snapshot';
 
-function fixture(existing = 0) {
+function fixture(now = new Date('2026-12-18T00:00:00Z')) {
   const written: Prisma.YearRecapSnapshotCreateManyInput[] = [];
+  let replaced = false;
   const users = Array.from({ length: 12 }, (_, i) => ({
     id: `u${i}`,
     avatarId: null,
@@ -21,7 +22,8 @@ function fixture(existing = 0) {
   };
   const tx = {
     $queryRaw(strings: TemplateStringsArray) {
-      if (strings[0].includes('transaction_timestamp')) return [{ now: new Date('2026-12-18T00:00:00Z') }];
+      if (strings[0].includes('transaction_timestamp')) return [{ now }];
+      if (strings[0].includes('pg_try_advisory')) return [{ locked: true }];
       if (strings[0].includes('to_regclass')) return [{ events: false }];
       if (strings[0].includes('completed_clips')) {
         return users.map(user => ({
@@ -35,14 +37,17 @@ function fixture(existing = 0) {
     },
     user: { findMany: async () => users },
     yearRecapSnapshot: {
-      count: async () => existing,
+      deleteMany: async () => {
+        replaced = true;
+        written.length = 0;
+      },
       createMany: async ({ data }: { data: Prisma.YearRecapSnapshotCreateManyInput[] }) => {
         written.push(...data);
       },
     },
   };
   const prisma = { $transaction: async (run: (value: typeof tx) => unknown) => run(tx) } as unknown as PrismaClient;
-  return { prisma, written };
+  return { prisma, written, replaced: () => replaced };
 }
 
 test('preview does not publish and finalized Event results precede Live Talk', async () => {
@@ -68,8 +73,16 @@ test('preview does not publish and finalized Event results precede Live Talk', a
   assert.deepEqual((written[0]?.payload as { achievement: { kind: string } }).achievement.kind, 'event');
 });
 
-test('a published recap cannot be overwritten', async () => {
-  const { prisma, written } = fixture(1);
-  await assert.rejects(buildYearRecap(prisma, [], true), /already published/);
+test('a later publish replaces the previous snapshot', async () => {
+  const { prisma, written, replaced } = fixture();
+  await buildYearRecap(prisma, [], true);
+  assert.equal(replaced(), true);
+  assert.equal(written.length, 12);
+});
+
+test('publishing after 1 Jan 2027 Bangkok does not replace the snapshot', async () => {
+  const { prisma, written, replaced } = fixture(new Date('2026-12-31T17:00:00.000Z'));
+  await assert.rejects(buildYearRecap(prisma, [], true), /within 2026 Bangkok time/);
+  assert.equal(replaced(), false);
   assert.equal(written.length, 0);
 });
