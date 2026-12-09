@@ -8,7 +8,14 @@ describe('monthly operating costs', () => {
   it('shows the current month with Railway even when nobody has gone live', () => {
     const report = buildMonthlyCosts([], dec);
     assert.deepEqual(report.months, [
-      { month: '2026-12', label: 'ธ.ค. 2026', sessions: 0, railwayUsd: 20, liveTalkThb: 0 },
+      {
+        month: '2026-12',
+        label: 'ธ.ค. 2026',
+        sessions: 0,
+        railwayUsd: 20,
+        liveTalkThb: 0,
+        tokenUsd: null,
+      },
     ]);
   });
 
@@ -43,6 +50,20 @@ describe('monthly operating costs', () => {
         ['2026-12', 0, 0],
         ['2026-11', 0, 0],
         ['2026-10', 1, 200],
+      ],
+    );
+  });
+
+  it('adds Gemini token spend and a Railway row for that month', () => {
+    const report = buildMonthlyCosts([{ month: '2026-12', sessions: 1 }], dec, [
+      { month: '2026-11', netUsd: 1.5 },
+      { month: '2026-12', netUsd: 0.25 },
+    ]);
+    assert.deepEqual(
+      report.months.map((row) => [row.month, row.tokenUsd, row.railwayUsd, row.liveTalkThb]),
+      [
+        ['2026-12', 0.25, 20, 200],
+        ['2026-11', 1.5, 20, 0],
       ],
     );
   });

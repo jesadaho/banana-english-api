@@ -16,6 +16,7 @@ import {
   billingProjects,
   billingTableId,
   geminiBillingSql,
+  geminiMonthlySql,
   summarizeGeminiBill,
   type BillingUsageRow,
 } from './llm-cost';
@@ -82,6 +83,60 @@ export class BillingExportService {
     const summary = summarizeGeminiBill(rows, fromKey, toKey);
     this.cache.set(cacheKey, { at: Date.now(), value: summary });
     return summary;
+  }
+
+  /** Gemini net by Bangkok month. Missing export does not throw. */
+  async geminiMonths(from: Date, to: Date) {
+    let table: string | null;
+    try {
+      table = billingTableId(this.config.get<string>('BILLING_BQ_TABLE'));
+    } catch {
+      return { configured: false as const, reason: 'billing_table_invalid' };
+    }
+    if (!table) return { configured: false as const, reason: 'billing_export_unset' };
+
+    let projects: string[];
+    try {
+      projects = billingProjects(this.config.get<string>('BILLING_PROJECTS'));
+    } catch {
+      return { configured: false as const, reason: 'billing_projects_invalid' };
+    }
+
+    const cacheKey = `month|${table}|${projects.join(',')}|${from.toISOString()}|${to.toISOString()}`;
+    const hit = this.cache.get(cacheKey);
+    if (hit && Date.now() - hit.at < BillingExportService.CACHE_MS) {
+      return hit.value as {
+        configured: true;
+        currency: string;
+        months: { month: string; netUsd: number }[];
+      };
+    }
+
+    const projectId = table.split('.')[0]!;
+    const rows = await this.query(
+      projectId,
+      this.location(),
+      geminiMonthlySql(table),
+      from,
+      to,
+      projects,
+    );
+    const currencyWeight = new Map<string, number>();
+    const months = rows
+      .filter((row) => /^\d{4}-\d{2}$/.test(row.day))
+      .map((row) => {
+        const netUsd = Math.round((row.cost + row.credit) * 1_000_000) / 1_000_000;
+        const currency = row.currency || 'USD';
+        currencyWeight.set(currency, (currencyWeight.get(currency) ?? 0) + Math.abs(netUsd));
+        return { month: row.day, netUsd };
+      });
+    const value = {
+      configured: true as const,
+      currency: [...currencyWeight.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'USD',
+      months,
+    };
+    this.cache.set(cacheKey, { at: Date.now(), value });
+    return value;
   }
 
   private location(): string {
