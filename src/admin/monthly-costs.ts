@@ -24,14 +24,24 @@ export type MonthSessions = { month: string; sessions: number };
 /** Gemini net for one Bangkok month. Absent means the bill could not be read. */
 export type TokenMonth = { month: string; netUsd: number };
 
+export type RevenueMonth = { month: string; revenueThb: number };
+
 export type MonthlyCostRow = {
   month: string;
   label: string;
   sessions: number;
+  /** List price of store subscriptions, banana packs, and paid presale. */
+  revenueThb: number;
   railwayUsd: number;
   liveTalkThb: number;
   /** Null when the Gemini bill was not available. Zero is a real empty month. */
   tokenUsd: number | null;
+  /**
+   * Revenue minus Live Talk and a baht-denominated token bill.
+   * Null when the token bill is missing or is not in THB.
+   * Railway stays in dollars and is not part of this figure.
+   */
+  netThb: number | null;
 };
 
 export type MonthlyCosts = {
@@ -89,40 +99,50 @@ export function tokenQueryStart(sessionMonths: readonly string[], now: Date): Da
  * A month with no sessions still carries the Railway bill.
  * `sessions` counts rooms that reached Live; the caller drops lobbies.
  */
+function addAmount(target: Map<string, number>, month: string, amount: number) {
+  if (!/^\d{4}-\d{2}$/.test(month) || !Number.isFinite(amount)) return;
+  target.set(month, (target.get(month) ?? 0) + amount);
+}
+
 export function buildMonthlyCosts(
   sessions: readonly MonthSessions[],
   now: Date,
   tokens?: readonly TokenMonth[] | null,
+  revenues?: readonly RevenueMonth[],
+  tokenCurrency?: string | null,
 ): MonthlyCosts {
   const counts = new Map<string, number>();
   for (const row of sessions) {
-    if (!/^\d{4}-\d{2}$/.test(row.month)) continue;
     const held = Number(row.sessions);
     if (!Number.isFinite(held) || held <= 0) continue;
-    counts.set(row.month, (counts.get(row.month) ?? 0) + Math.floor(held));
+    addAmount(counts, row.month, Math.floor(held));
   }
   const tokenNets = new Map<string, number>();
   if (tokens) {
-    for (const row of tokens) {
-      if (!/^\d{4}-\d{2}$/.test(row.month)) continue;
-      const net = Number(row.netUsd);
-      if (!Number.isFinite(net)) continue;
-      tokenNets.set(row.month, (tokenNets.get(row.month) ?? 0) + net);
-    }
+    for (const row of tokens) addAmount(tokenNets, row.month, Number(row.netUsd));
   }
+  const revenue = new Map<string, number>();
+  for (const row of revenues ?? []) addAmount(revenue, row.month, Number(row.revenueThb));
   const current = bangkokMonthKey(now);
-  const keys = [...counts.keys(), ...tokenNets.keys(), current].sort();
+  const keys = [...counts.keys(), ...tokenNets.keys(), ...revenue.keys(), current].sort();
+  const tokenInBaht = !tokenCurrency || tokenCurrency === 'THB';
   const months: MonthlyCostRow[] = [];
   for (let key = keys[0]!; key <= keys[keys.length - 1]!; key = nextMonth(key)) {
     const held = counts.get(key) ?? 0;
     const token = tokenNets.get(key) ?? 0;
+    const revenueThb = Math.round(revenue.get(key) ?? 0);
+    const liveTalkThb = held * LIVE_TALK_THB_PER_SESSION;
+    const tokenUsd = tokens ? Math.round(token * 1_000_000) / 1_000_000 : null;
+    const tokenThb = tokenUsd != null && tokenInBaht ? tokenUsd : 0;
     months.push({
       month: key,
       label: labelFor(key),
       sessions: held,
+      revenueThb,
       railwayUsd: RAILWAY_USD_PER_MONTH,
-      liveTalkThb: held * LIVE_TALK_THB_PER_SESSION,
-      tokenUsd: tokens ? Math.round(token * 1_000_000) / 1_000_000 : null,
+      liveTalkThb,
+      tokenUsd,
+      netThb: tokenUsd == null || !tokenInBaht ? null : Math.round(revenueThb - liveTalkThb - tokenThb),
     });
   }
   months.reverse();

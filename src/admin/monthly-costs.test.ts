@@ -13,8 +13,10 @@ describe('monthly operating costs', () => {
         label: 'ธ.ค. 2026',
         sessions: 0,
         railwayUsd: 20,
+        revenueThb: 0,
         liveTalkThb: 0,
         tokenUsd: null,
+        netThb: null,
       },
     ]);
   });
@@ -64,6 +66,29 @@ describe('monthly operating costs', () => {
       [
         ['2026-12', 0.25, 20, 200],
         ['2026-11', 1.5, 20, 0],
+      ],
+    );
+  });
+
+  it('nets list-price revenue against Live Talk and a baht token bill', () => {
+    const report = buildMonthlyCosts(
+      [{ month: '2026-12', sessions: 1 }],
+      dec,
+      [
+        { month: '2026-11', netUsd: 1500 },
+        { month: '2026-12', netUsd: 200.4 },
+      ],
+      [
+        { month: '2026-11', revenueThb: 500 },
+        { month: '2026-12', revenueThb: 1000 },
+      ],
+      'THB',
+    );
+    assert.deepEqual(
+      report.months.map((row) => [row.month, row.revenueThb, row.netThb]),
+      [
+        ['2026-12', 1000, 600],
+        ['2026-11', 500, -1000],
       ],
     );
   });

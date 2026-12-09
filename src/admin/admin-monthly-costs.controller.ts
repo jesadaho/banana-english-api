@@ -1,8 +1,9 @@
 import { Controller, Get, UseGuards } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { AdminAuthGuard } from './admin-auth.guard';
+import { estimatedThbForProduct } from './admin-metrics.util';
 import { BillingExportService } from './admin-llm-cost.controller';
-import { buildMonthlyCosts, tokenQueryStart } from './monthly-costs';
+import { buildMonthlyCosts, tokenQueryStart, type RevenueMonth } from './monthly-costs';
 
 @Controller('admin/metrics')
 @UseGuards(AdminAuthGuard)
@@ -24,6 +25,7 @@ export class AdminMonthlyCostController {
       ORDER BY 1
     `;
     const sessions = rows.map((row) => ({ month: row.month, sessions: Number(row.sessions) }));
+    const revenue = await this.revenueByMonth();
     const now = new Date();
     let tokens: { month: string; netUsd: number }[] | null = null;
     let tokenCurrency: string | null = null;
@@ -40,9 +42,48 @@ export class AdminMonthlyCostController {
       tokenNote = error instanceof Error ? error.message : 'billing_query_failed';
     }
     return {
-      ...buildMonthlyCosts(sessions, now, tokens),
+      ...buildMonthlyCosts(sessions, now, tokens, revenue, tokenCurrency),
       tokenCurrency,
       tokenNote,
     };
+  }
+
+  /** List price in baht. Presale is counted on the paid order, not the grant. */
+  private async revenueByMonth(): Promise<RevenueMonth[]> {
+    const totals = new Map<string, number>();
+    const add = (month: string, amount: number) => {
+      if (!/^\d{4}-\d{2}$/.test(month) || !Number.isFinite(amount) || amount === 0) return;
+      totals.set(month, (totals.get(month) ?? 0) + amount);
+    };
+    const grants = await this.prisma.$queryRaw<{ month: string; revenue: number }[]>`
+      SELECT to_char((("createdAt" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Bangkok'), 'YYYY-MM') AS month,
+             SUM("priceThb")::int AS revenue
+      FROM "SubscriptionGrant"
+      WHERE source = 'revenuecat'
+        AND "priceThb" IS NOT NULL
+        AND "isSandbox" IS NOT TRUE
+      GROUP BY 1
+    `;
+    for (const row of grants) add(row.month, Number(row.revenue));
+    const presale = await this.prisma.$queryRaw<{ month: string; revenue: number }[]>`
+      SELECT to_char(((COALESCE("paidAt", "createdAt") AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Bangkok'), 'YYYY-MM') AS month,
+             SUM("priceThb")::int AS revenue
+      FROM "PresaleOrder"
+      WHERE status = 'paid'
+      GROUP BY 1
+    `;
+    for (const row of presale) add(row.month, Number(row.revenue));
+    const packs = await this.prisma.$queryRaw<{ month: string; productId: string; count: number }[]>`
+      SELECT to_char((("createdAt" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Bangkok'), 'YYYY-MM') AS month,
+             "productId",
+             COUNT(*)::int AS count
+      FROM "PurchaseRecord"
+      WHERE "isSandbox" IS NOT TRUE
+      GROUP BY 1, 2
+    `;
+    for (const row of packs) {
+      add(row.month, estimatedThbForProduct(row.productId) * Number(row.count));
+    }
+    return [...totals.entries()].map(([month, revenueThb]) => ({ month, revenueThb }));
   }
 }
