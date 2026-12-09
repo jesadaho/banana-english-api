@@ -4,6 +4,7 @@ import {
   billingProjects,
   billingTableId,
   geminiBillingSql,
+  geminiMonthlySql,
   summarizeGeminiBill,
 } from './llm-cost';
 
@@ -45,6 +46,16 @@ describe('gemini billing sql', () => {
     assert.match(sql, /@from/);
     assert.match(sql, /@to/);
     assert.match(sql, /project\.id IN UNNEST\(@projects\)/);
+    assert.doesNotMatch(sql, /Groq/);
+  });
+
+  it('rolls Gemini charges into a Bangkok month', () => {
+    const sql = geminiMonthlySql(
+      'banana-english.billing_export.gcp_billing_export_v1_01ABCD_23EFGH_456IJK',
+    );
+    assert.match(sql, /DATE\(usage_start_time, 'Asia\/Bangkok'\)/);
+    assert.match(sql, /Generative Language API/);
+    assert.match(sql, /@from/);
     assert.doesNotMatch(sql, /Groq/);
   });
 });

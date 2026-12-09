@@ -38,6 +38,32 @@ export const GEMINI_BILLING_FILTER = `
     OR REGEXP_CONTAINS(IFNULL(sku.description, ''), r'(?i)gemini')
 `;
 
+/** Gemini net by Asia/Bangkok month. Same charges as the daily Cost report. */
+export function geminiMonthlySql(table: string): string {
+  const id = billingTableId(table);
+  if (!id) throw new Error('invalid_billing_table');
+  return `
+SELECT
+  FORMAT_DATE('%Y-%m', DATE(usage_start_time, 'Asia/Bangkok')) AS day,
+  '' AS service,
+  '' AS sku,
+  SUM(cost) AS cost,
+  SUM(IFNULL((SELECT SUM(c.amount) FROM UNNEST(credits) AS c), 0)) AS credit,
+  ANY_VALUE(currency) AS currency,
+  0 AS usage_amount,
+  '' AS usage_unit
+FROM \`${id}\`
+WHERE usage_start_time >= @from
+  AND usage_start_time <= @to
+  AND IFNULL(cost_type, 'regular') = 'regular'
+  AND (ARRAY_LENGTH(@projects) = 0 OR project.id IN UNNEST(@projects))
+  AND (
+${GEMINI_BILLING_FILTER}
+  )
+GROUP BY day
+`;
+}
+
 export function geminiBillingSql(table: string): string {
   const id = billingTableId(table);
   if (!id) throw new Error('invalid_billing_table');
