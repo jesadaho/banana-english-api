@@ -33,6 +33,10 @@ test('unrounded percent decides first and primary order breaks exact ties', () =
   });
   assert.equal(speaking?.kind, 'speaking');
   assert.equal(speaking?.footer, 'ใน Banana English เลยนะ');
+  assert.equal(selectYearAchievement({
+    ...baseline,
+    rankings: { practiceDays: { atOrAbove: 10, population: 100 } },
+  })?.headline, 'ปีนี้เราติด Top 10% ด้านความขยัน');
 });
 
 test('event beats minigame at equal standing and eligible competition beats secondary', () => {

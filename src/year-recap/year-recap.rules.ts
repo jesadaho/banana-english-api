@@ -36,7 +36,7 @@ const titles: Record<PrimaryMetric, readonly [string, string, string]> = {
 const subjects: Record<PrimaryMetric, string> = {
   speaking: 'การฝึกพูด',
   streak: 'การฝึกต่อเนื่อง',
-  practiceDays: 'จำนวนวันที่ฝึก',
+  practiceDays: 'ความขยัน',
   levelTest: 'การสนทนาภาษาอังกฤษ',
 };
 
