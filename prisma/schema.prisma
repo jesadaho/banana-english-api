@@ -219,6 +219,7 @@ model User {
   clipUnlocks             ClipUnlock[]
   clipSessions            ClipSession[]
   weeklyReportSnapshots   WeeklyReportSnapshot[]
+  yearRecapSnapshots      YearRecapSnapshot[]
   eventLeaderboardRows    EventLeaderboard[]
   eventScoreAttempts      EventScoreAttempt[]
   eventResults            EventResult[]
@@ -232,6 +233,19 @@ model User {
   @@index([lastActivityKind, lastActivityId, lastActivityAt])
   @@index([earlyBirdReservedAt])
   @@index([lastAppOpenDate])
+}
+
+/** Frozen annual recap for one learner / Bangkok calendar year. */
+model YearRecapSnapshot {
+  userId     String
+  year       Int
+  cutoffAt   DateTime
+  payload    Json
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, year])
+  @@index([year])
 }
 
 /** Frozen Sunday-evening weekly report for one learner / ISO week. */
