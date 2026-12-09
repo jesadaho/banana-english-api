@@ -64,7 +64,7 @@ function ranked(
     kind,
     title,
     headline,
-    footer: kind === 'levelTest' ? 'ใน Banana English เลยนะ' : 'ใน Banana English',
+    footer: 'ใน Banana English เลยนะ',
     topPercent,
     award: topPercent === 1 ? 'gold' : topPercent <= 5 ? 'star' : 'none',
     cohortSize: standing.population,
