@@ -174,8 +174,14 @@ export async function buildYearRecap(
     const [clock] = await tx.$queryRaw<{ now: Date }[]>`SELECT transaction_timestamp() AS now`;
     const cutoff = clock!.now;
     if (cutoff < start || cutoff >= end) throw new Error('Live counters require a snapshot within 2026 Bangkok time');
-    if (publish && await tx.yearRecapSnapshot.count({ where: { year: YEAR_RECAP_YEAR } })) {
-      throw new Error('The 2026 recap is already published');
+    if (publish) {
+      const [lock] = await tx.$queryRaw<{ locked: boolean }[]>`
+        SELECT pg_try_advisory_xact_lock(2026) AS locked
+      `;
+      if (!lock?.locked) {
+        return { cutoffAt: cutoff.toISOString(), published: false, users: 0, counts: {}, skipped: 'busy' as const };
+      }
+      await tx.yearRecapSnapshot.deleteMany({ where: { year: YEAR_RECAP_YEAR } });
     }
     const activity = new Map((await activityRows(tx, cutoff)).map(row => [row.userId, row]));
     const users = await tx.user.findMany({
@@ -249,5 +255,5 @@ export async function buildYearRecap(
       }
     }
     return { cutoffAt: cutoff.toISOString(), published: publish, users: rows.length, counts };
-  }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead, timeout: 120_000 });
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead, timeout: 300_000 });
 }
