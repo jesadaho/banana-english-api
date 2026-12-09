@@ -68,3 +68,32 @@ export class GeminiModelPool {
     return this.cooldownMs / (60 * 60 * 1000);
   }
 }
+
+/**
+ * Gemini API TTS models Google shuts down on 2026-12-18, mapped to their
+ * replacements. Applied to env values too, so a stale Railway variable cannot
+ * point TTS at a dead endpoint.
+ */
+const RETIRED_GEMINI_TTS_MODELS: Record<string, string> = {
+  'gemini-3.1-flash-tts-preview': 'gemini-3.8-flash-tts',
+  'gemini-2.5-pro-preview-tts': 'gemini-3.8-flash-tts',
+  'gemini-2.5-flash-preview-tts': 'gemini-3.8-flash-lite-tts',
+  'gemini-2.5-flash-lite-preview-tts': 'gemini-3.8-flash-lite-tts',
+};
+
+export function migrateGeminiTtsModel(model: string): string {
+  const id = model.trim();
+  return RETIRED_GEMINI_TTS_MODELS[id] ?? id;
+}
+
+/** Maps each id in a comma/semicolon list and drops duplicates. */
+export function migrateGeminiTtsModelList(raw: string): string {
+  const seen = new Set<string>();
+  return raw
+    .split(/[,;]/)
+    .map((m) => m.trim())
+    .filter(Boolean)
+    .map(migrateGeminiTtsModel)
+    .filter((m) => (seen.has(m) ? false : (seen.add(m), true)))
+    .join(',');
+}

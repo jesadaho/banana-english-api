@@ -6,7 +6,11 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { GeminiModelPool, parseGeminiModels } from './gemini-model-pool';
+import {
+  GeminiModelPool,
+  migrateGeminiTtsModelList,
+  parseGeminiModels,
+} from './gemini-model-pool';
 import { pcmToWav, parseSampleRateFromMimeType } from './pcm-to-wav.util';
 import {
   TTS_VOICE_PROFILES,
@@ -51,15 +55,15 @@ export class GeminiTtsService {
     this.apiKey = this.config.get<string>('GEMINI_API_KEY') ?? '';
     const primary = this.config.get<string>(
       'GEMINI_TTS_MODEL',
-      'gemini-3.1-flash-tts-preview',
+      'gemini-3.8-flash-tts',
     );
     const fallbacks = this.config.get<string>(
       'GEMINI_TTS_FALLBACK_MODELS',
-      'gemini-2.5-pro-preview-tts,gemini-2.5-flash-preview-tts',
+      'gemini-3.8-flash-lite-tts',
     );
     const models = parseGeminiModels(
-      [primary, fallbacks].filter(Boolean).join(','),
-      'gemini-3.1-flash-tts-preview',
+      migrateGeminiTtsModelList([primary, fallbacks].filter(Boolean).join(',')),
+      'gemini-3.8-flash-tts',
     );
     const cooldownHours = Number(
       this.config.get<string>('GEMINI_TTS_MODEL_COOLDOWN_HOURS', '2'),

@@ -14,6 +14,7 @@ import {
 import { RateLimit, RateLimitGuard } from '../common/rate-limit';
 import { AnonymousUserGuard } from '../users/anonymous-user.guard';
 import { LegacyApiInterceptor } from '../common/legacy-api.interceptor';
+import { migrateGeminiTtsModelList } from '../gemini/gemini-model-pool';
 
 /** Routes shared by the legacy and v2 controllers below. */
 abstract class ConfigKeysRoutes {
@@ -49,16 +50,17 @@ abstract class ConfigKeysRoutes {
     const geminiApiKey = this.config.get<string>('GEMINI_API_KEY');
     const rawPrimary = this.config.get<string>(
       'GEMINI_TTS_MODEL',
-      'gemini-3.1-flash-tts-preview',
+      'gemini-3.8-flash-tts',
     );
     // Older Gemini Direct clients treat this as a single model id — never send a list.
     const geminiTtsModel =
-      rawPrimary.split(/[,;]/).map((m) => m.trim()).find(Boolean) ??
-      'gemini-3.1-flash-tts-preview';
-    const geminiTtsFallbackModels = this.config.get<string>(
-      'GEMINI_TTS_FALLBACK_MODELS',
-      // lite id is often 404 on Developer API; pro-preview is the reliable unary TTS.
-      'gemini-2.5-pro-preview-tts,gemini-2.5-flash-preview-tts',
+      migrateGeminiTtsModelList(rawPrimary).split(',').find(Boolean) ??
+      'gemini-3.8-flash-tts';
+    const geminiTtsFallbackModels = migrateGeminiTtsModelList(
+      this.config.get<string>(
+        'GEMINI_TTS_FALLBACK_MODELS',
+        'gemini-3.8-flash-lite-tts',
+      ),
     );
     const geminiTtsVoice = this.config.get<string>('GEMINI_TTS_VOICE', 'Sadachbia');
 
