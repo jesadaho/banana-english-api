@@ -41,6 +41,7 @@ import { PhonicsModule } from './phonics/phonics.module';
 import { SubscriptionsModule } from './subscriptions/subscriptions.module';
 import { WeeklyReportModule } from './weekly-report/weekly-report.module';
 import { EventsModule } from './events/events.module';
+import { YearRecapModule } from './year-recap/year-recap.module';
 
 @Module({
   imports: [
@@ -77,6 +78,7 @@ import { EventsModule } from './events/events.module';
     SubscriptionsModule,
     WeeklyReportModule,
     EventsModule,
+    YearRecapModule,
     SayItModule,
     InOnAtModule,
     ClipsModule,
