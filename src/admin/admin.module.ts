@@ -23,6 +23,7 @@ import { AdminGaErrorsController, GaErrorsService } from './admin-ga-errors.cont
 import { AdminAbTestsController } from './admin-ab-tests.controller';
 import { AdminCohortsController } from './admin-cohorts.controller';
 import { AdminLlmCostController, BillingExportService } from './admin-llm-cost.controller';
+import { AdminMonthlyCostController } from './admin-monthly-costs.controller';
 import { AdminMetricsService } from './admin-metrics.service';
 import { AdminReferralsController } from './admin-referrals.controller';
 import { AdminSubscriptionsController } from './admin-subscriptions.controller';
@@ -45,6 +46,7 @@ import { AdminEventsController } from './admin-events.controller';
     AdminAbTestsController,
     AdminCohortsController,
     AdminLlmCostController,
+    AdminMonthlyCostController,
     AdminMetricsController,
     AdminSessionMixExtraController,
     AdminGaErrorsController,
