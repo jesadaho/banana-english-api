@@ -801,6 +801,26 @@ model ArticleEngagement {
 }
 
 /**
+ * One generated live-TTS file. The row is the cache, not a queue:
+ * a miss inserts pending and starts synthesis in that request.
+ */
+model TtsClip {
+  /** sha256 of voice, prompt, and the whitespace-collapsed line. */
+  textKey    String   @id
+  text       String
+  voice      String
+  prompt     String
+  objectPath String
+  audioUrl   String?
+  /** pending | ready | failed */
+  status     String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([status, updatedAt])
+}
+
+/**
  * Spoken lines the API sent without a banked clip, so the app calls live TTS.
  * One row per normalized sentence. hitCount is lifetime.
  */

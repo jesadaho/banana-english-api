@@ -40,6 +40,14 @@ export function ttsLiveLineKey(text: string): string {
   return createHash('sha256').update(text).digest('hex');
 }
 
+/** Lines safe to store and replay for someone else. */
+export function cacheableLiveLine(
+  raw: string | null | undefined,
+  excludeName?: string | null,
+): string | null {
+  return acceptLiveLine(raw, excludeName);
+}
+
 function acceptLiveLine(
   raw: string | null | undefined,
   excludeName?: string | null,
