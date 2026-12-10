@@ -33,8 +33,7 @@ const titles: Record<PrimaryMetric, readonly [string, string, string]> = {
   practiceDays: ['ขาประจำตัวท็อป', 'สายฝึกพลังล้น', 'ขาประจำห้องฝึก'],
   levelTest: ['ตัวท็อปสายสนทนา', 'ดาวเด่นภาษาอังกฤษ', 'นักสนทนาดาวรุ่ง'],
 };
-const subjects: Record<PrimaryMetric, string> = {
-  speaking: 'การฝึกพูด',
+const subjects: Record<Exclude<PrimaryMetric, 'speaking'>, string> = {
   streak: 'การฝึกต่อเนื่อง',
   practiceDays: 'ความขยัน',
   levelTest: 'การสนทนาภาษาอังกฤษ',
@@ -95,7 +94,10 @@ export function selectYearAchievement(input: YearRecapInput): YearAchievement | 
     const { kind, standing } = highest;
     const percent = Math.ceil(standing.atOrAbove * 100 / standing.population);
     const title = titles[kind][percent === 1 ? 0 : percent <= 5 ? 1 : 2];
-    return ranked(kind, standing, title, `ปีนี้เราติด Top ${percent}% ด้าน${subjects[kind]}`);
+    const headline = kind === 'speaking'
+      ? `ปีนี้เราติด Top ${percent}% ที่ฝึกพูดมากที่สุด`
+      : `ปีนี้เราติด Top ${percent}% ด้าน${subjects[kind]}`;
+    return ranked(kind, standing, title, headline);
   }
 
   let bestCompetition: Competition | undefined;
