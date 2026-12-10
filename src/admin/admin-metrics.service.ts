@@ -10,10 +10,13 @@ import {
   estimatedThbForProduct,
   filtersCacheKey,
   inDateRange,
+  mergePlayCounts,
+  mergePlayUsers,
   parseDateRange,
   pctChange,
   presalePaidAt,
   previousRange,
+  startOfUtcDay,
   weekStartKey,
   type DateRange,
   type MetricsFilters,
@@ -1167,7 +1170,11 @@ export class AdminMetricsService {
 
   private async buildContent(range: DateRange, filters: MetricsFilters) {
     const userFilter = this.userWhere(filters);
-    const [lessonSessions, missionSessions, ratings, feedbackRows, streakBuckets, activeLearners, sessionMix, sessionMixUsers, dailySpeakActive, minigameStarts, minigameStartUsers, stageScoreRows, stageSessionRows] =
+    const playDay = {
+      gte: startOfUtcDay(range.from),
+      lte: startOfUtcDay(range.to),
+    };
+    const [lessonSessions, missionSessions, ratings, feedbackRows, streakBuckets, activeLearners, sessionMix, sessionMixUsers, dailySpeakActive, minigameStarts, minigameStartUsers, stageScoreRows, stageSessionRows, playDaySums, playDayUsers] =
       await Promise.all([
         this.prisma.userSession.groupBy({
           by: ['lessonId'],
@@ -1332,6 +1339,15 @@ export class AdminMetricsService {
           },
           _count: { _all: true },
         }),
+        this.prisma.playDay.groupBy({
+          by: ['source'],
+          where: { day: playDay, user: userFilter },
+          _sum: { count: true },
+        }),
+        this.prisma.playDay.groupBy({
+          by: ['source', 'userId'],
+          where: { day: playDay, user: userFilter },
+        }),
       ]);
 
     const ratingByLesson = new Map(
@@ -1344,7 +1360,15 @@ export class AdminMetricsService {
       ]),
     );
 
-    const minigamePlays = this.minigamePlayCounts(minigameStarts);
+    const playCounts = mergePlayCounts(
+      minigameStarts,
+      playDaySums.map((row) => ({
+        source: row.source,
+        count: row._sum.count ?? 0,
+      })),
+    );
+    const playUsers = mergePlayUsers(minigameStartUsers, playDayUsers);
+    const minigamePlays = this.minigamePlayCounts(playCounts);
     const usersBySessionType = this.uniqueUsersByKey(
       sessionMixUsers,
       'sessionType',
@@ -1461,7 +1485,7 @@ export class AdminMetricsService {
             users: usersBySessionType[s.sessionType] ?? 0,
             source: 'user_session' as const,
           })),
-          ...this.normalizeMinigameSessionMix(minigameStarts, minigameStartUsers),
+          ...this.normalizeMinigameSessionMix(playCounts, playUsers),
         ].sort((a, b) => b.count - a.count),
         dailySpeakTouchedUsers: dailySpeakActive,
       },

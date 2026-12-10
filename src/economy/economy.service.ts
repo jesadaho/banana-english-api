@@ -116,6 +116,27 @@ export type SignupDayBonusResult = {
   dayIndex: number | null;
 };
 
+/** Spend source that a `*_refund` row is undoing. */
+export function spendSourceForRefund(refundSource: string): string {
+  return refundSource.endsWith('_refund')
+    ? refundSource.slice(0, -'_refund'.length)
+    : refundSource;
+}
+
+/**
+ * Free bananas to put back. A null freeAmount is a spend from before the
+ * column existed, so the old banana_free_leg amount is the record.
+ */
+export function refundedFreeBananas(input: {
+  refundAmount: number;
+  freeAmount: number | null | undefined;
+  legacyFreeLeg: number | null;
+}): number {
+  const recorded =
+    input.freeAmount != null ? input.freeAmount : (input.legacyFreeLeg ?? 0);
+  return Math.min(input.refundAmount, Math.max(0, recorded));
+}
+
 @Injectable()
 export class EconomyService {
   private readonly logger = new Logger(EconomyService.name);
@@ -676,15 +697,9 @@ export class EconomyService {
           userId,
           currency: Currency.BANANA,
           amount: 0,
-          source: 'subscription_unlimited',
-          referenceId,
-        });
-        await this.recordTransaction(tx, {
-          userId,
-          currency: Currency.BANANA,
-          amount: 0,
           source,
           referenceId,
+          freeAmount: 0,
         });
         return user;
       }
@@ -700,16 +715,8 @@ export class EconomyService {
         amount: -amount,
         source,
         referenceId,
+        freeAmount: fromFree,
       });
-      if (fromFree > 0) {
-        await this.recordTransaction(tx, {
-          userId,
-          currency: Currency.BANANA,
-          amount: fromFree,
-          source: 'banana_free_leg',
-          referenceId,
-        });
-      }
 
       const wasFull = user.freeBananaBalance >= this.bananaCapFor(user);
       return tx.user.update({
@@ -754,6 +761,18 @@ export class EconomyService {
       return this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
     }
     return this.prisma.$transaction(async (tx) => {
+      const alreadyRefunded = await tx.economyTransaction.findFirst({
+        where: {
+          userId,
+          source,
+          referenceId,
+          currency: Currency.BANANA,
+        },
+      });
+      if (alreadyRefunded) {
+        return tx.user.findUniqueOrThrow({ where: { id: userId } });
+      }
+
       const unlimited = await tx.economyTransaction.findFirst({
         where: {
           userId,
@@ -762,34 +781,35 @@ export class EconomyService {
           currency: Currency.BANANA,
         },
       });
-      if (unlimited) {
-        return tx.user.findUniqueOrThrow({ where: { id: userId } });
-      }
-
-      const existing = await tx.economyTransaction.findFirst({
+      const spend = await tx.economyTransaction.findFirst({
         where: {
           userId,
-          source,
+          source: spendSourceForRefund(source),
           referenceId,
           currency: Currency.BANANA,
         },
+        orderBy: { createdAt: 'desc' },
       });
-      if (existing) {
+      if (unlimited || spend?.amount === 0) {
         return tx.user.findUniqueOrThrow({ where: { id: userId } });
       }
 
-      const freeLeg = await tx.economyTransaction.findFirst({
-        where: {
-          userId,
-          source: 'banana_free_leg',
-          referenceId,
-          currency: Currency.BANANA,
-        },
+      const freeLeg =
+        spend?.freeAmount == null
+          ? await tx.economyTransaction.findFirst({
+              where: {
+                userId,
+                source: 'banana_free_leg',
+                referenceId,
+                currency: Currency.BANANA,
+              },
+            })
+          : null;
+      const fromFree = refundedFreeBananas({
+        refundAmount: amount,
+        freeAmount: spend?.freeAmount,
+        legacyFreeLeg: freeLeg?.amount ?? null,
       });
-      const fromFree = Math.min(
-        amount,
-        Math.max(0, freeLeg?.amount ?? 0),
-      );
 
       await this.recordTransaction(tx, {
         userId,
@@ -812,23 +832,36 @@ export class EconomyService {
   }
 
   /**
-   * Zero-banana activity marker for metrics (free minigame plays, etc.).
-   * Does not change balances.
+   * Play counter for admin (free and paid opens). One PlayDay row per user,
+   * UTC day, and source. Does not change balances. referenceId is unused.
    */
   async logPlayActivity(
     userId: string,
     source: string,
-    referenceId: string,
+    _referenceId: string,
   ): Promise<void> {
-    await this.prisma.economyTransaction.create({
-      data: {
-        userId,
-        currency: Currency.BANANA,
-        amount: 0,
-        source,
-        referenceId,
-      },
-    });
+    const now = new Date();
+    const day = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    const where = { userId_day_source: { userId, day, source } };
+    try {
+      await this.prisma.playDay.upsert({
+        where,
+        create: { userId, day, source, count: 1 },
+        update: { count: { increment: 1 } },
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        await this.prisma.playDay.update({
+          where,
+          data: { count: { increment: 1 } },
+        });
+        return;
+      }
+      throw error;
+    }
   }
 
   async spendSeeds(
@@ -912,15 +945,6 @@ export class EconomyService {
           referenceId: isReview ? `lesson_review:${todayKey}` : sessionId,
         });
       }
-      if (seedsEarned > 0) {
-        await this.recordTransaction(tx, {
-          userId,
-          currency: Currency.BANANA_SEED,
-          amount: seedsEarned,
-          source: rewardSource,
-          referenceId: isReview ? `lesson_review:${todayKey}` : sessionId,
-        });
-      }
 
       const streak = await this.applyStreakAndMilestone(tx, user, todayKey);
       const totalSeeds = seedsEarned + streak.milestoneSeeds;
@@ -980,13 +1004,6 @@ export class EconomyService {
         userId,
         currency: Currency.XP,
         amount: reward.xp,
-        source: 'mission_reward',
-        referenceId: sessionId,
-      });
-      await this.recordTransaction(tx, {
-        userId,
-        currency: Currency.BANANA_SEED,
-        amount: reward.seeds,
         source: 'mission_reward',
         referenceId: sessionId,
       });
@@ -1204,13 +1221,6 @@ export class EconomyService {
         source: 'daily_speak_reward',
         referenceId,
       });
-      await this.recordTransaction(tx, {
-        userId,
-        currency: Currency.BANANA_SEED,
-        amount: DAILY_SPEAK_REWARD_SEEDS,
-        source: 'daily_speak_reward',
-        referenceId,
-      });
 
       const updated = await tx.user.update({
         where: { id: userId },
@@ -1340,13 +1350,6 @@ export class EconomyService {
         source: 'mini_game_reward',
         referenceId,
       });
-      await this.recordTransaction(tx, {
-        userId,
-        currency: Currency.BANANA_SEED,
-        amount: LESSON_REWARD_SEEDS,
-        source: 'mini_game_reward',
-        referenceId,
-      });
 
       const updated = await tx.user.update({
         where: { id: userId },
@@ -1472,6 +1475,7 @@ export class EconomyService {
       amount: number;
       source: string;
       referenceId?: string;
+      freeAmount?: number;
     },
   ) {
     await tx.economyTransaction.create({
@@ -1481,6 +1485,7 @@ export class EconomyService {
         amount: params.amount,
         source: params.source,
         referenceId: params.referenceId,
+        ...(params.freeAmount != null ? { freeAmount: params.freeAmount } : {}),
       },
     });
   }
