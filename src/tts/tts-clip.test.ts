@@ -122,8 +122,16 @@ type Row = {
   objectPath: string;
   audioUrl: string | null;
   status: string;
+  error?: string | null;
+  createdAt?: Date;
   updatedAt: Date;
 };
+
+function inWindow(row: Row, range?: { gte: Date; lte: Date }): boolean {
+  if (!range) return true;
+  const at = row.createdAt ?? row.updatedAt;
+  return at >= range.gte && at <= range.lte;
+}
 
 function memoryCache() {
   const rows = new Map<string, Row>();
@@ -149,10 +157,31 @@ function memoryCache() {
         objectPath: String(args.data.objectPath),
         audioUrl: null,
         status: String(args.data.status),
+        createdAt: new Date(),
         updatedAt: new Date(),
       };
       rows.set(textKey, row);
       return row;
+    },
+    async findMany(args: {
+      where: { createdAt?: { gte: Date; lte: Date }; status?: string };
+      take: number;
+    }) {
+      return [...rows.values()]
+        .filter((row) => inWindow(row, args.where.createdAt) && (!args.where.status || row.status === args.where.status))
+        .sort((a, b) => (b.createdAt?.getTime() ?? 0) - (a.createdAt?.getTime() ?? 0))
+        .slice(0, args.take);
+    },
+    async groupBy(args: { where: { createdAt?: { gte: Date; lte: Date } } }) {
+      const counts = new Map<string, number>();
+      for (const row of rows.values()) {
+        if (!inWindow(row, args.where.createdAt)) continue;
+        counts.set(row.status, (counts.get(row.status) ?? 0) + 1);
+      }
+      return [...counts.entries()].map(([status, count]) => ({
+        status,
+        _count: { _all: count },
+      }));
     },
     async update(args: { where: { textKey: string }; data: Record<string, unknown> }) {
       const row = rows.get(args.where.textKey);
@@ -289,6 +318,7 @@ describe('tts clip cache', () => {
     assert.equal(await cache.service.urlFor('Try once.', TEACHER_B_CLIP), null);
     await settle();
     assert.equal(cache.rows.get(key)?.status, 'failed');
+    assert.equal(cache.rows.get(key)?.error, 'gemini down');
     assert.equal(cache.calls(), 1);
   });
 
@@ -317,5 +347,47 @@ describe('tts clip cache', () => {
     );
     assert.equal(cache.calls(), 0);
     assert.equal(cache.rows.size, 0);
+  });
+
+  it('lists clips created in the window with status counts', async () => {
+    const cache = memoryCache();
+    const now = new Date();
+    const older = new Date(now.getTime() - 10 * 24 * 60 * 60 * 1000);
+    for (const row of [
+      { textKey: 'ready', status: 'ready', createdAt: now },
+      { textKey: 'failed', status: 'failed', createdAt: now, error: 'upload failed' },
+      { textKey: 'old', status: 'ready', createdAt: older },
+    ]) {
+      cache.rows.set(row.textKey, {
+        textKey: row.textKey,
+        text: row.textKey,
+        voice: 'Sadachbia',
+        prompt: 'prompt',
+        objectPath: `tts/live/v1/${row.textKey}.wav`,
+        audioUrl: row.status === 'ready' ? 'https://example.com/a.wav' : null,
+        status: row.status,
+        error: row.error ?? null,
+        updatedAt: row.createdAt,
+        createdAt: row.createdAt,
+      });
+    }
+    const listed = await cache.service.listForAdmin(
+      new Date(now.getTime() - 60_000),
+      new Date(now.getTime() + 60_000),
+    );
+    assert.equal(listed.total, 2);
+    assert.deepEqual(listed.counts, { pending: 0, ready: 1, failed: 1 });
+    assert.deepEqual(
+      listed.clips.map((row) => row.status).sort(),
+      ['failed', 'ready'],
+    );
+    const failed = await cache.service.listForAdmin(
+      new Date(now.getTime() - 60_000),
+      new Date(now.getTime() + 60_000),
+      'failed',
+    );
+    assert.equal(failed.clips.length, 1);
+    assert.equal(failed.clips[0]?.error, 'upload failed');
+    assert.equal(failed.total, 2);
   });
 });

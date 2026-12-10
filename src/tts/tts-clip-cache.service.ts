@@ -126,16 +126,88 @@ export class TtsClipCacheService {
           status: 'ready',
           audioUrl: ttsClipPublicUrl(uploaded.bucket, uploaded.path),
           objectPath: uploaded.path,
+          error: null,
         },
       });
     } catch (error) {
       await this.store
-        .update({ where: { textKey }, data: { status: 'failed' } })
+        .update({
+          where: { textKey },
+          data: { status: 'failed', error: clipErrorText(error) },
+        })
         .catch(() => undefined);
       throw error;
     }
   }
+
+  /** Clips created in the window, newest first. Status filter does not change the counts. */
+  async listForAdmin(from: Date, to: Date, status?: string) {
+    const createdAt = { gte: from, lte: to };
+    const wanted = status === 'pending' || status === 'ready' || status === 'failed' ? status : undefined;
+    const db = this.store as ClipStore & {
+      findMany(args: {
+        where: Record<string, unknown>;
+        orderBy: { createdAt: 'desc' };
+        take: number;
+        select: Record<string, boolean>;
+      }): Promise<AdminClipRow[]>;
+      groupBy(args: {
+        by: ['status'];
+        where: { createdAt: { gte: Date; lte: Date } };
+        _count: { _all: true };
+      }): Promise<Array<{ status: string; _count: { _all: number } }>>;
+    };
+    const [grouped, clips] = await Promise.all([
+      db.groupBy({
+        by: ['status'],
+        where: { createdAt },
+        _count: { _all: true },
+      }),
+      db.findMany({
+        where: { createdAt, ...(wanted ? { status: wanted } : {}) },
+        orderBy: { createdAt: 'desc' },
+        take: 200,
+        select: {
+          text: true,
+          voice: true,
+          prompt: true,
+          status: true,
+          audioUrl: true,
+          error: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      }),
+    ]);
+    const counts = { pending: 0, ready: 0, failed: 0 };
+    for (const row of grouped) {
+      if (row.status === 'pending' || row.status === 'ready' || row.status === 'failed') {
+        counts[row.status] = row._count._all;
+      }
+    }
+    return {
+      clips,
+      total: counts.pending + counts.ready + counts.failed,
+      counts,
+    };
+  }
 }
+
+function clipErrorText(error: unknown): string {
+  const message = error instanceof Error ? error.message : String(error);
+  return message.replace(/\s+/g, ' ').trim().slice(0, 180);
+}
+
+type AdminClipRow = {
+  text: string;
+  voice: string;
+  prompt: string;
+  status: string;
+  audioUrl: string | null;
+  error: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+};
 
 function isUnique(error: unknown): boolean {
   return (

@@ -1,4 +1,5 @@
 import { BadRequestException, Controller, Get, Query, UseGuards } from '@nestjs/common';
+import { TtsClipCacheService } from '../tts/tts-clip-cache.service';
 import { TtsLiveLinesService } from '../tts/tts-live-lines.service';
 import { parseDateRange } from './admin-metrics.util';
 import { AdminAuthGuard } from './admin-auth.guard';
@@ -29,6 +30,31 @@ export class AdminTtsLiveLinesController {
       );
     }
     return this.lines.listForAdmin(range.from, range.to, source);
+  }
+}
+
+@Controller('admin/tts-clips')
+@UseGuards(AdminAuthGuard)
+export class AdminTtsClipsController {
+  constructor(private readonly clips: TtsClipCacheService) {}
+
+  @Get()
+  list(
+    @Query('from') from?: string,
+    @Query('to') to?: string,
+    @Query('status') status?: string,
+    @Query('since') since?: string,
+    @Query('until') until?: string,
+  ) {
+    let range: { from: Date; to: Date };
+    try {
+      range = since ? parseTimeWindow(since, until) : parseDateRange(from, to, 30);
+    } catch (error) {
+      throw new BadRequestException(
+        error instanceof Error ? error.message : 'Invalid date range',
+      );
+    }
+    return this.clips.listForAdmin(range.from, range.to, status);
   }
 }
 

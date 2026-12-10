@@ -11,7 +11,10 @@ import { EventsModule } from '../events/events.module';
 import { eventsApiEnabled } from '../events/event.rules';
 import { AdminAuthGuard } from './admin-auth.guard';
 import { AdminLiveTalkController } from './admin-live-talk.controller';
-import { AdminTtsLiveLinesController } from './admin-tts-live-lines.controller';
+import {
+  AdminTtsClipsController,
+  AdminTtsLiveLinesController,
+} from './admin-tts-live-lines.controller';
 import { AdminEarlyBirdController } from './admin-early-bird.controller';
 import { AdminArticlesController } from './admin-articles.controller';
 import { AdminBugReportsController } from './admin-bug-reports.controller';
@@ -56,6 +59,7 @@ import { AdminEventsController } from './admin-events.controller';
     AdminReferralsController,
     AdminSubscriptionsController,
     AdminTtsLiveLinesController,
+    AdminTtsClipsController,
     AdminEarlyBirdController,
     AdminUsersController,
     AdminLiveTalkController,
