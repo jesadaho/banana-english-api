@@ -15,6 +15,7 @@ import { RateLimit, RateLimitGuard } from '../common/rate-limit';
 import { AnonymousUserGuard } from '../users/anonymous-user.guard';
 import { LegacyApiInterceptor } from '../common/legacy-api.interceptor';
 import { migrateGeminiTtsModelList } from '../gemini/gemini-model-pool';
+import { parseCloudTtsFallbackModels } from '../tts/cloud-tts-auth.service';
 
 /** Routes shared by the legacy and v2 controllers below. */
 abstract class ConfigKeysRoutes {
@@ -69,6 +70,13 @@ abstract class ConfigKeysRoutes {
       'GOOGLE_CLOUD_TTS_MODEL',
       'gemini-2.5-flash-tts',
     );
+    const cloudTtsFallbackModels = parseCloudTtsFallbackModels(
+      this.config.get<string>(
+        'GOOGLE_CLOUD_TTS_FALLBACK_MODELS',
+        'gemini-2.5-flash-tts',
+      ),
+      cloudTtsModel,
+    );
     const cloudTtsVoice = this.config.get<string>(
       'GOOGLE_CLOUD_TTS_VOICE',
       geminiTtsVoice,
@@ -88,6 +96,7 @@ abstract class ConfigKeysRoutes {
       // Prefer token minting; keep API key only as optional legacy fallback.
       cloudTtsApiKey: cloudTtsTokenEnabled ? null : (cloudTtsApiKey ?? null),
       cloudTtsModel,
+      cloudTtsFallbackModels,
       cloudTtsVoice,
       cloudTtsProjectId: cloudTtsProjectId ?? null,
       cloudTtsTokenEnabled,
