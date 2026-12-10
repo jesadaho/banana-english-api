@@ -814,6 +814,8 @@ model TtsClip {
   audioUrl   String?
   /** pending | ready | failed */
   status     String
+  /** Short reason when status is failed. */
+  error      String?
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
