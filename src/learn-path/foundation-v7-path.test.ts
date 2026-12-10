@@ -404,7 +404,7 @@ describe('Foundation V7 progress and completion contracts', () => {
     assert.ok(foundationV7RewardAliases('v7_u01n03').includes('fnd_v2_say_first_conversation'));
   });
 
-  it('allows V7 Say It completion and charges Foundation starts until the reward is claimed', async () => {
+  it('allows V7 Say It completion and charges again when the node is replayed', async () => {
     const calls: any[] = [];
     const claimed = new Set<string>();
     let spent = 0;
@@ -420,9 +420,9 @@ describe('Foundation V7 progress and completion contracts', () => {
       assert.equal((await controller.startTopic(req, node.contentRef.topicId!)).bananaCost, 1);
       const reward = await controller.completeTopic(req, node.contentRef.topicId!);
       assert.equal((reward as any).gameId, `say_it:${node.contentRef.topicId}`);
-      assert.equal((await controller.startTopic(req, node.contentRef.topicId!)).bananaCost, 0);
+      assert.equal((await controller.startTopic(req, node.contentRef.topicId!)).bananaCost, 1);
     }
-    assert.equal(spent, sayItNodes.length);
+    assert.equal(spent, sayItNodes.length * 2);
     assert.equal(calls.length, 38);
     await assert.rejects(controller.completeTopic(req, 'fnd_v7_unknown'));
   });
