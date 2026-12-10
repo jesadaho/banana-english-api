@@ -92,6 +92,11 @@ export class GeminiTtsService {
     return this.synthesizeSpeechUnary(text, this.resolveVoiceOptions(profile));
   }
 
+  /** Speak with an explicit character voice. Does not use the Teacher B digit prompt. */
+  synthesizeClip(text: string, voice: string, stylePrompt: string): Promise<Buffer> {
+    return this.synthesizeSpeechUnary(text, { voice, stylePrompt });
+  }
+
   async *synthesizeSpeechStream(
     text: string,
     profile?: TtsVoiceProfileId | null,

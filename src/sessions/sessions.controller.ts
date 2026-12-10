@@ -29,6 +29,14 @@ import {
   audioClipsForTeacherSplit,
 } from '../tts/conversation-tts-bank';
 import { teacherScenarioVoice } from '../tts/conversation-voices';
+import { TtsClipCacheService } from '../tts/tts-clip-cache.service';
+import {
+  TEACHER_B_CLIP,
+  conversationClipVoice,
+  lessonClipVoice,
+  scenarioClipVoice,
+  type ClipVoice,
+} from '../tts/tts-clip';
 import { TtsLiveLinesService } from '../tts/tts-live-lines.service';
 import { TrainingTurnEngine } from '../training/engine/training-turn.engine';
 import { isTrainingV2Lesson } from '../training/training-v2.config';
@@ -270,6 +278,7 @@ export class SessionsController {
     private readonly trainingEngine: TrainingTurnEngine,
     private readonly recentLearners: RecentLearnersService,
     private readonly ttsLiveLines: TtsLiveLinesService,
+    private readonly ttsClips: TtsClipCacheService,
   ) {}
 
   @Post()
@@ -343,10 +352,11 @@ export class SessionsController {
           speaker: 'ai' as const,
           textEn: reply.textEn,
           textTh: reply.textTh,
-          audioUrl: null,
+          audioUrl: await this.cachedUrl(null, reply.textEn, TEACHER_B_CLIP, learnerFirstName),
         };
         this.ttsLiveLines.observe('free_talk', {
           text: reply.textEn,
+          audioUrl: opening.audioUrl,
           excludeName: learnerFirstName,
         });
         this.sessionStore.addTurn(data.session.id, opening);
@@ -380,11 +390,17 @@ export class SessionsController {
         speaker: 'ai' as const,
         textEn: reply.textEn,
         textTh: reply.textTh,
-        audioUrl: null,
+        audioUrl:
+          body.topicId === 'intro'
+            ? null
+            : await this.cachedUrl(null, reply.textEn, TEACHER_B_CLIP),
       };
       // Intro opening is assets/audio/banana_intro_turn1.wav. The app ignores this audio.
       if (body.topicId !== 'intro') {
-        this.ttsLiveLines.observe('chat', { text: reply.textEn });
+        this.ttsLiveLines.observe('chat', {
+          text: reply.textEn,
+          audioUrl: opening.audioUrl,
+        });
       }
       this.sessionStore.addTurn(data.session.id, opening);
       data.turns[data.turns.length - 1] = opening;
@@ -455,7 +471,11 @@ export class SessionsController {
         config.simulationId,
         reply.aiResponse,
       );
-      const openingAudioUrl = openingClips.audioUrl;
+      const openingAudioUrl = await this.cachedUrl(
+        openingClips.audioUrl,
+        reply.aiResponse,
+        conversationClipVoice(config.simulationId),
+      );
       this.ttsLiveLines.observe('conversation', {
         text: reply.aiResponse,
         audioUrl: openingAudioUrl,
@@ -566,8 +586,13 @@ export class SessionsController {
     return { userName };
   }
 
-  private placementExchange(reply: PlacementTurnReply): TurnExchangeResponse {
+  private async placementExchange(reply: PlacementTurnReply): Promise<TurnExchangeResponse> {
     const clips = audioUrlsForSplitTurn(reply.aiResponse, reply.speechParts);
+    clips.audioUrl = await this.cachedUrl(
+      clips.audioUrl,
+      reply.speechParts?.body ?? reply.aiResponse,
+      TEACHER_B_CLIP,
+    );
     return {
       aiResponse: reply.aiResponse,
       textTh: reply.textTh,
@@ -683,7 +708,7 @@ export class SessionsController {
     if (placement && data.placementRuntime) {
       const opened = buildPlacementOpening(data.placementRuntime);
       data.placementRuntime = opened.state;
-      openingReply = this.placementExchange(opened.reply);
+      openingReply = await this.placementExchange(opened.reply);
     } else {
       openingReply = resumed
         ? buildScenarioResumeOpening(config, resumed)
@@ -692,9 +717,17 @@ export class SessionsController {
         config,
         openingReply.aiResponse,
       );
+      const scenarioVoice = scenarioClipVoice(
+        config.ttsVoiceProfile ?? config.teacher,
+      );
       openingReply = {
         ...openingReply,
-        audioUrl: openingClips.audioUrl ?? openingReply.audioUrl ?? null,
+        audioUrl:
+          (await this.cachedUrl(
+            openingClips.audioUrl ?? openingReply.audioUrl,
+            openingReply.aiResponse,
+            scenarioVoice,
+          )) ?? null,
         praiseAudioUrl:
           openingClips.praiseAudioUrl ?? openingReply.praiseAudioUrl ?? null,
       };
@@ -774,6 +807,27 @@ export class SessionsController {
     return audioUrlsForSplitTurn(full, parts);
   }
 
+  private lessonVoice(
+    config: LessonConfig,
+    extra?: Omit<Parameters<typeof lessonClipVoice>[0], 'englishTeaching'>,
+  ): ClipVoice | null {
+    return lessonClipVoice({
+      englishTeaching: teachingLanguageFromConfig(config) === 'english',
+      ...extra,
+    });
+  }
+
+  /** Keep a bank URL. Otherwise read the cache, or start one file and return null. */
+  private cachedUrl(
+    current: string | null | undefined,
+    text: string | null | undefined,
+    voice: ClipVoice | null,
+    excludeName?: string | null,
+  ): Promise<string | null> {
+    if (current) return Promise.resolve(current);
+    return this.ttsClips.urlFor(text, voice, excludeName);
+  }
+
   private async processInteractiveScenarioTurn(
     sessionId: string,
     body: TurnDto,
@@ -835,11 +889,21 @@ export class SessionsController {
 
     // Reaction + next line: teacher cache first, then Teacher B bank.
     const { speechParts, ...replyOut } = reply;
-    const clips = this.scenarioAudioClips(
+    const banked = this.scenarioAudioClips(
       data.scenarioConfig,
       reply.aiResponse,
       speechParts,
     );
+    const clips = {
+      ...banked,
+      audioUrl: await this.cachedUrl(
+        banked.audioUrl,
+        speechParts?.body ?? reply.aiResponse,
+        scenarioClipVoice(
+          data.scenarioConfig.ttsVoiceProfile ?? data.scenarioConfig.teacher,
+        ),
+      ),
+    };
     const aiTurn = {
       speaker: 'ai' as const,
       textEn: reply.aiResponse,
@@ -1062,7 +1126,7 @@ export class SessionsController {
     data.session.progressTurn = reply.progressTurn;
     data.session.progressMax = reply.progressMax;
 
-    const exchange = this.placementExchange(reply);
+    const exchange = await this.placementExchange(reply);
     const aiTurn = {
       speaker: 'ai' as const,
       textEn: exchange.aiResponse,
@@ -1395,7 +1459,12 @@ export class SessionsController {
           config.lessonId === 'ee_about_me_friends'
             ? null
             : reply.textTh,
-        audioUrl: null,
+        audioUrl: await this.cachedUrl(
+          null,
+          openingTextEn,
+          this.lessonVoice(config, { ttsInstruction: reply.ttsInstruction }),
+          learnerFirstName,
+        ),
         expectsUserSpeech: openingExpectsSpeechFinal,
         expectedSpeech: openingExpectedSpeechFinal,
         scene: reply.scene ?? null,
@@ -1408,8 +1477,14 @@ export class SessionsController {
         roleplayIntro: openingRoleplayIntro,
         roleplayNpc: openingRoleplayNpc,
       };
+      await this.ttsClips.rememberScene(
+        opening.scene?.lines,
+        this.lessonVoice(config),
+        learnerFirstName,
+      );
       this.ttsLiveLines.observe('lesson', {
         text: opening.textEn,
+        audioUrl: opening.audioUrl,
         sceneLines: opening.scene?.lines,
         excludeName: learnerFirstName,
       });
@@ -1524,7 +1599,7 @@ export class SessionsController {
   }
 
   /** Training Engine v2 — scripted opening, no v1 force* chain. */
-  private finishTrainingV2Opening(
+  private async finishTrainingV2Opening(
     data: SessionData,
     config: LessonConfig,
     learnerFirstName: string,
@@ -1541,6 +1616,24 @@ export class SessionsController {
     const openingEmojiChoice = normalizeEmojiChoice(reply.emojiChoice);
     const openingGuidedSpeaking = normalizeGuidedSpeaking(reply.guidedSpeaking);
 
+    const openingVoice = this.lessonVoice(config, {
+      ttsInstruction: reply.ttsInstruction,
+    });
+    const openingBank = audioUrlsForSpokenTurn(reply);
+    const openingSpoken = {
+      ...openingBank,
+      audioUrl: await this.cachedUrl(
+        openingBank.audioUrl,
+        spokenTurnText(reply.ttsText, reply.textEn),
+        openingVoice,
+        learnerFirstName,
+      ),
+    };
+    await this.ttsClips.rememberScene(
+      reply.scene?.lines,
+      this.lessonVoice(config),
+      learnerFirstName,
+    );
     const opening = {
       speaker: 'ai' as const,
       v7Step: reply.v7Step,
@@ -1551,7 +1644,8 @@ export class SessionsController {
       ttsText: reply.ttsText ?? null,
       ttsInstruction: reply.ttsInstruction ?? null,
       textTh: reply.textTh,
-      ...audioUrlsForSpokenTurn(reply),
+      audioUrl: openingSpoken.audioUrl,
+      praiseAudioUrl: openingSpoken.praiseAudioUrl,
       expectsUserSpeech: openingExpectsUserSpeech,
       expectedSpeech: openingExpectedSpeech,
       scene: null,
@@ -1637,7 +1731,8 @@ export class SessionsController {
             ? { ttsInstruction: reply.ttsInstruction.trim() }
             : {}),
           textTh: reply.textTh ?? '',
-          ...audioUrlsForSpokenTurn(reply),
+          audioUrl: openingSpoken.audioUrl,
+          praiseAudioUrl: openingSpoken.praiseAudioUrl,
           isTaskComplete: false,
           updatedCheckpoints: {},
           feedbackHints: { mispronouncedWords: [] as string[] },
@@ -1822,15 +1917,36 @@ export class SessionsController {
     const praise = reply.praiseText?.trim() ?? '';
     const shownText = praise ? `${praise} ${textEn}`.trim() : textEn;
     const spokenBody = (reply.ttsText?.trim() || textEn).trim();
-    const clips = audioUrlsForSpokenTurn({
+    const bankedClips = audioUrlsForSpokenTurn({
       ttsText: spokenBody,
       praiseText: praise,
     });
+    const turnVoice = lessonClipVoice({
+      englishTeaching: teachingLanguageFromConfig(config) === 'english',
+      roleplayNpc,
+      roleplayIntro,
+      ttsInstruction: reply.ttsInstruction,
+    });
+    const clips = {
+      ...bankedClips,
+      audioUrl: await this.cachedUrl(
+        bankedClips.audioUrl,
+        spokenBody,
+        turnVoice,
+        data.learnerFirstName,
+      ),
+    };
+    await this.ttsClips.rememberScene(
+      reply.scene?.lines,
+      this.lessonVoice(config),
+      data.learnerFirstName,
+    );
     this.ttsLiveLines.observe('lesson', {
       text: spokenBody,
       audioUrl: clips.audioUrl,
       praiseText: praise,
       praiseAudioUrl: clips.praiseAudioUrl,
+      sceneLines: reply.scene?.lines,
     });
 
     this.sessionStore.addTurn(sessionId, {
@@ -3258,11 +3374,20 @@ export class SessionsController {
           : {}),
       });
 
+      const lessonVoice = this.lessonVoice(config, {
+        roleplayNpc: isTaskComplete ? null : roleplayNpc,
+        roleplayIntro,
+      });
       const aiTurn = {
         speaker: 'ai' as const,
         textEn: staffSpeech.textEn,
         textTh: staffSpeech.textTh,
-        audioUrl: null,
+        audioUrl: await this.cachedUrl(
+          null,
+          staffSpeech.textEn,
+          lessonVoice,
+          data.learnerFirstName,
+        ),
         expectsUserSpeech,
         expectedSpeech,
         scene: reply.scene ?? null,
@@ -3273,9 +3398,16 @@ export class SessionsController {
         roleplayIntro,
         roleplayNpc: isTaskComplete ? null : roleplayNpc,
       };
+      await this.ttsClips.rememberScene(
+        reply.scene?.lines,
+        this.lessonVoice(config),
+        data.learnerFirstName,
+      );
       this.ttsLiveLines.observe('lesson', {
         text: staffSpeech.textEn,
+        audioUrl: aiTurn.audioUrl,
         sceneLines: reply.scene?.lines,
+        excludeName: data.learnerFirstName,
       });
       this.sessionStore.addTurn(sessionId, aiTurn);
 
@@ -3422,10 +3554,16 @@ export class SessionsController {
         isComplete: isTaskComplete,
       });
 
-      const { audioUrl, praiseAudioUrl } = audioClipsForConversationReply(
+      const conversationBank = audioClipsForConversationReply(
         config.simulationId,
         finalized.reply.aiResponse,
       );
+      const audioUrl = await this.cachedUrl(
+        conversationBank.audioUrl,
+        finalized.reply.aiResponse,
+        conversationClipVoice(config.simulationId),
+      );
+      const praiseAudioUrl = conversationBank.praiseAudioUrl;
       this.ttsLiveLines.observe('conversation', {
         text: finalized.reply.aiResponse,
         audioUrl,
@@ -3549,9 +3687,18 @@ export class SessionsController {
           speaker: 'ai' as const,
           textEn: reply.textEn,
           textTh: reply.textTh,
-          audioUrl: null,
+          audioUrl: await this.cachedUrl(
+            null,
+            reply.textEn,
+            TEACHER_B_CLIP,
+            data.learnerFirstName,
+          ),
         };
-        this.ttsLiveLines.observe('free_talk', { text: reply.textEn });
+        this.ttsLiveLines.observe('free_talk', {
+          text: reply.textEn,
+          audioUrl: aiTurn.audioUrl,
+          excludeName: data.learnerFirstName,
+        });
         this.sessionStore.addTurn(sessionId, aiTurn);
         data.turns[data.turns.length - 1] = aiTurn;
         this.sessionStore.updateFreeTalkState(sessionId, {
@@ -3606,7 +3753,13 @@ export class SessionsController {
       }
 
       const audioUrl =
-        topicId === 'intro' ? audioUrlForTurn(reply.textEn) : null;
+        topicId === 'intro' && userTurnCount === 1
+          ? audioUrlForTurn(reply.textEn)
+          : await this.cachedUrl(
+              topicId === 'intro' ? audioUrlForTurn(reply.textEn) : null,
+              reply.textEn,
+              TEACHER_B_CLIP,
+            );
       const aiTurn = {
         speaker: 'ai' as const,
         textEn: reply.textEn,
