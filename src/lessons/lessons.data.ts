@@ -14156,12 +14156,9 @@ export function getLessonBananaCost(config: LessonConfig): number {
   return config.bananaCost ?? LESSON_BANANA_COST;
 }
 
-/** What start-session charges: first play uses the lesson price, replay is free. */
-export function bananaCostToStartLesson(
-  config: LessonConfig,
-  alreadyCompleted: boolean,
-): number {
-  return alreadyCompleted ? 0 : getLessonBananaCost(config);
+/** What start-session charges. Replay costs the same as the first play. */
+export function bananaCostToStartLesson(config: LessonConfig): number {
+  return getLessonBananaCost(config);
 }
 
 export function getLesson(lessonId: string): LessonConfig | undefined {

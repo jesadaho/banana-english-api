@@ -105,7 +105,7 @@ export class LessonsService {
     const completed = await this.hasCompletedLesson(userId, config.lessonId);
     return {
       lessonId: config.lessonId,
-      bananaCost: bananaCostToStartLesson(config, completed),
+      bananaCost: bananaCostToStartLesson(config),
       completed,
     };
   }
@@ -182,7 +182,7 @@ export class LessonsService {
       estimatedMinutesMax: lesson.estimatedMinutesMax,
       status,
       isPlayable: true,
-      bananaCost: bananaCostToStartLesson(lesson, status === 'completed'),
+      bananaCost: bananaCostToStartLesson(lesson),
     };
   }
 

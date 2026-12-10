@@ -1227,11 +1227,7 @@ export class SessionsController {
       throw new BadRequestException('Lesson locked');
     }
 
-    const alreadyCompleted = await this.lessonsService.hasCompletedLesson(
-      user.id,
-      config.lessonId,
-    );
-    const bananaCost = bananaCostToStartLesson(config, alreadyCompleted);
+    const bananaCost = bananaCostToStartLesson(config);
     const spendRef = randomUUID();
     if (bananaCost > 0) {
       await this.economy.spendBananas(

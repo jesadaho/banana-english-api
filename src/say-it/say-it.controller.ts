@@ -51,13 +51,7 @@ export class SayItController {
       throw new BadRequestException('This topic is locked');
     }
     const isFoundation = isFoundationPathSayItTopic(topicId);
-    const replayFree =
-      isFoundation &&
-      (await this.economy.hasClaimedMiniGameReward(
-        req.user.id,
-        `say_it:${topicId}`,
-      ));
-    const bananaCost = replayFree ? 0 : SAY_IT_BANANA_COST;
+    const bananaCost = SAY_IT_BANANA_COST;
     if (bananaCost > 0) {
       const spendRef = randomUUID();
       await this.economy.spendBananas(

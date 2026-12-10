@@ -56,12 +56,7 @@ export class DescribeItController {
   async startPool(@Req() req: AuthedRequest, @Param('poolId') poolId: string) {
     this.assertEnabled();
     this.describeIt.getPool(poolId);
-    const rewardId = `describe_it:${poolId}`;
-    const replayFree = await this.economy.hasClaimedMiniGameReward(
-      req.user.id,
-      rewardId,
-    );
-    const bananaCost = replayFree ? 0 : DESCRIBE_IT_BANANA_COST;
+    const bananaCost = DESCRIBE_IT_BANANA_COST;
     const spendRef = bananaCost > 0 ? randomUUID() : null;
     if (bananaCost > 0 && spendRef) {
       await this.economy.spendBananas(
