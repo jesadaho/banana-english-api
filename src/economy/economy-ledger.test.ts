@@ -1,0 +1,290 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { Prisma } from '@prisma/client';
+import type { ConfigService } from '@nestjs/config';
+import type { PrismaService } from '../prisma/prisma.service';
+import { mergePlayCounts, mergePlayUsers } from '../admin/admin-metrics.util';
+import {
+  EconomyService,
+  refundedFreeBananas,
+  spendSourceForRefund,
+} from './economy.service';
+
+type Row = {
+  userId: string;
+  currency: string;
+  amount: number;
+  source: string;
+  referenceId?: string;
+  freeAmount?: number;
+  createdAt: Date;
+};
+
+function matches(row: Row, where: Record<string, unknown>): boolean {
+  for (const [key, value] of Object.entries(where)) {
+    if (value && typeof value === 'object' && 'in' in value) {
+      const allowed = (value as { in: unknown[] }).in;
+      if (!allowed.includes(row[key as keyof Row])) return false;
+    } else if (row[key as keyof Row] !== value) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function applyUpdate<T extends Record<string, unknown>>(user: T, data: Record<string, unknown>): T {
+  const next = { ...user };
+  for (const [key, value] of Object.entries(data)) {
+    if (value && typeof value === 'object' && 'increment' in value) {
+      next[key] = (next[key] as number) + (value as { increment: number }).increment;
+    } else if (value && typeof value === 'object' && 'decrement' in value) {
+      next[key] = (next[key] as number) - (value as { decrement: number }).decrement;
+    } else {
+      next[key] = value;
+    }
+  }
+  return next;
+}
+
+function harness(user: Record<string, unknown>) {
+  const rows: Row[] = [];
+  let current = user;
+  const playDays = new Map<string, number>();
+  let failUpsertOnce = false;
+  const tx = {
+    user: {
+      findUniqueOrThrow: async () => current,
+      update: async ({ data }: { data: Record<string, unknown> }) => {
+        current = applyUpdate(current, data);
+        return current;
+      },
+    },
+    economyTransaction: {
+      create: async ({ data }: { data: Omit<Row, 'createdAt'> }) => {
+        const row = { ...data, createdAt: new Date() };
+        rows.push(row);
+        return row;
+      },
+      findFirst: async ({
+        where,
+      }: {
+        where: Record<string, unknown>;
+        orderBy?: { createdAt: 'desc' };
+      }) => {
+        const found = rows.filter((row) => matches(row, where));
+        found.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+        return found[0] ?? null;
+      },
+    },
+  };
+  const prisma = {
+    $transaction: async (fn: (client: typeof tx) => Promise<unknown>) => fn(tx),
+    user: {
+      findUniqueOrThrow: async () => current,
+    },
+    economyTransaction: tx.economyTransaction,
+    playDay: {
+      upsert: async ({
+        where,
+        create,
+      }: {
+        where: { userId_day_source: { userId: string; source: string } };
+        create: { count: number };
+        update: { count: { increment: number } };
+      }) => {
+        const key = `${where.userId_day_source.userId}:${where.userId_day_source.source}`;
+        if (failUpsertOnce) {
+          failUpsertOnce = false;
+          throw new Prisma.PrismaClientKnownRequestError('unique', {
+            code: 'P2002',
+            clientVersion: 'test',
+          });
+        }
+        playDays.set(key, (playDays.get(key) ?? 0) + create.count);
+      },
+      update: async ({
+        where,
+        data,
+      }: {
+        where: { userId_day_source: { userId: string; source: string } };
+        data: { count: { increment: number } };
+      }) => {
+        const key = `${where.userId_day_source.userId}:${where.userId_day_source.source}`;
+        playDays.set(key, (playDays.get(key) ?? 0) + data.count.increment);
+      },
+    },
+  };
+  const service = new EconomyService(
+    prisma as unknown as PrismaService,
+    { get: () => undefined } as unknown as ConfigService,
+  );
+  return {
+    service,
+    rows,
+    playDays,
+    user: () => current,
+    armUpsertConflict: () => {
+      failUpsertOnce = true;
+    },
+    seed(row: Omit<Row, 'createdAt'>) {
+      rows.push({ ...row, createdAt: new Date() });
+    },
+  };
+}
+
+const learner = {
+  id: 'u1',
+  timezone: 'Asia/Bangkok',
+  bananaBalance: 4,
+  freeBananaBalance: 2,
+  xpBalance: 0,
+  bananaSeedBalance: 0,
+  streakDays: 0,
+  longestStreakDays: 0,
+  lastSessionDate: null,
+  streakMilestonesClaimed: [],
+  subscriptionTier: 'FREE',
+  subscriptionExpiresAt: null,
+  createdAt: new Date('2026-01-01T00:00:00.000Z'),
+  bananaBonusArm: 'A',
+};
+
+describe('economy ledger writes', () => {
+  it('maps a refund source back to the spend', () => {
+    assert.equal(spendSourceForRefund('lesson_start_refund'), 'lesson_start');
+    assert.equal(
+      refundedFreeBananas({ refundAmount: 1, freeAmount: 1, legacyFreeLeg: null }),
+      1,
+    );
+    assert.equal(
+      refundedFreeBananas({ refundAmount: 1, freeAmount: null, legacyFreeLeg: 1 }),
+      1,
+    );
+    assert.equal(
+      refundedFreeBananas({ refundAmount: 1, freeAmount: 0, legacyFreeLeg: 1 }),
+      0,
+    );
+  });
+
+  it('spends with one row and refunds the free pool once', async () => {
+    const h = harness({ ...learner });
+    await h.service.spendBananas('u1', 1, 'ref-1', 'lesson_start');
+    assert.equal(h.rows.length, 1);
+    assert.equal(h.rows[0]?.amount, -1);
+    assert.equal(h.rows[0]?.freeAmount, 1);
+    assert.equal(h.rows[0]?.source, 'lesson_start');
+    assert.equal(h.user().bananaBalance, 3);
+    assert.equal(h.user().freeBananaBalance, 1);
+
+    await h.service.refundBananas('u1', 1, 'ref-1', 'lesson_start_refund');
+    assert.equal(h.user().bananaBalance, 4);
+    assert.equal(h.user().freeBananaBalance, 2);
+    await h.service.refundBananas('u1', 1, 'ref-1', 'lesson_start_refund');
+    assert.equal(h.user().bananaBalance, 4);
+    assert.equal(h.rows.filter((row) => row.source === 'lesson_start_refund').length, 1);
+  });
+
+  it('refunds a pre-column spend from the old free leg', async () => {
+    const h = harness({ ...learner, bananaBalance: 3, freeBananaBalance: 1 });
+    h.seed({
+      userId: 'u1',
+      currency: 'BANANA',
+      amount: -1,
+      source: 'lesson_start',
+      referenceId: 'old',
+    });
+    h.seed({
+      userId: 'u1',
+      currency: 'BANANA',
+      amount: 1,
+      source: 'banana_free_leg',
+      referenceId: 'old',
+    });
+    await h.service.refundBananas('u1', 1, 'old', 'lesson_start_refund');
+    assert.equal(h.user().bananaBalance, 4);
+    assert.equal(h.user().freeBananaBalance, 2);
+  });
+
+  it('does not refund a Pro Max start or an old unlimited marker', async () => {
+    const pro = harness({
+      ...learner,
+      subscriptionTier: 'PRO_MAX',
+      subscriptionExpiresAt: new Date('2027-01-01T00:00:00.000Z'),
+    });
+    await pro.service.spendBananas('u1', 1, 'pro', 'lesson_start');
+    assert.deepEqual(
+      pro.rows.map((row) => row.source),
+      ['lesson_start'],
+    );
+    assert.equal(pro.rows[0]?.amount, 0);
+    await pro.service.refundBananas('u1', 1, 'pro', 'lesson_start_refund');
+    assert.equal(pro.user().bananaBalance, 4);
+
+    const legacy = harness({ ...learner, bananaBalance: 4, freeBananaBalance: 2 });
+    legacy.seed({
+      userId: 'u1',
+      currency: 'BANANA',
+      amount: 0,
+      source: 'subscription_unlimited',
+      referenceId: 'old-pro',
+    });
+    await legacy.service.refundBananas('u1', 1, 'old-pro', 'lesson_start_refund');
+    assert.equal(legacy.user().bananaBalance, 4);
+    assert.equal(legacy.rows.filter((row) => row.source.endsWith('_refund')).length, 0);
+  });
+
+  it('claims a mini-game reward once, as XP only', async () => {
+    const h = harness({ ...learner });
+    const first = await h.service.applyMiniGameRewards({
+      userId: 'u1',
+      gameId: 'fnd_v7_say_hello',
+    });
+    assert.equal(first.alreadyClaimed, false);
+    assert.equal(first.xpEarned, 20);
+    assert.equal(h.user().xpBalance, 20);
+    assert.equal(h.user().bananaSeedBalance, 10);
+    assert.deepEqual(
+      h.rows.map((row) => row.currency),
+      ['XP'],
+    );
+
+    const again = await h.service.applyMiniGameRewards({
+      userId: 'u1',
+      gameId: 'fnd_v7_say_hello',
+    });
+    assert.equal(again.alreadyClaimed, true);
+    assert.equal(again.xpEarned, 0);
+    assert.equal(h.rows.length, 1);
+    assert.equal(await h.service.hasClaimedMiniGameReward('u1', 'fnd_v7_say_hello'), true);
+  });
+
+  it('counts a play on PlayDay and retries a unique conflict', async () => {
+    const h = harness({ ...learner });
+    await h.service.logPlayActivity('u1', 'emoji_speak_play', 'pack');
+    h.armUpsertConflict();
+    await h.service.logPlayActivity('u1', 'emoji_speak_play', 'pack');
+    assert.equal(h.rows.length, 0);
+    assert.equal(h.playDays.get('u1:emoji_speak_play'), 2);
+  });
+});
+
+describe('play day admin counts', () => {
+  it('adds PlayDay onto old ledger rows and counts a user once', () => {
+    const counts = mergePlayCounts(
+      [{ source: 'emoji_speak_play', _count: { _all: 3 } }],
+      [{ source: 'emoji_speak_play', count: 2 }, { source: 'word_cards_play', count: 4 }],
+    );
+    const bySource = Object.fromEntries(counts.map((row) => [row.source, row._count._all]));
+    assert.equal(bySource.emoji_speak_play, 5);
+    assert.equal(bySource.word_cards_play, 4);
+
+    const users = mergePlayUsers(
+      [{ source: 'emoji_speak_play', userId: 'u1' }],
+      [
+        { source: 'emoji_speak_play', userId: 'u1' },
+        { source: 'emoji_speak_play', userId: 'u2' },
+      ],
+    );
+    assert.equal(users.length, 2);
+  });
+});

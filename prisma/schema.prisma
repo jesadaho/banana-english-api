@@ -218,6 +218,7 @@ model User {
   clipProgress            ClipProgress[]
   clipUnlocks             ClipUnlock[]
   clipSessions            ClipSession[]
+  playDays                PlayDay[]
   weeklyReportSnapshots   WeeklyReportSnapshot[]
   yearRecapSnapshots      YearRecapSnapshot[]
   eventLeaderboardRows    EventLeaderboard[]
@@ -354,6 +355,8 @@ model EconomyTransaction {
   userId      String
   currency    Currency
   amount      Int
+  /** Bananas taken from the free pool on a spend. Null on rows written before this column. */
+  freeAmount  Int?
   source      String
   referenceId String?
   createdAt   DateTime @default(now())
@@ -361,6 +364,19 @@ model EconomyTransaction {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
+}
+
+/** One counter per user, UTC day, and play source. Replaces amount-0 ledger pings. */
+model PlayDay {
+  userId String
+  day    DateTime @db.Date
+  source String
+  count  Int      @default(0)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, day, source])
+  @@index([source, day])
 }
 
 model UserAuthProvider {

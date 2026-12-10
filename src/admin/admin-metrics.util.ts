@@ -134,3 +134,37 @@ export function filtersCacheKey(filters: MetricsFilters): string {
     filters.excludeUnsetSource ? '1' : '0',
   ].join('');
 }
+
+/** Add PlayDay totals onto ledger play counts. Old rows and new counters never overlap. */
+export function mergePlayCounts(
+  ledger: { source: string; _count: { _all: number } }[],
+  playDays: { source: string; count: number }[],
+): { source: string; _count: { _all: number } }[] {
+  const counts = new Map<string, number>();
+  for (const row of ledger) {
+    counts.set(row.source, (counts.get(row.source) ?? 0) + row._count._all);
+  }
+  for (const row of playDays) {
+    counts.set(row.source, (counts.get(row.source) ?? 0) + row.count);
+  }
+  return [...counts].map(([source, count]) => ({
+    source,
+    _count: { _all: count },
+  }));
+}
+
+/** One user per source, whether they were counted in the ledger, PlayDay, or both. */
+export function mergePlayUsers(
+  ledger: { source: string; userId: string }[],
+  playDays: { source: string; userId: string }[],
+): { source: string; userId: string }[] {
+  const seen = new Set<string>();
+  const rows: { source: string; userId: string }[] = [];
+  for (const row of [...ledger, ...playDays]) {
+    const key = `${row.source}\0${row.userId}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    rows.push({ source: row.source, userId: row.userId });
+  }
+  return rows;
+}
