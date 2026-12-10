@@ -10,8 +10,6 @@ export type CloudTtsTokenResponse = {
   accessToken: string;
   expiresAt: string;
   model: string;
-  /** Models to try in order when [model] fails (older clients ignore this). */
-  fallbackModels: string[];
   voice: string;
   projectId: string | null;
 };
@@ -31,7 +29,6 @@ export class CloudTtsAuthService {
   private readonly logger = new Logger(CloudTtsAuthService.name);
   private readonly credentials: ServiceAccountCreds | null;
   private readonly model: string;
-  private readonly fallbackModels: string[];
   private readonly voice: string;
   private readonly projectId: string | null;
 
@@ -43,13 +40,6 @@ export class CloudTtsAuthService {
       'GOOGLE_CLOUD_TTS_MODEL',
       'gemini-2.5-flash-tts',
     );
-    this.fallbackModels = parseCloudTtsFallbackModels(
-      this.config.get<string>(
-        'GOOGLE_CLOUD_TTS_FALLBACK_MODELS',
-        'gemini-2.5-flash-tts',
-      ),
-      this.model,
-    );
     this.voice =
       this.config.get<string>('GOOGLE_CLOUD_TTS_VOICE') ??
       this.config.get<string>('GEMINI_TTS_VOICE', 'Sadachbia');
@@ -59,7 +49,7 @@ export class CloudTtsAuthService {
 
     if (this.credentials) {
       this.logger.log(
-        `Cloud TTS token minting enabled (model=${this.model} → ${this.fallbackModels.join(' → ') || 'none'}, voice=${this.voice})`,
+        `Cloud TTS token minting enabled (model=${this.model}, voice=${this.voice})`,
       );
     } else {
       this.logger.warn(
@@ -86,7 +76,6 @@ export class CloudTtsAuthService {
         accessToken: this.cached.token,
         expiresAt: new Date(this.cached.expiresAtMs).toISOString(),
         model: this.model,
-        fallbackModels: this.fallbackModels,
         voice: this.voice,
         projectId: this.projectId,
       };
@@ -132,7 +121,6 @@ export class CloudTtsAuthService {
       accessToken: data.access_token,
       expiresAt: new Date(expiresAtMs).toISOString(),
       model: this.model,
-      fallbackModels: this.fallbackModels,
       voice: this.voice,
       projectId: this.projectId,
     };
@@ -211,17 +199,4 @@ function base64Url(input: string | Buffer): string {
     .replace(/\+/g, '-')
     .replace(/\//g, '_')
     .replace(/=+$/g, '');
-}
-
-/** Comma list → unique models, without the primary. */
-export function parseCloudTtsFallbackModels(
-  raw: string | undefined,
-  primary: string,
-): string[] {
-  const out: string[] = [];
-  for (const part of (raw ?? '').split(',')) {
-    const model = part.trim();
-    if (model && model !== primary && !out.includes(model)) out.push(model);
-  }
-  return out;
 }

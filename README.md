@@ -40,7 +40,6 @@ Server runs at `http://localhost:8000`.
 | `GOOGLE_CLOUD_TTS_CLIENT_EMAIL` | SA email (alt to JSON) |
 | `GOOGLE_CLOUD_TTS_PRIVATE_KEY` | SA private key (alt to JSON; use `\n` for newlines) |
 | `GOOGLE_CLOUD_TTS_MODEL` | Cloud TTS model (default `gemini-2.5-flash-tts`) |
-| `GOOGLE_CLOUD_TTS_FALLBACK_MODELS` | Comma list the app tries when the Cloud TTS model fails (default `gemini-2.5-flash-tts`) |
 | `GOOGLE_CLOUD_TTS_VOICE` | Cloud TTS speaker (default = `GEMINI_TTS_VOICE`) |
 | `GOOGLE_CLOUD_PROJECT` | GCP project id for `x-goog-user-project` on Bearer calls |
 | `GROQ_API_KEY` | Groq key fallback (single) |
