@@ -6,6 +6,8 @@ import { buildYearRecap } from './year-recap.snapshot';
 
 const LOCK_AT = new Date('2027-01-01T00:00:00+07:00');
 const STALE_MS = 3 * 60 * 60 * 1000;
+/** Snapshots built before Level Test became the first group need one rewrite. */
+const LEVEL_TEST_PRIORITY_AT = new Date('2026-12-10T10:00:00.000Z');
 
 @Injectable()
 export class YearRecapRefreshService implements OnApplicationBootstrap {
@@ -32,7 +34,8 @@ export class YearRecapRefreshService implements OnApplicationBootstrap {
       select: { cutoffAt: true },
     });
     const fresh = !!latest && Date.now() - latest.cutoffAt.getTime() < STALE_MS;
-    if (fresh && !(await this.hasOldSpeakingLine())) return;
+    const beforeLevelTestPriority = !latest || latest.cutoffAt < LEVEL_TEST_PRIORITY_AT;
+    if (fresh && !beforeLevelTestPriority && !(await this.hasOldSpeakingLine())) return;
     await this.publish();
   }
 

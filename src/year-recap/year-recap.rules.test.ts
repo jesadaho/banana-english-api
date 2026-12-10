@@ -20,6 +20,20 @@ test('primary group beats a stronger event and preserves the approved Level Test
   assert.equal(card?.headline, 'ปีนี้เราติด Top 5% ด้านการสนทนาภาษาอังกฤษ');
   assert.equal(card?.footer, 'ใน Banana English เลยนะ');
   assert.equal(card?.award, 'star');
+  assert.equal(selectYearAchievement({
+    ...baseline,
+    rankings: {
+      speaking: { atOrAbove: 1, population: 1000 },
+      levelTest: { atOrAbove: 200, population: 1000 },
+    },
+  })?.kind, 'levelTest');
+  assert.equal(selectYearAchievement({
+    ...baseline,
+    rankings: {
+      speaking: { atOrAbove: 1, population: 1000 },
+      levelTest: { atOrAbove: 251, population: 1000 },
+    },
+  })?.kind, 'speaking');
 });
 
 test('unrounded percent decides first and primary order breaks exact ties', () => {

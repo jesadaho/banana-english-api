@@ -86,7 +86,12 @@ export function selectYearAchievement(input: YearRecapInput): YearAchievement | 
   for (const kind of primary) {
     if (kind !== 'levelTest' && input.stats[kind] <= 0) continue;
     const standing = input.rankings[kind];
-    if (eligible(standing) && (!highest || beats(standing, highest.standing))) {
+    // Level Test wins whenever it is in the top quarter, ahead of a better percentile elsewhere.
+    if (eligible(standing) && (
+      kind === 'levelTest' ||
+      !highest ||
+      (highest.kind !== 'levelTest' && beats(standing, highest.standing))
+    )) {
       highest = { kind, standing };
     }
   }
