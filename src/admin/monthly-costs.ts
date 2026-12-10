@@ -1,6 +1,9 @@
 /** Fixed hosting bill. Not in the Cloud Billing export. */
 export const RAILWAY_USD_PER_MONTH = 20;
 
+/** Approximate monthly AI spend for development. Not in the Cloud Billing export. */
+export const DEV_AI_USD_PER_MONTH = 70;
+
 /** Paid once per Live Talk that actually went live. */
 export const LIVE_TALK_THB_PER_SESSION = 200;
 
@@ -46,19 +49,22 @@ export type MonthlyCostRow = {
   /** 15% of the store list price. Zero when the month had no store sales. */
   storeFeeThb: number;
   railwayUsd: number;
+  /** Fixed development AI estimate. Stays in dollars. */
+  devAiUsd: number;
   liveTalkThb: number;
   /** Null when the Gemini bill was not available. Zero is a real empty month. */
   tokenUsd: number | null;
   /**
    * Revenue minus the store fee, Live Talk, and a baht-denominated token bill.
    * Null when the token bill is missing or is not in THB.
-   * Railway stays in dollars and is not part of this figure.
+   * Railway and the development AI estimate stay in dollars and are not part of this figure.
    */
   netThb: number | null;
 };
 
 export type MonthlyCosts = {
   railwayUsdPerMonth: number;
+  devAiUsdPerMonth: number;
   liveTalkThbPerSession: number;
   storeFeeRate: number;
   months: MonthlyCostRow[];
@@ -160,6 +166,7 @@ export function buildMonthlyCosts(
       revenueThb,
       storeFeeThb,
       railwayUsd: RAILWAY_USD_PER_MONTH,
+      devAiUsd: DEV_AI_USD_PER_MONTH,
       liveTalkThb,
       tokenUsd,
       netThb:
@@ -171,6 +178,7 @@ export function buildMonthlyCosts(
   months.reverse();
   return {
     railwayUsdPerMonth: RAILWAY_USD_PER_MONTH,
+    devAiUsdPerMonth: DEV_AI_USD_PER_MONTH,
     liveTalkThbPerSession: LIVE_TALK_THB_PER_SESSION,
     storeFeeRate: STORE_FEE_RATE,
     months,

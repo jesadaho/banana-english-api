@@ -13,6 +13,7 @@ describe('monthly operating costs', () => {
         label: 'ธ.ค. 2026',
         sessions: 0,
         railwayUsd: 20,
+        devAiUsd: 70,
         revenueThb: 0,
         storeFeeThb: 0,
         liveTalkThb: 0,
