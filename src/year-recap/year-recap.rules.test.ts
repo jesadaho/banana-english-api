@@ -32,6 +32,7 @@ test('unrounded percent decides first and primary order breaks exact ties', () =
     rankings: { speaking: { atOrAbove: 49, population: 1000 }, streak: { atOrAbove: 98, population: 2000 } },
   });
   assert.equal(speaking?.kind, 'speaking');
+  assert.equal(speaking?.headline, 'ปีนี้เราติด Top 5% ที่ฝึกพูดมากที่สุด');
   assert.equal(speaking?.footer, 'ใน Banana English เลยนะ');
   assert.equal(selectYearAchievement({
     ...baseline,
