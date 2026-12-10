@@ -14,6 +14,7 @@ describe('monthly operating costs', () => {
         sessions: 0,
         railwayUsd: 20,
         revenueThb: 0,
+        storeFeeThb: 0,
         liveTalkThb: 0,
         tokenUsd: null,
         netThb: null,
@@ -70,7 +71,7 @@ describe('monthly operating costs', () => {
     );
   });
 
-  it('nets list-price revenue against Live Talk and a baht token bill', () => {
+  it('nets list-price revenue against the store fee, Live Talk, and a baht token bill', () => {
     const report = buildMonthlyCosts(
       [{ month: '2026-12', sessions: 1 }],
       dec,
@@ -79,16 +80,17 @@ describe('monthly operating costs', () => {
         { month: '2026-12', netUsd: 200.4 },
       ],
       [
-        { month: '2026-11', revenueThb: 500 },
-        { month: '2026-12', revenueThb: 1000 },
+        { month: '2026-11', revenueThb: 500, storeThb: 0 },
+        { month: '2026-12', revenueThb: 1000, storeThb: 800 },
       ],
       'THB',
     );
+    assert.equal(report.storeFeeRate, 0.15);
     assert.deepEqual(
-      report.months.map((row) => [row.month, row.revenueThb, row.netThb]),
+      report.months.map((row) => [row.month, row.revenueThb, row.storeFeeThb, row.netThb]),
       [
-        ['2026-12', 1000, 600],
-        ['2026-11', 500, -1000],
+        ['2026-12', 1000, 120, 480],
+        ['2026-11', 500, 0, -1000],
       ],
     );
   });

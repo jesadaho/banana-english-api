@@ -4,6 +4,12 @@ export const RAILWAY_USD_PER_MONTH = 20;
 /** Paid once per Live Talk that actually went live. */
 export const LIVE_TALK_THB_PER_SESSION = 200;
 
+/**
+ * App Store Small Business Program and Play's first $1M of earnings.
+ * Applied to store list price only. Presale does not go through a store.
+ */
+export const STORE_FEE_RATE = 0.15;
+
 const THAI_MONTHS = [
   'ม.ค.',
   'ก.พ.',
@@ -24,7 +30,12 @@ export type MonthSessions = { month: string; sessions: number };
 /** Gemini net for one Bangkok month. Absent means the bill could not be read. */
 export type TokenMonth = { month: string; netUsd: number };
 
-export type RevenueMonth = { month: string; revenueThb: number };
+export type RevenueMonth = {
+  month: string;
+  revenueThb: number;
+  /** List price that went through App Store or Play. Presale stays out. */
+  storeThb?: number;
+};
 
 export type MonthlyCostRow = {
   month: string;
@@ -32,12 +43,14 @@ export type MonthlyCostRow = {
   sessions: number;
   /** List price of store subscriptions, banana packs, and paid presale. */
   revenueThb: number;
+  /** 15% of the store list price. Zero when the month had no store sales. */
+  storeFeeThb: number;
   railwayUsd: number;
   liveTalkThb: number;
   /** Null when the Gemini bill was not available. Zero is a real empty month. */
   tokenUsd: number | null;
   /**
-   * Revenue minus Live Talk and a baht-denominated token bill.
+   * Revenue minus the store fee, Live Talk, and a baht-denominated token bill.
    * Null when the token bill is missing or is not in THB.
    * Railway stays in dollars and is not part of this figure.
    */
@@ -47,6 +60,7 @@ export type MonthlyCostRow = {
 export type MonthlyCosts = {
   railwayUsdPerMonth: number;
   liveTalkThbPerSession: number;
+  storeFeeRate: number;
   months: MonthlyCostRow[];
 };
 
@@ -122,7 +136,11 @@ export function buildMonthlyCosts(
     for (const row of tokens) addAmount(tokenNets, row.month, Number(row.netUsd));
   }
   const revenue = new Map<string, number>();
-  for (const row of revenues ?? []) addAmount(revenue, row.month, Number(row.revenueThb));
+  const store = new Map<string, number>();
+  for (const row of revenues ?? []) {
+    addAmount(revenue, row.month, Number(row.revenueThb));
+    addAmount(store, row.month, Number(row.storeThb ?? 0));
+  }
   const current = bangkokMonthKey(now);
   const keys = [...counts.keys(), ...tokenNets.keys(), ...revenue.keys(), current].sort();
   const tokenInBaht = !tokenCurrency || tokenCurrency === 'THB';
@@ -131,6 +149,7 @@ export function buildMonthlyCosts(
     const held = counts.get(key) ?? 0;
     const token = tokenNets.get(key) ?? 0;
     const revenueThb = Math.round(revenue.get(key) ?? 0);
+    const storeFeeThb = Math.round((store.get(key) ?? 0) * STORE_FEE_RATE);
     const liveTalkThb = held * LIVE_TALK_THB_PER_SESSION;
     const tokenUsd = tokens ? Math.round(token * 1_000_000) / 1_000_000 : null;
     const tokenThb = tokenUsd != null && tokenInBaht ? tokenUsd : 0;
@@ -139,16 +158,21 @@ export function buildMonthlyCosts(
       label: labelFor(key),
       sessions: held,
       revenueThb,
+      storeFeeThb,
       railwayUsd: RAILWAY_USD_PER_MONTH,
       liveTalkThb,
       tokenUsd,
-      netThb: tokenUsd == null || !tokenInBaht ? null : Math.round(revenueThb - liveTalkThb - tokenThb),
+      netThb:
+        tokenUsd == null || !tokenInBaht
+          ? null
+          : Math.round(revenueThb - storeFeeThb - liveTalkThb - tokenThb),
     });
   }
   months.reverse();
   return {
     railwayUsdPerMonth: RAILWAY_USD_PER_MONTH,
     liveTalkThbPerSession: LIVE_TALK_THB_PER_SESSION,
+    storeFeeRate: STORE_FEE_RATE,
     months,
   };
 }
