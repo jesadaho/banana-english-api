@@ -110,7 +110,7 @@ export class LessonsService {
   async getLessonQuote(
     userId: string,
     lessonId: string,
-    timezone?: string | null,
+    _timezone?: string | null,
   ): Promise<LessonQuoteView | null> {
     const config = getLesson(lessonId);
     if (!config) return null;
@@ -119,13 +119,9 @@ export class LessonsService {
       config.lessonId,
     );
     const completed = row != null;
-    const completedToday = completedOnLocalDay(
-      row?.completedAt ?? row?.createdAt,
-      resolveUserTimezone(timezone),
-    );
     return {
       lessonId: config.lessonId,
-      bananaCost: bananaCostToStartLesson(config, completedToday),
+      bananaCost: bananaCostToStartLesson(config),
       completed,
     };
   }
@@ -209,7 +205,6 @@ export class LessonsService {
     lesson: LessonConfig,
     order: number,
     status: LessonProgressStatus,
-    completedToday: boolean,
   ): LessonProgressItemView {
     return {
       lessonId: lesson.lessonId,
@@ -220,7 +215,7 @@ export class LessonsService {
       estimatedMinutesMax: lesson.estimatedMinutesMax,
       status,
       isPlayable: true,
-      bananaCost: bananaCostToStartLesson(lesson, completedToday),
+      bananaCost: bananaCostToStartLesson(lesson),
     };
   }
 
@@ -251,14 +246,12 @@ export class LessonsService {
 
   async buildProgressView(
     userId: string,
-    timezone?: string | null,
+    _timezone?: string | null,
   ): Promise<LessonProgressView> {
-    const [completedIds, lastStudiedLessonId, completedTodayIds] =
-      await Promise.all([
-        this.getCompletedLessonIds(userId),
-        this.getLastStudiedLessonId(userId),
-        this.getLessonIdsCompletedOnLocalDay(userId, timezone),
-      ]);
+    const [completedIds, lastStudiedLessonId] = await Promise.all([
+      this.getCompletedLessonIds(userId),
+      this.getLastStudiedLessonId(userId),
+    ]);
     const currentLessonId = this.resolveCurrentLessonId(
       completedIds,
       lastStudiedLessonId,
@@ -268,9 +261,6 @@ export class LessonsService {
         lesson,
         index + 1,
         this.resolveStatus(lesson.lessonId, completedIds, currentLessonId),
-        lessonIdsMatchingCompletion(lesson.lessonId).some((id) =>
-          completedTodayIds.has(id),
-        ),
       ),
     );
     // Clear English phonics lessons live on Games → Pronunciation, not the
@@ -285,9 +275,6 @@ export class LessonsService {
           lesson,
           lessons.length + 1,
           this.resolveStatus(lessonId, completedIds, currentLessonId),
-          lessonIdsMatchingCompletion(lessonId).some((id) =>
-            completedTodayIds.has(id),
-          ),
         ),
       );
     }

@@ -327,7 +327,7 @@ describe('Foundation V7 progress and completion contracts', () => {
     assert.deepEqual(progressed.progress.replayFreeNodeIds, []);
   });
 
-  it('marks lesson and mini-game nodes completed today as replay-free, not missions', async () => {
+  it('does not waive bananas for nodes completed today', async () => {
     const today = new Date();
     const service = new LearnPathService({
       economyTransaction: {
@@ -356,9 +356,7 @@ describe('Foundation V7 progress and completion contracts', () => {
     assert.ok(view.progress.completedNodeIds.includes('v7_u01n01'));
     assert.ok(view.progress.completedNodeIds.includes('v7_u01n03'));
     assert.ok(view.progress.completedNodeIds.includes('v7_u01n05'));
-    assert.ok(view.progress.replayFreeNodeIds.includes('v7_u01n01'));
-    assert.ok(view.progress.replayFreeNodeIds.includes('v7_u01n03'));
-    assert.ok(!view.progress.replayFreeNodeIds.includes('v7_u01n05'));
+    assert.deepEqual(view.progress.replayFreeNodeIds, []);
   });
 
   it('recognizes canonical progress and ignores completion claims for Coming Soon content', async () => {
@@ -439,7 +437,7 @@ describe('Foundation V7 progress and completion contracts', () => {
     assert.ok(foundationV7RewardAliases('v7_u01n03').includes('fnd_v2_say_first_conversation'));
   });
 
-  it('allows V7 Say It completion and charges Foundation starts until the reward is claimed', async () => {
+  it('allows V7 Say It completion and charges again when the node is replayed', async () => {
     const calls: any[] = [];
     const claimed = new Set<string>();
     let spent = 0;
@@ -455,9 +453,9 @@ describe('Foundation V7 progress and completion contracts', () => {
       assert.equal((await controller.startTopic(req, node.contentRef.topicId!)).bananaCost, 1);
       const reward = await controller.completeTopic(req, node.contentRef.topicId!);
       assert.equal((reward as any).gameId, `say_it:${node.contentRef.topicId}`);
-      assert.equal((await controller.startTopic(req, node.contentRef.topicId!)).bananaCost, 0);
+      assert.equal((await controller.startTopic(req, node.contentRef.topicId!)).bananaCost, 1);
     }
-    assert.equal(spent, sayItNodes.length);
+    assert.equal(spent, sayItNodes.length * 2);
     assert.equal(calls.length, 38);
     await assert.rejects(controller.completeTopic(req, 'fnd_v7_unknown'));
   });

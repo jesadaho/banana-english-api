@@ -111,7 +111,7 @@ describe('Foundation V7 lessons', () => {
     }
   });
 
-  it('maps V7 aliases so a lesson completed today can be replayed for free', async () => {
+  it('maps V7 aliases and still charges a banana to replay a completed lesson', async () => {
     assert.deepEqual(
       lessonIdsMatchingCompletion('fnd_v7_u02n01').sort(),
       ['fnd_v7_please_and_thank_you', 'fnd_v7_u02n01'].sort(),
@@ -137,7 +137,7 @@ describe('Foundation V7 lessons', () => {
       await lessons.getLessonQuote('user', 'fnd_v7_u02n01', 'Asia/Bangkok'),
       {
         lessonId: 'fnd_v7_please_and_thank_you',
-        bananaCost: 0,
+        bananaCost: 1,
         completed: true,
       },
     );

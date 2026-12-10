@@ -40,7 +40,6 @@ import { isPhonicsNodeId, PhonicsService } from '../phonics/phonics.service';
 import { EmojiSpeakService } from '../emoji-speak/emoji-speak.service';
 import {
   canonicalFoundationV7RewardId,
-  isFoundationV7EmojiPool,
   listenDrillPoolById,
   wordCardsPoolById,
 } from '../learn-path/foundation-v7-path.data';
@@ -54,7 +53,6 @@ import { dealListenUpItems, listenUpPoolById, isValidListenUpPack } from '../lis
 import { isValidStoryBitesPack, storyBitesPoolById } from '../story-bites/story-bites.data';
 import { describeItImageUrl } from '../describe-it/describe-it.data';
 import { readMiniGameScoreBody, type MiniGameScoreBody } from '../economy/mini-game-score';
-import { isGamesHubStart } from '../economy/is-games-hub-start';
 import {
   dealInfoTaskItems,
   infoTaskPoolById,
@@ -106,24 +104,6 @@ const TIME_HOP_BANANA_COST = 1;
 const STORY_BITES_BANANA_COST = 1;
 const INFO_TASK_BANANA_COST = 1;
 const WORD_CARDS_BANANA_COST = 1;
-
-/** Foundation path Emoji Speak packs: first play costs, path replay is free. */
-function isFoundationPathEmojiSpeak(poolOrGameId: string): boolean {
-  if (isFoundationV7EmojiPool(poolOrGameId)) return true;
-  if (poolOrGameId.startsWith('fnd_v2_') || poolOrGameId.startsWith('fnd_v6_')) return true;
-  if (isFoundationPathRewardGameId(poolOrGameId)) return true;
-  if (isFoundationPathRewardGameId(`emoji_speak:${poolOrGameId}`)) return true;
-  return false;
-}
-
-/** Chapter review packs: first play costs, path replay is free. */
-function isFoundationPathWordCards(poolOrGameId: string): boolean {
-  const id = poolOrGameId.trim();
-  if (!id) return false;
-  if (wordCardsPoolById(id)) return true;
-  const bare = id.startsWith('word_cards:') ? id.slice('word_cards:'.length) : id;
-  return Boolean(wordCardsPoolById(bare));
-}
 
 @Controller('mini-games')
 @UseGuards(AnonymousUserGuard)
@@ -216,7 +196,7 @@ export class MiniGamesController {
     return { ok: true, bananaCost: TIME_HOP_BANANA_COST };
   }
 
-  /** Listen Up (easy): 1 banana the first time, path replay free (like Listen Up). */
+  /** Listen Up (easy): 1 banana every start, including path replay. */
   @Post('listen-drill/:poolId/start')
   startListenDrill(@Req() req: AuthedRequest, @Param('poolId') poolId: string) {
     const id = poolId?.trim();
@@ -226,24 +206,15 @@ export class MiniGamesController {
     return this.chargeFirstPlay(req.user, id, LISTEN_DRILL_BANANA_COST, 'listen_drill_start');
   }
 
-  /** Games hub always costs. Path review: first play costs, replay is free. */
+  /** Every start costs 1 banana, including path replay. */
   @Post('word-cards/:poolId/start')
   async startWordCardsPack(
     @Req() req: AuthedRequest,
     @Param('poolId') poolId: string,
-    @Query('from') from?: string,
   ) {
     const id = poolId?.trim();
     if (!id) throw new BadRequestException('poolId is required');
-    const pathReplayFree =
-      !isGamesHubStart(from) &&
-      isFoundationPathWordCards(id) &&
-      (await this.economy.hasClaimedMiniGameReward(
-        req.user.id,
-        `word_cards:${id}`,
-        req.user.timezone,
-      ));
-    const bananaCost = pathReplayFree ? 0 : WORD_CARDS_BANANA_COST;
+    const bananaCost = WORD_CARDS_BANANA_COST;
     const spendRef = bananaCost > 0 ? randomUUID() : null;
     if (bananaCost > 0 && spendRef) {
       await this.economy.spendBananas(
@@ -338,7 +309,7 @@ export class MiniGamesController {
     };
   }
 
-  /** First play costs 1 banana. A claimed reward makes the replay free. */
+  /** Every start costs 1 banana, including path replay. */
   @Post('listen-up/:poolId/start')
   startListenUp(@Req() req: AuthedRequest, @Param('poolId') poolId: string) {
     const id = poolId?.trim();
@@ -369,26 +340,17 @@ export class MiniGamesController {
     return this.chargeFirstPlay(req.user, id, INFO_TASK_BANANA_COST, 'info_task_start');
   }
 
-  /** Games hub always costs. Path: first play costs, replay is free. */
+  /** Every start costs 1 banana, including path replay and the Games tab. */
   @Post('emoji-speak/:poolId/start')
   async startEmojiSpeakPack(
     @Req() req: AuthedRequest,
     @Param('poolId') poolId: string,
-    @Query('from') from?: string,
   ) {
     const id = poolId?.trim();
     if (!id) throw new BadRequestException('poolId is required');
-    const pathReplayFree =
-      !isGamesHubStart(from) &&
-      isFoundationPathEmojiSpeak(id) &&
-      (await this.economy.hasClaimedMiniGameReward(
-        req.user.id,
-        `emoji_speak:${id}`,
-        req.user.timezone,
-      ));
-    const bananaCost = pathReplayFree ? 0 : EMOJI_SPEAK_BANANA_COST;
-    const spendRef = bananaCost > 0 ? randomUUID() : null;
-    if (bananaCost > 0 && spendRef) {
+    const bananaCost = EMOJI_SPEAK_BANANA_COST;
+    const spendRef = randomUUID();
+    if (bananaCost > 0) {
       await this.economy.spendBananas(
         req.user.id,
         bananaCost,
@@ -426,12 +388,7 @@ export class MiniGamesController {
     if (!isNewWordsPoolId(id)) {
       throw new BadRequestException(`Unknown New Words pack: ${id}`);
     }
-    const replayFree = await this.economy.hasClaimedMiniGameReward(
-      req.user.id,
-      `new_words:${id}`,
-      req.user.timezone,
-    );
-    const bananaCost = replayFree ? 0 : NEW_WORDS_BANANA_COST;
+    const bananaCost = NEW_WORDS_BANANA_COST;
     const spendRef = bananaCost > 0 ? randomUUID() : null;
     if (bananaCost > 0 && spendRef) {
       await this.economy.spendBananas(
@@ -638,12 +595,7 @@ export class MiniGamesController {
     cost: number,
     source: 'listen_up_start' | 'listen_drill_start' | 'story_bites_start' | 'info_task_start',
   ) {
-    const replayFree = await this.economy.hasClaimedMiniGameReward(
-      user.id,
-      gameId,
-      user.timezone,
-    );
-    const bananaCost = replayFree ? 0 : cost;
+    const bananaCost = cost;
     const spendRef = bananaCost > 0 ? randomUUID() : null;
     if (bananaCost > 0 && spendRef) {
       await this.economy.spendBananas(user.id, bananaCost, spendRef, source);

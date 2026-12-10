@@ -61,11 +61,6 @@ import {
   type FoundationV6NodeDef,
   type FoundationV6NodeType,
 } from './foundation-v6-path.data';
-import {
-  completedOnLocalDay,
-  resolveUserTimezone,
-} from '../common/timezone.util';
-
 export type FoundationV2PathView = {
   pathId: string;
   version: number;
@@ -557,14 +552,7 @@ export class LearnPathService {
       playable.filter((node) => node.countsTowardProgress).map((node) => node.id),
     );
     const metadata = course.catalog.metadata;
-    const replayFreeNodeIds = await this.resolveReplayFreeNodeIds(
-      userId,
-      playable,
-      completed,
-      resolveUserTimezone(
-        (placement as { timezone?: string | null } | null)?.timezone,
-      ),
-    );
+    const replayFreeNodeIds: string[] = [];
     return {
       pathId: course.pathId, version: metadata.version,
       sourceVersion: metadata.sourceVersion, releaseStatus: metadata.releaseStatus,
@@ -920,12 +908,7 @@ export class LearnPathService {
     const completed = await this.resolveCompletedV5NodeIds(userId, nodes);
     const completedCore = [...completed];
     const currentNodeId = this.resolveCurrentNodeId(nodes, completed);
-    const replayFreeNodeIds = await this.resolveReplayFreeNodeIds(
-      userId,
-      nodes,
-      completed,
-      await this.userTimezone(userId),
-    );
+    const replayFreeNodeIds: string[] = [];
 
     return {
       pathId: FOUNDATION_V5_PATH_ID,
@@ -957,12 +940,7 @@ export class LearnPathService {
     const nodes = chapters.flatMap((chapter) => chapter.items);
     const completed = await this.resolveCompletedV5NodeIds(userId, nodes);
     const currentNodeId = this.resolveCurrentNodeId(nodes, completed);
-    const replayFreeNodeIds = await this.resolveReplayFreeNodeIds(
-      userId,
-      nodes,
-      completed,
-      await this.userTimezone(userId),
-    );
+    const replayFreeNodeIds: string[] = [];
 
     return {
       pathId: FOUNDATION_V6_PATH_ID,
@@ -1142,89 +1120,6 @@ export class LearnPathService {
       const migrated = migrateFoundationV7NodeId(id);
       if (migrated && playableIds.has(migrated)) completed.add(migrated);
     }
-  }
-
-  private async userTimezone(userId: string): Promise<string> {
-    const row = await this.prisma.user?.findUnique?.({
-      where: { id: userId },
-      select: { timezone: true },
-    });
-    return resolveUserTimezone(
-      (row as { timezone?: string | null } | null)?.timezone,
-    );
-  }
-
-  /** Nodes finished on the learner's local calendar day — UI can waive banana cost. */
-  private async resolveReplayFreeNodeIds(
-    userId: string,
-    nodes: FoundationV5ClientNode[],
-    completed: Set<string>,
-    timezone: string,
-    now = new Date(),
-  ): Promise<string[]> {
-    const completedNodes = nodes.filter((node) => completed.has(node.id));
-    if (completedNodes.length === 0) return [];
-
-    const [lessonRows, miniRows] = await Promise.all([
-      this.prisma.userSession.findMany({
-        where: {
-          userId,
-          sessionType: 'training',
-          lessonId: { not: null },
-          rewardsApplied: true,
-        },
-        select: { lessonId: true, completedAt: true, createdAt: true },
-      }),
-      this.prisma.economyTransaction.findMany({
-        where: {
-          userId,
-          source: 'mini_game_reward',
-          currency: Currency.XP,
-          referenceId: { startsWith: 'mini_game:' },
-        },
-        select: { referenceId: true, createdAt: true },
-      }),
-    ]);
-
-    const lessonToday = new Set<string>();
-    for (const row of lessonRows) {
-      if (!row.lessonId) continue;
-      if (completedOnLocalDay(row.completedAt ?? row.createdAt, timezone, now)) {
-        lessonToday.add(row.lessonId);
-      }
-    }
-
-    const miniToday = new Set<string>();
-    for (const row of miniRows) {
-      const ref = row.referenceId;
-      if (!ref?.startsWith('mini_game:')) continue;
-      if (!completedOnLocalDay(row.createdAt, timezone, now)) continue;
-      const id = ref.slice('mini_game:'.length);
-      miniToday.add(id);
-      const canonical = canonicalFoundationV7RewardId(id);
-      if (canonical) miniToday.add(canonical);
-    }
-
-    const free: string[] = [];
-    for (const node of completedNodes) {
-      if (isLessonLikeType(node.type)) {
-        const ids = [
-          node.id,
-          node.lessonId,
-          ...(node.legacyLessonIds ?? []),
-          ...legacyIdsForNode(node.id),
-        ].filter((id): id is string => !!id);
-        if (ids.some((id) => lessonToday.has(id))) free.push(node.id);
-        continue;
-      }
-      if (node.simulationId) continue;
-      const candidates = [
-        ...miniGameCandidateIds(node),
-        ...legacyIdsForNode(node.id),
-      ];
-      if (candidates.some((id) => miniToday.has(id))) free.push(node.id);
-    }
-    return free;
   }
 
   private async getCompletedSimulationIds(
