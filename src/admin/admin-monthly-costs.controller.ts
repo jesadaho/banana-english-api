@@ -50,10 +50,13 @@ export class AdminMonthlyCostController {
 
   /** List price in baht. Presale is counted on the paid order, not the grant. */
   private async revenueByMonth(): Promise<RevenueMonth[]> {
-    const totals = new Map<string, number>();
-    const add = (month: string, amount: number) => {
+    const totals = new Map<string, { revenue: number; store: number }>();
+    const add = (month: string, amount: number, throughStore: boolean) => {
       if (!/^\d{4}-\d{2}$/.test(month) || !Number.isFinite(amount) || amount === 0) return;
-      totals.set(month, (totals.get(month) ?? 0) + amount);
+      const current = totals.get(month) ?? { revenue: 0, store: 0 };
+      current.revenue += amount;
+      if (throughStore) current.store += amount;
+      totals.set(month, current);
     };
     const grants = await this.prisma.$queryRaw<{ month: string; revenue: number }[]>`
       SELECT to_char((("createdAt" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Bangkok'), 'YYYY-MM') AS month,
@@ -64,7 +67,7 @@ export class AdminMonthlyCostController {
         AND "isSandbox" IS NOT TRUE
       GROUP BY 1
     `;
-    for (const row of grants) add(row.month, Number(row.revenue));
+    for (const row of grants) add(row.month, Number(row.revenue), true);
     const presale = await this.prisma.$queryRaw<{ month: string; revenue: number }[]>`
       SELECT to_char(((COALESCE("paidAt", "createdAt") AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Bangkok'), 'YYYY-MM') AS month,
              SUM("priceThb")::int AS revenue
@@ -72,7 +75,7 @@ export class AdminMonthlyCostController {
       WHERE status = 'paid'
       GROUP BY 1
     `;
-    for (const row of presale) add(row.month, Number(row.revenue));
+    for (const row of presale) add(row.month, Number(row.revenue), false);
     const packs = await this.prisma.$queryRaw<{ month: string; productId: string; count: number }[]>`
       SELECT to_char((("createdAt" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Bangkok'), 'YYYY-MM') AS month,
              "productId",
@@ -82,8 +85,12 @@ export class AdminMonthlyCostController {
       GROUP BY 1, 2
     `;
     for (const row of packs) {
-      add(row.month, estimatedThbForProduct(row.productId) * Number(row.count));
+      add(row.month, estimatedThbForProduct(row.productId) * Number(row.count), true);
     }
-    return [...totals.entries()].map(([month, revenueThb]) => ({ month, revenueThb }));
+    return [...totals.entries()].map(([month, row]) => ({
+      month,
+      revenueThb: row.revenue,
+      storeThb: row.store,
+    }));
   }
 }
