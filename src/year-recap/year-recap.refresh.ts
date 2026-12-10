@@ -31,8 +31,24 @@ export class YearRecapRefreshService implements OnApplicationBootstrap {
       orderBy: { cutoffAt: 'desc' },
       select: { cutoffAt: true },
     });
-    if (latest && Date.now() - latest.cutoffAt.getTime() < STALE_MS) return;
+    const fresh = !!latest && Date.now() - latest.cutoffAt.getTime() < STALE_MS;
+    if (fresh && !(await this.hasOldSpeakingLine())) return;
     await this.publish();
+  }
+
+  /** Cards published before the speaking line changed still say ด้านการฝึกพูด. */
+  private async hasOldSpeakingLine() {
+    const row = await this.prisma.yearRecapSnapshot.findFirst({
+      where: {
+        year: YEAR_RECAP_YEAR,
+        payload: {
+          path: ['achievement', 'headline'],
+          string_contains: 'ด้านการฝึกพูด',
+        },
+      },
+      select: { userId: true },
+    });
+    return row != null;
   }
 
   private async publish() {
