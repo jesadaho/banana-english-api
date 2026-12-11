@@ -907,6 +907,12 @@ model LiveTalkParticipant {
   leftAt      DateTime?
   /** Host force-muted this mic; they cannot unmute until the host lifts it. */
   mutedByHost Boolean   @default(false)
+  /**
+   * When this speaker's mic last went off. Null while the mic is on, while
+   * they are not a speaker, or while the room is still in the lobby.
+   * After 7 minutes the app shows a 30s countdown, then the seat listens.
+   */
+  micIdleSince DateTime?
   /** Set when the host kicks them; they cannot rejoin this room. */
   kickedAt    DateTime?
 

@@ -150,6 +150,16 @@ export class LiveTalkController {
     return this.liveTalk.changeRole(req.user, id, body.role);
   }
 
+  /** Speaker mic. Older apps never call this; LiveKit mute state still counts. */
+  @Post('rooms/:id/mic')
+  noteMic(
+    @Req() req: AuthedRequest,
+    @Param('id') id: string,
+    @Body() body: { on?: boolean },
+  ) {
+    return this.liveTalk.noteMic(req.user, id, body.on === true);
+  }
+
   @Post('rooms/:id/rating')
   submitRating(
     @Req() req: AuthedRequest,

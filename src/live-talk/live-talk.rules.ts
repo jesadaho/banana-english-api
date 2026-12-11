@@ -258,3 +258,53 @@ export function canSubmitLiveTalkLeaveRating(params: {
 export function shouldSampleLiveTalkLeaveRating(sample: number): boolean {
   return sample >= 0 && sample < LIVE_TALK_RATING_SAMPLE_RATE;
 }
+
+/** Mic stays off this long before the 30s "move to listen" warning. */
+export const LIVE_TALK_QUIET_MS = 7 * 60 * 1000;
+/** How long the warning stays up before the seat becomes a listener. */
+export const LIVE_TALK_QUIET_WARNING_MS = 30 * 1000;
+
+export type QuietSpeakerDecision =
+  | { action: 'skip' }
+  | { action: 'clear' }
+  | { action: 'time'; idleSince: Date; demote: boolean };
+
+/**
+ * Speaker seats only. Host and co-host stay. A host mute or a closed lobby
+ * does not run the clock. Someone missing from LiveKit is left alone so a
+ * reconnect blip does not free their seat. Mic on clears the clock.
+ */
+export function quietSpeakerDecision(input: {
+  role: string;
+  mutedByHost: boolean;
+  roomWaiting: boolean;
+  present: boolean;
+  micOn: boolean;
+  idleSince: Date | null;
+  now: Date;
+}): QuietSpeakerDecision {
+  if (input.role !== 'speaker' || input.mutedByHost || input.roomWaiting) {
+    return { action: 'clear' };
+  }
+  if (!input.present) return { action: 'skip' };
+  if (input.micOn) return { action: 'clear' };
+  const since = input.idleSince ?? input.now;
+  const demoteAt = since.getTime() + LIVE_TALK_QUIET_MS + LIVE_TALK_QUIET_WARNING_MS;
+  return {
+    action: 'time',
+    idleSince: since,
+    demote: input.now.getTime() >= demoteAt,
+  };
+}
+
+/** Deadline shown during the last 30s. Null until the mic has been off for 7 minutes. */
+export function listenByForSpeaker(
+  role: string,
+  idleSince: Date | null,
+  now: Date,
+): Date | null {
+  if (role !== 'speaker' || !idleSince) return null;
+  const warnAt = idleSince.getTime() + LIVE_TALK_QUIET_MS;
+  if (now.getTime() < warnAt) return null;
+  return new Date(warnAt + LIVE_TALK_QUIET_WARNING_MS);
+}

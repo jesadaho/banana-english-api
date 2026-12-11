@@ -15,9 +15,14 @@ import {
   decideJoin,
   decidePromote,
   isStaleLiveTalkRoom,
+  listenByForSpeaker,
+  LIVE_TALK_QUIET_MS,
+  LIVE_TALK_QUIET_WARNING_MS,
+  quietSpeakerDecision,
   liveTalkCreateOpen,
   shouldSampleLiveTalkLeaveRating,
 } from './live-talk.rules';
+import { readLiveKitMics } from './live-talk.livekit';
 import { mintLiveKitJwt } from './live-talk.token';
 
 describe('canSpeakAtLevel', () => {
@@ -354,5 +359,69 @@ describe('liveTalkSpeakerCap', () => {
     assert.equal(liveTalkSpeakerCap('99'), 50);
     assert.equal(liveTalkSpeakerCap('0'), 10);
     assert.equal(liveTalkSpeakerCap('-3'), 10);
+  });
+});
+
+describe('quiet speakers', () => {
+  const now = new Date('2026-12-11T06:00:00.000Z');
+  const base = {
+    role: 'speaker',
+    mutedByHost: false,
+    roomWaiting: false,
+    present: true,
+    micOn: false,
+    idleSince: null as Date | null,
+    now,
+  };
+
+  it('starts the clock when a speaker has not opened the mic', () => {
+    assert.deepEqual(quietSpeakerDecision(base), {
+      action: 'time',
+      idleSince: now,
+      demote: false,
+    });
+    assert.equal(listenByForSpeaker('speaker', now, now), null);
+  });
+
+  it('warns at 7 minutes and moves them at 7 minutes 30 seconds', () => {
+    const idleSince = new Date(now.getTime() - LIVE_TALK_QUIET_MS);
+    const warning = quietSpeakerDecision({ ...base, idleSince });
+    assert.equal(warning.action, 'time');
+    if (warning.action !== 'time') return;
+    assert.equal(warning.demote, false);
+    assert.equal(
+      listenByForSpeaker('speaker', idleSince, now)?.toISOString(),
+      new Date(now.getTime() + LIVE_TALK_QUIET_WARNING_MS).toISOString(),
+    );
+    const later = new Date(idleSince.getTime() + LIVE_TALK_QUIET_MS + LIVE_TALK_QUIET_WARNING_MS);
+    const due = quietSpeakerDecision({ ...base, idleSince, now: later });
+    assert.deepEqual(due, { action: 'time', idleSince, demote: true });
+  });
+
+  it('clears the clock when the mic is on, and never times a host or co-host', () => {
+    assert.deepEqual(quietSpeakerDecision({ ...base, micOn: true, idleSince: now }), {
+      action: 'clear',
+    });
+    assert.deepEqual(quietSpeakerDecision({ ...base, role: 'host' }), { action: 'clear' });
+    assert.deepEqual(quietSpeakerDecision({ ...base, role: 'cohost' }), { action: 'clear' });
+    assert.deepEqual(quietSpeakerDecision({ ...base, mutedByHost: true }), { action: 'clear' });
+    assert.deepEqual(quietSpeakerDecision({ ...base, present: false, idleSince: now }), {
+      action: 'skip',
+    });
+  });
+
+  it('reads an unmuted LiveKit audio track as the mic being on', () => {
+    const roster = readLiveKitMics({
+      participants: [
+        { identity: 'talking', tracks: [{ type: 'AUDIO', muted: false }] },
+        { identity: 'quiet', tracks: [{ type: 'AUDIO', muted: true }] },
+        { identity: 'silent', tracks: [] },
+      ],
+    });
+    assert.equal(roster?.micOn.has('talking'), true);
+    assert.equal(roster?.present.has('quiet'), true);
+    assert.equal(roster?.micOn.has('quiet'), false);
+    assert.equal(roster?.micOn.has('silent'), false);
+    assert.equal(readLiveKitMics(null), null);
   });
 });

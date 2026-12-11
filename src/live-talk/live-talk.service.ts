@@ -14,10 +14,12 @@ import { PrismaService } from '../prisma/prisma.service';
 import {
   deleteLiveKitRoom,
   dispatchCaptionsAgent,
+  fetchLiveKitMics,
   fetchLiveKitOccupancy,
   grantLiveKitPublish,
   removeLiveKitParticipant,
   setLiveKitParticipantMuted,
+  type LiveKitMicRoster,
 } from './live-talk.livekit';
 import { resolveUserTimezone } from '../common/timezone.util';
 import {
@@ -39,6 +41,8 @@ import {
   countsAsSpeaker,
   decideJoin,
   decidePromote,
+  listenByForSpeaker,
+  quietSpeakerDecision,
   canCreateLiveTalkRoom,
   isLiveTalkMinLevel,
   isStaleLiveTalkRoom,
@@ -86,6 +90,7 @@ export class LiveTalkService {
   /** `${livekitRoom}:${userId}` → when we last minted a token for them. */
   private readonly recentTokens = new Map<string, number>();
   private sweepInFlight: Promise<number> | null = null;
+  private quietSweep: Promise<number> | null = null;
 
   /** Topic every Live Talk–enabled app subscribes to. */
   static readonly ROOMS_TOPIC = 'live_talk';
@@ -144,6 +149,22 @@ export class LiveTalkService {
     });
   }
 
+  @Cron('*/15 * * * * *')
+  async cronQuietSpeakers() {
+    if (this.quietSweep) return;
+    this.quietSweep = this.demoteQuietSpeakers().finally(() => {
+      this.quietSweep = null;
+    });
+    try {
+      const moved = await this.quietSweep;
+      if (moved > 0) {
+        this.logger.log(`Moved ${moved} quiet Live Talk speaker(s) to listen`);
+      }
+    } catch (error) {
+      this.logger.warn(`Live Talk quiet-speaker sweep failed: ${String(error)}`);
+    }
+  }
+
   @Cron('*/2 * * * *')
   async cronSweepStaleRooms() {
     try {
@@ -155,6 +176,96 @@ export class LiveTalkService {
     } catch (error) {
       this.logger.warn(`Live Talk sweep failed: ${String(error)}`);
     }
+  }
+
+  /**
+   * Speakers who leave the mic off for 7 minutes get a 30s warning, then
+   * move to listen so the seat frees up. LiveKit is the source of truth, so
+   * an old app that is actually talking is not moved.
+   */
+  async demoteQuietSpeakers(
+    now = new Date(),
+    listMics: (roomName: string) => Promise<LiveKitMicRoster | null> = fetchLiveKitMics,
+  ): Promise<number> {
+    const rooms = await this.prisma.liveTalkRoom.findMany({
+      where: { status: 'live' },
+      select: {
+        id: true,
+        livekitRoomName: true,
+        waitingUntil: true,
+        participants: {
+          where: { leftAt: null, role: 'speaker' },
+          select: {
+            id: true,
+            userId: true,
+            role: true,
+            mutedByHost: true,
+            micIdleSince: true,
+          },
+        },
+      },
+    } as never) as Array<{
+      id: string;
+      livekitRoomName: string;
+      waitingUntil: Date | null;
+      participants: Array<{
+        id: string;
+        userId: string;
+        role: string;
+        mutedByHost: boolean;
+        micIdleSince?: Date | null;
+      }>;
+    }>;
+    let moved = 0;
+    for (const room of rooms) {
+      if (room.participants.length === 0 || this.isWaiting(room)) continue;
+      const roster = await listMics(room.livekitRoomName);
+      if (!roster) continue;
+      for (const person of room.participants) {
+        const idleSince = person.micIdleSince instanceof Date ? person.micIdleSince : null;
+        const decision = quietSpeakerDecision({
+          role: person.role,
+          mutedByHost: person.mutedByHost === true,
+          roomWaiting: false,
+          present: roster.present.has(person.userId),
+          micOn: roster.micOn.has(person.userId),
+          idleSince,
+          now,
+        });
+        if (decision.action === 'skip') continue;
+        if (decision.action === 'clear') {
+          if (!idleSince) continue;
+          await this.prisma.liveTalkParticipant.updateMany({
+            where: { id: person.id, role: 'speaker', leftAt: null, micIdleSince: idleSince },
+            data: { micIdleSince: null },
+          } as never);
+          continue;
+        }
+        if (decision.demote) {
+          const result = await this.prisma.liveTalkParticipant.updateMany({
+            where: {
+              id: person.id,
+              role: 'speaker',
+              leftAt: null,
+              micIdleSince: decision.idleSince,
+            },
+            data: { role: 'listener', cohostSince: null, micIdleSince: null },
+          } as never) as { count?: number };
+          if ((result.count ?? 0) > 0) {
+            moved += 1;
+            await setLiveKitParticipantMuted(room.livekitRoomName, person.userId, true);
+          }
+          continue;
+        }
+        if (idleSince?.getTime() === decision.idleSince.getTime()) continue;
+        await this.prisma.liveTalkParticipant.updateMany({
+          where: { id: person.id, role: 'speaker', leftAt: null, micIdleSince: idleSince },
+          data: { micIdleSince: decision.idleSince },
+        } as never);
+      }
+    }
+    if (moved > 0) this.pingRoomsChanged();
+    return moved;
   }
 
   async getRoom(roomId: string, user?: UserRow) {
@@ -279,6 +390,13 @@ export class LiveTalkService {
       data: { waitingUntil: null },
     });
     if (result.count > 0) {
+      const table = (this.prisma as unknown as {
+        liveTalkParticipant?: { updateMany?: (args: unknown) => Promise<unknown> };
+      }).liveTalkParticipant;
+      await table?.updateMany?.({
+        where: { roomId: room.id, role: 'speaker', leftAt: null },
+        data: { micIdleSince: new Date() },
+      });
       this.pingRoomsChanged();
       void dispatchCaptionsAgent(room.livekitRoomName, room.hostUserId).catch(() => false);
     }
@@ -328,7 +446,11 @@ export class LiveTalkService {
       if (existing.role !== decision.role) {
         await this.prisma.liveTalkParticipant.update({
           where: { id: existing.id },
-          data: { role: decision.role, leftAt: null },
+          data: {
+            role: decision.role,
+            leftAt: null,
+            micIdleSince: this.idleStamp(decision.role, room),
+          } as never,
         });
       }
     } else {
@@ -338,7 +460,8 @@ export class LiveTalkService {
           userId: user.id,
           role: decision.role,
           mutedByHost: prior?.mutedByHost ?? false,
-        },
+          micIdleSince: this.idleStamp(decision.role, room),
+        } as never,
       });
     }
     const fresh = await this.requireLiveRoom(room.id);
@@ -376,7 +499,7 @@ export class LiveTalkService {
       }
       await this.prisma.liveTalkParticipant.update({
         where: { id: existing.id },
-        data: { role: 'listener', cohostSince: null },
+        data: { role: 'listener', cohostSince: null, micIdleSince: null } as never,
       });
     } else if (countsAsSpeaker(existing.role)) {
       // Already on stage (co-host, or invited up by the host past the level
@@ -394,9 +517,13 @@ export class LiveTalkService {
         minSpeakLevel: room.minSpeakLevel as LiveTalkMinSpeakLevel,
       });
       if (!decision.ok) throw new ForbiddenException(decision.reason);
+      const nextRole = room.hostUserId === user.id ? 'host' : 'speaker';
       await this.prisma.liveTalkParticipant.update({
         where: { id: existing.id },
-        data: { role: room.hostUserId === user.id ? 'host' : 'speaker' },
+        data: {
+          role: nextRole,
+          micIdleSince: this.idleStamp(nextRole, room),
+        } as never,
       });
     }
     const fresh = await this.requireLiveRoom(room.id);
@@ -413,6 +540,30 @@ export class LiveTalkService {
         this.canPublish(fresh, nextRole, next?.mutedByHost),
       ),
     };
+  }
+
+  /** Speaker tapped the mic. Older apps skip this; the LiveKit sweep still sees the track. */
+  async noteMic(user: UserRow, roomId: string, on: boolean) {
+    const room = await this.requireLiveRoom(roomId);
+    if (this.isWaiting(room)) return { ok: true as const };
+    if (on) {
+      await this.prisma.liveTalkParticipant.updateMany({
+        where: { roomId: room.id, userId: user.id, leftAt: null, role: 'speaker' },
+        data: { micIdleSince: null } as never,
+      });
+    } else {
+      await this.prisma.liveTalkParticipant.updateMany({
+        where: {
+          roomId: room.id,
+          userId: user.id,
+          leftAt: null,
+          role: 'speaker',
+          micIdleSince: null,
+        } as never,
+        data: { micIdleSince: new Date() } as never,
+      });
+    }
+    return { ok: true as const };
   }
 
   async kickParticipant(user: UserRow, roomId: string, targetUserId: string) {
@@ -441,7 +592,13 @@ export class LiveTalkService {
     });
     await this.prisma.liveTalkParticipant.updateMany({
       where: { roomId: room.id, userId: target.userId, leftAt: null },
-      data: { mutedByHost: muted },
+      data: {
+        mutedByHost: muted,
+        micIdleSince:
+          muted || target.role !== 'speaker' || this.isWaiting(room)
+            ? null
+            : new Date(),
+      } as never,
     });
     if (countsAsSpeaker(target.role)) {
       await setLiveKitParticipantMuted(
@@ -473,7 +630,11 @@ export class LiveTalkService {
     } else if (target.role === 'cohost') {
       await this.prisma.liveTalkParticipant.update({
         where: { id: target.id },
-        data: { role: 'speaker', cohostSince: null },
+        data: {
+          role: 'speaker',
+          cohostSince: null,
+          micIdleSince: this.idleStamp('speaker', room),
+        } as never,
       });
     }
     this.pingRoomsChanged();
@@ -521,7 +682,10 @@ export class LiveTalkService {
           }
           await tx.liveTalkParticipant.update({
             where: { id: target.id },
-            data: { role: 'speaker' },
+            data: {
+              role: 'speaker',
+              micIdleSince: this.idleStamp('speaker', room),
+            } as never,
           });
         });
         if (!this.isWaiting(room)) {
@@ -534,7 +698,7 @@ export class LiveTalkService {
       }
       await this.prisma.liveTalkParticipant.update({
         where: { id: target.id },
-        data: { role: 'listener', cohostSince: null },
+        data: { role: 'listener', cohostSince: null, micIdleSince: null } as never,
       });
       // Revokes publish too (UpdateParticipant can_publish=false).
       await setLiveKitParticipantMuted(room.livekitRoomName, target.userId, true);
@@ -1328,9 +1492,13 @@ export class LiveTalkService {
     participants: Array<{
       role: string;
       mutedByHost?: boolean;
+      micIdleSince?: Date | null;
       user: PersonRow;
     }>;
   }) {
+    const now = new Date();
+    const idleOf = (row: { micIdleSince?: Date | null }) =>
+      row.micIdleSince instanceof Date ? row.micIdleSince : null;
     const speakers = room.participants.filter((p) => countsAsSpeaker(p.role));
     const listeners = room.participants.filter((p) => p.role === 'listener');
     return {
@@ -1344,12 +1512,12 @@ export class LiveTalkService {
       speakerCount: speakers.length,
       listenerCap: LIVE_TALK_LISTENER_CAP,
       listenerCount: listeners.length,
-      host: this.person(room.host, true, false, 'host'),
+      host: this.person(room.host, true, false, 'host', null, now),
       speakers: speakers.slice(0, room.speakerCap ?? liveTalkSpeakerCap()).map((p) =>
-        this.person(p.user, p.role === 'host', p.mutedByHost, p.role),
+        this.person(p.user, p.role === 'host', p.mutedByHost, p.role, idleOf(p), now),
       ),
       listeners: listeners.slice(0, LIVE_TALK_LISTENER_CAP).map((p) =>
-        this.person(p.user, false, p.mutedByHost, p.role),
+        this.person(p.user, false, p.mutedByHost, p.role, null, now),
       ),
       cohostCount: room.participants.filter((p) => p.role === 'cohost').length,
       createdAt: room.createdAt.toISOString(),
@@ -1361,6 +1529,8 @@ export class LiveTalkService {
     isHost: boolean,
     mutedByHost = false,
     role = 'listener',
+    idleSince: Date | null = null,
+    now = new Date(),
   ) {
     return {
       role,
@@ -1371,6 +1541,13 @@ export class LiveTalkService {
       subscriptionTier: effectiveSubscriptionTier({subscriptionTier: user.subscriptionTier ?? 'FREE', subscriptionExpiresAt: user.subscriptionExpiresAt ?? null}),
       isHost,
       mutedByHost: mutedByHost === true,
+      listenBy: listenByForSpeaker(role, idleSince, now)?.toISOString() ?? null,
     };
+  }
+
+  /** Clock start for a speaker seat. Lobby and every other role stay unset. */
+  private idleStamp(role: string, room: { waitingUntil?: Date | null }, now = new Date()): Date | null {
+    if (role !== 'speaker' || this.isWaiting(room)) return null;
+    return now;
   }
 }
