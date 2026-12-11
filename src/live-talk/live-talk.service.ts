@@ -41,7 +41,6 @@ import {
   countsAsSpeaker,
   decideJoin,
   decidePromote,
-  listenByForSpeaker,
   quietSpeakerDecision,
   canCreateLiveTalkRoom,
   isLiveTalkMinLevel,
@@ -90,7 +89,6 @@ export class LiveTalkService {
   /** `${livekitRoom}:${userId}` → when we last minted a token for them. */
   private readonly recentTokens = new Map<string, number>();
   private sweepInFlight: Promise<number> | null = null;
-  private quietSweep: Promise<number> | null = null;
 
   /** Topic every Live Talk–enabled app subscribes to. */
   static readonly ROOMS_TOPIC = 'live_talk';
@@ -149,22 +147,6 @@ export class LiveTalkService {
     });
   }
 
-  @Cron('*/15 * * * * *')
-  async cronQuietSpeakers() {
-    if (this.quietSweep) return;
-    this.quietSweep = this.demoteQuietSpeakers().finally(() => {
-      this.quietSweep = null;
-    });
-    try {
-      const moved = await this.quietSweep;
-      if (moved > 0) {
-        this.logger.log(`Moved ${moved} quiet Live Talk speaker(s) to listen`);
-      }
-    } catch (error) {
-      this.logger.warn(`Live Talk quiet-speaker sweep failed: ${String(error)}`);
-    }
-  }
-
   @Cron('*/2 * * * *')
   async cronSweepStaleRooms() {
     try {
@@ -179,9 +161,8 @@ export class LiveTalkService {
   }
 
   /**
-   * Speakers who leave the mic off for 7 minutes get a 30s warning, then
-   * move to listen so the seat frees up. LiveKit is the source of truth, so
-   * an old app that is actually talking is not moved.
+   * Not scheduled. The warning runs on the speaker's phone, which calls the
+   * normal role change. This stays for the rule tests only.
    */
   async demoteQuietSpeakers(
     now = new Date(),
@@ -1529,8 +1510,8 @@ export class LiveTalkService {
     isHost: boolean,
     mutedByHost = false,
     role = 'listener',
-    idleSince: Date | null = null,
-    now = new Date(),
+    _idleSince: Date | null = null,
+    _now = new Date(),
   ) {
     return {
       role,
@@ -1541,7 +1522,9 @@ export class LiveTalkService {
       subscriptionTier: effectiveSubscriptionTier({subscriptionTier: user.subscriptionTier ?? 'FREE', subscriptionExpiresAt: user.subscriptionExpiresAt ?? null}),
       isHost,
       mutedByHost: mutedByHost === true,
-      listenBy: listenByForSpeaker(role, idleSince, now)?.toISOString() ?? null,
+      // The 7-minute warning runs on the device. The server must not tell a
+      // client to move seats; a wrong mic reading would drop someone who is talking.
+      listenBy: null,
     };
   }
 
