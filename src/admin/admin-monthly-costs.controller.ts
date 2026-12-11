@@ -3,7 +3,12 @@ import { PrismaService } from '../prisma/prisma.service';
 import { AdminAuthGuard } from './admin-auth.guard';
 import { estimatedThbForProduct } from './admin-metrics.util';
 import { BillingExportService } from './admin-llm-cost.controller';
-import { buildMonthlyCosts, tokenQueryStart, type RevenueMonth } from './monthly-costs';
+import {
+  buildMonthlyCosts,
+  currentUsdThb,
+  tokenQueryStart,
+  type RevenueMonth,
+} from './monthly-costs';
 
 @Controller('admin/metrics')
 @UseGuards(AdminAuthGuard)
@@ -41,8 +46,10 @@ export class AdminMonthlyCostController {
     } catch (error) {
       tokenNote = error instanceof Error ? error.message : 'billing_query_failed';
     }
+    const fx = await currentUsdThb();
     return {
-      ...buildMonthlyCosts(sessions, now, tokens, revenue, tokenCurrency),
+      ...buildMonthlyCosts(sessions, now, tokens, revenue, tokenCurrency, fx.rate),
+      usdThbSource: fx.source,
       tokenCurrency,
       tokenNote,
     };

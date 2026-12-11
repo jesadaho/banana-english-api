@@ -4,6 +4,9 @@ export const RAILWAY_USD_PER_MONTH = 20;
 /** Approximate monthly AI spend for development. Not in the Cloud Billing export. */
 export const DEV_AI_USD_PER_MONTH = 70;
 
+/** Used when the live USD/THB quote cannot be read. Near the December 2026 mid rate. */
+export const USD_THB_FALLBACK = 34;
+
 /** Paid once per Live Talk that actually went live. */
 export const LIVE_TALK_THB_PER_SESSION = 200;
 
@@ -49,15 +52,19 @@ export type MonthlyCostRow = {
   /** 15% of the store list price. Zero when the month had no store sales. */
   storeFeeThb: number;
   railwayUsd: number;
-  /** Fixed development AI estimate. Stays in dollars. */
+  /** Railway bill converted at [usdThb]. */
+  railwayThb: number;
+  /** Fixed development AI estimate, in dollars. */
   devAiUsd: number;
+  /** Development AI estimate converted at [usdThb]. */
+  devAiThb: number;
   liveTalkThb: number;
   /** Null when the Gemini bill was not available. Zero is a real empty month. */
   tokenUsd: number | null;
   /**
-   * Revenue minus the store fee, Live Talk, and a baht-denominated token bill.
-   * Null when the token bill is missing or is not in THB.
-   * Railway and the development AI estimate stay in dollars and are not part of this figure.
+   * Revenue minus the store fee, Railway, development AI, Live Talk, and the
+   * token bill. Dollar bills are converted at [usdThb]. Null when the token
+   * bill is missing.
    */
   netThb: number | null;
 };
@@ -65,10 +72,48 @@ export type MonthlyCostRow = {
 export type MonthlyCosts = {
   railwayUsdPerMonth: number;
   devAiUsdPerMonth: number;
+  /** Baht per one US dollar used for Railway, development AI, and a USD token bill. */
+  usdThb: number;
   liveTalkThbPerSession: number;
   storeFeeRate: number;
   months: MonthlyCostRow[];
 };
+
+/** Mid-market THB per USD from a `{ rates: { THB } }` quote. */
+export function parseUsdThbRate(body: unknown): number | null {
+  if (!body || typeof body !== 'object') return null;
+  const rate = Number((body as { rates?: { THB?: unknown } }).rates?.THB);
+  if (!Number.isFinite(rate) || rate < 20 || rate > 80) return null;
+  return Math.round(rate * 100) / 100;
+}
+
+const USD_THB_TTL_MS = 6 * 60 * 60 * 1000;
+let usdThbCache: { rate: number; at: number } | null = null;
+
+/** Latest USD/THB quote, or [USD_THB_FALLBACK] when the quote cannot be read. */
+export async function currentUsdThb(
+  fetchImpl: typeof fetch = fetch,
+  now = Date.now(),
+): Promise<{ rate: number; source: 'market' | 'fallback' }> {
+  if (usdThbCache && now - usdThbCache.at < USD_THB_TTL_MS) {
+    return { rate: usdThbCache.rate, source: 'market' };
+  }
+  try {
+    const response = await fetchImpl('https://open.er-api.com/v6/latest/USD', {
+      signal: AbortSignal.timeout(4000),
+    });
+    const rate = parseUsdThbRate(await response.json());
+    if (!response.ok || rate == null) throw new Error('usd_thb_unavailable');
+    usdThbCache = { rate, at: now };
+    return { rate, source: 'market' };
+  } catch {
+    return { rate: USD_THB_FALLBACK, source: 'fallback' };
+  }
+}
+
+function usdToThb(usd: number, usdThb: number): number {
+  return Math.round(usd * usdThb);
+}
 
 /** `YYYY-MM` in Asia/Bangkok. */
 export function bangkokMonthKey(date: Date): string {
@@ -130,6 +175,7 @@ export function buildMonthlyCosts(
   tokens?: readonly TokenMonth[] | null,
   revenues?: readonly RevenueMonth[],
   tokenCurrency?: string | null,
+  usdThb = USD_THB_FALLBACK,
 ): MonthlyCosts {
   const counts = new Map<string, number>();
   for (const row of sessions) {
@@ -149,7 +195,10 @@ export function buildMonthlyCosts(
   }
   const current = bangkokMonthKey(now);
   const keys = [...counts.keys(), ...tokenNets.keys(), ...revenue.keys(), current].sort();
+  const rate = Number.isFinite(usdThb) && usdThb > 0 ? usdThb : USD_THB_FALLBACK;
   const tokenInBaht = !tokenCurrency || tokenCurrency === 'THB';
+  const railwayThb = usdToThb(RAILWAY_USD_PER_MONTH, rate);
+  const devAiThb = usdToThb(DEV_AI_USD_PER_MONTH, rate);
   const months: MonthlyCostRow[] = [];
   for (let key = keys[0]!; key <= keys[keys.length - 1]!; key = nextMonth(key)) {
     const held = counts.get(key) ?? 0;
@@ -158,7 +207,7 @@ export function buildMonthlyCosts(
     const storeFeeThb = Math.round((store.get(key) ?? 0) * STORE_FEE_RATE);
     const liveTalkThb = held * LIVE_TALK_THB_PER_SESSION;
     const tokenUsd = tokens ? Math.round(token * 1_000_000) / 1_000_000 : null;
-    const tokenThb = tokenUsd != null && tokenInBaht ? tokenUsd : 0;
+    const tokenThb = tokenUsd == null ? 0 : tokenInBaht ? tokenUsd : tokenUsd * rate;
     months.push({
       month: key,
       label: labelFor(key),
@@ -166,19 +215,22 @@ export function buildMonthlyCosts(
       revenueThb,
       storeFeeThb,
       railwayUsd: RAILWAY_USD_PER_MONTH,
+      railwayThb,
       devAiUsd: DEV_AI_USD_PER_MONTH,
+      devAiThb,
       liveTalkThb,
       tokenUsd,
       netThb:
-        tokenUsd == null || !tokenInBaht
+        tokenUsd == null
           ? null
-          : Math.round(revenueThb - storeFeeThb - liveTalkThb - tokenThb),
+          : Math.round(revenueThb - storeFeeThb - railwayThb - devAiThb - liveTalkThb - tokenThb),
     });
   }
   months.reverse();
   return {
     railwayUsdPerMonth: RAILWAY_USD_PER_MONTH,
     devAiUsdPerMonth: DEV_AI_USD_PER_MONTH,
+    usdThb: rate,
     liveTalkThbPerSession: LIVE_TALK_THB_PER_SESSION,
     storeFeeRate: STORE_FEE_RATE,
     months,
