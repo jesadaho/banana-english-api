@@ -605,3 +605,82 @@ describe('LiveTalkService.muteParticipant', () => {
   });
 });
 
+describe('LiveTalkService.demoteQuietSpeakers', () => {
+  it('moves a speaker whose mic has been off for 7 minutes 30 seconds', async () => {
+    const idleSince = new Date(Date.now() - 8 * 60 * 1000);
+    let role = 'speaker';
+    const prisma = {
+      liveTalkRoom: {
+        findMany: async () => [
+          {
+            id: 'room-1',
+            livekitRoomName: 'lt_abc',
+            waitingUntil: null,
+            participants: [
+              {
+                id: 'p2',
+                userId: 'u2',
+                role: 'speaker',
+                mutedByHost: false,
+                micIdleSince: idleSince,
+              },
+            ],
+          },
+        ],
+      },
+      liveTalkParticipant: {
+        updateMany: async (args: { data: { role?: string } }) => {
+          if (args.data.role === 'listener') role = 'listener';
+          return { count: 1 };
+        },
+      },
+    };
+    const service = new LiveTalkService(prisma as unknown as PrismaService);
+    const moved = await service.demoteQuietSpeakers(new Date(), async () => ({
+      present: new Set(['u2']),
+      micOn: new Set<string>(),
+    }));
+    assert.equal(moved, 1);
+    assert.equal(role, 'listener');
+  });
+
+  it('leaves a speaker alone when LiveKit shows the mic on', async () => {
+    let writes = 0;
+    const prisma = {
+      liveTalkRoom: {
+        findMany: async () => [
+          {
+            id: 'room-1',
+            livekitRoomName: 'lt_abc',
+            waitingUntil: null,
+            participants: [
+              {
+                id: 'p2',
+                userId: 'u2',
+                role: 'speaker',
+                mutedByHost: false,
+                micIdleSince: new Date(Date.now() - 8 * 60 * 1000),
+              },
+            ],
+          },
+        ],
+      },
+      liveTalkParticipant: {
+        updateMany: async (args: { data: { role?: string; micIdleSince?: Date | null } }) => {
+          writes += 1;
+          assert.equal(args.data.role, undefined);
+          assert.equal(args.data.micIdleSince, null);
+          return { count: 1 };
+        },
+      },
+    };
+    const service = new LiveTalkService(prisma as unknown as PrismaService);
+    const moved = await service.demoteQuietSpeakers(new Date(), async () => ({
+      present: new Set(['u2']),
+      micOn: new Set(['u2']),
+    }));
+    assert.equal(moved, 0);
+    assert.equal(writes, 1);
+  });
+});
+

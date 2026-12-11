@@ -53,6 +53,48 @@ type LiveKitParticipant = {
   tracks?: LiveKitTrack[];
 };
 
+export type LiveKitMicRoster = {
+  present: Set<string>;
+  micOn: Set<string>;
+};
+
+/** Who is in the LiveKit room, and who has an unmuted audio track. */
+export function readLiveKitMics(body: unknown): LiveKitMicRoster | null {
+  if (!body || typeof body !== 'object') return null;
+  const participants = (body as { participants?: unknown }).participants;
+  const present = new Set<string>();
+  const micOn = new Set<string>();
+  if (!Array.isArray(participants)) return { present, micOn };
+  for (const raw of participants) {
+    if (!raw || typeof raw !== 'object') continue;
+    const person = raw as LiveKitParticipant;
+    const identity = person.identity?.trim();
+    if (!identity) continue;
+    present.add(identity);
+    const live = (person.tracks ?? []).some((track) => {
+      if (!isLiveKitAudioTrack(track)) return false;
+      return (track as { muted?: boolean }).muted !== true;
+    });
+    if (live) micOn.add(identity);
+  }
+  return { present, micOn };
+}
+
+export async function fetchLiveKitMics(
+  roomName: string,
+  env = process.env,
+  fetchFn: typeof fetch = fetch,
+): Promise<LiveKitMicRoster | null> {
+  const listed = await liveKitAdminCall(
+    'ListParticipants',
+    { room: roomName },
+    env,
+    fetchFn,
+  );
+  if (listed === null) return null;
+  return readLiveKitMics(listed);
+}
+
 export function isLiveKitAudioTrack(track: LiveKitTrack): boolean {
   const type = track.type;
   if (type === 'AUDIO' || type === 0 || type === '0') return true;
