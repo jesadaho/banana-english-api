@@ -185,7 +185,7 @@ export class LiveTalkService {
           },
         },
       },
-    } as never) as Array<{
+    } as never) as unknown as Array<{
       id: string;
       livekitRoomName: string;
       waitingUntil: Date | null;

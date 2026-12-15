@@ -1910,13 +1910,20 @@ export class SessionsController {
         : {}),
     });
 
-    const praise = reply.praiseText?.trim() ?? '';
-    const shownText = praise ? `${praise} ${textEn}`.trim() : textEn;
-    const spokenBody = (reply.ttsText?.trim() || textEn).trim();
+    const requestedPraise = reply.praiseText?.trim() ?? '';
+    const bodyText = (reply.ttsText?.trim() || textEn).trim();
     const bankedClips = audioUrlsForSpokenTurn({
-      ttsText: spokenBody,
-      praiseText: praise,
+      ttsText: bodyText,
+      praiseText: requestedPraise,
     });
+    // praiseInAudio means the body file already says it. Show that word,
+    // and do not speak a second copy.
+    const praise = bankedClips.praiseInAudio?.trim() || requestedPraise;
+    const shownText = praise ? `${praise} ${textEn}`.trim() : textEn;
+    const spokenBody =
+      !bankedClips.audioUrl && !bankedClips.praiseAudioUrl && praise
+        ? `${praise} ${bodyText}`.trim()
+        : bodyText;
     const turnVoice = lessonClipVoice({
       englishTeaching: teachingLanguageFromConfig(config) === 'english',
       roleplayNpc,
@@ -1938,9 +1945,12 @@ export class SessionsController {
       data.learnerFirstName,
     );
     this.ttsLiveLines.observe('lesson', {
-      text: spokenBody,
+      text: bodyText,
       audioUrl: clips.audioUrl,
-      praiseText: praise,
+      praiseText:
+        bankedClips.praiseAudioUrl || bankedClips.praiseInAudio
+          ? ''
+          : requestedPraise,
       praiseAudioUrl: clips.praiseAudioUrl,
       sceneLines: reply.scene?.lines,
     });

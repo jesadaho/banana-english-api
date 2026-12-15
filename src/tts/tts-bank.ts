@@ -197,24 +197,95 @@ export function audioUrlForTurn(
   return lookupTtsBankUrl(bank.lines, ttsText, textEn, cachedFolded ?? undefined);
 }
 
+type GluedPraiseClip = { url: string; opener: string };
+
+/**
+ * Bare lines and lines whose only extra is a leading praise.
+ * A bare body wins over "That's right! body" so the short praise clip
+ * can play once. The glued file is kept for when no bare body exists.
+ */
+function praiseClipIndex(lines: Record<string, string>): {
+  bare: Map<string, string>;
+  glued: Map<string, GluedPraiseClip[]>;
+} {
+  const bare = new Map<string, string>();
+  const glued = new Map<string, GluedPraiseClip[]>();
+  for (const [banked, url] of Object.entries(lines)) {
+    if (!url) continue;
+    const key = ttsBankKey(banked);
+    const rest = stripLeadingPraise(key);
+    const opener = rest !== key ? key.slice(0, key.length - rest.length).trim() : '';
+    const body = opener ? rest : key;
+    const folded = ttsBankLookupKey(body);
+    if (!folded) continue;
+    if (!opener) {
+      if (!bare.has(folded)) bare.set(folded, url);
+      continue;
+    }
+    const list = glued.get(folded);
+    if (list) list.push({ url, opener });
+    else glued.set(folded, [{ url, opener }]);
+  }
+  return { bare, glued };
+}
+
+let praiseIndexLines: Record<string, string> | null = null;
+let praiseIndex: ReturnType<typeof praiseClipIndex> | null = null;
+
+function cachedPraiseIndex(lines: Record<string, string>) {
+  if (praiseIndex && praiseIndexLines === lines) return praiseIndex;
+  praiseIndexLines = lines;
+  praiseIndex = praiseClipIndex(lines);
+  return praiseIndex;
+}
+
+export type SpokenTurnClips = {
+  audioUrl: string | null;
+  praiseAudioUrl: string | null;
+  /** Set when audioUrl already speaks this praise, so it must not play again. */
+  praiseInAudio: string | null;
+};
+
+/**
+ * Body clip plus an optional praise clip.
+ * A bank line that already starts with praise is one recording: play it
+ * alone. Adding the short praise clip on top is how a lesson praised twice.
+ */
+export function spokenTurnClips(
+  lines: Record<string, string>,
+  input: {
+    ttsText?: string | null;
+    textEn?: string | null;
+    praiseText?: string | null;
+  },
+): SpokenTurnClips {
+  const body = spokenTurnText(input.ttsText, input.textEn);
+  const praise = input.praiseText?.trim() ?? '';
+  if (!body) return { audioUrl: null, praiseAudioUrl: null, praiseInAudio: null };
+  const { bare, glued } = cachedPraiseIndex(lines);
+  const foldedBody = ttsBankLookupKey(body);
+  const bareUrl = foldedBody ? bare.get(foldedBody) ?? null : null;
+  const praiseUrl = praise ? bare.get(ttsBankLookupKey(praise)) ?? null : null;
+  if (bareUrl) {
+    return { audioUrl: bareUrl, praiseAudioUrl: praiseUrl, praiseInAudio: null };
+  }
+  const options = foldedBody ? glued.get(foldedBody) ?? [] : [];
+  const wanted = praise ? ttsBankLookupKey(praise) : '';
+  const match = options.find((item) => ttsBankLookupKey(item.opener) === wanted) ?? options[0];
+  if (match) {
+    return { audioUrl: match.url, praiseAudioUrl: null, praiseInAudio: match.opener };
+  }
+  // No body recording. A praise clip by itself makes the app skip the question.
+  return { audioUrl: null, praiseAudioUrl: null, praiseInAudio: null };
+}
+
 /** Body clip plus an optional praise clip. Praise is never folded into the body URL. */
 export function audioUrlsForSpokenTurn(input: {
   ttsText?: string | null;
   textEn?: string | null;
   praiseText?: string | null;
-}): { audioUrl: string | null; praiseAudioUrl: string | null } {
-  const body = spokenTurnText(input.ttsText, input.textEn);
-  const praise = input.praiseText?.trim();
-  const bank = loadTtsBank();
-  const folded = cachedFolded ?? undefined;
-  return {
-    audioUrl: body
-      ? lookupTtsBankUrl(bank.lines, body, null, folded)
-      : null,
-    praiseAudioUrl: praise
-      ? lookupTtsBankUrl(bank.lines, praise, null, folded)
-      : null,
-  };
+}): SpokenTurnClips {
+  return spokenTurnClips(loadTtsBank().lines, input);
 }
 
 /**
