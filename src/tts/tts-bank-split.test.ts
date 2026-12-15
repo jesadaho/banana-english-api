@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   audioUrlForTurn,
+  audioUrlsForSpokenTurn,
   audioUrlsForSplitTurn,
   loadTtsBank,
   lookupTtsBankUrl,
+  spokenTurnClips,
   stripLeadingPraise,
   ttsBankLookupKey,
 } from './tts-bank';
@@ -39,6 +41,62 @@ describe('tts bank lookup', () => {
       lookupTtsBankUrl({ [`Very good! ${body}`]: url }, body),
       url,
     );
+  });
+
+  it('plays a praise-glued clip once instead of adding a second praise', () => {
+    const body = 'ถึงจุดตรวจ เจ้าหน้าที่ถามว่าอะไรครับ';
+    const glued = `That's right! ${body}`;
+    const lines = {
+      [glued]: 'https://example.com/glued.mp3',
+      "That's right!": 'https://example.com/praise.mp3',
+      'Very good!': 'https://example.com/very.mp3',
+    };
+    const same = spokenTurnClips(lines, { ttsText: body, praiseText: "That's right!" });
+    assert.equal(same.audioUrl, 'https://example.com/glued.mp3');
+    assert.equal(same.praiseAudioUrl, null);
+    assert.equal(same.praiseInAudio, "That's right!");
+    const other = spokenTurnClips(lines, { ttsText: body, praiseText: 'Very good!' });
+    assert.equal(other.audioUrl, 'https://example.com/glued.mp3');
+    assert.equal(other.praiseAudioUrl, null);
+    assert.equal(other.praiseInAudio, "That's right!");
+  });
+
+  it('keeps the short praise clip when the body recording has no praise', () => {
+    const body = 'We have to go to Gate 9.';
+    const lines = {
+      [body]: 'https://example.com/body.mp3',
+      "That's right! body extra": 'https://example.com/other.mp3',
+      "That's right!": 'https://example.com/praise.mp3',
+    };
+    const clips = spokenTurnClips(lines, { ttsText: body, praiseText: "That's right!" });
+    assert.equal(clips.audioUrl, 'https://example.com/body.mp3');
+    assert.equal(clips.praiseAudioUrl, 'https://example.com/praise.mp3');
+    assert.equal(clips.praiseInAudio, null);
+  });
+
+  it('uses the glued clip that matches the praise for this answer', () => {
+    const body = 'You have to show your passport.';
+    const lines = {
+      [`That's right! ${body}`]: 'https://example.com/thats.mp3',
+      [`Very good! ${body}`]: 'https://example.com/very.mp3',
+      "That's right!": 'https://example.com/praise.mp3',
+      'Very good!': 'https://example.com/very-short.mp3',
+    };
+    const clips = spokenTurnClips(lines, { ttsText: body, praiseText: 'Very good!' });
+    assert.equal(clips.audioUrl, 'https://example.com/very.mp3');
+    assert.equal(clips.praiseAudioUrl, null);
+    assert.equal(clips.praiseInAudio, 'Very good!');
+  });
+
+  it('plays the clean checkpoint sentence after a separate praise clip', () => {
+    const body =
+      'ถึงจุดตรวจ เจ้าหน้าที่ยิ้มแล้วโบกมือว่าตรงนี้ไม่ต้องโชว์บอร์ดดิ้งพาส ถ้าไม่ต้องทำ ใช้ You don\'t have to ... เจ้าหน้าที่พูดว่าอะไรครับ';
+    const lines = loadTtsBank().lines;
+    const clips = audioUrlsForSpokenTurn({ ttsText: body, praiseText: "That's right!" });
+    assert.equal(clips.praiseAudioUrl, lines["That's right!"]);
+    assert.equal(clips.audioUrl, lines[body]);
+    assert.equal(clips.praiseInAudio, null);
+    assert.notEqual(clips.audioUrl, lines[`That's right! ${body}`]);
   });
 
   it('split turn: banked halves win over the joined line', () => {
