@@ -9,6 +9,7 @@ import {
   PAYWALL_ARMS,
   PAYWALL_DEFAULT,
   PAYWALL_EXPERIMENT,
+  isPaywallArm,
   paywallArmFor,
   parsePaywallAbSettings,
 } from './paywall-ab';
@@ -34,15 +35,21 @@ export class PaywallController {
     );
     const arm = paywallArmFor(req.user, settings);
     if (!arm) return { experiment: null, arm: null, ...PAYWALL_DEFAULT };
-    const inCurrent =
-      req.user.paywallArm === arm &&
-      req.user.paywallArmAt != null &&
-      req.user.paywallArmAt.getTime() >= settings.start.getTime();
-    if (!inCurrent) {
-      // First exposure in this experiment (never keep a prior-experiment arm).
+    const exposedAt = req.user.paywallArmAt;
+    const exposedHere =
+      isPaywallArm(req.user.paywallArm) &&
+      exposedAt != null &&
+      exposedAt.getTime() >= settings.start.getTime();
+    if (!exposedHere || req.user.paywallArm !== arm) {
+      // First exposure in this experiment, or C moving to B.
+      // The C move keeps the original exposure time.
+      const movingRetiredC = exposedHere && req.user.paywallArm === 'C' && arm === 'B';
       await this.prisma.user.update({
         where: { id: req.user.id },
-        data: { paywallArm: arm, paywallArmAt: new Date() },
+        data: {
+          paywallArm: arm,
+          paywallArmAt: movingRetiredC && exposedAt != null ? exposedAt : new Date(),
+        },
       });
     }
     const { plan, period, productId } = PAYWALL_ARMS[arm];
