@@ -3,10 +3,11 @@ import { createHash } from 'node:crypto';
 /**
  * A/B test: which plan the membership paywall preselects. Every plan stays
  * visible; only the default (selected) option changes.
- *   A = Pro yearly ฿299 · B = Pro Max yearly ฿780 · C = Pro Max monthly ฿280
+ *   A = Pro yearly ฿299 · B = Pro Max yearly ฿780
+ * C (Pro Max monthly ฿280) is retired: it is no longer assigned, and a stored
+ * C is served and saved as B. A and B assigned in this experiment stay put.
+ * New exposures are a stable 30% A / 70% B split by user id.
  * (v2 — Pro monthly was dropped after 0 buyers in paywall_default_2026_11.)
- * Anyone who opens the paywall after the start joins (a stable 1/3 split by
- * user id); the arm and first exposure are stored on the user.
  * Arms assigned before this experiment start are ignored and re-rolled.
  *
  * Env: PAYWALL_AB=off stops the test (the app falls back to Pro yearly);
@@ -49,10 +50,13 @@ export function isPaywallArm(v: unknown): v is PaywallArm {
   return v === 'A' || v === 'B' || v === 'C';
 }
 
-/** Stable 1/3 split by user id (scoped to the current experiment id). */
+/** Share of new exposures that land on A. The rest land on B. */
+export const PAYWALL_A_WEIGHT_PCT = 30;
+
+/** Stable 30% A / 70% B split by user id. C is not assigned. */
 export function hashPaywallArm(userId: string): PaywallArm {
   const n = createHash('sha256').update(`${PAYWALL_EXPERIMENT}:${userId}`).digest().readUInt32BE(0);
-  return (['A', 'B', 'C'] as const)[n % 3]!;
+  return n % 100 < PAYWALL_A_WEIGHT_PCT ? 'A' : 'B';
 }
 
 function armAtInCurrentExperiment(
@@ -66,7 +70,8 @@ function armAtInCurrentExperiment(
 
 /**
  * Arm to serve now: null when the test is off or not started (app default).
- * A stored arm from this experiment wins; older arms are re-rolled.
+ * A stored A or B from this experiment wins. Stored C moves to B.
+ * Older arms are re-rolled.
  */
 export function paywallArmFor(
   user: {
@@ -82,7 +87,7 @@ export function paywallArmFor(
     isPaywallArm(user.paywallArm) &&
     armAtInCurrentExperiment(user.paywallArmAt, settings.start)
   ) {
-    return user.paywallArm;
+    return user.paywallArm === 'C' ? 'B' : user.paywallArm;
   }
   return hashPaywallArm(user.id);
 }
