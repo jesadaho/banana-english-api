@@ -33,7 +33,12 @@ abstract class ConfigKeysRoutes {
 
   @Get('app')
   getAppConfig() {
-    const picked = this.pickClientKey();
+    // Groq Whisper is capped at 100 requests/day per org, so GCP is the default.
+    // STT_PROVIDER=groq hands out a Groq key again.
+    const sttProvider = (this.config.get<string>('STT_PROVIDER') ?? 'gcp')
+      .trim()
+      .toLowerCase();
+    const picked = sttProvider === 'groq' ? this.pickClientKey() : undefined;
     const groqApiKey = picked?.key ?? null;
     const ttsEnv = this.config.get<string>('DEFAULT_TTS_MODE', 'cloudGrpc');
     const defaultTtsMode = [

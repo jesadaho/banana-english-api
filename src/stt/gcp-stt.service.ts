@@ -44,6 +44,12 @@ export class GcpSttService {
           languageCode,
         });
       } catch (error) {
+        // v2 decoded the audio and heard no speech: v1 cannot do better
+        // (it rejects this WAV with "bad encoding"), so answer empty and let
+        // the app show its "didn't hear you" message instead of a 503.
+        if (error instanceof GcpNoSpeechError) {
+          return { text: '' };
+        }
         v2Error = error instanceof Error ? error.message : String(error);
         this.logger.warn(`Speech v2 failed (${kind}, ${bytes}b): ${v2Error}`);
       }
@@ -69,6 +75,7 @@ export class GcpSttService {
         projectId,
       });
     } catch (error) {
+      if (error instanceof GcpNoSpeechError) return { text: '' };
       const v1Error = error instanceof Error ? error.message : String(error);
       throw new ServiceUnavailableException(
         [v1Error, ifSnippet(v2Error, 'v2')].filter(Boolean).join(' | '),
@@ -175,11 +182,16 @@ export class GcpSttService {
       .trim();
     if (!text) {
       this.logger.warn(`GCP Speech ${source} returned empty transcript`);
-      throw new ServiceUnavailableException(
-        `GCP Speech ${source} heard nothing (empty transcript)`,
-      );
+      throw new GcpNoSpeechError(source);
     }
     return { text };
+  }
+}
+
+/** Google decoded the audio but returned no transcript (silence / no speech). */
+export class GcpNoSpeechError extends ServiceUnavailableException {
+  constructor(source: string) {
+    super(`GCP Speech ${source} heard nothing (empty transcript)`);
   }
 }
 
