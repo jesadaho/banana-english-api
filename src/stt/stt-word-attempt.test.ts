@@ -47,6 +47,18 @@ describe('parseSttWordAttempt', () => {
       null,
     );
   });
+
+  it('keeps Together as the provider name', () => {
+    const parsed = parseSttWordAttempt({
+      activity: 'emoji_speak',
+      expected: 'tea',
+      heard: 'play',
+      matched: false,
+      provider: 'Together',
+      reason: 'scored',
+    });
+    assert.equal(parsed?.provider, 'together');
+  });
 });
 
 describe('rankSttWords', () => {

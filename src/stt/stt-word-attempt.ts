@@ -11,7 +11,7 @@ export type SttWordActivity = (typeof STT_WORD_ACTIVITIES)[number];
 export const STT_WORD_REASONS = ['scored', 'no_speech'] as const;
 export type SttWordReason = (typeof STT_WORD_REASONS)[number];
 
-const PROVIDERS = ['groq', 'gcp', 'deepinfra', 'openrouter'] as const;
+const PROVIDERS = ['groq', 'gcp', 'deepinfra', 'openrouter', 'together'] as const;
 
 export type SttWordAttemptInput = {
   activity: SttWordActivity;
