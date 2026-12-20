@@ -9,6 +9,18 @@ import {
   effectiveSubscriptionTier,
   proBananaTopUp,
 } from '../subscriptions/subscription.constants';
+import {
+  ADS_BANANA_ARM_B_CAP,
+  ENV_ADS_BANANA_AB,
+  ENV_ADS_BANANA_AB_START,
+  REWARDED_AD_BANANAS,
+  REWARDED_AD_DAILY_LIMIT,
+  REWARDED_AD_SOURCE,
+  adsBananaArmFor,
+  parseAdsBananaAbSettings,
+  rewardedAdsRemaining,
+  type AdsBananaArm,
+} from './ads-banana-ab';
 import { canonicalFoundationV7RewardId, foundationV7RewardAliases } from '../learn-path/foundation-v7-path.data';
 import {
   DAILY_BANANA_DROP,
@@ -268,7 +280,105 @@ export class EconomyService {
    */
   bananaCapFor(user: User, now = new Date()): number {
     if (effectiveSubscriptionTier(user, now) === 'PRO') return PRO_BANANA_CAP;
+    if (this.adsBananaArm(user, now) === 'B') return ADS_BANANA_ARM_B_CAP;
     return this.dayBonus().baseCap;
+  }
+
+  private adsBananaAb() {
+    return parseAdsBananaAbSettings(
+      this.config.get<string>(ENV_ADS_BANANA_AB),
+      this.config.get<string>(ENV_ADS_BANANA_AB_START),
+    );
+  }
+
+  /** Null when the learner is paid or not in the ads test. Stored arm stays on the user. */
+  adsBananaArm(user: User, now = new Date()): AdsBananaArm | null {
+    if (effectiveSubscriptionTier(user, now) !== 'FREE') return null;
+    return adsBananaArmFor(user, this.adsBananaAb(), false);
+  }
+
+  rewardedAdsLeft(user: User, now = new Date()): number {
+    const today = getUserLocalTime(user.timezone, now).dateKey;
+    const day = isSameDateKey(user.rewardedAdDay, today) ? today : null;
+    return rewardedAdsRemaining(
+      this.adsBananaArm(user, now),
+      effectiveSubscriptionTier(user, now) !== 'FREE',
+      day,
+      user.rewardedAdCount,
+      today,
+    );
+  }
+
+  /** Store the ads arm once, so a later switch flip does not move anyone. */
+  async persistAdsBananaArm(user: User, now = new Date()): Promise<User> {
+    const arm = this.adsBananaArm(user, now);
+    if (user.adsBananaArm === arm) return user;
+    if (!arm) return user;
+    if (
+      !this.adsBananaAb().forceB &&
+      (user.adsBananaArm === 'A' || user.adsBananaArm === 'B')
+    ) {
+      return user;
+    }
+    await this.prisma.user.updateMany({
+      where: this.adsBananaAb().forceB
+        ? { id: user.id }
+        : { id: user.id, adsBananaArm: null },
+      data: { adsBananaArm: arm, adsBananaArmAt: now },
+    });
+    const fresh = await this.prisma.user.findUnique({ where: { id: user.id } });
+    return fresh ?? { ...user, adsBananaArm: arm, adsBananaArmAt: now };
+  }
+
+  /**
+   * Credit 1 saved banana after a finished rewarded ad.
+   * Arm B only, at most 2 per learner-local day. Saved bananas may exceed the free cap.
+   */
+  async claimRewardedAd(userId: string, now = new Date()): Promise<User> {
+    return this.prisma.$transaction(async (tx) => {
+      const user = await tx.user.findUniqueOrThrow({ where: { id: userId } });
+      const arm = this.adsBananaArm(user, now);
+      if (arm !== 'B' || effectiveSubscriptionTier(user, now) !== 'FREE') {
+        throw new BadRequestException('rewarded_ad_not_eligible');
+      }
+      if (!user.adsBananaArm) {
+        await tx.user.updateMany({
+          where: { id: user.id, adsBananaArm: null },
+          data: { adsBananaArm: arm, adsBananaArmAt: now },
+        });
+      }
+      const today = getUserLocalTime(user.timezone, now).dateKey;
+      const day = parseDateKey(today);
+      const sameDay = isSameDateKey(user.rewardedAdDay, today);
+      const used = sameDay ? user.rewardedAdCount : 0;
+      if (used >= REWARDED_AD_DAILY_LIMIT) {
+        throw new BadRequestException('rewarded_ad_daily_limit');
+      }
+      const claimed = await tx.user.updateMany({
+        where: {
+          id: user.id,
+          rewardedAdCount: sameDay ? used : user.rewardedAdCount,
+          ...(sameDay ? { rewardedAdDay: user.rewardedAdDay } : {}),
+        },
+        data: {
+          bananaBalance: { increment: REWARDED_AD_BANANAS },
+          rewardedAdDay: day,
+          rewardedAdCount: used + 1,
+          adsBananaArm: arm,
+        },
+      });
+      if (claimed.count !== 1) {
+        throw new BadRequestException('rewarded_ad_daily_limit');
+      }
+      await this.recordTransaction(tx, {
+        userId: user.id,
+        currency: Currency.BANANA,
+        amount: REWARDED_AD_BANANAS,
+        source: REWARDED_AD_SOURCE,
+        referenceId: `${today}:${used + 1}`,
+      });
+      return tx.user.findUniqueOrThrow({ where: { id: user.id } });
+    });
   }
 
   private refillHoursFor(user: User): number {

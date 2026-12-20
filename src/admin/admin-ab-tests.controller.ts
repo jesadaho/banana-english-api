@@ -1,6 +1,14 @@
-import { Controller, Get, UseGuards } from '@nestjs/common';
+import { Controller, Get, Query, UseGuards } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { bangkokDayFilter, parseAbDateWindow } from './admin-ab-range';
+import {
+  ADS_BANANA_EXPERIMENT,
+  ENV_ADS_BANANA_AB,
+  ENV_ADS_BANANA_AB_START,
+  parseAdsBananaAbSettings,
+} from '../economy/ads-banana-ab';
 import {
   BANANA_BONUS_EXPERIMENT,
   ENV_BANANA_BONUS_AB,
@@ -321,6 +329,99 @@ export class AdminAbTestsController {
         d3: metric((r) => r.r3, (_r, name) => m3d(name)),
       },
       grantedEver: { A: a?.g_ever ?? 0, B: b?.g_ever ?? 0 },
+    };
+  }
+
+  /**
+   * Rewarded-ad banana test. A keeps the free cap at 5 and shows no ads.
+   * B lowers the free cap to 4 and may watch up to 2 rewarded ads a local day.
+   * From/To filter the Bangkok day the arm was stored.
+   */
+  @Get('ads-banana')
+  async adsBanana(@Query('from') from?: string, @Query('to') to?: string) {
+    const settings = parseAdsBananaAbSettings(
+      this.config.get<string>(ENV_ADS_BANANA_AB),
+      this.config.get<string>(ENV_ADS_BANANA_AB_START),
+    );
+    const window = parseAbDateWindow(from, to);
+    const rows = await this.prisma.$queryRaw<ArmRow[]>`
+      WITH c AS (
+        SELECT id, "adsBananaArm" AS arm, "createdAt",
+               (("createdAt" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Bangkok')::date AS d0
+        FROM "User"
+        WHERE "adsBananaArm" IS NOT NULL AND "onboardingCompleted"
+        ${bangkokDayFilter(Prisma.sql`"adsBananaArmAt"`, window)}
+      ),
+      act AS (
+        SELECT DISTINCT s."userId", ((s."createdAt" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Bangkok')::date - c.d0 AS dn
+        FROM "UserSession" s JOIN c ON c.id = s."userId"
+        WHERE s."createdAt" < c."createdAt" + interval '9 days'
+      ),
+      t AS (SELECT (now() AT TIME ZONE 'Asia/Bangkok')::date AS today)
+      SELECT c.arm,
+        count(*)::int AS n,
+        count(*) FILTER (WHERE c.d0 <= t.today - 2)::int AS m1,
+        count(*) FILTER (WHERE c.d0 <= t.today - 2 AND EXISTS (SELECT 1 FROM act a WHERE a."userId" = c.id AND a.dn = 1))::int AS r1,
+        count(*) FILTER (WHERE c.d0 <= t.today - 4)::int AS m3,
+        count(*) FILTER (WHERE c.d0 <= t.today - 4 AND EXISTS (SELECT 1 FROM act a WHERE a."userId" = c.id AND a.dn = 3))::int AS r3,
+        count(*) FILTER (WHERE c.d0 <= t.today - 8)::int AS m7,
+        count(*) FILTER (WHERE c.d0 <= t.today - 8 AND EXISTS (SELECT 1 FROM act a WHERE a."userId" = c.id AND a.dn = 7))::int AS r7,
+        avg((SELECT count(*) FROM "UserSession" s WHERE s."userId" = c.id
+             AND ((s."createdAt" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Bangkok')::date = c.d0))::float8 AS s0,
+        avg((SELECT coalesce(-sum(e.amount), 0) FROM "EconomyTransaction" e
+             WHERE e."userId" = c.id AND e.currency = 'BANANA' AND e.amount < 0
+             AND ((e."createdAt" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Bangkok')::date = c.d0))::float8 AS spend0,
+        count(*) FILTER (WHERE c.d0 <= t.today - 8 AND EXISTS (
+          SELECT 1 FROM "SubscriptionGrant" g WHERE g."userId" = c.id AND g.source = 'revenuecat'
+          AND coalesce(g."isSandbox", false) = false AND g."createdAt" < c."createdAt" + interval '7 days'))::int AS subs7,
+        count(*) FILTER (WHERE c.d0 <= t.today - 8)::int AS m7subs
+      FROM c, t
+      GROUP BY c.arm
+      ORDER BY c.arm`;
+    const watches = await this.prisma.$queryRaw<{ arm: string; watches: number; watchers: number }[]>`
+      SELECT c."adsBananaArm" AS arm,
+        count(*)::int AS watches,
+        count(DISTINCT c.id)::int AS watchers
+      FROM "User" c
+      JOIN "EconomyTransaction" e ON e."userId" = c.id
+      WHERE c."adsBananaArm" IS NOT NULL
+        AND e.source = 'rewarded_ad' AND e.currency = 'BANANA' AND e.amount > 0
+        ${bangkokDayFilter(Prisma.sql`c."adsBananaArmAt"`, window)}
+      GROUP BY c."adsBananaArm"`;
+
+    const pct = (x: number, n: number) => (n ? Math.round((x / n) * 1000) / 10 : null);
+    const arm = (name: string) => rows.find((r) => r.arm === name);
+    const a = arm('A');
+    const b = arm('B');
+    const metric = (key: 'r1' | 'r3' | 'r7' | 'subs7', denom: 'm1' | 'm3' | 'm7' | 'm7subs') => ({
+      a: a ? { x: a[key], n: a[denom], pct: pct(a[key], a[denom]) } : null,
+      b: b ? { x: b[key], n: b[denom], pct: pct(b[key], b[denom]) } : null,
+      pValue: a && b ? twoProportionPValue(a[key], a[denom], b[key], b[denom]) : null,
+    });
+    const watch = (name: string) => watches.find((r) => r.arm === name);
+    return {
+      experiment: ADS_BANANA_EXPERIMENT,
+      title: 'Rewarded ads for bananas',
+      arms: {
+        A: 'Free cap 5, no ads (control)',
+        B: 'Free cap 4, rewarded ad +1 banana, max 2 per local day',
+      },
+      enabled: settings.enabled,
+      start: settings.start.toISOString(),
+      from: window?.from ?? null,
+      to: window?.to ?? null,
+      targetPerArm: 540,
+      users: { A: a?.n ?? 0, B: b?.n ?? 0 },
+      day0Sessions: { A: a?.s0 ?? null, B: b?.s0 ?? null },
+      day0BananasSpent: { A: a?.spend0 ?? null, B: b?.spend0 ?? null },
+      rewardedWatches: { A: watch('A')?.watches ?? 0, B: watch('B')?.watches ?? 0 },
+      rewardedWatchers: { A: watch('A')?.watchers ?? 0, B: watch('B')?.watchers ?? 0 },
+      metrics: {
+        d1: metric('r1', 'm1'),
+        d3: metric('r3', 'm3'),
+        d7: metric('r7', 'm7'),
+        subscribed7d: metric('subs7', 'm7subs'),
+      },
     };
   }
 }
