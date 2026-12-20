@@ -861,7 +861,23 @@ model TtsLiveLine {
 
   @@index([hitCount])
   @@index([lastSeenAt])
+  @@index([firstSeenAt])
   @@index([source, hitCount])
+}
+
+/**
+ * Live-TTS hits per UTC day and source. hitCount on TtsLiveLine is lifetime,
+ * so this counter is the only way to chart plays per day. Rows start when
+ * recording is deployed; earlier days cannot be backfilled.
+ */
+model TtsLiveHitDay {
+  /** UTC calendar day, YYYY-MM-DD. */
+  day    String
+  source String
+  hits   Int    @default(0)
+
+  @@id([day, source])
+  @@index([day])
 }
 
 /// In-progress chat/lesson session state (SessionData JSON) so a deploy or
