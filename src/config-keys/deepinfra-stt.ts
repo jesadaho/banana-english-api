@@ -40,8 +40,13 @@ export function shouldIssueDeepinfra(opts: {
   return appVersionAtLeast(opts.appVersion, opts.minVersion);
 }
 
-/** DeepInfra and GCP modes stop handing the app a Groq key. */
+/** DeepInfra, Together, OpenRouter, and GCP modes stop handing the app a Groq key. */
 export function shouldWithholdGroq(provider: string | undefined): boolean {
   const value = (provider ?? '').trim().toLowerCase();
-  return value === 'deepinfra' || value === 'gcp';
+  return (
+    value === 'deepinfra' ||
+    value === 'together' ||
+    value === 'openrouter' ||
+    value === 'gcp'
+  );
 }

@@ -18,6 +18,12 @@ import {
   shouldIssueDeepinfra,
   shouldWithholdGroq,
 } from './deepinfra-stt';
+import { OPENROUTER_STT_MODEL, shouldIssueOpenRouter } from './openrouter-stt';
+import {
+  TOGETHER_STT_MODEL,
+  shouldIssueOpenRouterFallback,
+  shouldIssueTogether,
+} from './together-stt';
 import { clientInfoFrom } from '../common/client-info';
 import { RateLimit, RateLimitGuard } from '../common/rate-limit';
 import { AnonymousUserGuard } from '../users/anonymous-user.guard';
@@ -44,13 +50,40 @@ abstract class ConfigKeysRoutes {
   @Get('app')
   getAppConfig(@Req() req: Request) {
     const sttProvider = this.config.get<string>('STT_PROVIDER');
-    const deepinfraApiKey = this.config.get<string>('DEEPINFRA_API_KEY')?.trim() ?? '';
-    const issueDeepinfra = shouldIssueDeepinfra({
+    const appVersion = clientInfoFrom(req.headers).version;
+    const togetherApiKey = this.config.get<string>('TOGETHER_API_KEY')?.trim() ?? '';
+    const issueTogether = shouldIssueTogether({
       provider: sttProvider,
-      apiKey: deepinfraApiKey,
-      appVersion: clientInfoFrom(req.headers).version,
-      minVersion: this.config.get<string>('DEEPINFRA_MIN_APP_VERSION'),
+      apiKey: togetherApiKey,
+      appVersion,
+      minVersion: this.config.get<string>('TOGETHER_MIN_APP_VERSION'),
     });
+    const openrouterApiKey =
+      this.config.get<string>('OPENROUTER_API_KEY')?.trim() ?? '';
+    const issueOpenRouterPrimary =
+      !issueTogether &&
+      shouldIssueOpenRouter({
+        provider: sttProvider,
+        apiKey: openrouterApiKey,
+        appVersion,
+        minVersion: this.config.get<string>('OPENROUTER_MIN_APP_VERSION'),
+      });
+    const issueOpenRouter =
+      issueOpenRouterPrimary ||
+      shouldIssueOpenRouterFallback({
+        togetherIssued: issueTogether,
+        openrouterApiKey,
+      });
+    const deepinfraApiKey = this.config.get<string>('DEEPINFRA_API_KEY')?.trim() ?? '';
+    const issueDeepinfra =
+      !issueTogether &&
+      !issueOpenRouterPrimary &&
+      shouldIssueDeepinfra({
+        provider: sttProvider,
+        apiKey: deepinfraApiKey,
+        appVersion,
+        minVersion: this.config.get<string>('DEEPINFRA_MIN_APP_VERSION'),
+      });
     const picked = shouldWithholdGroq(sttProvider) ? undefined : this.pickClientKey();
     const groqApiKey = picked?.key ?? null;
     const ttsEnv = this.config.get<string>('DEFAULT_TTS_MODE', 'cloudGrpc');
@@ -97,7 +130,23 @@ abstract class ConfigKeysRoutes {
       groqApiKey,
       groqKeyId: picked?.keyId ?? null,
       sttFallback: groqApiKey ? null : 'gcp',
-      sttProvider: issueDeepinfra ? 'deepinfra' : null,
+      sttProvider: issueTogether
+        ? 'together'
+        : issueOpenRouterPrimary
+          ? 'openrouter'
+          : issueDeepinfra
+            ? 'deepinfra'
+            : null,
+      togetherApiKey: issueTogether ? togetherApiKey : null,
+      togetherModel: issueTogether
+        ? (this.config.get<string>('TOGETHER_STT_MODEL')?.trim() ||
+          TOGETHER_STT_MODEL)
+        : null,
+      openrouterApiKey: issueOpenRouter ? openrouterApiKey : null,
+      openrouterModel: issueOpenRouter
+        ? (this.config.get<string>('OPENROUTER_STT_MODEL')?.trim() ||
+          OPENROUTER_STT_MODEL)
+        : null,
       deepinfraApiKey: issueDeepinfra ? deepinfraApiKey : null,
       deepinfraModel: issueDeepinfra
         ? (this.config.get<string>('DEEPINFRA_STT_MODEL')?.trim() ||

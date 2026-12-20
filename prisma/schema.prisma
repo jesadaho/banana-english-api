@@ -1335,7 +1335,7 @@ model SttWordAttempt {
   expected  String
   heard     String
   matched   Boolean
-  /// groq | gcp | deepinfra | openrouter
+  /// groq | gcp | deepinfra | openrouter | together
   provider  String?
   /// scored | no_speech
   reason    String

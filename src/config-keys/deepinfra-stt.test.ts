@@ -60,6 +60,8 @@ describe('deepinfra stt gate', () => {
 
   it('withholds Groq for DeepInfra and GCP', () => {
     assert.equal(shouldWithholdGroq('deepinfra'), true);
+    assert.equal(shouldWithholdGroq('together'), true);
+    assert.equal(shouldWithholdGroq('openrouter'), true);
     assert.equal(shouldWithholdGroq('gcp'), true);
     assert.equal(shouldWithholdGroq('groq'), false);
     assert.equal(shouldWithholdGroq(undefined), false);
