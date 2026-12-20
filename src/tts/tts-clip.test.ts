@@ -236,6 +236,40 @@ async function settle(): Promise<void> {
 }
 
 describe('tts clip cache', () => {
+  it('peeks a ready file and treats pending as a miss without synthesizing', async () => {
+    const cache = memoryCache();
+    const readyKey = ttsClipKey(TEACHER_B_CLIP.voice, TEACHER_B_CLIP.prompt, 'Ready.');
+    cache.rows.set(readyKey, {
+      textKey: readyKey,
+      text: 'Ready.',
+      voice: TEACHER_B_CLIP.voice,
+      prompt: TEACHER_B_CLIP.prompt,
+      objectPath: ttsClipObjectPath(readyKey),
+      audioUrl: 'https://example.com/ready.wav',
+      status: 'ready',
+      updatedAt: new Date(),
+    });
+    const pendingKey = ttsClipKey(TEACHER_B_CLIP.voice, TEACHER_B_CLIP.prompt, 'Pending.');
+    cache.rows.set(pendingKey, {
+      textKey: pendingKey,
+      text: 'Pending.',
+      voice: TEACHER_B_CLIP.voice,
+      prompt: TEACHER_B_CLIP.prompt,
+      objectPath: ttsClipObjectPath(pendingKey),
+      audioUrl: null,
+      status: 'pending',
+      updatedAt: new Date(),
+    });
+    assert.equal(
+      await cache.service.readyUrlFor('Ready.', TEACHER_B_CLIP),
+      'https://example.com/ready.wav',
+    );
+    assert.equal(await cache.service.readyUrlFor('Pending.', TEACHER_B_CLIP), null);
+    assert.equal(await cache.service.readyUrlFor('Missing.', TEACHER_B_CLIP), null);
+    assert.equal(cache.calls(), 0);
+    assert.equal(cache.rows.size, 2);
+  });
+
   it('returns a ready file without starting synthesis', async () => {
     const cache = memoryCache();
     const key = ttsClipKey(TEACHER_B_CLIP.voice, TEACHER_B_CLIP.prompt, 'Hello.');

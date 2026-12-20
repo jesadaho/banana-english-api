@@ -246,10 +246,23 @@ export type SpokenTurnClips = {
   praiseInAudio: string | null;
 };
 
+/** Bank URL for a bare praise clip, or null when that praise is unbanked. */
+export function bankedPraiseUrl(
+  lines: Record<string, string>,
+  praiseText: string | null | undefined,
+): string | null {
+  const praise = praiseText?.trim() ?? '';
+  if (!praise) return null;
+  const { bare } = cachedPraiseIndex(lines);
+  return bare.get(ttsBankLookupKey(praise)) ?? null;
+}
+
 /**
  * Body clip plus an optional praise clip.
  * A bank line that already starts with praise is one recording: play it
  * alone. Adding the short praise clip on top is how a lesson praised twice.
+ * A body URL is sent with praise only when that praise is also banked.
+ * A glued clip is used only when it already speaks this same praise.
  */
 export function spokenTurnClips(
   lines: Record<string, string>,
@@ -265,13 +278,15 @@ export function spokenTurnClips(
   const { bare, glued } = cachedPraiseIndex(lines);
   const foldedBody = ttsBankLookupKey(body);
   const bareUrl = foldedBody ? bare.get(foldedBody) ?? null : null;
-  const praiseUrl = praise ? bare.get(ttsBankLookupKey(praise)) ?? null : null;
-  if (bareUrl) {
+  const praiseUrl = bankedPraiseUrl(lines, praise);
+  if (bareUrl && (!praise || praiseUrl)) {
     return { audioUrl: bareUrl, praiseAudioUrl: praiseUrl, praiseInAudio: null };
   }
   const options = foldedBody ? glued.get(foldedBody) ?? [] : [];
   const wanted = praise ? ttsBankLookupKey(praise) : '';
-  const match = options.find((item) => ttsBankLookupKey(item.opener) === wanted) ?? options[0];
+  const match = wanted
+    ? options.find((item) => ttsBankLookupKey(item.opener) === wanted)
+    : undefined;
   if (match) {
     return { audioUrl: match.url, praiseAudioUrl: null, praiseInAudio: match.opener };
   }

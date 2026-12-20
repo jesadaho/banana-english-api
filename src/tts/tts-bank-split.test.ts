@@ -56,9 +56,9 @@ describe('tts bank lookup', () => {
     assert.equal(same.praiseAudioUrl, null);
     assert.equal(same.praiseInAudio, "That's right!");
     const other = spokenTurnClips(lines, { ttsText: body, praiseText: 'Very good!' });
-    assert.equal(other.audioUrl, 'https://example.com/glued.mp3');
+    assert.equal(other.audioUrl, null);
     assert.equal(other.praiseAudioUrl, null);
-    assert.equal(other.praiseInAudio, "That's right!");
+    assert.equal(other.praiseInAudio, null);
   });
 
   it('keeps the short praise clip when the body recording has no praise', () => {
