@@ -31,7 +31,7 @@ test('speechBreakdown splits no_speech by reason and source, and counts skipped 
 
 test('speechBreakdown without a registered reason dimension keeps one no_speech bucket', () => {
   const out = speechBreakdown({
-    totals: [row(['stt_error'], 100, 10)],
+    totals: [row(['stt_error'], 100, 10), row(['stt_skipped'], 40, 9)],
     sttByReason: [row(['no_speech'], 80, 8), row(['timeout'], 20, 2)],
     sttBySource: [],
     skippedByReason: [],
@@ -39,5 +39,6 @@ test('speechBreakdown without a registered reason dimension keeps one no_speech 
     hasReason: false,
   });
   assert.deepEqual(out.noSpeech.byReason, [{ key: '(reason not registered)', events: 80, users: 8 }]);
+  assert.deepEqual(out.skipped.byReason, [{ key: '(reason not registered)', events: 40, users: 9 }]);
   assert.equal(out.otherErrors.events, 20);
 });

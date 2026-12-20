@@ -561,7 +561,10 @@ export function speechBreakdown(input: {
     skipped: {
       events: skipped?.events ?? 0,
       users: skipped?.users ?? 0,
-      byReason: rowsOf(input.skippedByReason, (d) => orNotSet(d[0])),
+      byReason:
+        !input.hasReason && (skipped?.events ?? 0) > 0
+          ? [{ key: '(reason not registered)', events: skipped?.events ?? 0, users: skipped?.users ?? 0 }]
+          : rowsOf(input.skippedByReason, (d) => orNotSet(d[0])),
       bySource: rowsOf(input.skippedBySource, (d) => orNotSet(d[0])),
     },
     otherErrors: {
