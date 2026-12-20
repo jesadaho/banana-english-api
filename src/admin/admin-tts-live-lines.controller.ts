@@ -31,6 +31,26 @@ export class AdminTtsLiveLinesController {
     }
     return this.lines.listForAdmin(range.from, range.to, source);
   }
+
+  /** Admin → Live TTS: new sentences, generated clips, and hits per UTC day. */
+  @Get('daily')
+  daily(
+    @Query('from') from?: string,
+    @Query('to') to?: string,
+    @Query('source') source?: string,
+    @Query('since') since?: string,
+    @Query('until') until?: string,
+  ) {
+    let range: { from: Date; to: Date };
+    try {
+      range = since ? parseTimeWindow(since, until) : parseDateRange(from, to, 30);
+    } catch (error) {
+      throw new BadRequestException(
+        error instanceof Error ? error.message : 'Invalid date range',
+      );
+    }
+    return this.lines.dailyForAdmin(range.from, range.to, source);
+  }
 }
 
 @Controller('admin/tts-clips')

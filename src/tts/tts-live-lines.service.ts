@@ -2,6 +2,12 @@ import { Injectable, Logger } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { liveSpeechLines, ttsLiveLineKey, type LiveSpeechInput } from './tts-live-lines';
+import {
+  countByUtcDay,
+  fillDailyTtsSeries,
+  utcDayKey,
+  utcDaysInclusive,
+} from './tts-live-daily';
 
 @Injectable()
 export class TtsLiveLinesService {
@@ -64,6 +70,58 @@ export class TtsLiveLinesService {
     };
   }
 
+  /**
+   * Daily Live TTS chart. New sentences use firstSeenAt. Clips use createdAt.
+   * Hits come from TtsLiveHitDay and are null before recording started.
+   */
+  async dailyForAdmin(from: Date, to: Date, source?: string) {
+    const sourceFilter = source && source !== 'all' ? source : undefined;
+    const range = { gte: from, lte: to };
+    const [lines, clips, hitRows, firstHit] = await Promise.all([
+      this.prisma.ttsLiveLine.findMany({
+        where: {
+          firstSeenAt: range,
+          ...(sourceFilter ? { source: sourceFilter } : {}),
+        },
+        select: { firstSeenAt: true },
+      }),
+      this.prisma.ttsClip.findMany({
+        where: { createdAt: range },
+        select: { createdAt: true },
+      }),
+      this.prisma.ttsLiveHitDay.findMany({
+        where: {
+          day: { gte: utcDayKey(from), lte: utcDayKey(to) },
+          ...(sourceFilter ? { source: sourceFilter } : {}),
+        },
+        select: { day: true, hits: true },
+      }),
+      this.prisma.ttsLiveHitDay.findFirst({
+        orderBy: { day: 'asc' },
+        select: { day: true },
+      }),
+    ]);
+
+    const hits = new Map<string, number>();
+    for (const row of hitRows) {
+      hits.set(row.day, (hits.get(row.day) ?? 0) + row.hits);
+    }
+    const hitsFrom = firstHit?.day ?? null;
+    const daily = fillDailyTtsSeries(
+      utcDaysInclusive(from, to),
+      countByUtcDay(lines.map((row) => row.firstSeenAt)),
+      countByUtcDay(clips.map((row) => row.createdAt)),
+      hits,
+      hitsFrom,
+    );
+    return {
+      from: utcDayKey(from),
+      to: utcDayKey(to),
+      hitsFrom,
+      daily,
+    };
+  }
+
   private async recordLines(source: string, lines: string[]): Promise<void> {
     const now = new Date();
     await Promise.all(lines.map((text) => this.upsertLine(source, text, now)));
@@ -86,9 +144,24 @@ export class TtsLiveLinesService {
           where: { textKey },
           data: { hitCount: { increment: 1 }, lastSeenAt: now, source },
         });
-        return;
+      } else {
+        throw error;
       }
-      throw error;
+    }
+    await this.recordHitDay(source, now);
+  }
+
+  /** Daily hits must not undo a successful lifetime counter write. */
+  private async recordHitDay(source: string, now: Date): Promise<void> {
+    const day = utcDayKey(now);
+    try {
+      await this.prisma.ttsLiveHitDay.upsert({
+        where: { day_source: { day, source } },
+        create: { day, source, hits: 1 },
+        update: { hits: { increment: 1 } },
+      });
+    } catch (error) {
+      this.logger.warn(`TTS live hit day record failed: ${String(error).slice(0, 180)}`);
     }
   }
 }
