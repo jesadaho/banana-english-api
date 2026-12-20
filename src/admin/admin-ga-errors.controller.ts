@@ -24,11 +24,26 @@ import { parseDateRange } from './admin-metrics.util';
 export const GA_ERROR_EVENTS = ['app_error', 'api_error', 'stt_error', 'error_shown'] as const;
 
 /**
+ * Takes the app never sent to STT (too quiet / too short). The learner still
+ * sees "ไม่ได้ยินเสียง", but the app logs no `stt_error` for them.
+ */
+export const GA_STT_SKIPPED_EVENT = 'stt_skipped';
+const GA_STT_OK_EVENT = 'stt_ok';
+
+/**
  * Event params we group by. GA only reports a param once it is registered
  * as an event-scoped custom dimension (Admin → Custom definitions); the
  * response lists the missing ones so the page can say what to register.
  */
-const PARAMS = ['message', 'source', 'error_type', 'error_where', 'path', 'status_code'] as const;
+const PARAMS = [
+  'message',
+  'source',
+  'error_type',
+  'error_where',
+  'path',
+  'status_code',
+  'reason',
+] as const;
 type Param = (typeof PARAMS)[number];
 
 type Row = { dims: string[]; events: number; users: number };
@@ -322,7 +337,19 @@ export class GaErrorsService {
     const dim = (p: Param) => `customEvent:${p}`;
     const missing = PARAMS.filter((p) => !has(p));
 
-    const [active, totals, daily, byVersion] = await Promise.all([
+    const speechEvents = [GA_STT_OK_EVENT, 'stt_error', GA_STT_SKIPPED_EVENT];
+    const none = Promise.resolve([] as Row[]);
+    const [
+      active,
+      totals,
+      daily,
+      byVersion,
+      speechTotals,
+      sttByReason,
+      sttBySource,
+      skippedByReason,
+      skippedBySource,
+    ] = await Promise.all([
       this.report(range, { dimensions: [], metrics: ['activeUsers'] }),
       this.report(range, { dimensions: ['eventName'], eventNames: GA_ERROR_EVENTS }),
       this.report(range, {
@@ -335,6 +362,35 @@ export class GaErrorsService {
         eventNames: ['app_error'],
         limit: 30,
       }),
+      this.report(range, { dimensions: ['eventName'], eventNames: speechEvents }),
+      has('error_type')
+        ? this.report(range, {
+            dimensions: [dim('error_type'), ...(has('reason') ? [dim('reason')] : [])],
+            eventNames: ['stt_error'],
+            limit: 60,
+          })
+        : none,
+      has('error_type') && has('source')
+        ? this.report(range, {
+            dimensions: [dim('error_type'), dim('source')],
+            eventNames: ['stt_error'],
+            limit: 100,
+          })
+        : none,
+      has('reason')
+        ? this.report(range, {
+            dimensions: [dim('reason')],
+            eventNames: [GA_STT_SKIPPED_EVENT],
+            limit: 20,
+          })
+        : none,
+      has('source')
+        ? this.report(range, {
+            dimensions: [dim('source')],
+            eventNames: [GA_STT_SKIPPED_EVENT],
+            limit: 50,
+          })
+        : none,
     ]);
 
     // Top messages per event (only with the dims GA knows).
@@ -382,6 +438,14 @@ export class GaErrorsService {
         params: t.params,
         rows: t.rows.map((r) => ({ values: r.dims, events: r.events, users: r.users })),
       })),
+      speech: speechBreakdown({
+        totals: speechTotals,
+        sttByReason,
+        sttBySource,
+        skippedByReason,
+        skippedBySource,
+        hasReason: has('reason'),
+      }),
       missingDimensions: missing,
     };
     this.cache.set(key, { at: Date.now(), value });
@@ -441,6 +505,71 @@ export class GaErrorsService {
 
 /** GA event the onboarding v2/v3 screens log (param `step`). */
 export const ONBOARDING_STEP_EVENT = 'onboarding_v2_step_viewed';
+
+type BreakdownRow = { key: string; events: number; users: number };
+
+const rowsOf = (rows: Row[], pick: (dims: string[]) => string | null): BreakdownRow[] => {
+  const merged = new Map<string, BreakdownRow>();
+  for (const r of rows) {
+    const key = pick(r.dims);
+    if (key == null) continue;
+    const prev = merged.get(key);
+    // Users across merged rows can overlap; the max is a safe lower bound.
+    if (prev) {
+      prev.events += r.events;
+      prev.users = Math.max(prev.users, r.users);
+    } else {
+      merged.set(key, { key, events: r.events, users: r.users });
+    }
+  }
+  return [...merged.values()].sort((a, b) => b.events - a.events);
+};
+
+const orNotSet = (v: string | undefined) => (v && v !== '(not set)' ? v : '(not set)');
+
+/**
+ * "ไม่ได้ยินเสียง" for the Errors page: dropped after STT (`stt_error` with
+ * error_type no_speech, split by reason and source), never sent to STT
+ * (`stt_skipped`), and the other STT failures. Takes = ok + error + skipped.
+ */
+export function speechBreakdown(input: {
+  totals: Row[];
+  sttByReason: Row[];
+  sttBySource: Row[];
+  skippedByReason: Row[];
+  skippedBySource: Row[];
+  hasReason: boolean;
+}) {
+  const total = (event: string) => input.totals.find((r) => r.dims[0] === event);
+  const ok = total(GA_STT_OK_EVENT);
+  const err = total('stt_error');
+  const skipped = total(GA_STT_SKIPPED_EVENT);
+  const noSpeech = (dims: string[]) => dims[0] === 'no_speech';
+  const noSpeechRows = rowsOf(input.sttByReason, (d) =>
+    noSpeech(d) ? (input.hasReason ? orNotSet(d[1]) : '(reason not registered)') : null,
+  );
+  const noSpeechEvents = noSpeechRows.reduce((n, r) => n + r.events, 0);
+  const takes = (ok?.events ?? 0) + (err?.events ?? 0) + (skipped?.events ?? 0);
+  return {
+    takes,
+    ok: { events: ok?.events ?? 0, users: ok?.users ?? 0 },
+    noSpeech: {
+      events: noSpeechEvents,
+      byReason: noSpeechRows,
+      bySource: rowsOf(input.sttBySource, (d) => (noSpeech(d) ? orNotSet(d[1]) : null)),
+    },
+    skipped: {
+      events: skipped?.events ?? 0,
+      users: skipped?.users ?? 0,
+      byReason: rowsOf(input.skippedByReason, (d) => orNotSet(d[0])),
+      bySource: rowsOf(input.skippedBySource, (d) => orNotSet(d[0])),
+    },
+    otherErrors: {
+      events: Math.max(0, (err?.events ?? 0) - noSpeechEvents),
+      byType: rowsOf(input.sttByReason, (d) => (noSpeech(d) ? null : orNotSet(d[0]))),
+    },
+  };
+}
 
 function ymd(d: Date): string {
   return d.toISOString().slice(0, 10);
