@@ -17,7 +17,9 @@ import {
   throwAiServiceBadGateway,
   isChatDebugRequest,
 } from '../common/ai-user-message';
-import { attachAiDebug, scriptedAiDebug } from '../common/ai-debug';
+import { attachAiDebug, readTurnAiDebug, scriptedAiDebug } from '../common/ai-debug';
+import { TurnLatencyService } from '../turn-latency/turn-latency.service';
+import { turnAudioKind, turnLatencySessionLabel } from '../turn-latency/turn-latency';
 import {
   audioUrlForTurn,
   audioUrlsForSpokenTurn,
@@ -284,6 +286,7 @@ export class SessionsController {
     private readonly recentLearners: RecentLearnersService,
     private readonly ttsLiveLines: TtsLiveLinesService,
     private readonly ttsClips: TtsClipCacheService,
+    private readonly turnLatency: TurnLatencyService,
   ) {}
 
   @Post()
@@ -545,6 +548,7 @@ export class SessionsController {
     @Req() req: AuthedRequest,
   ) {
     const chatDebug = isChatDebugRequest(req);
+    const turnStartedAt = performance.now();
     const data = this.sessionStore.get(sessionId);
     if (!data) {
       throw new NotFoundException('Session not found');
@@ -572,6 +576,16 @@ export class SessionsController {
             : await this.processLegacyTurn(sessionId, body, chatDebug);
 
     if (countsAsSpoken) {
+      this.turnLatency.record({
+        sessionType: turnLatencySessionLabel({
+          sessionType: data.session.sessionType,
+          topicId: data.session.topicId,
+          freeTalk: data.freeTalk != null,
+        }),
+        audio: turnAudioKind(result),
+        handlerMs: performance.now() - turnStartedAt,
+        llmMs: readTurnAiDebug(result)?.geminiMs ?? null,
+      });
       await this.recordSpokenTurn(req.user.id);
     }
     return result;

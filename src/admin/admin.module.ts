@@ -6,6 +6,8 @@ import { ArticlesModule } from '../articles/articles.module';
 import { ReferralsModule } from '../referrals/referrals.module';
 import { SubscriptionsModule } from '../subscriptions/subscriptions.module';
 import { TtsModule } from '../tts/tts.module';
+import { TurnLatencyModule } from '../turn-latency/turn-latency.module';
+import { AdminTurnLatencyController } from './admin-turn-latency.controller';
 import { LiveTalkModule } from '../live-talk/live-talk.module';
 import { EventsModule } from '../events/events.module';
 import { eventsApiEnabled } from '../events/event.rules';
@@ -43,6 +45,7 @@ import { AdminEventsController } from './admin-events.controller';
     ReferralsModule,
     SubscriptionsModule,
     TtsModule,
+    TurnLatencyModule,
     LiveTalkModule,
     EventsModule,
   ],
@@ -61,6 +64,7 @@ import { AdminEventsController } from './admin-events.controller';
     AdminReferralsController,
     AdminSubscriptionsController,
     AdminTtsLiveLinesController,
+    AdminTurnLatencyController,
     AdminTtsClipsController,
     AdminEarlyBirdController,
     AdminUsersController,
