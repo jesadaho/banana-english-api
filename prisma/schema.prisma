@@ -63,6 +63,12 @@ model User {
   paywallArmAt            DateTime?
   /** Notification-ask timing A/B arm (A = after placement, B = after first lesson). */
   notifyAskArm            String?
+  /** Rewarded-ad banana A/B arm: A = cap 5, no ads. B = cap 4, ads. Null = not in the test. */
+  adsBananaArm            String?
+  adsBananaArmAt          DateTime?
+  /** Learner-local day of the last rewarded-ad credit, and how many that day. */
+  rewardedAdDay           DateTime? @db.Date
+  rewardedAdCount         Int       @default(0)
 
   bananaBalance           Int       @default(0)
   /** Daily free pool (capped). Spends this before accumulated bananas. */

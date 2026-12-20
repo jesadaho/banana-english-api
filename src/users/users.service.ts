@@ -139,6 +139,10 @@ export interface UserProfileResponse {
   bananaBalance: number;
   /** Daily free pool remaining (capped). Spends before accumulated bananas. */
   freeBananaBalance: number;
+  /** Rewarded-ad test arm. Null when the learner is not in the test. */
+  adsBananaArm: 'A' | 'B' | null;
+  /** Rewarded-ad banana credits left today. 0 unless the arm is B. */
+  rewardedAdsRemaining: number;
   xpBalance: number;
   bananaSeedBalance: number;
   streakDays: number;
@@ -315,6 +319,7 @@ export class UsersService {
     await this.recordActiveDay(user.id);
 
     updated = await this.economy.maybeRefillFreeBananas(updated);
+    updated = await this.economy.persistAdsBananaArm(updated);
     updated = await this.economy.ensureOnboardingBonus(updated.id);
     // Signup-day bonus + push fire at 09:00 Asia/Bangkok (daily job).
     // Catch-up: if they open the app after 09:00 and cron missed them, credit + push once.
@@ -344,6 +349,11 @@ export class UsersService {
         }
       }
     }
+    return this.withEventAvatars(updated);
+  }
+
+  async claimRewardedAd(user: User): Promise<UserProfileResponse> {
+    const updated = await this.economy.claimRewardedAd(user.id);
     return this.withEventAvatars(updated);
   }
 
@@ -934,6 +944,8 @@ export class UsersService {
       onboardingCompleted: user.onboardingCompleted,
       bananaBalance: user.bananaBalance,
       freeBananaBalance: user.freeBananaBalance,
+      adsBananaArm: this.economy.adsBananaArm(user),
+      rewardedAdsRemaining: this.economy.rewardedAdsLeft(user),
       xpBalance: user.xpBalance,
       bananaSeedBalance: user.bananaSeedBalance,
       streakDays: user.streakDays,

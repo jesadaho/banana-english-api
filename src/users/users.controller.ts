@@ -55,6 +55,12 @@ export class UsersController {
     return this.users.syncProfile(req.user);
   }
 
+  /** Credit 1 banana after the app finishes a rewarded ad. Arm B, 2 per local day. */
+  @Post('me/rewarded-ad')
+  async claimRewardedAd(@Req() req: AuthedRequest) {
+    return this.users.claimRewardedAd(req.user);
+  }
+
   @Delete('me')
   async deleteMe(@Req() req: AuthedRequest) {
     return this.users.deleteAccount(req.user);

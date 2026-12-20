@@ -1,0 +1,5 @@
+-- AlterTable
+ALTER TABLE "User" ADD COLUMN "adsBananaArm" TEXT;
+ALTER TABLE "User" ADD COLUMN "adsBananaArmAt" TIMESTAMP(3);
+ALTER TABLE "User" ADD COLUMN "rewardedAdDay" DATE;
+ALTER TABLE "User" ADD COLUMN "rewardedAdCount" INTEGER NOT NULL DEFAULT 0;
