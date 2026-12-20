@@ -25,6 +25,11 @@ import {
   spokenTurnText,
 } from '../tts/tts-bank';
 import {
+  applyStartedClip,
+  lessonTurnLiveSpeech,
+  resolveLessonTurnSpeech,
+} from '../tts/tts-spoken-turn';
+import {
   audioClipsForConversationReply,
   audioClipsForTeacherSplit,
 } from '../tts/conversation-tts-bank';
@@ -1912,48 +1917,48 @@ export class SessionsController {
 
     const requestedPraise = reply.praiseText?.trim() ?? '';
     const bodyText = (reply.ttsText?.trim() || textEn).trim();
-    const bankedClips = audioUrlsForSpokenTurn({
-      ttsText: bodyText,
-      praiseText: requestedPraise,
-    });
-    // praiseInAudio means the body file already says it. Show that word,
-    // and do not speak a second copy.
-    const praise = bankedClips.praiseInAudio?.trim() || requestedPraise;
-    const shownText = praise ? `${praise} ${textEn}`.trim() : textEn;
-    const spokenBody =
-      !bankedClips.audioUrl && !bankedClips.praiseAudioUrl && praise
-        ? `${praise} ${bodyText}`.trim()
-        : bodyText;
     const turnVoice = lessonClipVoice({
       englishTeaching: teachingLanguageFromConfig(config) === 'english',
       roleplayNpc,
       roleplayIntro,
       ttsInstruction: reply.ttsInstruction,
     });
-    const clips = {
-      ...bankedClips,
-      audioUrl: await this.cachedUrl(
-        bankedClips.audioUrl,
-        spokenBody,
-        turnVoice,
-        data.learnerFirstName,
-      ),
-    };
+    const resolved = await resolveLessonTurnSpeech({
+      bodyText,
+      praiseText: requestedPraise,
+      voice: turnVoice,
+      excludeName: data.learnerFirstName,
+      readyClipUrl: (text, voice, excludeName) =>
+        this.ttsClips.readyUrlFor(text, voice, excludeName),
+    });
+    const startedUrl =
+      !resolved.audioUrl && resolved.cacheText
+        ? await this.ttsClips.urlFor(
+            resolved.cacheText,
+            turnVoice,
+            data.learnerFirstName,
+          )
+        : null;
+    const clips = applyStartedClip(resolved, startedUrl);
+    // praiseInAudio means the body file already says it. Show that word,
+    // and do not speak a second copy.
+    const praise = clips.praiseInAudio?.trim() || requestedPraise;
+    const shownText = praise ? `${praise} ${textEn}`.trim() : textEn;
+    const spokenBody = clips.ttsText;
     await this.ttsClips.rememberScene(
       reply.scene?.lines,
       this.lessonVoice(config),
       data.learnerFirstName,
     );
-    this.ttsLiveLines.observe('lesson', {
-      text: bodyText,
-      audioUrl: clips.audioUrl,
-      praiseText:
-        bankedClips.praiseAudioUrl || bankedClips.praiseInAudio
-          ? ''
-          : requestedPraise,
-      praiseAudioUrl: clips.praiseAudioUrl,
-      sceneLines: reply.scene?.lines,
-    });
+    this.ttsLiveLines.observe(
+      'lesson',
+      lessonTurnLiveSpeech({
+        ttsText: spokenBody,
+        audioUrl: clips.audioUrl,
+        praiseAudioUrl: clips.praiseAudioUrl,
+        sceneLines: reply.scene?.lines,
+      }),
+    );
 
     this.sessionStore.addTurn(sessionId, {
       speaker: 'ai',

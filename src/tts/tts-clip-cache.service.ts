@@ -44,6 +44,23 @@ export class TtsClipCacheService {
   }
 
   /**
+   * Ready file URL for this voice, prompt, and line. Pending, failed, and
+   * missing rows are misses and do not start synthesis.
+   */
+  async readyUrlFor(
+    text: string | null | undefined,
+    voice: ClipVoice | null,
+    excludeName?: string | null,
+  ): Promise<string | null> {
+    const spoken = cacheableClipText(text, voice, excludeName);
+    if (!spoken || !voice) return null;
+    const textKey = ttsClipKey(voice.voice, voice.prompt, spoken);
+    const existing = await this.store.findUnique({ where: { textKey } });
+    if (existing?.status === 'ready' && existing.audioUrl) return existing.audioUrl;
+    return null;
+  }
+
+  /**
    * Ready file URL, or null. A miss inserts pending and starts synthesis
    * without waiting, so the turn can respond immediately.
    */
