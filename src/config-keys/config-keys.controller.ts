@@ -1,16 +1,24 @@
 import {
   Controller,
   Get,
+  Req,
   ServiceUnavailableException,
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import type { Request } from 'express';
 import {
   pickGroqApiKeyForClient,
   resolveGroqApiKeys,
   type GroqClientKey,
 } from './groq-api-keys';
+import {
+  DEEPINFRA_STT_MODEL,
+  shouldIssueDeepinfra,
+  shouldWithholdGroq,
+} from './deepinfra-stt';
+import { clientInfoFrom } from '../common/client-info';
 import { RateLimit, RateLimitGuard } from '../common/rate-limit';
 import { AnonymousUserGuard } from '../users/anonymous-user.guard';
 import { LegacyApiInterceptor } from '../common/legacy-api.interceptor';
@@ -21,6 +29,9 @@ abstract class ConfigKeysRoutes {
 
   @Get('keys')
   getKeys() {
+    if (shouldWithholdGroq(this.config.get<string>('STT_PROVIDER'))) {
+      return { groqApiKey: null, groqKeyId: null, sttFallback: 'gcp' };
+    }
     const picked = this.pickClientKey();
     if (!picked) {
       throw new ServiceUnavailableException(
@@ -31,8 +42,16 @@ abstract class ConfigKeysRoutes {
   }
 
   @Get('app')
-  getAppConfig() {
-    const picked = this.pickClientKey();
+  getAppConfig(@Req() req: Request) {
+    const sttProvider = this.config.get<string>('STT_PROVIDER');
+    const deepinfraApiKey = this.config.get<string>('DEEPINFRA_API_KEY')?.trim() ?? '';
+    const issueDeepinfra = shouldIssueDeepinfra({
+      provider: sttProvider,
+      apiKey: deepinfraApiKey,
+      appVersion: clientInfoFrom(req.headers).version,
+      minVersion: this.config.get<string>('DEEPINFRA_MIN_APP_VERSION'),
+    });
+    const picked = shouldWithholdGroq(sttProvider) ? undefined : this.pickClientKey();
     const groqApiKey = picked?.key ?? null;
     const ttsEnv = this.config.get<string>('DEFAULT_TTS_MODE', 'cloudGrpc');
     const defaultTtsMode = [
@@ -78,6 +97,12 @@ abstract class ConfigKeysRoutes {
       groqApiKey,
       groqKeyId: picked?.keyId ?? null,
       sttFallback: groqApiKey ? null : 'gcp',
+      sttProvider: issueDeepinfra ? 'deepinfra' : null,
+      deepinfraApiKey: issueDeepinfra ? deepinfraApiKey : null,
+      deepinfraModel: issueDeepinfra
+        ? (this.config.get<string>('DEEPINFRA_STT_MODEL')?.trim() ||
+          DEEPINFRA_STT_MODEL)
+        : null,
       defaultTtsMode,
       geminiApiKey: geminiApiKey ?? null,
       geminiTtsModel,
