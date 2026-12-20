@@ -226,6 +226,7 @@ model User {
   eventResults            EventResult[]
   eventRewardGrants       EventRewardGrant[]
   answerModeDays          AnswerModeDaily[]
+  sttWordAttempts         SttWordAttempt[]
 
   createdAt               DateTime  @default(now())
   updatedAt               DateTime  @updatedAt
@@ -1316,3 +1317,26 @@ model AnswerModeDaily {
   @@index([day, kind, mode])
 }
 
+/// One scored vocab take: the word the app expected, what STT heard,
+/// and whether the app accepted the take. Admin ranks misses from these rows.
+model SttWordAttempt {
+  id        String   @id @default(uuid())
+  userId    String
+  createdAt DateTime @default(now())
+  /// emoji_speak | emoji_speak_endless | new_words | lesson_emoji_speak
+  activity  String
+  contentId String?
+  expected  String
+  heard     String
+  matched   Boolean
+  /// groq | gcp | deepinfra | openrouter
+  provider  String?
+  /// scored | no_speech
+  reason    String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@index([expected, createdAt])
+  @@index([userId, createdAt])
+}
