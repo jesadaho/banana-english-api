@@ -11,6 +11,13 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { AdminAuthGuard } from './admin-auth.guard';
+import {
+  GA_SPEAK_LATENCY_EVENT,
+  LATENCY_DIMENSIONS,
+  LATENCY_METRICS,
+  latencySlice,
+  type LatencyMetric,
+} from './admin-latency';
 import { parseDateRange } from './admin-metrics.util';
 
 /** Error events the app logs to GA (lib/core/analytics/analytics_events.dart). */
@@ -25,6 +32,7 @@ const PARAMS = ['message', 'source', 'error_type', 'error_where', 'path', 'statu
 type Param = (typeof PARAMS)[number];
 
 type Row = { dims: string[]; events: number; users: number };
+type MetricRow = { dims: string[]; metrics: number[] };
 type ReportRequest = {
   dimensions: string[];
   metrics?: string[];
@@ -43,6 +51,7 @@ export class GaErrorsService {
   private readonly logger = new Logger(GaErrorsService.name);
   private token: { value: string; expiresAt: number } | null = null;
   private dims: { at: number; names: Set<string> } | null = null;
+  private metricNames: { at: number; names: Set<string> } | null = null;
   private readonly cache = new Map<string, { at: number; value: unknown }>();
   private static readonly CACHE_MS = 10 * 60_000;
 
@@ -138,6 +147,22 @@ export class GaErrorsService {
     return names;
   }
 
+  /** Registered event-scoped custom metrics (`averageCustomEvent:<param>`). */
+  private async customMetrics(): Promise<Set<string>> {
+    if (this.metricNames && Date.now() - this.metricNames.at < 60 * 60_000) {
+      return this.metricNames.names;
+    }
+    const meta = await this.call<{ metrics?: { apiName: string }[] }>('/metadata');
+    const names = new Set(
+      (meta.metrics ?? [])
+        .map((m) => m.apiName)
+        .filter((n) => n.startsWith('averageCustomEvent:'))
+        .map((n) => n.slice('averageCustomEvent:'.length)),
+    );
+    this.metricNames = { at: Date.now(), names };
+    return names;
+  }
+
   private async report(range: { start: string; end: string }, req: ReportRequest): Promise<Row[]> {
     const metrics = req.metrics ?? ['eventCount', 'totalUsers'];
     const body = {
@@ -162,6 +187,128 @@ export class GaErrorsService {
       events: Number(r.metricValues?.[0]?.value ?? 0),
       users: Number(r.metricValues?.[1]?.value ?? 0),
     }));
+  }
+
+  private async reportValues(
+    range: { start: string; end: string },
+    req: ReportRequest,
+  ): Promise<MetricRow[]> {
+    const metrics = req.metrics ?? ['eventCount', 'totalUsers'];
+    const body = {
+      dateRanges: [{ startDate: range.start, endDate: range.end }],
+      dimensions: req.dimensions.map((name) => ({ name })),
+      metrics: metrics.map((name) => ({ name })),
+      ...(req.eventNames
+        ? {
+            dimensionFilter: {
+              filter: { fieldName: 'eventName', inListFilter: { values: [...req.eventNames] } },
+            },
+          }
+        : {}),
+      orderBys: [{ metric: { metricName: metrics[0] }, desc: true }],
+      limit: req.limit ?? 50,
+    };
+    const res = await this.call<{
+      rows?: { dimensionValues?: { value?: string }[]; metricValues?: { value?: string }[] }[];
+    }>(':runReport', body);
+    return (res.rows ?? []).map((r) => ({
+      dims: (r.dimensionValues ?? []).map((d) => d.value ?? ''),
+      metrics: metrics.map((_, i) => Number(r.metricValues?.[i]?.value ?? 0)),
+    }));
+  }
+
+  /**
+   * User-facing speak wait from GA `ai_speak_latency`:
+   * mic release → first teacher audio, split into STT and the reply after the transcript.
+   */
+  async latency(from: Date, to: Date) {
+    const range = { start: ymd(from), end: ymd(to) };
+    const key = `latency_${range.start}_${range.end}`;
+    const hit = this.cache.get(key);
+    if (hit && Date.now() - hit.at < GaErrorsService.CACHE_MS) return hit.value;
+
+    const [dims, metricSet] = await Promise.all([this.customDims(), this.customMetrics()]);
+    const registered = LATENCY_METRICS.filter((name) => metricSet.has(name));
+    const missingMetrics = LATENCY_METRICS.filter((name) => !metricSet.has(name));
+    const missingDimensions = LATENCY_DIMENSIONS.filter((name) => !dims.has(name));
+    const avgMetrics = registered.map((name) => `averageCustomEvent:${name}`);
+    const baseMetrics = ['eventCount', 'totalUsers', ...avgMetrics];
+    const speak = [GA_SPEAK_LATENCY_EVENT] as const;
+
+    const [totals, daily, byPlatform, byVersion, bySession, companions] = await Promise.all([
+      this.reportValues(range, { dimensions: [], metrics: baseMetrics, eventNames: speak }),
+      this.reportValues(range, {
+        dimensions: ['date'],
+        metrics: baseMetrics,
+        eventNames: speak,
+        limit: 400,
+      }),
+      this.reportValues(range, {
+        dimensions: ['platform'],
+        metrics: baseMetrics,
+        eventNames: speak,
+        limit: 10,
+      }),
+      this.reportValues(range, {
+        dimensions: ['appVersion', 'platform'],
+        metrics: baseMetrics,
+        eventNames: speak,
+        limit: 30,
+      }),
+      dims.has('session_type')
+        ? this.reportValues(range, {
+            dimensions: ['customEvent:session_type'],
+            metrics: baseMetrics,
+            eventNames: speak,
+            limit: 20,
+          })
+        : Promise.resolve([] as MetricRow[]),
+      this.report(range, {
+        dimensions: ['eventName'],
+        eventNames: ['stt_ok', 'stt_error', 'stt_fallback_used'],
+      }),
+    ]);
+
+    const slice = (row: MetricRow | undefined) =>
+      latencySlice(row?.metrics ?? [0, 0], registered as LatencyMetric[]);
+    const companion = (event: string) => {
+      const row = companions.find((r) => r.dims[0] === event);
+      return { events: row?.events ?? 0, users: row?.users ?? 0 };
+    };
+
+    const value = {
+      from: range.start,
+      to: range.end,
+      propertyId: this.propertyId,
+      event: GA_SPEAK_LATENCY_EVENT,
+      totals: slice(totals[0]),
+      daily: daily
+        .map((r) => {
+          const raw = r.dims[0] || '';
+          const day =
+            raw.length === 8
+              ? `${raw.slice(0, 4)}-${raw.slice(4, 6)}-${raw.slice(6, 8)}`
+              : raw;
+          return { day, ...slice(r) };
+        })
+        .sort((a, b) => a.day.localeCompare(b.day)),
+      byPlatform: byPlatform.map((r) => ({ platform: r.dims[0], ...slice(r) })),
+      byVersion: byVersion.map((r) => ({
+        appVersion: r.dims[0],
+        platform: r.dims[1],
+        ...slice(r),
+      })),
+      bySession: bySession.map((r) => ({ sessionType: r.dims[0], ...slice(r) })),
+      companions: {
+        sttOk: companion('stt_ok'),
+        sttError: companion('stt_error'),
+        sttFallback: companion('stt_fallback_used'),
+      },
+      missingMetrics,
+      missingDimensions,
+    };
+    this.cache.set(key, { at: Date.now(), value });
+    return value;
   }
 
   async errors(from: Date, to: Date) {
@@ -326,5 +473,17 @@ export class AdminGaErrorsController {
       throw new BadRequestException('invalid_range');
     }
     return this.ga.onboardingFunnel(range.from, range.to);
+  }
+
+  /** Admin → Latency: average user speak wait from GA. */
+  @Get('latency')
+  async latency(@Query('from') from?: string, @Query('to') to?: string) {
+    let range: { from: Date; to: Date };
+    try {
+      range = parseDateRange(from, to);
+    } catch {
+      throw new BadRequestException('invalid_range');
+    }
+    return this.ga.latency(range.from, range.to);
   }
 }
