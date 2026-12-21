@@ -1,6 +1,7 @@
 import { Controller, Get, Req, UseGuards } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { User } from '@prisma/client';
+import { clientInfoFrom } from '../common/client-info';
 import { PrismaService } from '../prisma/prisma.service';
 import { AnonymousUserGuard } from '../users/anonymous-user.guard';
 import {
@@ -10,12 +11,19 @@ import {
   PAYWALL_DEFAULT,
   PAYWALL_EXPERIMENT,
   isPaywallArm,
+  normalizePaywallPlatform,
   paywallArmFor,
   parsePaywallAbSettings,
+  type PaywallPlatform,
 } from './paywall-ab';
 
 type AuthedRequest = {
-  user: User & { paywallArm?: string | null; paywallArmAt?: Date | null };
+  headers: Record<string, string | string[] | undefined>;
+  user: User & {
+    paywallArm?: string | null;
+    paywallArmAt?: Date | null;
+    appPlatform?: string | null;
+  };
 };
 
 /** Which plan the membership paywall preselects (A/B test, see paywall-ab.ts). */
@@ -33,26 +41,54 @@ export class PaywallController {
       this.config.get<string>(ENV_PAYWALL_AB),
       this.config.get<string>(ENV_PAYWALL_AB_START),
     );
-    const arm = paywallArmFor(req.user, settings);
+    const headerPlatform = normalizePaywallPlatform(clientInfoFrom(req.headers).platform);
+    const platform = await this.platformFor(req.user, headerPlatform);
+    const arm = paywallArmFor(req.user, settings, new Date(), platform);
     if (!arm) return { experiment: null, arm: null, ...PAYWALL_DEFAULT };
     const exposedAt = req.user.paywallArmAt;
     const exposedHere =
       isPaywallArm(req.user.paywallArm) &&
       exposedAt != null &&
       exposedAt.getTime() >= settings.start.getTime();
-    if (!exposedHere || req.user.paywallArm !== arm) {
-      // First exposure in this experiment, or C moving to B.
-      // The C move keeps the original exposure time.
-      const movingRetiredC = exposedHere && req.user.paywallArm === 'C' && arm === 'B';
+    const savePlatform =
+      (headerPlatform === 'ios' || headerPlatform === 'android') &&
+      req.user.appPlatform !== headerPlatform;
+    if (!exposedHere || req.user.paywallArm !== arm || savePlatform) {
       await this.prisma.user.update({
         where: { id: req.user.id },
         data: {
           paywallArm: arm,
-          paywallArmAt: movingRetiredC && exposedAt != null ? exposedAt : new Date(),
+          // A changed arm is a new exposure. The same arm keeps its first time.
+          paywallArmAt:
+            exposedHere && exposedAt != null && req.user.paywallArm === arm
+              ? exposedAt
+              : new Date(),
+          ...(savePlatform ? { appPlatform: headerPlatform } : {}),
         },
       });
     }
     const { plan, period, productId } = PAYWALL_ARMS[arm];
     return { experiment: PAYWALL_EXPERIMENT, arm, plan, period, productId };
+  }
+
+  /** Header first, then the platform saved on an earlier open, then one FCM platform. */
+  private async platformFor(
+    user: AuthedRequest['user'],
+    headerPlatform: PaywallPlatform,
+  ): Promise<PaywallPlatform> {
+    if (headerPlatform === 'ios' || headerPlatform === 'android') return headerPlatform;
+    const stored = normalizePaywallPlatform(user.appPlatform);
+    if (stored === 'ios' || stored === 'android') return stored;
+    const tokens = await this.prisma.userFcmToken.findMany({
+      where: { userId: user.id },
+      select: { platform: true },
+    });
+    const platforms = new Set(
+      tokens
+        .map((token) => normalizePaywallPlatform(token.platform))
+        .filter((platform) => platform === 'ios' || platform === 'android'),
+    );
+    if (platforms.size === 1) return [...platforms][0]!;
+    return 'other';
   }
 }

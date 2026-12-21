@@ -161,7 +161,25 @@ export class AdminAbTestsController {
     );
     const rows = await this.prisma.$queryRaw<PaywallRow[]>`
       SELECT u."paywallArm" AS arm, u."surveyAgeRange" AS age,
-             u."placementResult"->>'publicResult' AS band, u."appPlatform" AS platform,
+             u."placementResult"->>'publicResult' AS band,
+             coalesce(
+               CASE WHEN lower(u."appPlatform") IN ('ios', 'android') THEN lower(u."appPlatform") END,
+               (SELECT CASE
+                         WHEN count(DISTINCT lower(f.platform))
+                              FILTER (WHERE lower(f.platform) IN ('ios', 'android')) = 1
+                         THEN min(lower(f.platform))
+                              FILTER (WHERE lower(f.platform) IN ('ios', 'android'))
+                       END
+                  FROM "UserFcmToken" f
+                 WHERE f."userId" = u.id),
+               (SELECT lower(g.platform)
+                  FROM "SubscriptionGrant" g
+                 WHERE g."userId" = u.id AND g.source = 'revenuecat'
+                   AND coalesce(g."isSandbox", false) = false
+                   AND lower(g.platform) IN ('ios', 'android')
+                 ORDER BY g."createdAt"
+                 LIMIT 1)
+             ) AS platform,
              (SELECT array_agg(g."productId" ORDER BY g."createdAt")
                 FROM "SubscriptionGrant" g
                WHERE g."userId" = u.id AND g.source = 'revenuecat'
@@ -173,7 +191,7 @@ export class AdminAbTestsController {
 
     type Acc = { n: number; buyers: number; revenue: number; byProduct: Record<string, number> };
     const empty = (): Acc => ({ n: 0, buyers: 0, revenue: 0, byProduct: {} });
-    const arms: Record<string, Acc> = { A: empty(), B: empty(), C: empty() };
+    const arms: Record<string, Acc> = { A: empty(), B: empty(), C: empty(), D: empty() };
     const segs: Record<string, Record<string, Record<string, Acc>>> = { age: {}, band: {}, platform: {} };
     const add = (acc: Acc, r: PaywallRow) => {
       acc.n++;
