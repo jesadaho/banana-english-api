@@ -4,7 +4,9 @@ import {
   adsBananaArmFor,
   hashAdsBananaArm,
   parseAdsBananaAbSettings,
+  rewardedAdDailyLimit,
   rewardedAdsRemaining,
+  REWARDED_AD_STAGING_DAILY_LIMIT,
 } from './ads-banana-ab';
 
 describe('ads banana A/B', () => {
@@ -74,5 +76,24 @@ describe('ads banana A/B', () => {
     });
     assert.equal(forcedOff.forceB, false);
     assert.equal(forcedOff.enabled, false);
+  });
+
+  it('lets staging keep watching after the production daily cap', () => {
+    const staging = {
+      RAILWAY_PUBLIC_DOMAIN: 'banana-english-api-staging.up.railway.app',
+    };
+    assert.equal(rewardedAdDailyLimit(production), 2);
+    assert.equal(rewardedAdDailyLimit(staging), REWARDED_AD_STAGING_DAILY_LIMIT);
+    assert.equal(
+      rewardedAdsRemaining(
+        'B',
+        false,
+        '2026-12-21',
+        2,
+        '2026-12-21',
+        rewardedAdDailyLimit(staging),
+      ),
+      REWARDED_AD_STAGING_DAILY_LIMIT - 2,
+    );
   });
 });

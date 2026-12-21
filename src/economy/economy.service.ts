@@ -14,10 +14,10 @@ import {
   ENV_ADS_BANANA_AB,
   ENV_ADS_BANANA_AB_START,
   REWARDED_AD_BANANAS,
-  REWARDED_AD_DAILY_LIMIT,
   REWARDED_AD_SOURCE,
   adsBananaArmFor,
   parseAdsBananaAbSettings,
+  rewardedAdDailyLimit,
   rewardedAdsRemaining,
   type AdsBananaArm,
 } from './ads-banana-ab';
@@ -304,6 +304,7 @@ export class EconomyService {
       day,
       user.rewardedAdCount,
       today,
+      rewardedAdDailyLimit(),
     );
   }
 
@@ -330,7 +331,8 @@ export class EconomyService {
 
   /**
    * Credit 1 saved banana after a finished rewarded ad.
-   * Arm B only, at most 2 per learner-local day. Saved bananas may exceed the free cap.
+   * Arm B only. Production allows 2 per learner-local day; staging does not cap.
+   * Saved bananas may exceed the free cap.
    */
   async claimRewardedAd(userId: string, now = new Date()): Promise<User> {
     return this.prisma.$transaction(async (tx) => {
@@ -349,7 +351,7 @@ export class EconomyService {
       const day = parseDateKey(today);
       const sameDay = isSameDateKey(user.rewardedAdDay, today);
       const used = sameDay ? user.rewardedAdCount : 0;
-      if (used >= REWARDED_AD_DAILY_LIMIT) {
+      if (used >= rewardedAdDailyLimit()) {
         throw new BadRequestException('rewarded_ad_daily_limit');
       }
       const claimed = await tx.user.updateMany({

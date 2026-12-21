@@ -21,6 +21,8 @@ export const DEFAULT_ADS_BANANA_AB_START = '2026-12-20T00:00:00+07:00';
 export const ADS_BANANA_ARM_B_CAP = 4;
 export const REWARDED_AD_BANANAS = 1;
 export const REWARDED_AD_DAILY_LIMIT = 2;
+/** Staging test builds can keep watching. High enough that the card stays up. */
+export const REWARDED_AD_STAGING_DAILY_LIMIT = 10_000;
 export const REWARDED_AD_SOURCE = 'rewarded_ad';
 
 export type AdsBananaArm = 'A' | 'B';
@@ -85,6 +87,15 @@ export function adsBananaArmFor(
   return hashAdsBananaArm(user.id);
 }
 
+/** Production stays at 2 watches a day. Staging lifts the cap for testing. */
+export function rewardedAdDailyLimit(
+  env: NodeJS.Dict<string | undefined> = process.env,
+): number {
+  return adsBananaStaging(env)
+    ? REWARDED_AD_STAGING_DAILY_LIMIT
+    : REWARDED_AD_DAILY_LIMIT;
+}
+
 /** Watches left today. A new local day resets the count. */
 export function rewardedAdsRemaining(
   arm: AdsBananaArm | null,
@@ -92,8 +103,9 @@ export function rewardedAdsRemaining(
   dayKey: string | null,
   count: number,
   todayKey: string,
+  limit = REWARDED_AD_DAILY_LIMIT,
 ): number {
   if (paid || arm !== 'B') return 0;
   const used = dayKey === todayKey ? Math.max(0, count) : 0;
-  return Math.max(0, REWARDED_AD_DAILY_LIMIT - used);
+  return Math.max(0, limit - used);
 }
