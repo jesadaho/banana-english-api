@@ -483,6 +483,7 @@ export class SessionsController {
         openingClips.audioUrl,
         reply.aiResponse,
         conversationClipVoice(config.simulationId),
+        firstNameFromDisplayName(user.displayName),
       );
       this.ttsLiveLines.observe('conversation', {
         text: reply.aiResponse,
@@ -563,7 +564,12 @@ export class SessionsController {
 
     const result =
       data.session.sessionType === 'simulation'
-        ? await this.processSimulationTurn(sessionId, body, chatDebug)
+        ? await this.processSimulationTurn(
+            sessionId,
+            body,
+            chatDebug,
+            firstNameFromDisplayName(req.user.displayName),
+          )
         : data.session.sessionType === 'training'
           ? await this.processTrainingTurn(sessionId, body, chatDebug)
           : data.session.sessionType === 'interactive_scenario'
@@ -3493,6 +3499,7 @@ export class SessionsController {
     sessionId: string,
     body: TurnDto,
     chatDebug = false,
+    learnerFirstName?: string | null,
   ): Promise<TurnExchangeResponse> {
     const data = this.sessionStore.get(sessionId)!;
     const config = data.simulationConfig;
@@ -3587,6 +3594,7 @@ export class SessionsController {
         conversationBank.audioUrl,
         finalized.reply.aiResponse,
         conversationClipVoice(config.simulationId),
+        learnerFirstName,
       );
       const praiseAudioUrl = conversationBank.praiseAudioUrl;
       this.ttsLiveLines.observe('conversation', {

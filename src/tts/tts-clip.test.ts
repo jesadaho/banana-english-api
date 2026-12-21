@@ -77,6 +77,10 @@ describe('tts clip key', () => {
       'Achird',
     );
     assert.equal(conversationClipVoice('missing') , null);
+    assert.equal(conversationClipVoice('small_talk_easy')?.voice, 'Sadachbia');
+    assert.equal(conversationClipVoice('meet_new_friend_easy')?.voice, 'Achird');
+    assert.equal(conversationClipVoice('a2_c09n10')?.voice, 'Sadachbia');
+    assert.match(conversationClipVoice('a2_c09n10')?.prompt ?? '', /friendly person/);
     assert.equal(scenarioClipVoice('teacher_minnie').voice, 'Autonoe');
     assert.equal(scenarioClipVoice('nina').voice, 'Zephyr');
     assert.equal(scenarioClipVoice('banana').voice, 'Sadachbia');

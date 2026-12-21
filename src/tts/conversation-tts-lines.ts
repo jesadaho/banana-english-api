@@ -5,11 +5,24 @@ import {
   type SimulationConfig,
 } from '../simulations/simulations.data';
 import { ttsBankKey } from './tts-bank';
+import { conversationVoiceFor } from './conversation-voices';
 import liveExtraLines from './live-tts-extra-lines.json';
 
 const DOUBLE_QUOTE_RE = /"((?:\\.|[^"\\])*)"/g;
 
 /** Closes the runtime can substitute for a live reply. */
+/** Speakers that already share the Foundation live-reply list. */
+const SHARED_CONVERSATION_SPEAKERS = new Set([
+  'Max',
+  'May',
+  'Mali',
+  'John',
+  'Minnie',
+  'Nina',
+  'Bogy',
+  'Teacher Bee',
+]);
+
 const FIXED_CLOSES = [
   'No problem. We can talk about something else.',
   'Nice talking to you! See you around the park!',
@@ -83,6 +96,14 @@ export function isCacheableConversationLine(text: string): boolean {
   if (/^(after|then|if|when|use|never|do not|don't|once|finally|first|next|only)\b/i.test(key)) {
     return false;
   }
+  // A reply that inserts the learner's name is a one-off, not a reusable clip.
+  if (
+    /(?:nice to meet you|thanks|thank you|nice talking to you|how old are you|meeting you today),\s+\S+/i.test(
+      key,
+    )
+  ) {
+    return false;
+  }
   return /[.!?]/.test(key) || key.split(' ').length >= 2;
 }
 
@@ -117,8 +138,20 @@ function linesFromSimulations(
   if (includeFixedCloses) {
     for (const close of FIXED_CLOSES) add(close);
     for (const reaction of SHORT_REACTIONS) add(reaction);
-    // Repeated live replies from the admin export; the speaker is not recorded.
-    for (const line of liveExtraLines.conversation) add(line);
+    // Shared live replies stay on the characters that already recorded them.
+    // New mission speakers only bank the lines they actually say.
+    const speakers = new Set(
+      sims
+        .map((sim) => conversationVoiceFor(sim.simulationId)?.speaker)
+        .filter((speaker): speaker is string => Boolean(speaker)),
+    );
+    if ([...speakers].some((speaker) => SHARED_CONVERSATION_SPEAKERS.has(speaker))) {
+      for (const line of liveExtraLines.conversation) add(line);
+    }
+    for (const speaker of speakers) {
+      const own = liveExtraLines.conversationBySpeaker?.[speaker];
+      if (own) for (const line of own) add(line);
+    }
   }
   for (const sim of sims) {
     add(sim.completionReplyEn);

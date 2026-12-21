@@ -45,8 +45,9 @@ describe('conversation voice bank', () => {
     const jobs = collectConversationBankJobs();
     const help = jobs.filter((job) => job.text === 'Hi! Can I help you?');
     const voices = new Set(help.map((job) => job.voice.voice));
+    const hashes = new Set(help.map((job) => job.hash));
     assert.ok(voices.has('Callirrhoe'));
-    assert.equal(help.length, voices.size);
+    assert.equal(help.length, hashes.size);
     assert.ok(jobs.length > 40);
   });
 
@@ -60,6 +61,45 @@ describe('conversation voice bank', () => {
     assert.ok(maxLines.has('Where are you from?'));
     assert.ok(maxLines.has('That is cool!'));
     assert.ok(maxLines.has('Do you like English?'));
+  });
+
+  it('banks live extras in the speaker who actually says them', () => {
+    const jobs = collectConversationBankJobs();
+    const texts = (speaker: string) =>
+      new Set(
+        jobs.filter((job) => job.voice.speaker === speaker).map((job) => job.text),
+      );
+    const max = texts('Max');
+    const mali = texts('Mali');
+    const john = texts('John');
+    const minnie = texts('Minnie');
+    const nina = texts('Nina');
+    const emma = texts('Emma');
+    const npc = texts('Npc');
+    assert.ok(max.has('Who is this?'));
+    assert.equal(mali.has('Who is this?'), false);
+    assert.ok(mali.has('Which bag?'));
+    assert.equal(max.has('Which bag?'), false);
+    assert.ok(john.has('Great! And your age?'));
+    assert.equal(max.has('Great! And your age?'), false);
+    assert.ok(minnie.has('Hi there! What can I get for you today?'));
+    assert.ok(nina.has('Okay. How often do you exercise?'));
+    assert.ok(emma.has("Hi! I'm Emma."));
+    assert.equal(max.has("Hi! I'm Emma."), false);
+    assert.ok(npc.has('Hi! What would you like?'));
+    assert.equal(max.has('Hi! What would you like?'), false);
+  });
+
+  it('uses the voice the app speaks for missions that were missing a bank', () => {
+    assert.equal(conversationVoiceFor('meet_new_friend_easy')?.voice, 'Achird');
+    assert.equal(conversationVoiceFor('small_talk_easy')?.voice, 'Sadachbia');
+    assert.equal(conversationVoiceFor('small_talk_easy')?.speaker, 'Emma');
+    assert.equal(conversationVoiceFor('a2_c09n10')?.speaker, 'Npc');
+    assert.equal(conversationVoiceFor('a2_c09n10')?.voice, 'Sadachbia');
+    assert.match(
+      conversationVoiceFor('a2_c09n10')?.prompt ?? '',
+      /friendly person/,
+    );
   });
 
   describe('two-part replies', () => {
