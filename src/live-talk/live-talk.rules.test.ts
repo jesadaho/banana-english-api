@@ -11,6 +11,7 @@ import {
   countsAsSpeaker,
   hostLevelOf,
   canSpeakAtLevel,
+  officialSpeakNeedsPro,
   canSubmitLiveTalkLeaveRating,
   decideJoin,
   decidePromote,
@@ -47,6 +48,21 @@ describe('canSpeakAtLevel', () => {
   it('lets anyone speak when listen_all', () => {
     assert.equal(canSpeakAtLevel(null, 'listen_all'), true);
     assert.equal(canSpeakAtLevel('Seed', 'listen_all'), true);
+  });
+});
+
+describe('officialSpeakNeedsPro', () => {
+  const free = { subscriptionTier: 'FREE', subscriptionExpiresAt: null };
+  const pro = {
+    subscriptionTier: 'PRO',
+    subscriptionExpiresAt: new Date('2027-01-01T00:00:00.000Z'),
+  };
+
+  it('blocks a free speaker in an Official room, and lets Pro speak', () => {
+    assert.equal(officialSpeakNeedsPro('official', free, false), true);
+    assert.equal(officialSpeakNeedsPro('official', pro, false), false);
+    assert.equal(officialSpeakNeedsPro('official', free, true), false);
+    assert.equal(officialSpeakNeedsPro('host', free, false), false);
   });
 });
 

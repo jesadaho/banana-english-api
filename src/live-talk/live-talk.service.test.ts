@@ -222,6 +222,30 @@ describe('LiveTalk lobby', () => {
     await assert.rejects(() => service.changeRole(guest, 'room-1', 'speaker'), /speaker_full/);
     await assert.rejects(() => service.setSpeaker(adminUser(), 'room-1', guest.id, true), /speaker_full/);
   });
+
+  it('lets only Pro speak in an Official room', async () => {
+    const guest = guestUser();
+    const official = roomRow({
+      host: { id: 'host-1', displayName: 'May', avatarId: null, hostLevel: 'official' },
+    });
+    const service = new LiveTalkService(withRoomTransaction({
+      liveTalkRoom: { findUnique: async () => official },
+      liveTalkParticipant: { findFirst: async () => null },
+    }));
+    await assert.rejects(
+      () => service.joinRoom(guest, 'room-1', 'speaker'),
+      /speak_pro_required/,
+    );
+    const listener = new LiveTalkService(withRoomTransaction({
+      liveTalkRoom: { findUnique: async () => official },
+      liveTalkParticipant: {
+        findFirst: async () => null,
+        create: async () => ({}),
+      },
+    }));
+    const joined = await listener.joinRoom(guest, 'room-1', 'listener');
+    assert.equal(joined.role, 'listener');
+  });
 });
 
 describe('LiveTalkService.sweepStaleRooms', () => {

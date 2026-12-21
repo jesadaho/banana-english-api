@@ -1,5 +1,6 @@
 import { completedOnLocalDay } from '../common/timezone.util';
 import { placementBandFromResult } from '../placement/placement-band';
+import { effectiveSubscriptionTier } from '../subscriptions/subscription.constants';
 
 /** Soft max if LIVE_TALK_SPEAKER_CAP is set absurdly high. */
 const LIVE_TALK_SPEAKER_CAP_MAX = 50;
@@ -122,6 +123,28 @@ export function placementBandOf(user: { placementResult?: unknown }): string | n
 
 export function countsAsSpeaker(role: string): boolean {
   return role === 'host' || role === 'cohost' || role === 'speaker';
+}
+
+/** Official Host rooms: only Pro / Pro Max may speak. The room host still can. */
+export function officialSpeakNeedsPro(
+  hostLevel: string | null | undefined,
+  user: {
+    subscriptionTier?: string | null;
+    subscriptionExpiresAt?: Date | null;
+  },
+  isHost: boolean,
+  now = new Date(),
+): boolean {
+  if (isHost || hostLevelOf({ hostLevel }) !== 'official') return false;
+  return (
+    effectiveSubscriptionTier(
+      {
+        subscriptionTier: user.subscriptionTier ?? 'FREE',
+        subscriptionExpiresAt: user.subscriptionExpiresAt ?? null,
+      },
+      now,
+    ) === 'FREE'
+  );
 }
 
 /** Host and co-hosts may mute; only the host kicks, ends, or names co-hosts. */

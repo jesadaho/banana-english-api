@@ -39,6 +39,7 @@ import {
   canSpeakAtLevel,
   canSubmitLiveTalkLeaveRating,
   countsAsSpeaker,
+  officialSpeakNeedsPro,
   decideJoin,
   decidePromote,
   quietSpeakerDecision,
@@ -66,6 +67,8 @@ type UserRow = {
   communityAdmin: boolean;
   hostLevel?: string | null;
   placementResult?: unknown;
+  subscriptionTier?: string | null;
+  subscriptionExpiresAt?: Date | null;
 };
 
 type PersonRow = {
@@ -423,6 +426,9 @@ export class LiveTalkService {
     if (!decision.ok) {
       throw new ForbiddenException(decision.reason);
     }
+    if (decision.role !== 'listener') {
+      this.assertOfficialSpeak(room, user, room.hostUserId === user.id);
+    }
     if (existing) {
       if (existing.role !== decision.role) {
         await this.prisma.liveTalkParticipant.update({
@@ -485,7 +491,9 @@ export class LiveTalkService {
     } else if (countsAsSpeaker(existing.role)) {
       // Already on stage (co-host, or invited up by the host past the level
       // rule): a "speak" request only refreshes the publishing token.
+      this.assertOfficialSpeak(room, user, room.hostUserId === user.id);
     } else {
+      this.assertOfficialSpeak(room, user, room.hostUserId === user.id);
       const speakerCount = room.participants.filter((p) =>
         countsAsSpeaker(p.role),
       ).length;
@@ -648,6 +656,7 @@ export class LiveTalkService {
     if (!target) throw new ForbiddenException('not_in_room');
 
     if (on) {
+      this.assertOfficialSpeak(room, target.user, false);
       if (!countsAsSpeaker(target.role)) {
         await this.prisma.$transaction(async (tx) => {
           await tx.$queryRaw`SELECT "id" FROM "LiveTalkRoom" WHERE "id" = ${room.id} FOR UPDATE`;
@@ -861,11 +870,20 @@ export class LiveTalkService {
     room: { id: string; livekitRoomName: string; minSpeakLevel: string; speakerCap?: number },
     target: { id: string; userId: string; role: string },
   ) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: target.userId },
+      select: {
+        placementResult: true,
+        subscriptionTier: true,
+        subscriptionExpiresAt: true,
+      },
+    });
+    const host = await this.prisma.liveTalkRoom.findUnique({
+      where: { id: room.id },
+      select: { host: { select: { hostLevel: true } } },
+    });
+    this.assertOfficialSpeak({ host: host?.host ?? null }, user ?? {}, false);
     if (!countsAsSpeaker(target.role)) {
-      const user = await this.prisma.user.findUnique({
-        where: { id: target.userId },
-        select: { placementResult: true },
-      });
       const band = placementBandOf({ placementResult: user?.placementResult });
       if (
         !canSpeakAtLevel(band, room.minSpeakLevel as LiveTalkMinSpeakLevel)
@@ -1405,6 +1423,19 @@ export class LiveTalkService {
     const target = room.participants.find((p) => p.userId === targetUserId);
     if (!target) throw new ForbiddenException('not_in_room');
     return target;
+  }
+
+  private assertOfficialSpeak(
+    room: { host?: { hostLevel?: string | null } | null },
+    user: {
+      subscriptionTier?: string | null;
+      subscriptionExpiresAt?: Date | null;
+    },
+    isHost: boolean,
+  ) {
+    if (officialSpeakNeedsPro(room.host?.hostLevel, user, isHost)) {
+      throw new ForbiddenException('speak_pro_required');
+    }
   }
 
   private isWaiting(room: { waitingUntil?: Date | null }) {
