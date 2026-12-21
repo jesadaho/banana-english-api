@@ -6,6 +6,8 @@ import {
   couponExpiresAt,
   generateReferralCode,
   normalizeReferralCode,
+  INVITE_STEP1_INVITEE_BANANAS,
+  INVITE_STEP1_REFERRER_BANANAS,
   RC_OFFERING_INVITE,
   REFERRER_PRO_DAYS,
 } from './referrals.constants';
@@ -42,4 +44,9 @@ test('invite v2 coupon and Pro day helpers', () => {
   assert.equal(couponExpiresAt(from, 30).toISOString(), '2026-12-11T00:00:00.000Z');
   assert.equal(addProDays(from, REFERRER_PRO_DAYS).toISOString(), '2026-12-11T00:00:00.000Z');
   assert.equal(RC_OFFERING_INVITE, 'invite_10');
+});
+
+test('invite step 1 pays 10 bananas to each side', () => {
+  assert.equal(INVITE_STEP1_REFERRER_BANANAS, 10);
+  assert.equal(INVITE_STEP1_INVITEE_BANANAS, 10);
 });
