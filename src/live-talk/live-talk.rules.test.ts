@@ -58,8 +58,16 @@ describe('officialSpeakNeedsPro', () => {
     subscriptionExpiresAt: new Date('2027-01-01T00:00:00.000Z'),
   };
 
-  it('blocks a free speaker in an Official room, and lets Pro speak', () => {
-    assert.equal(officialSpeakNeedsPro('official', free, false), true);
+  it('lets a free speaker use one Official trial, then requires Pro', () => {
+    assert.equal(officialSpeakNeedsPro('official', free, false), false);
+    assert.equal(
+      officialSpeakNeedsPro(
+        'official',
+        { ...free, liveTalkOfficialSpeakTrialUsed: true },
+        false,
+      ),
+      true,
+    );
     assert.equal(officialSpeakNeedsPro('official', pro, false), false);
     assert.equal(officialSpeakNeedsPro('official', free, true), false);
     assert.equal(officialSpeakNeedsPro('host', free, false), false);

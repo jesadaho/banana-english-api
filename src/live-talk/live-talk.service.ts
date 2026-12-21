@@ -40,6 +40,7 @@ import {
   canSubmitLiveTalkLeaveRating,
   countsAsSpeaker,
   officialSpeakNeedsPro,
+  officialSpeakUsesTrial,
   decideJoin,
   decidePromote,
   quietSpeakerDecision,
@@ -69,6 +70,7 @@ type UserRow = {
   placementResult?: unknown;
   subscriptionTier?: string | null;
   subscriptionExpiresAt?: Date | null;
+  liveTalkOfficialSpeakTrialUsed?: boolean | null;
 };
 
 type PersonRow = {
@@ -77,6 +79,7 @@ type PersonRow = {
   avatarId: string | null;
   subscriptionTier?: string;
   subscriptionExpiresAt?: Date | null;
+  liveTalkOfficialSpeakTrialUsed?: boolean | null;
   hostLevel?: string | null;
 };
 
@@ -280,7 +283,7 @@ export class LiveTalkService {
         participants: {
           where: { leftAt: null },
           include: {
-            user: { select: { id: true, displayName: true, avatarId: true, subscriptionTier: true, subscriptionExpiresAt: true, hostLevel: true } },
+            user: { select: { id: true, displayName: true, avatarId: true, subscriptionTier: true, subscriptionExpiresAt: true, liveTalkOfficialSpeakTrialUsed: true, hostLevel: true } },
           },
         },
       },
@@ -329,7 +332,7 @@ export class LiveTalkService {
         participants: {
           where: { leftAt: null },
           include: {
-            user: { select: { id: true, displayName: true, avatarId: true, subscriptionTier: true, subscriptionExpiresAt: true, hostLevel: true } },
+            user: { select: { id: true, displayName: true, avatarId: true, subscriptionTier: true, subscriptionExpiresAt: true, liveTalkOfficialSpeakTrialUsed: true, hostLevel: true } },
           },
         },
       },
@@ -426,36 +429,52 @@ export class LiveTalkService {
     if (!decision.ok) {
       throw new ForbiddenException(decision.reason);
     }
-    if (decision.role !== 'listener') {
-      this.assertOfficialSpeak(room, user, room.hostUserId === user.id);
+    const alreadySpeaking =
+      existing != null &&
+      countsAsSpeaker(existing.role) &&
+      decision.role !== 'listener';
+    let reservedTrial = false;
+    if (decision.role !== 'listener' && !alreadySpeaking) {
+      reservedTrial = await this.reserveOfficialSpeakTrial(
+        room,
+        user,
+        room.hostUserId === user.id,
+      );
     }
-    if (existing) {
-      if (existing.role !== decision.role) {
-        await this.prisma.liveTalkParticipant.update({
-          where: { id: existing.id },
+    try {
+      if (existing) {
+        if (existing.role !== decision.role) {
+          await this.prisma.liveTalkParticipant.update({
+            where: { id: existing.id },
+            data: {
+              role: decision.role,
+              leftAt: null,
+              micIdleSince: this.idleStamp(decision.role, room),
+            } as never,
+          });
+        }
+      } else {
+        await this.prisma.liveTalkParticipant.create({
           data: {
+            roomId: room.id,
+            userId: user.id,
             role: decision.role,
-            leftAt: null,
+            mutedByHost: prior?.mutedByHost ?? false,
             micIdleSince: this.idleStamp(decision.role, room),
           } as never,
         });
       }
-    } else {
-      await this.prisma.liveTalkParticipant.create({
-        data: {
-          roomId: room.id,
-          userId: user.id,
-          role: decision.role,
-          mutedByHost: prior?.mutedByHost ?? false,
-          micIdleSince: this.idleStamp(decision.role, room),
-        } as never,
-      });
+    } catch (err) {
+      if (reservedTrial) await this.refundOfficialSpeakTrial(user.id);
+      throw err;
     }
     const fresh = await this.requireLiveRoom(room.id);
     const next = fresh.participants.find((p) => p.userId === user.id);
     return {
       room: this.toRoomView(fresh),
       role: decision.role,
+      officialSpeakTrialUsed:
+        reservedTrial || user.liveTalkOfficialSpeakTrialUsed === true,
       ...this.tokenFor(
         user,
         room.livekitRoomName,
@@ -491,9 +510,12 @@ export class LiveTalkService {
     } else if (countsAsSpeaker(existing.role)) {
       // Already on stage (co-host, or invited up by the host past the level
       // rule): a "speak" request only refreshes the publishing token.
-      this.assertOfficialSpeak(room, user, room.hostUserId === user.id);
     } else {
-      this.assertOfficialSpeak(room, user, room.hostUserId === user.id);
+      const reservedTrial = await this.reserveOfficialSpeakTrial(
+        room,
+        user,
+        room.hostUserId === user.id,
+      );
       const speakerCount = room.participants.filter((p) =>
         countsAsSpeaker(p.role),
       ).length;
@@ -505,15 +527,23 @@ export class LiveTalkService {
         band: placementBandOf(user),
         minSpeakLevel: room.minSpeakLevel as LiveTalkMinSpeakLevel,
       });
-      if (!decision.ok) throw new ForbiddenException(decision.reason);
+      if (!decision.ok) {
+        if (reservedTrial) await this.refundOfficialSpeakTrial(user.id);
+        throw new ForbiddenException(decision.reason);
+      }
       const nextRole = room.hostUserId === user.id ? 'host' : 'speaker';
-      await this.prisma.liveTalkParticipant.update({
-        where: { id: existing.id },
-        data: {
-          role: nextRole,
-          micIdleSince: this.idleStamp(nextRole, room),
-        } as never,
-      });
+      try {
+        await this.prisma.liveTalkParticipant.update({
+          where: { id: existing.id },
+          data: {
+            role: nextRole,
+            micIdleSince: this.idleStamp(nextRole, room),
+          } as never,
+        });
+      } catch (err) {
+        if (reservedTrial) await this.refundOfficialSpeakTrial(user.id);
+        throw err;
+      }
     }
     const fresh = await this.requireLiveRoom(room.id);
     const next = fresh.participants.find((p) => p.userId === user.id);
@@ -523,6 +553,7 @@ export class LiveTalkService {
     return {
       room: this.toRoomView(fresh),
       role: nextRole,
+      officialSpeakTrialUsed: user.liveTalkOfficialSpeakTrialUsed === true,
       ...this.tokenFor(
         user,
         room.livekitRoomName,
@@ -656,28 +687,35 @@ export class LiveTalkService {
     if (!target) throw new ForbiddenException('not_in_room');
 
     if (on) {
-      this.assertOfficialSpeak(room, target.user, false);
+      const reservedTrial = countsAsSpeaker(target.role)
+        ? false
+        : await this.reserveOfficialSpeakTrial(room, target.user, false);
       if (!countsAsSpeaker(target.role)) {
-        await this.prisma.$transaction(async (tx) => {
-          await tx.$queryRaw`SELECT "id" FROM "LiveTalkRoom" WHERE "id" = ${room.id} FOR UPDATE`;
-          const speakers = await tx.liveTalkParticipant.count({
-            where: {
-              roomId: room.id,
-              leftAt: null,
-              role: { in: ['host', 'cohost', 'speaker'] },
-            },
+        try {
+          await this.prisma.$transaction(async (tx) => {
+            await tx.$queryRaw`SELECT "id" FROM "LiveTalkRoom" WHERE "id" = ${room.id} FOR UPDATE`;
+            const speakers = await tx.liveTalkParticipant.count({
+              where: {
+                roomId: room.id,
+                leftAt: null,
+                role: { in: ['host', 'cohost', 'speaker'] },
+              },
+            });
+            if (speakers >= (room.speakerCap ?? liveTalkSpeakerCap())) {
+              throw new ForbiddenException('speaker_full');
+            }
+            await tx.liveTalkParticipant.update({
+              where: { id: target.id },
+              data: {
+                role: 'speaker',
+                micIdleSince: this.idleStamp('speaker', room),
+              } as never,
+            });
           });
-          if (speakers >= (room.speakerCap ?? liveTalkSpeakerCap())) {
-            throw new ForbiddenException('speaker_full');
-          }
-          await tx.liveTalkParticipant.update({
-            where: { id: target.id },
-            data: {
-              role: 'speaker',
-              micIdleSince: this.idleStamp('speaker', room),
-            } as never,
-          });
-        });
+        } catch (err) {
+          if (reservedTrial) await this.refundOfficialSpeakTrial(target.userId);
+          throw err;
+        }
         if (!this.isWaiting(room)) {
           await grantLiveKitPublish(room.livekitRoomName, target.userId);
         }
@@ -876,21 +914,30 @@ export class LiveTalkService {
         placementResult: true,
         subscriptionTier: true,
         subscriptionExpiresAt: true,
+        liveTalkOfficialSpeakTrialUsed: true,
       },
     });
     const host = await this.prisma.liveTalkRoom.findUnique({
       where: { id: room.id },
       select: { host: { select: { hostLevel: true } } },
     });
-    this.assertOfficialSpeak({ host: host?.host ?? null }, user ?? {}, false);
+    const reservedTrial = countsAsSpeaker(target.role)
+      ? false
+      : await this.reserveOfficialSpeakTrial(
+          { host: host?.host ?? null },
+          { id: target.userId, ...(user ?? {}) },
+          false,
+        );
     if (!countsAsSpeaker(target.role)) {
       const band = placementBandOf({ placementResult: user?.placementResult });
       if (
         !canSpeakAtLevel(band, room.minSpeakLevel as LiveTalkMinSpeakLevel)
       ) {
+        if (reservedTrial) await this.refundOfficialSpeakTrial(target.userId);
         throw new ForbiddenException('level_too_low');
       }
     }
+    try {
     await this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT "id" FROM "LiveTalkRoom" WHERE "id" = ${room.id} FOR UPDATE`;
       const current = await tx.liveTalkParticipant.findUnique({
@@ -922,6 +969,10 @@ export class LiveTalkService {
         data: { role: 'cohost', cohostSince: new Date(), mutedByHost: false },
       });
     });
+    } catch (err) {
+      if (reservedTrial) await this.refundOfficialSpeakTrial(target.userId);
+      throw err;
+    }
     // Grant the mic on the live connection: no reconnect, so no
     // participant_left webhook. The app only reconnects if this fails.
     await grantLiveKitPublish(room.livekitRoomName, target.userId);
@@ -1376,7 +1427,7 @@ export class LiveTalkService {
         participants: {
           where: { leftAt: null },
           include: {
-            user: { select: { id: true, displayName: true, avatarId: true, subscriptionTier: true, subscriptionExpiresAt: true, hostLevel: true } },
+            user: { select: { id: true, displayName: true, avatarId: true, subscriptionTier: true, subscriptionExpiresAt: true, liveTalkOfficialSpeakTrialUsed: true, hostLevel: true } },
           },
         },
       },
@@ -1430,12 +1481,46 @@ export class LiveTalkService {
     user: {
       subscriptionTier?: string | null;
       subscriptionExpiresAt?: Date | null;
+      liveTalkOfficialSpeakTrialUsed?: boolean | null;
     },
     isHost: boolean,
   ) {
     if (officialSpeakNeedsPro(room.host?.hostLevel, user, isHost)) {
       throw new ForbiddenException('speak_pro_required');
     }
+  }
+
+  /** Spend the one free Official speak. Returns true when this call used it. */
+  private async reserveOfficialSpeakTrial(
+    room: { host?: { hostLevel?: string | null } | null },
+    user: {
+      id: string;
+      subscriptionTier?: string | null;
+      subscriptionExpiresAt?: Date | null;
+      liveTalkOfficialSpeakTrialUsed?: boolean | null;
+    },
+    isHost: boolean,
+  ): Promise<boolean> {
+    this.assertOfficialSpeak(room, user, isHost);
+    if (!officialSpeakUsesTrial(room.host?.hostLevel, user, isHost)) {
+      return false;
+    }
+    const updated = await this.prisma.user.updateMany({
+      where: { id: user.id, liveTalkOfficialSpeakTrialUsed: false },
+      data: { liveTalkOfficialSpeakTrialUsed: true },
+    });
+    if (updated.count !== 1) {
+      throw new ForbiddenException('speak_pro_required');
+    }
+    user.liveTalkOfficialSpeakTrialUsed = true;
+    return true;
+  }
+
+  private async refundOfficialSpeakTrial(userId: string) {
+    await this.prisma.user.updateMany({
+      where: { id: userId, liveTalkOfficialSpeakTrialUsed: true },
+      data: { liveTalkOfficialSpeakTrialUsed: false },
+    });
   }
 
   private isWaiting(room: { waitingUntil?: Date | null }) {
