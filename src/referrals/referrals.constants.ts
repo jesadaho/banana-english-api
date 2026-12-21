@@ -25,8 +25,8 @@ export const REFERRER_PRO_DAYS = 30;
  * Invite V2 step 1: invitee finished [REFERRAL_REQUIRED_NODES] map nodes →
  * referrer bananas (monthly cap below). The invitee's bananas land at claim.
  */
-export const INVITE_STEP1_REFERRER_BANANAS = 20;
-export const INVITE_STEP1_INVITEE_BANANAS = 20;
+export const INVITE_STEP1_REFERRER_BANANAS = 10;
+export const INVITE_STEP1_INVITEE_BANANAS = 10;
 export const INVITE_V2_REFERRER_MONTHLY_CAP_BANANAS = 60;
 /**
  * Invite V2 step 2 when the referrer already has an active plan: gems instead
