@@ -125,17 +125,48 @@ export function countsAsSpeaker(role: string): boolean {
   return role === 'host' || role === 'cohost' || role === 'speaker';
 }
 
-/** Official Host rooms: only Pro / Pro Max may speak. The room host still can. */
+/**
+ * Official Host rooms: Pro / Pro Max may speak. A free user may speak once,
+ * then needs Pro. The room host still can.
+ */
 export function officialSpeakNeedsPro(
   hostLevel: string | null | undefined,
   user: {
     subscriptionTier?: string | null;
     subscriptionExpiresAt?: Date | null;
+    liveTalkOfficialSpeakTrialUsed?: boolean | null;
   },
   isHost: boolean,
   now = new Date(),
 ): boolean {
   if (isHost || hostLevelOf({ hostLevel }) !== 'official') return false;
+  if (
+    effectiveSubscriptionTier(
+      {
+        subscriptionTier: user.subscriptionTier ?? 'FREE',
+        subscriptionExpiresAt: user.subscriptionExpiresAt ?? null,
+      },
+      now,
+    ) !== 'FREE'
+  ) {
+    return false;
+  }
+  return user.liveTalkOfficialSpeakTrialUsed === true;
+}
+
+/** Free speaker in someone else's Official room, and the one trial is still open. */
+export function officialSpeakUsesTrial(
+  hostLevel: string | null | undefined,
+  user: {
+    subscriptionTier?: string | null;
+    subscriptionExpiresAt?: Date | null;
+    liveTalkOfficialSpeakTrialUsed?: boolean | null;
+  },
+  isHost: boolean,
+  now = new Date(),
+): boolean {
+  if (isHost || hostLevelOf({ hostLevel }) !== 'official') return false;
+  if (user.liveTalkOfficialSpeakTrialUsed === true) return false;
   return (
     effectiveSubscriptionTier(
       {

@@ -219,6 +219,8 @@ export interface UserProfileResponse {
   liveTalkCanCreate: boolean;
   /** none | trainee | host | official */
   liveTalkHostLevel: string;
+  /** Free user already used the one Official Live Talk speak trial. */
+  liveTalkOfficialSpeakTrialUsed: boolean;
   /** Avatars granted by events, rendered from URL in the app. */
   eventAvatars: Array<{
     id: string;
@@ -1012,6 +1014,9 @@ export class UsersService {
       communityAdmin: liveTalkCanCreate,
       liveTalkCanCreate,
       liveTalkHostLevel: hostLevel,
+      liveTalkOfficialSpeakTrialUsed:
+        (user as User & { liveTalkOfficialSpeakTrialUsed?: boolean })
+          .liveTalkOfficialSpeakTrialUsed === true,
       eventAvatars: [],
     };
   }

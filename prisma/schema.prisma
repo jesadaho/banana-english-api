@@ -122,6 +122,8 @@ model User {
 
   /** Top Free Talk memories from the latest session (max 5, overwritten each end). */
   freeTalkMemories        String[]  @default([])
+  /** Free user already used the one Official Live Talk speak trial. */
+  liveTalkOfficialSpeakTrialUsed Boolean @default(false)
 
   /** How Teacher B speaks during lessons: "thai" | "english". */
   lessonTeachingLanguage  String    @default("thai")

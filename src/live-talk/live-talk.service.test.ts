@@ -223,17 +223,34 @@ describe('LiveTalk lobby', () => {
     await assert.rejects(() => service.setSpeaker(adminUser(), 'room-1', guest.id, true), /speaker_full/);
   });
 
-  it('lets only Pro speak in an Official room', async () => {
+  it('lets a free user speak once in an Official room, then requires Pro', async () => {
     const guest = guestUser();
     const official = roomRow({
       host: { id: 'host-1', displayName: 'May', avatarId: null, hostLevel: 'official' },
     });
+    let trialUsed = false;
     const service = new LiveTalkService(withRoomTransaction({
       liveTalkRoom: { findUnique: async () => official },
-      liveTalkParticipant: { findFirst: async () => null },
+      liveTalkParticipant: {
+        findFirst: async () => null,
+        create: async () => ({}),
+      },
+      user: {
+        updateMany: async () => {
+          if (trialUsed) return { count: 0 };
+          trialUsed = true;
+          return { count: 1 };
+        },
+      },
     }));
+    const first = await service.joinRoom(guest, 'room-1', 'speaker');
+    assert.equal(first.role, 'speaker');
+    assert.equal(first.officialSpeakTrialUsed, true);
+    assert.equal(trialUsed, true);
+
+    const spent = { ...guestUser(), liveTalkOfficialSpeakTrialUsed: true };
     await assert.rejects(
-      () => service.joinRoom(guest, 'room-1', 'speaker'),
+      () => service.joinRoom(spent, 'room-1', 'speaker'),
       /speak_pro_required/,
     );
     const listener = new LiveTalkService(withRoomTransaction({
