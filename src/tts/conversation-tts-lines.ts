@@ -148,8 +148,11 @@ function linesFromSimulations(
     if ([...speakers].some((speaker) => SHARED_CONVERSATION_SPEAKERS.has(speaker))) {
       for (const line of liveExtraLines.conversation) add(line);
     }
+    const extrasBySpeaker = liveExtraLines.conversationBySpeaker as
+      | Record<string, string[] | undefined>
+      | undefined;
     for (const speaker of speakers) {
-      const own = liveExtraLines.conversationBySpeaker?.[speaker];
+      const own = extrasBySpeaker?.[speaker];
       if (own) for (const line of own) add(line);
     }
   }
