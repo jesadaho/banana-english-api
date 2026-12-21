@@ -14,9 +14,19 @@ describe('conversation TTS bank lines', () => {
     assert.ok(lines.includes('Hi! Is this your student card?'));
     assert.ok(lines.includes('See you tomorrow!'));
     assert.ok(lines.includes("Hi! I'm Max. Nice to meet you."));
-    assert.equal(lines.some((line) => line.startsWith('You are ')), false);
+    assert.ok(lines.includes('You are welcome. See you tomorrow!'));
+    assert.equal(
+      lines.some(
+        (line) => line.startsWith('You are ') && !line.startsWith('You are welcome'),
+      ),
+      false,
+    );
     assert.equal(lines.some((line) => line.includes('<')), false);
     assert.equal(isCacheableConversationLine('confirm'), false);
+    assert.equal(
+      isCacheableConversationLine('Nice to meet you, Mai! Where are you from?'),
+      false,
+    );
   });
 
   it('only keeps speakable lines', () => {
