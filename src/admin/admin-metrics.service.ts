@@ -20,6 +20,10 @@ import {
 } from './admin-metrics.util';
 import { canonicalFoundationV7RewardId } from '../learn-path/foundation-v7-path.data';
 import {
+  acquisitionPlatform,
+  latestFcmPlatformByUser,
+} from './acquisition-platform';
+import {
   classifyContentCourse,
   CONTENT_COURSES,
   contentItemTitle,
@@ -770,10 +774,21 @@ export class AdminMetricsService {
         avatarId: true,
         onboardingCompleted: true,
         createdAt: true,
+        appPlatform: true,
       },
     });
+    const fcmRows =
+      users.length === 0
+        ? []
+        : await this.prisma.userFcmToken.findMany({
+            where: { userId: { in: users.map((u) => u.id) } },
+            select: { userId: true, platform: true, createdAt: true },
+            orderBy: { createdAt: 'desc' },
+          });
+    const latestFcm = latestFcmPlatformByUser(fcmRows);
 
     const sources: Record<string, number> = {};
+    const sourcePlatforms: Record<string, Record<string, number>> = {};
     const details: Record<string, number> = {};
     const sourceDetail: Record<string, Record<string, number>> = {};
     const levels: Record<string, number> = {};
@@ -781,6 +796,12 @@ export class AdminMetricsService {
     const sourceLevel: Record<string, Record<string, number>> = {};
     let onboarded = 0;
     let unsetSource = 0;
+    const addPlatform = (source: string, user: (typeof users)[number]) => {
+      const platform = acquisitionPlatform(user.appPlatform, latestFcm.get(user.id));
+      const row = sourcePlatforms[source] ?? { ios: 0, android: 0, unknown: 0 };
+      row[platform] = (row[platform] ?? 0) + 1;
+      sourcePlatforms[source] = row;
+    };
     for (const u of users) {
       const raw = u.acquisitionSource?.trim();
       const src = raw || 'unknown';
@@ -788,9 +809,11 @@ export class AdminMetricsService {
         unsetSource += 1;
         if (!filters.excludeUnsetSource) {
           sources.unknown = (sources.unknown ?? 0) + 1;
+          addPlatform('unknown', u);
         }
       } else {
         sources[raw] = (sources[raw] ?? 0) + 1;
+        addPlatform(raw, u);
       }
       const detailRaw = (u as { acquisitionDetail?: string | null }).acquisitionDetail?.trim();
       if (detailRaw) {
@@ -939,7 +962,11 @@ export class AdminMetricsService {
       filters,
       excludedUnsetSourceCount: filters.excludeUnsetSource ? unsetSource : 0,
       sources: Object.entries(sources)
-        .map(([source, count]) => ({ source, count }))
+        .map(([source, count]) => ({
+          source,
+          count,
+          platforms: sourcePlatforms[source] ?? { ios: 0, android: 0, unknown: 0 },
+        }))
         .sort((a, b) => b.count - a.count),
       details: Object.entries(details)
         .map(([detail, count]) => ({ detail, count }))
