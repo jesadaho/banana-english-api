@@ -26,6 +26,7 @@ import { foundationV7LessonLegacyIds } from '../lessons/foundation-v7-lesson-id-
 import { listenDrillNodeForChapter } from './listen-drill.data';
 import { wordCardsNodeForChapter } from './word-cards.data';
 import { inOnAtNodeForChapter } from './in-on-at.path';
+import { STORY_TALK_NODES } from './story-talk.path';
 import {
   dealSkipQuizPhrases,
   isSkipQuizPassed,
@@ -278,6 +279,7 @@ function collectCourseProgressKeys(course: LearnCourse): {
       const inOnAt = inOnAtNodeForChapter(chapter);
       if (inOnAt) addNode(inOnAt);
     }
+    for (const node of STORY_TALK_NODES) addNode(node);
     for (const [legacy, next] of Object.entries(FOUNDATION_V7_NODE_MIGRATION)) {
       if (!next) continue;
       sessionContentIds.add(legacy);

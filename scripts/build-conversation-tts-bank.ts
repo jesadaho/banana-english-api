@@ -4,11 +4,13 @@
  *   npx tsx scripts/build-conversation-tts-bank.ts
  *   npx tsx scripts/build-conversation-tts-bank.ts --only-listen-drill  # A1 Listen Up (easy) NPC lines
  *
+ *   npx tsx scripts/build-conversation-tts-bank.ts --story-talk-out=DIR # Story Talk lines as local mp3s for the app
+ *
  * Resumes from src/tts/conversation-tts-bank.json. A missing clip stays on
  * live TTS; this script never writes the Teacher B bank.
  */
 import { createSign, randomUUID } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import * as admin from 'firebase-admin';
 import { UserRefreshClient } from 'google-auth-library';
@@ -21,12 +23,25 @@ import {
   type ConversationTtsBank,
 } from '../src/tts/conversation-tts-bank';
 import { collectListenDrillConversationJobs } from '../src/learn-path/listen-drill.audio';
+import { characterVoice } from '../src/tts/conversation-voices';
 import { synthesisText } from '../src/tts/tts-speech-text';
 
 const BANK_PATH = resolve(__dirname, '../src/tts/conversation-tts-bank.json');
 const FIREBASE_CLI_CLIENT_ID =
   '563584335869-fgrhgmd47bqnekij5i8b5pr03ho849e6.apps.googleusercontent.com';
 const FIREBASE_CLI_CLIENT_SECRET = 'j9iVZfS8kkCEFUPaAeJV0sAi';
+
+/** Max's lines in "The Flying Photo" (app: features/story_talk). */
+const STORY_TALK_MAX_LINES: Record<string, string> = {
+  who: 'Oh! Who is this?',
+  mother: 'Your mother! Is she a teacher?',
+  father: 'Your father! Is he a teacher?',
+  sister: 'Your sister! Is she a teacher?',
+  doctor: 'A doctor! Are they happy?',
+  teacher: 'A teacher! Are they happy?',
+  student: 'A student! Are they happy?',
+  end: 'Aww! Thank you!',
+};
 
 function loadDotEnv() {
   const envPath = resolve(__dirname, '../.env');
@@ -303,7 +318,24 @@ function uniqueJobs<T extends { hash: string }>(jobs: T[]): T[] {
   return [...new Map(jobs.map((job) => [job.hash, job])).values()];
 }
 
+/** Story Talk ships its audio in the app, so these are written to disk, not uploaded. */
+async function writeStoryTalkClips(outDir: string) {
+  const voice = characterVoice('Max');
+  if (!voice) throw new Error('Max has no conversation voice');
+  const token = await mintAccessToken();
+  mkdirSync(outDir, { recursive: true });
+  for (const [name, text] of Object.entries(STORY_TALK_MAX_LINES)) {
+    const audio = await synthesizeMp3(token, synthesisText(text), voice.voice, voice.prompt);
+    writeFileSync(resolve(outDir, `${name}.mp3`), audio);
+    console.log(`${name} ${audio.length} bytes ${text}`);
+  }
+}
+
 async function main() {
+  const storyTalkOut = process.argv
+    .find((arg) => arg.startsWith('--story-talk-out='))
+    ?.slice('--story-talk-out='.length);
+  if (storyTalkOut) return writeStoryTalkClips(storyTalkOut);
   const speakerFilter = process.argv
     .find((arg) => arg.startsWith('--speaker='))
     ?.slice('--speaker='.length)

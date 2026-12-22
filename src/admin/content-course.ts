@@ -154,6 +154,7 @@ export function classifyContentCourse(id: string): ContentCourse {
     trimmed.startsWith('new_words:') ||
     trimmed.startsWith('word_cards:') ||
     trimmed.startsWith('listen_drill:') ||
+    trimmed === 'story_bites:flying_photo' ||
     trimmed.startsWith('skip_quiz:') ||
     trimmed.startsWith('fnd_v2_') ||
     trimmed.startsWith('fnd_v7_') ||
@@ -215,6 +216,7 @@ export const ADMIN_PATH_CAPABILITIES: readonly FoundationV7Capability[] = [
   'listen_drill',
   'in_on_at',
   'object_pronouns',
+  'story_bites',
 ];
 
 /** Same for Adventure A2 (`LearnPathSource.adventureA2` in the app). */

@@ -4,6 +4,7 @@ import { getInteractiveScenario } from '../interactive-scenario/interactive-scen
 import { wordCardsItemsForChapter, wordCardsNodeForChapter, type WordCardItem } from './word-cards.data';
 import { listenDrillItemsForChapter, listenDrillNodeForChapter, type ListenDrillItem } from './listen-drill.data';
 import { inOnAtNodeForChapter } from './in-on-at.path';
+import { STORY_TALK_NODES } from './story-talk.path';
 
 export type FoundationV7NodeType =
   | 'lesson'
@@ -300,6 +301,13 @@ for (const course of IN_ON_AT_COURSES) {
     if (!node || !canonical) continue;
     for (const alias of [node.id, canonical]) rewardAliases.set(alias, canonical);
   }
+}
+
+// Story Talk nodes: finishing the story (`story_bites:<storyId>`) completes the node.
+for (const node of STORY_TALK_NODES) {
+  const canonical = canonicalRewardIdForNode(node);
+  if (!canonical) continue;
+  for (const alias of [node.id, canonical]) rewardAliases.set(alias, canonical);
 }
 
 rewardAliases.set('fnd_v2_say_first_conversation', 'say_it:fnd_v2_first_conversation');
