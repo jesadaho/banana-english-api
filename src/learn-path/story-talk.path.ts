@@ -6,7 +6,7 @@ import type { FoundationV7Node } from './foundation-v7-path.data';
  * only places the node and records completion (`story_bites:<storyId>`).
  *
  * Story Talk is what learners see for the `story_bites` node type. The clip
- * slots in the catalogs keep that type and stay "coming soon" until each one
+ * slots in the catalogs keep that type and are left off the path until each one
  * gets its own scene here (STORY_BITES_ENABLED covers the clip mechanic).
  *
  * Sits mid-chapter, right after the lesson that teaches its sentences, so

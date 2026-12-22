@@ -237,6 +237,15 @@ export function hasFoundationV7Content(node: FoundationV7Node): boolean {
   }
 }
 
+/**
+ * Old Story Bites clip slots have no clips and never gated anything, so leave
+ * them off the path instead of showing a locked node. Each comes back by
+ * itself once it has a story to play.
+ */
+function isServedNode(node: FoundationV7Node): boolean {
+  return node.type !== 'story_bites' || hasFoundationV7Content(node);
+}
+
 function isChapterReleased(course: LearnCourse, chapterNumber: number): boolean {
   const limit = course.catalog.metadata.releasedChapterCount;
   return limit === undefined || chapterNumber <= limit;
@@ -265,7 +274,7 @@ export function toFoundationV7ClientChapters(
       emoji,
       outcome: chapter.outcome,
       ...(chapter.zone !== undefined ? { zone: chapter.zone } : {}),
-      items: withWordCards(chapter, capabilities, course).map((node): FoundationV7ClientNode => {
+      items: withWordCards(chapter, capabilities, course).filter(isServedNode).map((node): FoundationV7ClientNode => {
         const mapped = mapClientNode(node, previousPlayableId, context);
         if (
           node.type === 'word_cards' ||

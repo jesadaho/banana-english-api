@@ -24,8 +24,8 @@ describe('Story Talk path node', () => {
     assert.equal(node.nodeType, 'story_bites');
     assert.equal(node.comingSoon, false);
     assert.equal(node.unavailableReason, undefined);
-    // The clip slot in the same chapter still waits for its scene.
-    assert.equal(items.find((n) => n.id === 'v7_u04n04')?.comingSoon, true);
+    // The old clip slot in the same chapter has nothing to play, so it is not sent.
+    assert.equal(items.find((n) => n.id === 'v7_u04n04'), undefined);
     assert.equal(node.poolId, 'flying_photo');
     assert.equal(node.countsTowardProgress, false);
     assert.deepEqual(node.unlockAfterNodeIds, [items[at - 1]!.id]);
