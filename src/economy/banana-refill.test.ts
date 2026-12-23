@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { timedBananaRefill } from './economy.constants';
+import { BANANA_REFILL_HOURS, timedBananaRefill } from './economy.constants';
 
 const H = 3_600_000;
-const INTERVAL = 4 * H;
+const INTERVAL = BANANA_REFILL_HOURS * H;
 const t0 = new Date('2026-10-04T00:00:00Z');
 const at = (hours: number) => new Date(t0.getTime() + hours * H);
 
-describe('timedBananaRefill (+1 every 4h, free cap 5)', () => {
+describe('timedBananaRefill (+1 every 5h, free cap 5)', () => {
   it('does nothing while the free pool is full', () => {
     assert.deepEqual(timedBananaRefill(5, t0, at(100), INTERVAL), { credit: 0, nextAnchor: null });
   });
@@ -17,13 +17,13 @@ describe('timedBananaRefill (+1 every 4h, free cap 5)', () => {
   });
 
   it('waits until a full interval has passed', () => {
-    assert.deepEqual(timedBananaRefill(2, t0, at(3.9), INTERVAL), { credit: 0, nextAnchor: null });
+    assert.deepEqual(timedBananaRefill(2, t0, at(4.9), INTERVAL), { credit: 0, nextAnchor: null });
   });
 
   it('credits one banana per elapsed interval and keeps the remainder', () => {
-    const r = timedBananaRefill(1, t0, at(9), INTERVAL);
+    const r = timedBananaRefill(1, t0, at(11), INTERVAL);
     assert.equal(r.credit, 2);
-    assert.deepEqual(r.nextAnchor, at(8));
+    assert.deepEqual(r.nextAnchor, at(10));
   });
 
   it('caps at 5 free bananas', () => {

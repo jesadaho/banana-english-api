@@ -1,3 +1,4 @@
+import type { ClientInfo } from '../common/client-info';
 import {
   BadRequestException,
   ConflictException,
@@ -304,7 +305,7 @@ export class UsersService {
     return this.getProfile(updated);
   }
 
-  async syncProfile(user: User): Promise<UserProfileResponse> {
+  async syncProfile(user: User, client?: ClientInfo): Promise<UserProfileResponse> {
     const local = getUserLocalTime(user.timezone);
     let updated = await this.prisma.user.update({
       where: { id: user.id },
@@ -320,8 +321,8 @@ export class UsersService {
     });
     await this.recordActiveDay(user.id);
 
+    updated = await this.economy.persistAdsBananaArm(updated, client);
     updated = await this.economy.maybeRefillFreeBananas(updated);
-    updated = await this.economy.persistAdsBananaArm(updated);
     updated = await this.economy.ensureOnboardingBonus(updated.id);
     // Signup-day bonus + push fire at 09:00 Asia/Bangkok (daily job).
     // Catch-up: if they open the app after 09:00 and cron missed them, credit + push once.

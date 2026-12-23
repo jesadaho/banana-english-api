@@ -57,7 +57,7 @@ export const ONBOARDING_BANANA_BONUS = 2;
 /** Legacy daily-drop size; still reported to old app builds as `dailyDrop` when no user context. */
 export const DAILY_BANANA_DROP = 5;
 /** Timed free refill: +1 free banana per interval until the free pool reaches the cap. */
-export const BANANA_REFILL_HOURS = 4;
+export const BANANA_REFILL_HOURS = 5;
 export const DEBUG_BANANA_REFILL = 2;
 /**
  * Free pool soft cap (timed refill). Signup-day bonuses are separate uncapped

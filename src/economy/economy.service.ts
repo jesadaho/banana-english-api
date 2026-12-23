@@ -1,3 +1,4 @@
+import type { ClientInfo } from '../common/client-info';
 import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Currency, Prisma, User } from '@prisma/client';
@@ -292,9 +293,9 @@ export class EconomyService {
   }
 
   /** Null when the learner is paid or not in the ads test. Stored arm stays on the user. */
-  adsBananaArm(user: User, now = new Date()): AdsBananaArm | null {
+  adsBananaArm(user: User, now = new Date(), client?: ClientInfo): AdsBananaArm | null {
     if (effectiveSubscriptionTier(user, now) !== 'FREE') return null;
-    return adsBananaArmFor(user, this.adsBananaAb(), false);
+    return adsBananaArmFor(user, this.adsBananaAb(), false, client);
   }
 
   rewardedAdsLeft(user: User, now = new Date()): number {
@@ -311,8 +312,8 @@ export class EconomyService {
   }
 
   /** Store the ads arm once, so a later switch flip does not move anyone. */
-  async persistAdsBananaArm(user: User, now = new Date()): Promise<User> {
-    const arm = this.adsBananaArm(user, now);
+  async persistAdsBananaArm(user: User, client?: ClientInfo, now = new Date()): Promise<User> {
+    const arm = this.adsBananaArm(user, now, client);
     if (user.adsBananaArm === arm) return user;
     if (!arm) return user;
     if (
@@ -333,7 +334,7 @@ export class EconomyService {
 
   /**
    * Credit 1 saved banana after a finished rewarded ad.
-   * Arm B only. Production allows 2 per learner-local day; staging does not cap.
+   * Arm B only. Production allows 3 per learner-local day; staging does not cap.
    * Saved bananas may exceed the free cap.
    */
   async claimRewardedAd(userId: string, now = new Date()): Promise<User> {
@@ -360,7 +361,7 @@ export class EconomyService {
         where: {
           id: user.id,
           rewardedAdCount: sameDay ? used : user.rewardedAdCount,
-          ...(sameDay ? { rewardedAdDay: user.rewardedAdDay } : {}),
+          rewardedAdDay: user.rewardedAdDay,
         },
         data: {
           bananaBalance: { increment: REWARDED_AD_BANANAS },

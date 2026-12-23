@@ -13,6 +13,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { User } from '@prisma/client';
+import { clientInfoFrom } from '../common/client-info';
 import { ActivityService } from './activity.service';
 import { AnonymousUserGuard } from './anonymous-user.guard';
 import {
@@ -51,11 +52,11 @@ export class UsersController {
   }
 
   @Get('me')
-  async getMe(@Req() req: AuthedRequest) {
-    return this.users.syncProfile(req.user);
+  async getMe(@Req() req: AuthedRequest & { headers: Parameters<typeof clientInfoFrom>[0] }) {
+    return this.users.syncProfile(req.user, clientInfoFrom(req.headers));
   }
 
-  /** Credit 1 banana after the app finishes a rewarded ad. Arm B, 2 per local day. */
+  /** Credit 1 banana after the app finishes a rewarded ad. Arm B, 3 per local day. */
   @Post('me/rewarded-ad')
   async claimRewardedAd(@Req() req: AuthedRequest) {
     return this.users.claimRewardedAd(req.user);

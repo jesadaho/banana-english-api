@@ -334,7 +334,7 @@ export class AdminAbTestsController {
 
   /**
    * Rewarded-ad banana test. A keeps the free cap at 5 and shows no ads.
-   * B lowers the free cap to 4 and may watch up to 2 rewarded ads a local day.
+   * B lowers the free cap to 3 and may watch up to 3 rewarded ads a local day.
    * From/To filter the Bangkok day the arm was stored.
    */
   @Get('ads-banana')
@@ -404,7 +404,7 @@ export class AdminAbTestsController {
       title: 'Rewarded ads for bananas',
       arms: {
         A: 'Free cap 5, no ads (control)',
-        B: 'Free cap 4, rewarded ad +1 banana, max 2 per local day',
+        B: 'Free cap 3, rewarded ad +1 banana, max 3 per local day',
       },
       enabled: settings.enabled,
       start: settings.start.toISOString(),
