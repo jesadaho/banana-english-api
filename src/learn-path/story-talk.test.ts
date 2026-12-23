@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
-import { FOUNDATION_V7_CAPABILITIES, canonicalFoundationV7RewardId } from './foundation-v7-path.data';
+import { ADVENTURE_A2_COURSE, FOUNDATION_V7_CAPABILITIES, canonicalFoundationV7RewardId } from './foundation-v7-path.data';
 import { toFoundationV7ClientChapters } from './foundation-v7-path.view';
 import { STORY_TALK_NODES, storyTalkForChapter } from './story-talk.path';
 
@@ -44,6 +44,23 @@ describe('Story Talk path node', () => {
     assert.equal(items[at]?.countsTowardProgress, false);
     // It never gates 9.5.
     assert.equal(items[at + 1]?.code, '9.5');
+    assert.deepEqual(items[at + 1]?.unlockAfterNodeIds, [items[at - 1]!.id]);
+  });
+
+  it('follows 1.4 Hobby Pictures in the first Adventure chapter', () => {
+    process.env.LEARN_PATH_FLAGS = 'story_talk';
+    const items = toFoundationV7ClientChapters(
+      [...FOUNDATION_V7_CAPABILITIES],
+      ADVENTURE_A2_COURSE,
+    ).find((c) => c.id === 'a2_c01')!.items;
+    const at = items.findIndex((n) => n.id === 'a2_c01_st1');
+    assert.equal(items[at - 1]?.code, '1.4');
+    assert.equal(items[at]?.poolId, 'club_box');
+    assert.equal(items[at]?.nodeType, 'story_bites');
+    assert.equal(items[at]?.comingSoon, false);
+    assert.equal(items[at]?.countsTowardProgress, false);
+    // It never gates 1.5.
+    assert.equal(items[at + 1]?.code, '1.5');
     assert.deepEqual(items[at + 1]?.unlockAfterNodeIds, [items[at - 1]!.id]);
   });
 

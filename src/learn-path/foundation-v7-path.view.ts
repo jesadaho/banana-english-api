@@ -309,7 +309,6 @@ function withWordCards(
   const items = [...chapter.items];
   if (
     capabilities.includes('story_bites') &&
-    course === FOUNDATION_V7_COURSE &&
     enabledLearnPathFlags().has(STORY_TALK_FLAG)
   ) {
     const story = storyTalkForChapter(chapter.id);

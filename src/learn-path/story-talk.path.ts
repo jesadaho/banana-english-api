@@ -53,6 +53,18 @@ const STORY_TALKS: readonly StoryTalkDef[] = [
     learningTarget: 'บอกเวลาให้ Max บอกว่ากระเป๋าใคร และตอบว่าพร้อมหรือยัง',
     examples: ['It is seven thirty.', 'No, this is my bag.', 'Yes, I am ready.'],
   },
+  {
+    id: 'a2_c01_st1',
+    code: '1.S',
+    chapterId: 'a2_c01',
+    // 1.4 Hobby Pictures: like / enjoy + -ing is taught in 1.2, fishing in 1.3.
+    after: 'a2_c01n04',
+    storyId: 'club_box',
+    titleEn: 'The Club Box',
+    titleTh: 'กล่องชมรม',
+    learningTarget: 'บอก Bogy ว่าชอบทำอะไร และ Capy ชอบทำอะไร',
+    examples: ['No, I do not like baking.', 'I enjoy hiking.', 'Capy enjoys fishing.'],
+  },
 ];
 
 function toNode(def: StoryTalkDef): FoundationV7Node {
