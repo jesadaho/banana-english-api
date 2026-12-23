@@ -1,4 +1,5 @@
 import { IsIn, IsOptional, IsString, IsArray } from 'class-validator';
+import type { TrainingLlmProvider } from '../../gemini/gemini-chat.service';
 
 export class TrainingLlmBenchDto {
   @IsOptional()
@@ -16,6 +17,6 @@ export class TrainingLlmBenchDto {
 
   @IsOptional()
   @IsArray()
-  @IsIn(['gemini', 'groq'], { each: true })
-  providers?: Array<'gemini' | 'groq'>;
+  @IsIn(['gemini', 'groq', 'together'], { each: true })
+  providers?: TrainingLlmProvider[];
 }

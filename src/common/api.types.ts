@@ -55,13 +55,13 @@ export interface FeedbackHints {
 }
 
 /** How the tutor reply was produced (included when X-Chat-Debug: 1). */
-export type AiDebugSource = 'gemini' | 'groq' | 'scripted';
+export type AiDebugSource = 'gemini' | 'groq' | 'together' | 'scripted';
 
 export interface AiDebug {
   source: AiDebugSource;
-  /** Total Gemini HTTP time (ms), including retries. 0 when scripted. */
+  /** Total LLM request time (ms), including retries. 0 when scripted. */
   geminiMs: number;
-  /** Gemini generateContent attempts (including JSON repair retries). */
+  /** LLM request attempts (including JSON repair retries). */
   geminiAttempts: number;
   /** Model id that produced the successful reply. */
   model?: string;

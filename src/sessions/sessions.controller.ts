@@ -77,7 +77,13 @@ import {
   SessionData,
   SessionStoreService,
 } from '../session-store/session-store.service';
-import { containsThaiScript, FALLBACK_HINTS, getTopic, normalizeFreeTalkLanguageLevel } from '../topics/topics.data';
+import {
+  containsThaiScript,
+  FALLBACK_HINTS,
+  getTopic,
+  normalizeFreeTalkLanguageLevel,
+  type FreeTalkLanguageLevel,
+} from '../topics/topics.data';
 import {
   INTRO_TURN1_OPENING,
   getTurn2Script,
@@ -4072,6 +4078,7 @@ export class SessionsController {
           data.turns,
           duration,
           data.freeTalk?.issueLog ?? [],
+          data.freeTalk?.languageLevel,
         );
         this.sessionStore.updateFreeTalkState(sessionId, {
           conversationSummaryEn: summary.conversationSummaryEn,
@@ -4327,6 +4334,7 @@ export class SessionsController {
             data.turns,
             duration,
             data.freeTalk?.issueLog ?? [],
+            data.freeTalk?.languageLevel,
           );
           this.sessionStore.updateFreeTalkState(sessionId, {
             conversationSummaryEn: report.conversationSummaryEn,
@@ -4342,6 +4350,7 @@ export class SessionsController {
           speakingAssessment = await this.buildFreeTalkSpeakingAssessment(
             data.speakingMetrics,
             data.turns,
+            data.freeTalk?.languageLevel,
           );
         }
 
@@ -4583,6 +4592,7 @@ export class SessionsController {
   private async buildFreeTalkSpeakingAssessment(
     metrics: SpeakingMetricsPayload,
     turns: ChatTurn[],
+    languageLevel: FreeTalkLanguageLevel = 'balanced',
   ): Promise<SpeakingAssessmentResult> {
     const transcripts = metrics.turns
       .map((t) => t.transcript?.trim() ?? '')
@@ -4592,7 +4602,7 @@ export class SessionsController {
     const expectedPrompts = Math.max(aiTurnCount, metrics.turns.length, 1);
 
     const [grammarStats, vocabularyStats] = await Promise.all([
-      this.chat.generateGrammarStats(transcripts),
+      this.chat.generateGrammarStats(transcripts, languageLevel),
       this.chat.generateVocabularyStats({
         transcripts,
         scenarioTh: 'คุยเล่นกับครูพี่บี — ฝึกสนทนาภาษาอังกฤษอิสระ',
@@ -4602,7 +4612,7 @@ export class SessionsController {
           'practice spoken English',
         ],
         vocabDrillWords: [],
-      }),
+      }, languageLevel),
     ]);
 
     return computeSpeakingAssessment({

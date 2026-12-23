@@ -3,6 +3,7 @@ import type { AiDebug } from '../common/api.types';
 import {
   GeminiChatService,
   type TrainingTurnReply,
+  type TrainingLlmProvider,
 } from '../gemini/gemini-chat.service';
 import { getLesson } from '../lessons/lessons.data';
 import { learnerNameFallback, teachingLanguageFromConfig } from '../lessons/lesson-prompt';
@@ -12,7 +13,7 @@ import type { TrainingLlmBenchDto } from './dto/training-llm-bench.dto';
 
 export type TrainingLlmBenchStepResult = {
   step: 'opening' | 'turn';
-  provider: 'gemini' | 'groq' | 'scripted';
+  provider: TrainingLlmProvider | 'scripted';
   ok: boolean;
   llmMs: number;
   handlerMs: number;
@@ -179,8 +180,7 @@ export class DebugService {
       titleEn: config.titleEn,
       mode,
       userSpeech,
-      productionTrainingProvider:
-        process.env.TRAINING_LLM_PROVIDER?.trim() || 'gemini',
+      productionTrainingProvider: this.chat.trainingLlmProvider(),
       results,
       summary: this.buildSummary(results),
     };
@@ -189,7 +189,7 @@ export class DebugService {
   private async runOpening(
     config: NonNullable<ReturnType<typeof getLesson>>,
     learnerFirstName: string,
-    provider: 'gemini' | 'groq',
+    provider: TrainingLlmProvider,
   ): Promise<TrainingLlmBenchStepResult> {
     const handlerStartedAt = performance.now();
     try {
@@ -225,7 +225,7 @@ export class DebugService {
     history: ChatTurn[],
     userSpeech: string,
     learnerFirstName: string,
-    provider: 'gemini' | 'groq',
+    provider: TrainingLlmProvider,
   ): Promise<TrainingLlmBenchStepResult> {
     const handlerStartedAt = performance.now();
     const nextTurn = 1;

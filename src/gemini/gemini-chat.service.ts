@@ -60,6 +60,7 @@ import {
   renderOpeningPrompt,
   teachingLanguageFromConfig,
 } from '../lessons/lesson-prompt';
+import { TogetherChatService } from './together-chat.service';
 import { GroqChatService } from '../groq/groq-chat.service';
 import { isGeminiBillingError } from '../common/ai-user-message';
 import { GeminiModelPool, parseGeminiChatModels } from './gemini-model-pool';
@@ -906,6 +907,8 @@ type GenerateJsonOptions = {
   disableThinking?: boolean;
 };
 
+export type TrainingLlmProvider = 'gemini' | 'groq' | 'together';
+
 export type GeminiGenerationResult<T> = {
   value: T;
   aiDebug: AiDebug;
@@ -939,8 +942,16 @@ export class GeminiChatService {
   constructor(
     private readonly config: ConfigService,
     private readonly groq: GroqChatService,
+    private readonly together: TogetherChatService,
   ) {
     this.apiKey = this.config.get<string>('GEMINI_API_KEY') ?? '';
+
+    if (this.chatLlmProvider() === 'together') {
+      this.together.assertConfigured();
+      this.logger.log(
+        `Chat LLM provider: together (${this.together.activeModel()}); Easy/Balanced Free Talk: gemini`,
+      );
+    }
 
     const trainingLlm = this.trainingLlmProvider();
     if (trainingLlm === 'groq') {
@@ -1042,7 +1053,7 @@ export class GeminiChatService {
       ],
       schema: FREE_TALK_REPLY_SCHEMA,
       maxOutputTokens: 400,
-    });
+    }, this.freeTalkLlmProvider(languageLevel));
     let reply = value;
     reply = this.normalizeFreeTalkReply(reply, 'greeting');
     reply = await this.enforceFreeTalkCodeSwitch(reply, languageLevel, {
@@ -1142,7 +1153,7 @@ export class GeminiChatService {
       contents,
       schema: FREE_TALK_REPLY_SCHEMA,
       maxOutputTokens: 550,
-    });
+    }, this.freeTalkLlmProvider(languageLevel));
     let reply = this.normalizeFreeTalkReply(
       initialReply,
       options.phase ?? 'conversation_loop',
@@ -1209,6 +1220,7 @@ export class GeminiChatService {
     history: ChatTurn[],
     durationSeconds: number,
     issueLog: FreeTalkIssueLogEntry[] = [],
+    languageLevel: FreeTalkLanguageLevel = 'balanced',
   ): Promise<FreeTalkSessionSummary> {
     const context = this.formatHistoryForReport(history);
     const issueBlock = formatFreeTalkIssueLogForReport(issueLog);
@@ -1229,7 +1241,7 @@ export class GeminiChatService {
       ],
       schema: FREE_TALK_REPORT_SCHEMA,
       maxOutputTokens: 1800,
-    });
+    }, this.freeTalkLlmProvider(languageLevel));
 
     const sanitized = this.sanitizeReportForLearnerParticipation(
       report,
@@ -1489,7 +1501,7 @@ export class GeminiChatService {
         schema: FREE_TALK_REPLY_SCHEMA,
         maxOutputTokens: 450,
         temperature: 0.4,
-      });
+      }, this.freeTalkLlmProvider(languageLevel));
       const normalized = this.normalizeFreeTalkReply(retryReply, reply.phase);
       if (
         this.meetsFreeTalkMix(
@@ -1596,7 +1608,7 @@ export class GeminiChatService {
   async generateTrainingOpening(
     config: LessonConfig,
     learnerFirstName: string,
-    providerOverride?: 'gemini' | 'groq',
+    providerOverride?: TrainingLlmProvider,
   ): Promise<{ reply: TrainingTurnReply; aiDebug: AiDebug }> {
     const lang = teachingLanguageFromConfig(config);
     // Funny jab seeds are Thai-only (parked About Me lessons). Skip in English mode.
@@ -1651,7 +1663,7 @@ export class GeminiChatService {
     learnerFirstName: string,
     /** Raw STT text shown in the app (before Thai-mix repair). */
     originalUserMessage?: string,
-    providerOverride?: 'gemini' | 'groq',
+    providerOverride?: TrainingLlmProvider,
   ): Promise<{ reply: TrainingTurnReply; aiDebug: AiDebug }> {
     const contents: GeminiContent[] = [];
     const speechFlag = lessonUsesTapToContinue(config.lessonId);
@@ -1750,7 +1762,7 @@ export class GeminiChatService {
     learnerFirstName: string;
     teachingLanguage?: 'thai' | 'english';
     languageMix?: { thai: number; english: number };
-    providerOverride?: 'gemini' | 'groq';
+    providerOverride?: TrainingLlmProvider;
     /** PoolGate assess — correct/close must not ask พูดตาม. */
     assessMode?: boolean;
   }): Promise<{ reply: TrainingTurnReply; aiDebug: AiDebug }> {
@@ -2935,7 +2947,10 @@ ${
   }
 
   /** Count grammar errors across learner transcripts (stats only — no scores). */
-  async generateGrammarStats(transcripts: string[]): Promise<{
+  async generateGrammarStats(
+    transcripts: string[],
+    languageLevel?: FreeTalkLanguageLevel,
+  ): Promise<{
     grammar_errors: number;
     sentence_count: number;
   }> {
@@ -2969,7 +2984,7 @@ Ignore spelling/STT artifacts unless they change grammar meaning.`,
       schema,
       maxOutputTokens: 128,
       temperature: 0.1,
-    });
+    }, this.freeTalkLlmProvider(languageLevel));
     return value;
   }
   async generateVocabularyStats(params: {
@@ -2977,7 +2992,7 @@ Ignore spelling/STT artifacts unless they change grammar meaning.`,
     scenarioTh: string;
     goalsEn: string[];
     vocabDrillWords: string[];
-  }): Promise<{
+  }, languageLevel?: FreeTalkLanguageLevel): Promise<{
     content_word_count: number;
     relevant_content_word_count: number;
     specific_content_word_count: number;
@@ -3049,7 +3064,7 @@ ${text}`,
       schema,
       maxOutputTokens: 256,
       temperature: 0.1,
-    });
+    }, this.freeTalkLlmProvider(languageLevel));
     return value;
   }
 
@@ -3407,28 +3422,45 @@ ${text}`,
     }
   }
 
-  private trainingLlmProvider(): 'gemini' | 'groq' {
+  private chatLlmProvider(): 'gemini' | 'together' {
+    const value = this.config.get<string>('CHAT_LLM_PROVIDER')?.trim().toLowerCase();
+    return value === 'together' ? 'together' : 'gemini';
+  }
+
+  private freeTalkLlmProvider(languageLevel?: FreeTalkLanguageLevel) {
+    return languageLevel && languageLevel !== 'englishOnly'
+      ? 'gemini'
+      : this.chatLlmProvider();
+  }
+
+  trainingLlmProvider(): TrainingLlmProvider {
+    if (this.chatLlmProvider() === 'together') return 'together';
     const raw = (this.config.get<string>('TRAINING_LLM_PROVIDER') ?? 'gemini')
       .trim()
       .toLowerCase();
     return raw === 'groq' ? 'groq' : 'gemini';
   }
 
-  /** Training opening/turn — routes to Groq when TRAINING_LLM_PROVIDER=groq. */
+  /** Training openings and turns also allow an explicit provider for benchmarks. */
   private async generateTrainingJson<T>(
     options: GenerateJsonOptions,
-    providerOverride?: 'gemini' | 'groq',
+    providerOverride?: TrainingLlmProvider,
   ): Promise<GeminiGenerationResult<T>> {
     const provider = providerOverride ?? this.trainingLlmProvider();
     if (provider === 'groq') {
       return this.groq.generateJson<T>(options);
     }
-    return this.generateJson<T>(options);
+    return this.generateJson<T>(options, provider);
   }
 
   private async generateJson<T>(
     options: GenerateJsonOptions,
+    provider = this.chatLlmProvider(),
   ): Promise<GeminiGenerationResult<T>> {
+    if (provider === 'together') {
+      return this.together.generateJson<T>(options);
+    }
+
     const policy = options.retryPolicy ?? 'background';
     const baseTokens = options.maxOutputTokens ?? 1024;
     const tokenLimits = options.singleAttempt
