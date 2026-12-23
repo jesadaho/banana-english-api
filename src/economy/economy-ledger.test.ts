@@ -22,7 +22,11 @@ type Row = {
 
 function matches(row: Row, where: Record<string, unknown>): boolean {
   for (const [key, value] of Object.entries(where)) {
-    if (value && typeof value === 'object' && 'in' in value) {
+    if (key === 'OR') {
+      if (!(value as Record<string, unknown>[]).some((clause) => matches(row, clause))) {
+        return false;
+      }
+    } else if (value && typeof value === 'object' && 'in' in value) {
       const allowed = (value as { in: unknown[] }).in;
       if (!allowed.includes(row[key as keyof Row])) return false;
     } else if (row[key as keyof Row] !== value) {
@@ -51,7 +55,9 @@ function harness(user: Record<string, unknown>) {
   let current = user;
   const playDays = new Map<string, number>();
   let failUpsertOnce = false;
+  let tail = Promise.resolve();
   const tx = {
+    $queryRaw: async () => [{ id: current.id }],
     user: {
       findUniqueOrThrow: async () => current,
       update: async ({ data }: { data: Record<string, unknown> }) => {
@@ -78,7 +84,11 @@ function harness(user: Record<string, unknown>) {
     },
   };
   const prisma = {
-    $transaction: async (fn: (client: typeof tx) => Promise<unknown>) => fn(tx),
+    $transaction: <T>(fn: (client: typeof tx) => Promise<T>) => {
+      const result = tail.then(() => fn(tx));
+      tail = result.then(() => undefined, () => undefined);
+      return result;
+    },
     user: {
       findUniqueOrThrow: async () => current,
     },
@@ -286,5 +296,55 @@ describe('play day admin counts', () => {
       ],
     );
     assert.equal(users.length, 2);
+  });
+});
+
+describe('Story Talk unlock', () => {
+  const story = 'flying_photo';
+
+  it('charges one banana across concurrent starts and makes later replays free', async () => {
+    const h = harness({ ...learner });
+    assert.equal(await h.service.hasStoryTalkUnlock('u1', story), false);
+    const starts = await Promise.all([
+      h.service.unlockStoryTalk('u1', story, 1),
+      h.service.unlockStoryTalk('u1', story, 1),
+    ]);
+    assert.deepEqual(starts.map((start) => start.bananaCost).sort(), [0, 1]);
+    assert.equal(h.user().bananaBalance, 3);
+    assert.equal(h.user().freeBananaBalance, 1);
+    assert.equal(h.rows.length, 1);
+    assert.equal(h.rows[0]?.referenceId, 'story_bites:flying_photo');
+    assert.equal(await h.service.hasStoryTalkUnlock('u1', story), true);
+    assert.deepEqual(await h.service.unlockStoryTalk('u1', story, 0), { bananaCost: 0 });
+  });
+
+  it('honors earlier completion and the included Pro Max unlock', async () => {
+    const legacy = harness({ ...learner, bananaBalance: 0, freeBananaBalance: 0 });
+    legacy.seed({
+      userId: 'u1',
+      currency: 'XP',
+      source: 'mini_game_reward',
+      amount: 20,
+      referenceId: 'mini_game:story_bites:flying_photo',
+    });
+    assert.deepEqual(await legacy.service.unlockStoryTalk('u1', story, 0), { bananaCost: 0 });
+    assert.equal(legacy.rows.length, 1);
+
+    const pro = harness({
+      ...learner,
+      subscriptionTier: 'PRO_MAX',
+      subscriptionExpiresAt: new Date(Date.now() + 86400000),
+    });
+    assert.deepEqual(await pro.service.unlockStoryTalk('u1', story, 0), { bananaCost: 0 });
+    assert.equal(pro.rows[0]?.amount, 0);
+    assert.equal(await pro.service.hasStoryTalkUnlock('u1', story), true);
+  });
+
+  it('does not unlock when the quote is stale or the balance is too low', async () => {
+    const h = harness({ ...learner, bananaBalance: 0, freeBananaBalance: 0 });
+    await assert.rejects(h.service.unlockStoryTalk('u1', story, 0), /price changed/);
+    await assert.rejects(h.service.unlockStoryTalk('u1', story, 1), /Insufficient banana balance/);
+    assert.equal(h.rows.length, 0);
+    assert.equal(await h.service.hasStoryTalkUnlock('u1', story), false);
   });
 });

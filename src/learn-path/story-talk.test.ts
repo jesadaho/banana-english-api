@@ -33,6 +33,20 @@ describe('Story Talk path node', () => {
     assert.deepEqual(items[at + 1]?.unlockAfterNodeIds, [items[at - 1]!.id]);
   });
 
+  it('follows 9.4 Clock Faces in chapter 9', () => {
+    process.env.LEARN_PATH_FLAGS = 'story_talk';
+    const items = toFoundationV7ClientChapters([...FOUNDATION_V7_CAPABILITIES])
+      .find((c) => c.id === 'v7_u09')!.items;
+    const at = items.findIndex((n) => n.id === 'v7_u09_st1');
+    assert.equal(items[at - 1]?.code, '9.4');
+    assert.equal(items[at]?.poolId, 'wake_up');
+    assert.equal(items[at]?.comingSoon, false);
+    assert.equal(items[at]?.countsTowardProgress, false);
+    // It never gates 9.5.
+    assert.equal(items[at + 1]?.code, '9.5');
+    assert.deepEqual(items[at + 1]?.unlockAfterNodeIds, [items[at - 1]!.id]);
+  });
+
   it('stays hidden without the flag, and from builds that cannot open it', () => {
     delete process.env.LEARN_PATH_FLAGS;
     assert.ok(!chapter4().some((n) => n.id === 'v7_u04_st1'));

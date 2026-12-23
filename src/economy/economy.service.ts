@@ -1,4 +1,10 @@
-import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  Logger,
+  Optional,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Currency, Prisma, User } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
@@ -802,44 +808,106 @@ export class EconomyService {
   ): Promise<User> {
     return this.prisma.$transaction(async (tx) => {
       const user = await tx.user.findUniqueOrThrow({ where: { id: userId } });
-      if (effectiveSubscriptionTier(user) === 'PRO_MAX') {
-        await this.recordTransaction(tx, {
-          userId,
-          currency: Currency.BANANA,
-          amount: 0,
-          source,
-          referenceId,
-          freeAmount: 0,
-        });
-        return user;
-      }
-      if (user.bananaBalance < amount) {
-        throw new BadRequestException('Insufficient banana balance');
-      }
+      return this.spendBananasInTransaction(tx, user, amount, referenceId, source);
+    });
+  }
 
-      const fromFree = Math.min(Math.max(0, user.freeBananaBalance), amount);
-
+  private async spendBananasInTransaction(
+    tx: Prisma.TransactionClient,
+    user: User,
+    amount: number,
+    referenceId: string,
+    source: string,
+  ): Promise<User> {
+    if (effectiveSubscriptionTier(user) === 'PRO_MAX') {
       await this.recordTransaction(tx, {
-        userId,
+        userId: user.id,
         currency: Currency.BANANA,
-        amount: -amount,
+        amount: 0,
         source,
         referenceId,
-        freeAmount: fromFree,
+        freeAmount: 0,
       });
+      return user;
+    }
+    if (user.bananaBalance < amount) {
+      throw new BadRequestException('Insufficient banana balance');
+    }
 
-      const wasFull = user.freeBananaBalance >= this.bananaCapFor(user);
-      return tx.user.update({
-        where: { id: userId },
-        data: {
-          bananaBalance: { decrement: amount },
-          ...(fromFree > 0
-            ? { freeBananaBalance: { decrement: fromFree } }
-            : {}),
-          ...(fromFree > 0 && wasFull ? { lastBananaRefillAt: new Date() } : {}),
-        },
-      });
+    const fromFree = Math.min(Math.max(0, user.freeBananaBalance), amount);
+    await this.recordTransaction(tx, {
+      userId: user.id,
+      currency: Currency.BANANA,
+      amount: -amount,
+      source,
+      referenceId,
+      freeAmount: fromFree,
     });
+
+    const wasFull = user.freeBananaBalance >= this.bananaCapFor(user);
+    return tx.user.update({
+      where: { id: user.id },
+      data: {
+        bananaBalance: { decrement: amount },
+        ...(fromFree > 0
+          ? { freeBananaBalance: { decrement: fromFree } }
+          : {}),
+        ...(fromFree > 0 && wasFull ? { lastBananaRefillAt: new Date() } : {}),
+      },
+    });
+  }
+
+  async hasStoryTalkUnlock(
+    userId: string,
+    storyId: string,
+    db: Pick<Prisma.TransactionClient, 'economyTransaction'> = this.prisma,
+  ): Promise<boolean> {
+    const gameId = `story_bites:${storyId}`;
+    return (await db.economyTransaction.findFirst({
+      where: {
+        userId,
+        OR: [
+          { currency: Currency.BANANA, source: 'story_talk_unlock', referenceId: gameId },
+          {
+            currency: Currency.XP,
+            source: 'mini_game_reward',
+            referenceId: {
+              in: foundationV7RewardAliases(gameId).map((id) => `mini_game:${id}`),
+            },
+          },
+        ],
+      },
+      select: { id: true },
+    })) !== null;
+  }
+
+  async storyTalkBananaCost(user: User, storyId: string): Promise<0 | 1> {
+    if (effectiveSubscriptionTier(user) === 'PRO_MAX') return 0;
+    return (await this.hasStoryTalkUnlock(user.id, storyId)) ? 0 : 1;
+  }
+
+  async unlockStoryTalk(
+    userId: string,
+    storyId: string,
+    maxBananaCost: number,
+  ): Promise<{ bananaCost: 0 | 1 }> {
+    return this.prisma.$transaction(async (tx) => {
+      // Serialize unlock retries and concurrent taps before reading the ledger.
+      await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${userId} FOR UPDATE`;
+      const user = await tx.user.findUniqueOrThrow({ where: { id: userId } });
+      if (await this.hasStoryTalkUnlock(userId, storyId, tx)) {
+        return { bananaCost: 0 };
+      }
+
+      const price = effectiveSubscriptionTier(user) === 'PRO_MAX' ? 0 : 1;
+      if (price > maxBananaCost) {
+        throw new ConflictException('Story Talk price changed');
+      }
+      await this.spendBananasInTransaction(
+        tx, user, 1, `story_bites:${storyId}`, 'story_talk_unlock',
+      );
+      return { bananaCost: price };
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted });
   }
 
   /**

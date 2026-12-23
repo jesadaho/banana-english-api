@@ -41,6 +41,18 @@ const STORY_TALKS: readonly StoryTalkDef[] = [
     learningTarget: 'บอก Max ว่าคนในรูปคือใคร และทำอาชีพอะไร',
     examples: ['This is my mother.', 'She is a doctor.', 'They are happy.'],
   },
+  {
+    id: 'v7_u09_st1',
+    code: '9.S',
+    chapterId: 'v7_u09',
+    // 9.4 Clock Faces: What time is it? and seven / seven thirty are taught in 9.3.
+    after: 'v7_u09n04',
+    storyId: 'wake_up',
+    titleEn: "We're Late!",
+    titleTh: 'สายแล้ว!',
+    learningTarget: 'บอกเวลาให้ Max บอกว่ากระเป๋าใคร และตอบว่าพร้อมหรือยัง',
+    examples: ['It is seven thirty.', 'No, this is my bag.', 'Yes, I am ready.'],
+  },
 ];
 
 function toNode(def: StoryTalkDef): FoundationV7Node {
