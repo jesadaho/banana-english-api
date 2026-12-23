@@ -350,14 +350,15 @@ export class MiniGamesController {
   }
 
   @Get('story-talk/:storyId/access')
-  async storyTalkAccess(
+  storyTalkAccess(
     @Req() req: AuthedRequest,
     @Param('storyId') storyId: string,
   ) {
     if (!isStoryTalkId(storyId)) throw new NotFoundException('Unknown Story Talk');
-    return { bananaCost: await this.economy.storyTalkBananaCost(req.user, storyId) };
+    return { bananaCost: this.economy.storyTalkBananaCost(req.user) };
   }
 
+  /** Every start costs 1 banana, including path replay. */
   @Post('story-talk/:storyId/start')
   async startStoryTalk(
     @Req() req: AuthedRequest,
@@ -369,8 +370,11 @@ export class MiniGamesController {
     if (maxCost !== 0 && maxCost !== 1) {
       throw new BadRequestException('maxBananaCost must match the quoted cost');
     }
-    const result = await this.economy.unlockStoryTalk(req.user.id, storyId, maxCost);
-    await this.recentLearners.markActivity(req.user.id, 'minigame', `story_bites:${storyId}`);
+    const result = await this.economy.startStoryTalk(req.user.id, storyId, maxCost);
+    // Paid already: a failed activity ping must not make the learner pay again.
+    await this.recentLearners
+      .markActivity(req.user.id, 'minigame', `story_bites:${storyId}`)
+      .catch(() => undefined);
     return result;
   }
 
@@ -635,7 +639,7 @@ export class MiniGamesController {
       ? canonicalId.slice('story_bites:'.length)
       : undefined;
     if (storyId && isStoryTalkId(storyId) &&
-        !await this.economy.hasStoryTalkUnlock(req.user.id, storyId)) {
+        !await this.economy.hasStartedStoryTalk(req.user.id, storyId)) {
       throw new ForbiddenException('Start Story Talk before completing it');
     }
 

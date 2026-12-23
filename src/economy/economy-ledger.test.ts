@@ -26,6 +26,9 @@ function matches(row: Row, where: Record<string, unknown>): boolean {
       if (!(value as Record<string, unknown>[]).some((clause) => matches(row, clause))) {
         return false;
       }
+    } else if (value && typeof value === 'object' && 'startsWith' in value) {
+      const prefix = (value as { startsWith: string }).startsWith;
+      if (!String(row[key as keyof Row] ?? '').startsWith(prefix)) return false;
     } else if (value && typeof value === 'object' && 'in' in value) {
       const allowed = (value as { in: unknown[] }).in;
       if (!allowed.includes(row[key as keyof Row])) return false;
@@ -299,52 +302,52 @@ describe('play day admin counts', () => {
   });
 });
 
-describe('Story Talk unlock', () => {
+describe('Story Talk starts', () => {
   const story = 'flying_photo';
 
-  it('charges one banana across concurrent starts and makes later replays free', async () => {
+  it('charges one banana for every start, replays included', async () => {
     const h = harness({ ...learner });
-    assert.equal(await h.service.hasStoryTalkUnlock('u1', story), false);
-    const starts = await Promise.all([
-      h.service.unlockStoryTalk('u1', story, 1),
-      h.service.unlockStoryTalk('u1', story, 1),
-    ]);
-    assert.deepEqual(starts.map((start) => start.bananaCost).sort(), [0, 1]);
-    assert.equal(h.user().bananaBalance, 3);
-    assert.equal(h.user().freeBananaBalance, 1);
-    assert.equal(h.rows.length, 1);
-    assert.equal(h.rows[0]?.referenceId, 'story_bites:flying_photo');
-    assert.equal(await h.service.hasStoryTalkUnlock('u1', story), true);
-    assert.deepEqual(await h.service.unlockStoryTalk('u1', story, 0), { bananaCost: 0 });
+    const before = h.user().bananaBalance;
+    assert.equal(await h.service.hasStartedStoryTalk('u1', story), false);
+    assert.deepEqual(await h.service.startStoryTalk('u1', story, 1), { bananaCost: 1 });
+    assert.deepEqual(await h.service.startStoryTalk('u1', story, 1), { bananaCost: 1 });
+    assert.equal(h.user().bananaBalance, before - 2);
+    assert.equal(h.rows.length, 2);
+    assert.notEqual(h.rows[0]?.referenceId, h.rows[1]?.referenceId);
+    assert.equal(await h.service.hasStartedStoryTalk('u1', story), true);
+    assert.equal(await h.service.hasStartedStoryTalk('u1', 'wake_up'), false);
   });
 
-  it('honors earlier completion and the included Pro Max unlock', async () => {
-    const legacy = harness({ ...learner, bananaBalance: 0, freeBananaBalance: 0 });
-    legacy.seed({
-      userId: 'u1',
-      currency: 'XP',
-      source: 'mini_game_reward',
-      amount: 20,
-      referenceId: 'mini_game:story_bites:flying_photo',
-    });
-    assert.deepEqual(await legacy.service.unlockStoryTalk('u1', story, 0), { bananaCost: 0 });
-    assert.equal(legacy.rows.length, 1);
+  it('charges again after an early unlock or completion, which still counts as started', async () => {
+    for (const row of [
+      { currency: 'BANANA', source: 'story_talk_unlock', amount: -1, referenceId: 'story_bites:flying_photo' },
+      { currency: 'XP', source: 'mini_game_reward', amount: 20, referenceId: 'mini_game:story_bites:flying_photo' },
+    ]) {
+      const h = harness({ ...learner });
+      const before = h.user().bananaBalance;
+      h.seed({ userId: 'u1', ...row });
+      assert.equal(await h.service.hasStartedStoryTalk('u1', story), true);
+      assert.deepEqual(await h.service.startStoryTalk('u1', story, 1), { bananaCost: 1 });
+      assert.equal(h.user().bananaBalance, before - 1);
+    }
+  });
 
+  it('stays free for Pro Max', async () => {
     const pro = harness({
       ...learner,
       subscriptionTier: 'PRO_MAX',
       subscriptionExpiresAt: new Date(Date.now() + 86400000),
     });
-    assert.deepEqual(await pro.service.unlockStoryTalk('u1', story, 0), { bananaCost: 0 });
+    assert.deepEqual(await pro.service.startStoryTalk('u1', story, 0), { bananaCost: 0 });
     assert.equal(pro.rows[0]?.amount, 0);
-    assert.equal(await pro.service.hasStoryTalkUnlock('u1', story), true);
+    assert.equal(await pro.service.hasStartedStoryTalk('u1', story), true);
   });
 
-  it('does not unlock when the quote is stale or the balance is too low', async () => {
+  it('does not start when the quote is stale or the balance is too low', async () => {
     const h = harness({ ...learner, bananaBalance: 0, freeBananaBalance: 0 });
-    await assert.rejects(h.service.unlockStoryTalk('u1', story, 0), /price changed/);
-    await assert.rejects(h.service.unlockStoryTalk('u1', story, 1), /Insufficient banana balance/);
+    await assert.rejects(h.service.startStoryTalk('u1', story, 0), /price changed/);
+    await assert.rejects(h.service.startStoryTalk('u1', story, 1), /Insufficient banana balance/);
     assert.equal(h.rows.length, 0);
-    assert.equal(await h.service.hasStoryTalkUnlock('u1', story), false);
+    assert.equal(await h.service.hasStartedStoryTalk('u1', story), false);
   });
 });

@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import {
   BadRequestException,
   ConflictException,
@@ -857,16 +858,19 @@ export class EconomyService {
     });
   }
 
-  async hasStoryTalkUnlock(
-    userId: string,
-    storyId: string,
-    db: Pick<Prisma.TransactionClient, 'economyTransaction'> = this.prisma,
-  ): Promise<boolean> {
+  /** Whether the learner ever paid to start this story (or finished it before starts were charged). */
+  async hasStartedStoryTalk(userId: string, storyId: string): Promise<boolean> {
     const gameId = `story_bites:${storyId}`;
-    return (await db.economyTransaction.findFirst({
+    return (await this.prisma.economyTransaction.findFirst({
       where: {
         userId,
         OR: [
+          {
+            currency: Currency.BANANA,
+            source: 'story_talk_start',
+            referenceId: { startsWith: `${gameId}:` },
+          },
+          // Early staging builds unlocked a story once.
           { currency: Currency.BANANA, source: 'story_talk_unlock', referenceId: gameId },
           {
             currency: Currency.XP,
@@ -881,30 +885,26 @@ export class EconomyService {
     })) !== null;
   }
 
-  async storyTalkBananaCost(user: User, storyId: string): Promise<0 | 1> {
-    if (effectiveSubscriptionTier(user) === 'PRO_MAX') return 0;
-    return (await this.hasStoryTalkUnlock(user.id, storyId)) ? 0 : 1;
+  storyTalkBananaCost(user: User): 0 | 1 {
+    return effectiveSubscriptionTier(user) === 'PRO_MAX' ? 0 : 1;
   }
 
-  async unlockStoryTalk(
+  /** Every start costs 1 banana, including replays. Never charges more than the quoted price. */
+  async startStoryTalk(
     userId: string,
     storyId: string,
     maxBananaCost: number,
   ): Promise<{ bananaCost: 0 | 1 }> {
     return this.prisma.$transaction(async (tx) => {
-      // Serialize unlock retries and concurrent taps before reading the ledger.
+      // Serialize concurrent starts so the balance cannot go below zero.
       await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${userId} FOR UPDATE`;
       const user = await tx.user.findUniqueOrThrow({ where: { id: userId } });
-      if (await this.hasStoryTalkUnlock(userId, storyId, tx)) {
-        return { bananaCost: 0 };
-      }
-
-      const price = effectiveSubscriptionTier(user) === 'PRO_MAX' ? 0 : 1;
+      const price = this.storyTalkBananaCost(user);
       if (price > maxBananaCost) {
         throw new ConflictException('Story Talk price changed');
       }
       await this.spendBananasInTransaction(
-        tx, user, 1, `story_bites:${storyId}`, 'story_talk_unlock',
+        tx, user, 1, `story_bites:${storyId}:${randomUUID()}`, 'story_talk_start',
       );
       return { bananaCost: price };
     }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted });
