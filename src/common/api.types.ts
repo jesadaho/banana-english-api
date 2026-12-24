@@ -55,7 +55,12 @@ export interface FeedbackHints {
 }
 
 /** How the tutor reply was produced (included when X-Chat-Debug: 1). */
-export type AiDebugSource = 'gemini' | 'groq' | 'together' | 'scripted';
+export type AiDebugSource =
+  | 'gemini'
+  | 'groq'
+  | 'together'
+  | 'thaillm'
+  | 'scripted';
 
 export interface AiDebug {
   source: AiDebugSource;

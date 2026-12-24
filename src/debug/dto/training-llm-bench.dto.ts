@@ -17,6 +17,6 @@ export class TrainingLlmBenchDto {
 
   @IsOptional()
   @IsArray()
-  @IsIn(['gemini', 'groq', 'together'], { each: true })
+  @IsIn(['gemini', 'groq', 'together', 'thaillm'], { each: true })
   providers?: TrainingLlmProvider[];
 }

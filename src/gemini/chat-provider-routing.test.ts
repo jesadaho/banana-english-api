@@ -4,8 +4,9 @@ import { test } from 'node:test';
 import { GroqChatService } from '../groq/groq-chat.service';
 import { GeminiChatService } from './gemini-chat.service';
 import { TogetherChatService } from './together-chat.service';
+import { ThaiLlmChatService } from './thaillm-chat.service';
 
-test('routes mixed-language Free Talk to Gemini and other chat to Together', async (t) => {
+test('keeps all Free Talk levels on Gemini and routes other chat to Together', async (t) => {
   const config = new ConfigService({
     CHAT_LLM_PROVIDER: 'together',
     TOGETHER_API_KEY: 'test-together',
@@ -16,6 +17,7 @@ test('routes mixed-language Free Talk to Gemini and other chat to Together', asy
     config,
     new GroqChatService(config),
     new TogetherChatService(config),
+    new ThaiLlmChatService(config),
   );
   const hosts: string[] = [];
   t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
@@ -48,9 +50,9 @@ test('routes mixed-language Free Talk to Gemini and other chat to Together', asy
   assert.deepEqual(hosts, [
     'generativelanguage.googleapis.com',
     'generativelanguage.googleapis.com',
-    'api.together.ai',
     'generativelanguage.googleapis.com',
-    'api.together.ai',
+    'generativelanguage.googleapis.com',
+    'generativelanguage.googleapis.com',
     'api.together.ai',
   ]);
 });

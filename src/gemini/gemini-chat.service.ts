@@ -61,6 +61,7 @@ import {
   teachingLanguageFromConfig,
 } from '../lessons/lesson-prompt';
 import { TogetherChatService } from './together-chat.service';
+import { ThaiLlmChatService } from './thaillm-chat.service';
 import { GroqChatService } from '../groq/groq-chat.service';
 import { isGeminiBillingError } from '../common/ai-user-message';
 import { GeminiModelPool, parseGeminiChatModels } from './gemini-model-pool';
@@ -907,7 +908,7 @@ type GenerateJsonOptions = {
   disableThinking?: boolean;
 };
 
-export type TrainingLlmProvider = 'gemini' | 'groq' | 'together';
+export type TrainingLlmProvider = 'gemini' | 'groq' | 'together' | 'thaillm';
 
 export type GeminiGenerationResult<T> = {
   value: T;
@@ -943,13 +944,21 @@ export class GeminiChatService {
     private readonly config: ConfigService,
     private readonly groq: GroqChatService,
     private readonly together: TogetherChatService,
+    private readonly thaiLlm: ThaiLlmChatService,
   ) {
     this.apiKey = this.config.get<string>('GEMINI_API_KEY') ?? '';
 
     if (this.chatLlmProvider() === 'together') {
       this.together.assertConfigured();
       this.logger.log(
-        `Chat LLM provider: together (${this.together.activeModel()}); Easy/Balanced Free Talk: gemini`,
+        `Chat LLM provider: together (${this.together.activeModel()}); Free Talk: gemini`,
+      );
+    }
+    if (this.chatLlmProvider() === 'thaillm') {
+      this.thaiLlm.assertConfigured();
+      this.together.assertConfigured();
+      this.logger.log(
+        `Chat LLM provider: ThaiLLM (${this.thaiLlm.activeModel()}) with Together fallback (${this.together.activeModel()}); Free Talk: gemini`,
       );
     }
 
@@ -3422,19 +3431,22 @@ ${text}`,
     }
   }
 
-  private chatLlmProvider(): 'gemini' | 'together' {
+  private chatLlmProvider(): 'gemini' | 'together' | 'thaillm' {
     const value = this.config.get<string>('CHAT_LLM_PROVIDER')?.trim().toLowerCase();
-    return value === 'together' ? 'together' : 'gemini';
+    if (value === 'together') return 'together';
+    if (value === 'thaillm') return 'thaillm';
+    return 'gemini';
   }
 
-  private freeTalkLlmProvider(languageLevel?: FreeTalkLanguageLevel) {
-    return languageLevel && languageLevel !== 'englishOnly'
-      ? 'gemini'
-      : this.chatLlmProvider();
+  private freeTalkLlmProvider(_languageLevel?: FreeTalkLanguageLevel) {
+    return 'gemini' as const;
   }
 
   trainingLlmProvider(): TrainingLlmProvider {
-    if (this.chatLlmProvider() === 'together') return 'together';
+    const chatProvider = this.chatLlmProvider();
+    if (chatProvider === 'together' || chatProvider === 'thaillm') {
+      return chatProvider;
+    }
     const raw = (this.config.get<string>('TRAINING_LLM_PROVIDER') ?? 'gemini')
       .trim()
       .toLowerCase();
@@ -3455,10 +3467,21 @@ ${text}`,
 
   private async generateJson<T>(
     options: GenerateJsonOptions,
-    provider = this.chatLlmProvider(),
+    provider: 'gemini' | 'together' | 'thaillm' = this.chatLlmProvider(),
   ): Promise<GeminiGenerationResult<T>> {
     if (provider === 'together') {
       return this.together.generateJson<T>(options);
+    }
+    if (provider === 'thaillm') {
+      try {
+        return await this.thaiLlm.generateJson<T>(options);
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : String(error);
+        this.logger.warn(
+          `ThaiLLM failed; falling back to Together: ${reason.slice(0, 180)}`,
+        );
+        return this.together.generateJson<T>(options);
+      }
     }
 
     const policy = options.retryPolicy ?? 'background';
