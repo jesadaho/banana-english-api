@@ -1435,7 +1435,7 @@ export class GeminiChatService {
         schema: FREE_TALK_REPLY_SCHEMA,
         maxOutputTokens: 450,
         temperature: 0.3,
-      });
+      }, this.freeTalkLlmProvider('englishOnly'));
       const normalized = this.normalizeFreeTalkReply(retryReply, reply.phase);
       if (!this.containsThaiScript(normalized.textEn)) {
         return normalized;
