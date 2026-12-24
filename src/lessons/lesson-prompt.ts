@@ -12,11 +12,20 @@ const AUDIENCE_BLOCK = `Audience (critical):
 - Never address a group. Avoid words like {{NO_GROUP}}, "class", "everyone", "welcome everyone".
 - Talk like you are sitting with this one person, not teaching a room.`;
 
-const LEARNER_NAME_BLOCK = `Using the learner's first name:
+function learnerNameBlock(config: LessonConfig): string {
+  if (config.lessonId === 'greetings') {
+    return `Using the learner's first name:
+- Do not use the learner's name or a generic address such as "friend" or "เพื่อน" in the opening greeting.
+- Occasionally use their first name when encouraging (not every turn).
+- Use their first name once near the lesson ending when celebrating.
+- Do not repeat the learner's name in every turn.`;
+  }
+  return `Using the learner's first name:
 - Use their first name naturally once in the opening.
 - Occasionally when encouraging (not every turn).
 - Once near the lesson ending when celebrating.
 - Do not repeat the learner's name in every turn.`;
+}
 
 const L1_EXAMPLE_RULE: Record<LessonTeachingLanguage, string> = {
   thai: '',
@@ -150,7 +159,7 @@ export function buildLessonSystemInstruction(
   const parts = [
     personaBlock(lang),
     AUDIENCE_BLOCK,
-    LEARNER_NAME_BLOCK,
+    learnerNameBlock(config),
     languageStyleBlock(config, lang),
     config.systemInstruction.trim(),
   ];
