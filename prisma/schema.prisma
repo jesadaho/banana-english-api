@@ -1383,3 +1383,17 @@ model SttWordAttempt {
   @@index([expected, createdAt])
   @@index([userId, createdAt])
 }
+
+/// Daily provider call totals for the Admin LLM Usage page.
+model LlmUsageDaily {
+  day       DateTime @db.Date
+  provider  String
+  model     String
+  calls     Int      @default(0)
+  errors    Int      @default(0)
+  totalMs   Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@id([day, provider, model])
+  @@index([provider, day])
+}

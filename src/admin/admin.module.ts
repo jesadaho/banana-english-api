@@ -1,3 +1,5 @@
+import { AdminLlmUsageController } from './admin-llm-usage.controller';
+import { LlmUsageModule } from '../llm-usage/llm-usage.module';
 import { Module } from '@nestjs/common';
 import { EconomyModule } from '../economy/economy.module';
 import { PurchasesModule } from '../purchases/purchases.module';
@@ -38,6 +40,7 @@ import { AdminEventsController } from './admin-events.controller';
 
 @Module({
   imports: [
+    LlmUsageModule,
     EconomyModule,
     PurchasesModule,
     BugReportsModule,
@@ -50,6 +53,7 @@ import { AdminEventsController } from './admin-events.controller';
     EventsModule,
   ],
   controllers: [
+    AdminLlmUsageController,
     AdminAbTestsController,
     AdminCohortsController,
     AdminLlmCostController,
