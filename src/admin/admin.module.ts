@@ -33,6 +33,8 @@ import { AdminReferralsController } from './admin-referrals.controller';
 import { AdminSubscriptionsController } from './admin-subscriptions.controller';
 import { AdminUsersController } from './admin-users.controller';
 import { AdminEventsController } from './admin-events.controller';
+import { AdminLlmUsageController } from './admin-llm-usage.controller';
+import { LlmUsageModule } from '../llm-usage/llm-usage.module';
 
 @Module({
   imports: [
@@ -45,11 +47,13 @@ import { AdminEventsController } from './admin-events.controller';
     TtsModule,
     LiveTalkModule,
     EventsModule,
+    LlmUsageModule,
   ],
   controllers: [
     AdminAbTestsController,
     AdminCohortsController,
     AdminLlmCostController,
+    AdminLlmUsageController,
     AdminMonthlyCostController,
     AdminMetricsController,
     AdminSessionMixExtraController,

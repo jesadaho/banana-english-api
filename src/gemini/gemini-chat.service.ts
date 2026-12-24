@@ -1,5 +1,6 @@
 import {
   Injectable,
+  Optional,
   Logger,
   ServiceUnavailableException,
 } from '@nestjs/common';
@@ -62,6 +63,7 @@ import {
 } from '../lessons/lesson-prompt';
 import { TogetherChatService } from './together-chat.service';
 import { ThaiLlmChatService } from './thaillm-chat.service';
+import { LlmUsageService } from '../llm-usage/llm-usage.service';
 import { GroqChatService } from '../groq/groq-chat.service';
 import { isGeminiBillingError } from '../common/ai-user-message';
 import { GeminiModelPool, parseGeminiChatModels } from './gemini-model-pool';
@@ -945,6 +947,7 @@ export class GeminiChatService {
     private readonly groq: GroqChatService,
     private readonly together: TogetherChatService,
     private readonly thaiLlm: ThaiLlmChatService,
+    @Optional() private readonly llmUsage?: LlmUsageService,
   ) {
     this.apiKey = this.config.get<string>('GEMINI_API_KEY') ?? '';
 
@@ -3460,7 +3463,9 @@ ${text}`,
   ): Promise<GeminiGenerationResult<T>> {
     const provider = providerOverride ?? this.trainingLlmProvider();
     if (provider === 'groq') {
-      return this.groq.generateJson<T>(options);
+      return this.withLlmUsage('groq', this.groq.activeModel(), () =>
+        this.groq.generateJson<T>(options),
+      );
     }
     return this.generateJson<T>(options, provider);
   }
@@ -3470,19 +3475,59 @@ ${text}`,
     provider: 'gemini' | 'together' | 'thaillm' = this.chatLlmProvider(),
   ): Promise<GeminiGenerationResult<T>> {
     if (provider === 'together') {
-      return this.together.generateJson<T>(options);
+      return this.withLlmUsage('together', this.together.activeModel(), () =>
+        this.together.generateJson<T>(options),
+      );
     }
     if (provider === 'thaillm') {
       try {
-        return await this.thaiLlm.generateJson<T>(options);
+        return await this.withLlmUsage(
+          'thaillm',
+          this.thaiLlm.activeModel(),
+          () => this.thaiLlm.generateJson<T>(options),
+        );
       } catch (error) {
         const reason = error instanceof Error ? error.message : String(error);
         this.logger.warn(
           `ThaiLLM failed; falling back to Together: ${reason.slice(0, 180)}`,
         );
-        return this.together.generateJson<T>(options);
+        return this.withLlmUsage('together', this.together.activeModel(), () =>
+          this.together.generateJson<T>(options),
+        );
       }
     }
+
+    return this.withLlmUsage(
+      'gemini',
+      this.modelPool.activeModels()[0] ?? 'gemini',
+      () => this.generateGeminiJson<T>(options),
+    );
+  }
+
+  private async withLlmUsage<T>(
+    provider: 'gemini' | 'groq' | 'together' | 'thaillm',
+    model: string,
+    call: () => Promise<GeminiGenerationResult<T>>,
+  ): Promise<GeminiGenerationResult<T>> {
+    const started = performance.now();
+    try {
+      const result = await call();
+      this.llmUsage?.record(
+        provider,
+        result.aiDebug.model ?? model,
+        performance.now() - started,
+        true,
+      );
+      return result;
+    } catch (error) {
+      this.llmUsage?.record(provider, model, performance.now() - started, false);
+      throw error;
+    }
+  }
+
+  private async generateGeminiJson<T>(
+    options: GenerateJsonOptions,
+  ): Promise<GeminiGenerationResult<T>> {
 
     const policy = options.retryPolicy ?? 'background';
     const baseTokens = options.maxOutputTokens ?? 1024;
@@ -3576,7 +3621,9 @@ ${text}`,
           }
 
           if (isGeminiBillingError(error)) {
-            return this.generateJsonViaGroqFallback(options, error);
+            return this.withLlmUsage('groq', this.groq.activeModel(), () =>
+              this.generateJsonViaGroqFallback(options, error),
+            );
           }
 
           const retryable = this.isRetryableJsonError(error, policy);
@@ -3633,7 +3680,9 @@ ${text}`,
         (exhausted instanceof Error && this.isRetryableModelError(exhausted)) ||
         String(exhausted).includes('invalid JSON after retries'))
     ) {
-      return this.generateJsonViaGroqFallback(options, exhausted);
+      return this.withLlmUsage('groq', this.groq.activeModel(), () =>
+        this.generateJsonViaGroqFallback(options, exhausted),
+      );
     }
 
     throw exhausted instanceof Error ? exhausted : new Error(String(exhausted));
@@ -3697,7 +3746,16 @@ ${text}`,
   }
 
   private async generateText(options: GenerateJsonOptions): Promise<string> {
-    return this.callGemini(options);
+    const started = performance.now();
+    const model = this.modelPool.activeModels()[0] ?? 'gemini';
+    try {
+      const text = await this.callGemini(options);
+      this.llmUsage?.record('gemini', model, performance.now() - started, true);
+      return text;
+    } catch (error) {
+      this.llmUsage?.record('gemini', model, performance.now() - started, false);
+      throw error;
+    }
   }
 
   private async callGemini(options: GenerateJsonOptions): Promise<string> {
