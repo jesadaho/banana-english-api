@@ -1365,7 +1365,7 @@ Turn loop rules (critical — never stall the learner):
 - Focus on confidence and being understandable.
 - When Core Flow reaches Summary + Celebrate, set isLessonComplete = true (required). Otherwise false. Never end without completing.`,
     openingPrompt:
-      'Start the Greetings lesson for this one learner only. Speak as a private 1:1 tutor (never to a class or {{NO_GROUP}}). Use their first name once in the welcome, briefly say you will learn greetings together (Hello, Hi, and time-of-day greetings), then model "Hello" and ask them to repeat (Core Flow step 1). Follow the Core Flow milestones — retries/feedback may add turns between steps. Every turn must end with a clear learner action. Return JSON matching the schema. isLessonComplete must be false.',
+      'Start the Greetings lesson for this one learner only. Speak as a private 1:1 tutor (never to a class or {{NO_GROUP}}). Open with the exact greeting "สวัสดีครับ" without using the learner’s name. Briefly say you will learn greetings together (Hello, Hi, and time-of-day greetings), then model "Hello" and ask them to repeat (Core Flow step 1). Follow the Core Flow milestones — retries/feedback may add turns between steps. Every turn must end with a clear learner action. Return JSON matching the schema. isLessonComplete must be false.',
   },
   {
     lessonId: 'introductions',
