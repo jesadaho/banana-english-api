@@ -3512,12 +3512,14 @@ ${text}`,
     const started = performance.now();
     try {
       const result = await call();
-      this.llmUsage?.record(
-        provider,
-        result.aiDebug.model ?? model,
-        performance.now() - started,
-        true,
-      );
+      if (result.aiDebug.source === provider) {
+        this.llmUsage?.record(
+          provider,
+          result.aiDebug.model ?? model,
+          performance.now() - started,
+          true,
+        );
+      }
       return result;
     } catch (error) {
       this.llmUsage?.record(provider, model, performance.now() - started, false);
