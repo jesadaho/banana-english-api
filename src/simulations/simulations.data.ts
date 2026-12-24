@@ -1377,6 +1377,32 @@ function applyFoundationPlaceHeuristics(
   };
 }
 
+function foundationFirstConversationName(history: TurnLike[]): string | undefined {
+  let priorAi = '';
+  const nonNames = new Set([
+    'a', 'an', 'the', 'from', 'fine', 'good', 'okay', 'ok', 'well', 'happy',
+    'tired', 'doing', 'not', 'here', 'sorry', 'great', 'nice', 'ready', 'sure',
+    'yes', 'no', 'maybe', 'thai', 'japanese', 'chinese', 'korean', 'english',
+  ]);
+  for (const turn of history) {
+    const text = turn.textEn.replace(/[’‘]/g, "'").trim();
+    if (turn.speaker === 'ai') {
+      priorAi = text.toLowerCase();
+      continue;
+    }
+    if (turn.speaker !== 'user') continue;
+    const explicit = text.match(/\b(?:my name is|call me|i(?:'m| am))\s+([a-z][a-z'-]{1,29})\b/i)?.[1];
+    const short = /\b(?:what(?:'s| is) your name|your name)\b/i.test(priorAi)
+      ? text.match(/^([a-z][a-z'-]{1,29})[.!]?$/i)?.[1]
+      : undefined;
+    const name = explicit ?? short;
+    if (name && !nonNames.has(name.toLowerCase())) {
+      return name[0].toUpperCase() + name.slice(1);
+    }
+  }
+  return undefined;
+}
+
 function applyFoundationFirstConversationHeuristics(
   history: TurnLike[],
 ): Record<string, boolean> {
@@ -1386,17 +1412,12 @@ function applyFoundationFirstConversationHeuristics(
   const countryOrNationality =
     /\b(thailand|thai|japan|japanese|china|chinese|korea|korean|vietnam|vietnamese|america|american|england|english)\b/;
 
+  const name = foundationFirstConversationName(history);
   return {
-    said_greeting: learnerSpeech.some((text) =>
+    said_greeting: Boolean(name) || learnerSpeech.some((text) =>
       /\b(hi|hello|hey|nice to meet you)\b/.test(text),
     ),
-    said_name: learnerSpeech.some(
-      (text) =>
-        /\b(my name is|call me)\b/.test(text) ||
-        (/\bi(?:'m| am)\s+[a-z]+\b/.test(text) &&
-          !/\bi(?:'m| am)\s+from\b/.test(text) &&
-          !countryOrNationality.test(text)),
-    ),
+    said_name: Boolean(name),
     said_country: learnerRepliesWithPriorAi(history).some(
       ({ text, priorAi }) =>
         /\b(i(?:'m| am)\s+from|from)\b/.test(text) ||
@@ -1413,6 +1434,50 @@ function applyFoundationFirstConversationHeuristics(
         /do you like english/.test(priorAi),
     ),
   };
+}
+
+/** Keep the first conversation moving when the model repeats or skips a question. */
+export function ensureFoundationFirstConversationReply(
+  config: SimulationConfig,
+  history: TurnLike[],
+  checkpoints: Record<string, boolean>,
+  reply: { aiResponse: string; textTh: string },
+): { aiResponse: string; textTh: string } {
+  if (config.simulationId !== 'foundation_first_conversation') return reply;
+  const next = !checkpoints.said_greeting ? 'greeting'
+    : !checkpoints.said_name ? 'name'
+      : !checkpoints.said_country ? 'country'
+        : !checkpoints.answered_yes_no_maybe ? 'english' : null;
+  if (!next) return reply;
+  const text = reply.aiResponse.replace(/[’‘]/g, "'");
+  const expected = {
+    greeting: /\b(?:say|give me) (?:a )?(?:hello|greeting)\b/i,
+    name: /\bwhat(?:'s| is) your name\b/i,
+    country: /\bwhere(?:'re| are) you from\b/i,
+    english: /\bdo you like english\b/i,
+  }[next];
+  if (expected.test(text) && !/\b(?:i'm|i am|my name is) max\b/i.test(text) && (text.match(/\?/g)?.length ?? 0) <= 1) {
+    return reply;
+  }
+  const lastUser = [...history].reverse().find((turn) => turn.speaker === 'user')?.textEn ?? '';
+  const name = foundationFirstConversationName(history);
+  if (next === 'name') {
+    const returnedGreeting = /nice to meet you/i.test(lastUser);
+    return {
+      aiResponse: `${returnedGreeting ? 'Nice to meet you too!' : 'Nice to meet you!'} What is your name?`,
+      textTh: 'ยินดีที่ได้รู้จักครับ คุณชื่ออะไรครับ?',
+    };
+  }
+  if (next === 'country') {
+    return {
+      aiResponse: `${name ? `Nice to meet you, ${name}!` : 'Nice to meet you!'} Where are you from?`,
+      textTh: 'ยินดีที่ได้รู้จักครับ คุณมาจากที่ไหนครับ?',
+    };
+  }
+  if (next === 'english') {
+    return { aiResponse: 'Great! Do you like English?', textTh: 'เยี่ยมเลยครับ คุณชอบภาษาอังกฤษไหมครับ?' };
+  }
+  return { aiResponse: 'Hi! Can you say hello?', textTh: 'สวัสดีครับ ลองทักทายดูนะครับ' };
 }
 
 function meetNewFriendUserTurnCount(history: TurnLike[]): number {

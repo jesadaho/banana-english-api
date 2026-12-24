@@ -94,6 +94,7 @@ import {
   applyPaymentClosureFromAiReply,
   applyPaymentClosureIfNeeded,
   applySimulationCheckpointHeuristics,
+  ensureFoundationFirstConversationReply,
   finalizeSimulationTurnState,
   getSimulation,
   mergeCheckpoints,
@@ -3566,7 +3567,7 @@ export class SessionsController {
         config,
         nextTurn,
         heuristicCheckpoints,
-        { aiResponse: reply.aiResponse, textTh: reply.textTh },
+        ensureFoundationFirstConversationReply(config, data.turns, heuristicCheckpoints, reply),
         data.turns,
       );
 
