@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto';
 import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { AiDebug } from '../common/api.types';
@@ -13,11 +14,15 @@ type ThaiLlmGenerateJsonOptions = GroqGenerateJsonOptions & {
 
 @Injectable()
 export class ThaiLlmChatService {
-  private readonly apiKey: string;
+  private readonly apiKeys: string[];
   private readonly model: string;
 
   constructor(config: ConfigService) {
-    this.apiKey = config.get<string>('THAILLM_API_KEY')?.trim() ?? '';
+    this.apiKeys = [...new Set(
+      ['THAILLM_API_KEY', 'THAILLM_API_KEY_BK']
+        .map((name) => config.get<string>(name)?.trim() ?? '')
+        .filter(Boolean),
+    )];
     this.model =
       config.get<string>('THAILLM_CHAT_MODEL')?.trim() || DEFAULT_MODEL;
   }
@@ -27,7 +32,7 @@ export class ThaiLlmChatService {
   }
 
   assertConfigured(): void {
-    if (!this.apiKey) {
+    if (!this.apiKeys.length) {
       throw new ServiceUnavailableException(
         'THAILLM_API_KEY is not configured',
       );
@@ -56,7 +61,7 @@ export class ThaiLlmChatService {
     const response = await fetch(THAILLM_CHAT_URL, {
       method: 'POST',
       headers: {
-        apikey: this.apiKey,
+        apikey: this.apiKeys[randomInt(this.apiKeys.length)],
         'Content-Type': 'application/json',
         'User-Agent': 'BananaEnglish/1.0',
       },
