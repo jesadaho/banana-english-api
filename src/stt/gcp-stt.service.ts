@@ -1,8 +1,17 @@
 import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
 import { CloudTtsAuthService } from '../tts/cloud-tts-auth.service';
+import { trimWavWithVad } from './wav-vad';
 
 export type GcpSttResult = {
   text: string;
+  vadDebug?: {
+    mode: string;
+    status: string;
+    originalMs?: number;
+    trimmedMs?: number;
+    sentMs?: number;
+    speechDetected?: boolean;
+  };
 };
 
 @Injectable()
@@ -19,6 +28,7 @@ export class GcpSttService {
     audio: Buffer;
     filename?: string;
     language?: string | null;
+    debugVad?: boolean;
   }): Promise<GcpSttResult> {
     if (!this.cloudAuth.isConfigured()) {
       throw new ServiceUnavailableException('GCP Speech is not configured');
@@ -29,36 +39,81 @@ export class GcpSttService {
     const projectId = token.projectId;
 
     const kind = sniffAudioKind(params.audio, params.filename);
+    const bytes = params.audio.length;
+    let audio = params.audio;
+    const vadMode = (process.env.STT_VAD_MODE ?? 'on').toLowerCase();
+    let vadDebug: GcpSttResult['vadDebug'] = { mode: vadMode, status: 'bypassed' };
+    if (kind === 'wav' && (vadMode === 'on' || vadMode === 'shadow')) {
+      try {
+        const result = await trimWavWithVad(audio);
+        if (result) {
+          vadDebug = {
+            mode: vadMode,
+            status: 'processed',
+            originalMs: result.originalMs,
+            trimmedMs: result.outputMs,
+            sentMs: vadMode === 'on' ? result.outputMs : result.originalMs,
+            speechDetected: result.speechDetected,
+          };
+          this.logger.log(
+            `STT VAD mode=${vadMode} originalMs=${result.originalMs} trimmedMs=${result.outputMs} speech=${result.speechDetected}`,
+          );
+          if (vadMode === 'on') audio = result.audio;
+        } else {
+          vadDebug.status = 'unsupported';
+          this.logger.debug('STT VAD skipped unsupported WAV');
+        }
+      } catch (error) {
+        vadDebug.status = 'error';
+        this.logger.warn(`STT VAD failed, using original audio: ${error instanceof Error ? error.message : String(error)}`);
+      }
+    }
+    const attachDebug = (result: GcpSttResult): GcpSttResult =>
+      params.debugVad ? { ...result, vadDebug } : result;
+    this.logger.log(
+      `GCP STT start kind=${kind} bytes=${bytes} file=${params.filename ?? '-'} lang=${languageCode}`,
+    );
+
+    let v2Error: string | null = null;
     if (projectId) {
       try {
-        return await this.recognizeV2({
-          audio: params.audio,
+        return attachDebug(await this.recognizeV2({
+          audio,
           accessToken: token.accessToken,
           projectId,
           languageCode,
-        });
+        }));
       } catch (error) {
-        this.logger.warn(
-          `Speech v2 failed (${kind}), trying v1: ${
-            error instanceof Error ? error.message : String(error)
-          }`,
-        );
+        v2Error = error instanceof Error ? error.message : String(error);
+        this.logger.warn(`Speech v2 failed (${kind}, ${bytes}b): ${v2Error}`);
       }
     }
 
     if (kind === 'm4a') {
       throw new ServiceUnavailableException(
-        'GCP Speech cannot decode AAC/M4A on v1. Record WAV or enable Speech v2.',
+        [
+          'GCP Speech cannot decode AAC/M4A on v1. Record WAV or enable Speech v2.',
+          ifSnippet(v2Error, 'v2'),
+        ]
+          .filter(Boolean)
+          .join(' | '),
       );
     }
 
-    return this.recognizeV1({
-      audio: params.audio,
-      accessToken: token.accessToken,
-      languageCode,
-      kind,
-      projectId,
-    });
+    try {
+      return attachDebug(await this.recognizeV1({
+        audio,
+        accessToken: token.accessToken,
+        languageCode,
+        kind,
+        projectId,
+      }));
+    } catch (error) {
+      const v1Error = error instanceof Error ? error.message : String(error);
+      throw new ServiceUnavailableException(
+        [v1Error, ifSnippet(v2Error, 'v2')].filter(Boolean).join(' | '),
+      );
+    }
   }
 
   private languageCode(language?: string | null): string {
@@ -87,7 +142,8 @@ export class GcpSttService {
         config: {
           autoDecodingConfig: {},
           languageCodes: [params.languageCode],
-          model: 'latest_short',
+          // latest_short returns no results for AAC/M4A; long decodes it.
+          model: 'long',
           features: { enableAutomaticPunctuation: true },
         },
         content: params.audio.toString('base64'),
@@ -95,7 +151,7 @@ export class GcpSttService {
     });
     const body = await response.text();
     if (!response.ok) {
-      throw new Error(`Speech v2 failed (${response.status}): ${body.slice(0, 180)}`);
+      throw new Error(googleSnippet('v2', response.status, body));
     }
     return this.parseTranscript(body, 'v2');
   }
@@ -136,8 +192,9 @@ export class GcpSttService {
     });
     const body = await response.text();
     if (!response.ok) {
-      this.logger.error(`Speech v1 failed (${response.status}): ${body.slice(0, 200)}`);
-      throw new ServiceUnavailableException('GCP Speech transcription failed');
+      const snippet = googleSnippet('v1', response.status, body);
+      this.logger.error(snippet);
+      throw new Error(snippet);
     }
     return this.parseTranscript(body, 'v1');
   }
@@ -158,7 +215,9 @@ export class GcpSttService {
       .trim();
     if (!text) {
       this.logger.warn(`GCP Speech ${source} returned empty transcript`);
-      throw new ServiceUnavailableException('GCP Speech heard nothing');
+      throw new ServiceUnavailableException(
+        `GCP Speech ${source} heard nothing (empty transcript)`,
+      );
     }
     return { text };
   }
@@ -188,6 +247,15 @@ export function sniffAudioKind(
     return 'm4a';
   }
   return 'unknown';
+}
+
+function googleSnippet(source: string, status: number, body: string): string {
+  return `GCP Speech ${source} HTTP ${status}: ${body.replace(/\s+/g, ' ').slice(0, 280)}`;
+}
+
+function ifSnippet(message: string | null, label: string): string | null {
+  if (!message) return null;
+  return `${label}: ${message}`;
 }
 
 function v1EncodingForKind(kind: AudioKind): string {

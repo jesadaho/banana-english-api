@@ -13,6 +13,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { User } from '@prisma/client';
+import { clientInfoFrom } from '../common/client-info';
 import { ActivityService } from './activity.service';
 import { AnonymousUserGuard } from './anonymous-user.guard';
 import {
@@ -29,7 +30,10 @@ import { UserAuthService } from './user-auth.service';
 import { UsersService } from './users.service';
 import { FirebaseIdToken } from './firebase-id-token.decorator';
 
-type AuthedRequest = { user: User };
+type AuthedRequest = {
+  user: User;
+  headers: Record<string, string | string[] | undefined>;
+};
 
 @Controller('users')
 @UseGuards(AnonymousUserGuard)
@@ -48,7 +52,7 @@ export class UsersController {
 
   @Get('me')
   async getMe(@Req() req: AuthedRequest) {
-    return this.users.syncProfile(req.user);
+    return this.users.syncProfile(req.user, clientInfoFrom(req.headers));
   }
 
   @Delete('me')
@@ -178,6 +182,26 @@ export class UsersController {
     return { ok: true };
   }
 
+  @Get('me/perfect-stars')
+  async perfectStars(@Req() req: AuthedRequest) {
+    return this.users.listPerfectStars(req.user.id);
+  }
+
+  /** Idempotent: the app sends `game:poolId` keys the server does not have yet. */
+  @Post('me/perfect-stars')
+  async addPerfectStars(
+    @Req() req: AuthedRequest,
+    @Body() body: { keys?: unknown },
+  ) {
+    return this.users.addPerfectStars(req.user.id, body?.keys);
+  }
+
+  /** Percentile among everyone with a stored Placement Test result. */
+  @Get('me/placement-rank')
+  async placementRank(@Req() req: AuthedRequest) {
+    return this.users.getPlacementRank(req.user);
+  }
+
   @Post('me/avatars/unlock')
   async unlockAvatar(
     @Req() req: AuthedRequest,
@@ -221,5 +245,10 @@ export class UsersController {
   @Post('me/debug/reset-daily-speak')
   async resetDailySpeakDebug(@Req() req: AuthedRequest) {
     return this.users.resetDailySpeakDebug(req.user);
+  }
+
+  @Post('me/debug/reset-placement-retest')
+  async resetPlacementRetestDebug(@Req() req: AuthedRequest) {
+    return this.users.resetPlacementRetestDebug(req.user);
   }
 }

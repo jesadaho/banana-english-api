@@ -32,10 +32,12 @@ import {
   getMissionReward,
 } from './economy.constants';
 import {
+  completedOnLocalDay,
   getUserLocalTime,
   isSameDateKey,
   parseDateKey,
   previousDateKey,
+  resolveUserTimezone,
 } from '../common/timezone.util';
 
 export interface UserBalances {
@@ -59,6 +61,8 @@ export function inferMiniGameScoreKind(gameId: string): string {
   if (gameId.startsWith('listen_up:')) return 'listen_up';
   if (gameId.startsWith('story_bites:')) return 'story_bites';
   if (gameId.startsWith('info_task:')) return 'info_task';
+  if (gameId.startsWith('word_cards:')) return 'word_cards';
+  if (gameId.startsWith('listen_drill:')) return 'listen_drill';
   if (gameId.startsWith('skip_quiz:')) return 'skip_quiz';
   if (gameId.startsWith('speak_challenge')) return 'speak_challenge';
   if (gameId.startsWith('word_choice')) return 'word_choice';
@@ -136,7 +140,7 @@ export class EconomyService {
     return this.envInt(ENV_BANANA_REFILL_HOURS, BANANA_REFILL_HOURS);
   }
 
-  /** Free-pool cap for this learner. Pro stores 15; everyone else uses the env cap. */
+  /** Free-pool cap for this learner. Pro stores PRO_BANANA_CAP (25); everyone else uses the env cap. */
   bananaCapFor(user: User): number {
     return effectiveSubscriptionTier(user) === 'PRO'
       ? PRO_BANANA_CAP
@@ -426,11 +430,16 @@ export class EconomyService {
       | 'emoji_speak_start'
       | 'new_words_start'
       | 'describe_it_start'
+      | 'in_on_at_start'
       | 'interactive_scenario_start'
       | 'skip_quiz_start'
       | 'listen_up_start'
+      | 'listen_drill_start'
+      | 'time_hop_start'
       | 'story_bites_start'
-      | 'info_task_start' = 'mission_start',
+      | 'info_task_start'
+      | 'word_cards_start'
+      | 'clip_unlock' = 'mission_start',
   ): Promise<User> {
     return this.prisma.$transaction(async (tx) => {
       const user = await tx.user.findUniqueOrThrow({ where: { id: userId } });
@@ -507,8 +516,11 @@ export class EconomyService {
       | 'describe_it_start_refund'
       | 'skip_quiz_start_refund'
       | 'listen_up_start_refund'
+      | 'listen_drill_start_refund'
+      | 'time_hop_start_refund'
       | 'story_bites_start_refund'
-      | 'info_task_start_refund',
+      | 'info_task_start_refund'
+      | 'word_cards_start_refund',
   ): Promise<User> {
     if (!Number.isFinite(amount) || amount <= 0) {
       return this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
@@ -992,12 +1004,13 @@ export class EconomyService {
 
   /**
    * True when this user already claimed path mini-game rewards for [gameId]
-   * (node id, pool/topic id, or prefixed canonical id). Used to waive banana
-   * charge on replay of a completed Foundation node.
+   * today in [timezone]. Used to waive banana charge on same-day replay.
    */
   async hasClaimedMiniGameReward(
     userId: string,
     gameId: string,
+    timezone?: string | null,
+    now = new Date(),
   ): Promise<boolean> {
     const canonical = canonicalFoundationV7RewardId(gameId) ?? gameId;
     const priorReferences = foundationV7RewardAliases(canonical).map(
@@ -1010,9 +1023,15 @@ export class EconomyService {
         referenceId: { in: priorReferences },
         currency: Currency.XP,
       },
-      select: { id: true },
+      orderBy: { createdAt: 'desc' },
+      select: { createdAt: true },
     });
-    return Boolean(prior);
+    if (!prior) return false;
+    return completedOnLocalDay(
+      prior.createdAt,
+      resolveUserTimezone(timezone),
+      now,
+    );
   }
 
   async applyMiniGameRewards(params: {

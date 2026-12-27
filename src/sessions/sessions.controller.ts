@@ -9,15 +9,26 @@ import {
   Body,
   Req,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { SessionPersistenceInterceptor } from '../session-store/session-persistence.interceptor';
 import { randomUUID } from 'crypto';
 import {
   throwAiServiceBadGateway,
   isChatDebugRequest,
 } from '../common/ai-user-message';
 import { attachAiDebug, scriptedAiDebug } from '../common/ai-debug';
-import { audioUrlForTurn, audioUrlsForSpokenTurn, spokenTurnText } from '../tts/tts-bank';
-import { audioUrlForConversationLine } from '../tts/conversation-tts-bank';
+import {
+  audioUrlForTurn,
+  audioUrlsForSpokenTurn,
+  audioUrlsForSplitTurn,
+  spokenTurnText,
+} from '../tts/tts-bank';
+import {
+  audioClipsForConversationReply,
+  audioClipsForTeacherSplit,
+} from '../tts/conversation-tts-bank';
+import { teacherScenarioVoice } from '../tts/conversation-voices';
 import { TtsLiveLinesService } from '../tts/tts-live-lines.service';
 import { TrainingTurnEngine } from '../training/engine/training-turn.engine';
 import { isTrainingV2Lesson } from '../training/training-v2.config';
@@ -174,7 +185,10 @@ import { LessonsService } from '../lessons/lessons.service';
 import { StartSessionDto, TurnDto } from './dto/sessions.dto';
 import { AnonymousUserGuard } from '../users/anonymous-user.guard';
 import { EconomyService } from '../economy/economy.service';
-import { freeTalkBananaCost } from '../economy/economy.constants';
+import {
+  freeTalkBananaCost,
+  normalizeFreeTalkDuration,
+} from '../economy/economy.constants';
 import { UsersService } from '../users/users.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { SeriesService } from '../series/series.service';
@@ -193,6 +207,10 @@ import {
   coercePlacementScore,
   currentPlacementQuestion,
   heuristicPlacementEval,
+  PLACEMENT_ECHO_REASON,
+  placementCaptureNoise,
+  placementEchoOfTeacher,
+  placementLocalScore,
   placementJudgeContext,
   initPlacementRuntime,
   isPlacementScenarioId,
@@ -234,6 +252,8 @@ type AuthedRequest = {
 
 @Controller('sessions')
 @UseGuards(AnonymousUserGuard)
+// Load/save in-progress sessions around each request so deploys don't drop them.
+@UseInterceptors(SessionPersistenceInterceptor)
 export class SessionsController {
   constructor(
     private readonly sessionStore: SessionStoreService,
@@ -292,7 +312,7 @@ export class SessionsController {
     }
 
     if (body.topicId === 'free_talk') {
-      const durationMinutes = body.durationMinutes === 10 ? 10 : 5;
+      const durationMinutes = normalizeFreeTalkDuration(body.durationMinutes);
       const bananaCost = freeTalkBananaCost(durationMinutes);
       const languageLevel = normalizeFreeTalkLanguageLevel(body.languageLevel);
       const spendRef = randomUUID();
@@ -430,10 +450,11 @@ export class SessionsController {
         reply.updatedCheckpoints,
       );
 
-      const openingAudioUrl = audioUrlForConversationLine(
+      const openingClips = audioClipsForConversationReply(
         config.simulationId,
         reply.aiResponse,
       );
+      const openingAudioUrl = openingClips.audioUrl;
       this.ttsLiveLines.observe('conversation', {
         text: reply.aiResponse,
         audioUrl: openingAudioUrl,
@@ -443,6 +464,7 @@ export class SessionsController {
         textEn: reply.aiResponse,
         textTh: reply.textTh,
         audioUrl: openingAudioUrl,
+        praiseAudioUrl: openingClips.praiseAudioUrl,
       };
       this.sessionStore.addTurn(data.session.id, openingTurn);
 
@@ -451,6 +473,7 @@ export class SessionsController {
           aiResponse: reply.aiResponse,
           textTh: reply.textTh,
           audioUrl: openingAudioUrl,
+          praiseAudioUrl: openingClips.praiseAudioUrl,
           isTaskComplete: false,
           updatedCheckpoints: normalizedCheckpoints,
           feedbackHints: {
@@ -543,7 +566,7 @@ export class SessionsController {
   }
 
   private placementExchange(reply: PlacementTurnReply): TurnExchangeResponse {
-    const clips = audioUrlsForSpokenTurn({ ttsText: reply.aiResponse });
+    const clips = audioUrlsForSplitTurn(reply.aiResponse, reply.speechParts);
     return {
       aiResponse: reply.aiResponse,
       textTh: reply.textTh,
@@ -558,6 +581,7 @@ export class SessionsController {
       canSkip: reply.canSkip,
       hideNpcTranscript: reply.hideNpcTranscript,
       audioUrl: clips.audioUrl,
+      praiseAudioUrl: clips.praiseAudioUrl,
       visual: reply.imagePath
         ? {
             imageUrl: describeItImageUrl(reply.imagePath),
@@ -663,12 +687,23 @@ export class SessionsController {
       openingReply = resumed
         ? buildScenarioResumeOpening(config, resumed)
         : buildScenarioOpening(config, data.scenarioRuntime!);
+      const openingClips = this.scenarioAudioClips(
+        config,
+        openingReply.aiResponse,
+      );
+      openingReply = {
+        ...openingReply,
+        audioUrl: openingClips.audioUrl ?? openingReply.audioUrl ?? null,
+        praiseAudioUrl:
+          openingClips.praiseAudioUrl ?? openingReply.praiseAudioUrl ?? null,
+      };
     }
     const opening = {
       speaker: 'ai' as const,
       textEn: openingReply.aiResponse,
       textTh: openingReply.textTh,
       audioUrl: openingReply.audioUrl ?? null,
+      praiseAudioUrl: openingReply.praiseAudioUrl ?? null,
       expectsUserSpeech: openingReply.expectsUserSpeech ?? true,
       visual: openingReply.visual ?? null,
       emojiChoice: openingReply.emojiChoice ?? null,
@@ -678,6 +713,7 @@ export class SessionsController {
     this.ttsLiveLines.observe('scenario', {
       text: openingReply.aiResponse,
       audioUrl: openingReply.audioUrl,
+      praiseAudioUrl: openingReply.praiseAudioUrl,
     });
     this.sessionStore.addTurn(data.session.id, opening);
     data.session.checkpointStates = { ...openingReply.updatedCheckpoints };
@@ -702,6 +738,7 @@ export class SessionsController {
           goalsTh: config.goals.map((g) => g.labelTh),
           goalsEn: config.goals.map((g) => g.labelEn),
           goalHints: config.goals.map((g) => g.hints),
+          hasIntroBeat: config.beats[0]?.ungraded === true,
           imageUrls: placement
             ? PLACEMENT_IMAGE_PATHS.map((p) => describeItImageUrl(p))
             : config.beats.flatMap((b) =>
@@ -719,6 +756,21 @@ export class SessionsController {
       scriptedAiDebug(),
       performance.now(),
     );
+  }
+
+  private scenarioAudioClips(
+    config: {
+      ttsVoiceProfile?: string | null;
+      teacher?: string;
+    },
+    full: string,
+    parts?: { lead: string; body: string } | null,
+  ) {
+    const profile = config.ttsVoiceProfile ?? config.teacher;
+    if (teacherScenarioVoice(profile)) {
+      return audioClipsForTeacherSplit(profile, full, parts);
+    }
+    return audioUrlsForSplitTurn(full, parts);
   }
 
   private async processInteractiveScenarioTurn(
@@ -780,23 +832,37 @@ export class SessionsController {
     data.session.isComplete = reply.isTaskComplete;
     data.hintsUsed = state.hintsUsed;
 
+    // Reaction + next line: teacher cache first, then Teacher B bank.
+    const { speechParts, ...replyOut } = reply;
+    const clips = this.scenarioAudioClips(
+      data.scenarioConfig,
+      reply.aiResponse,
+      speechParts,
+    );
     const aiTurn = {
       speaker: 'ai' as const,
       textEn: reply.aiResponse,
       textTh: reply.textTh,
-      audioUrl: null as string | null,
+      audioUrl: clips.audioUrl,
+      praiseAudioUrl: clips.praiseAudioUrl,
       expectsUserSpeech: reply.expectsUserSpeech ?? true,
       assessmentTier: reply.assessmentTier,
       visual: reply.visual ?? null,
       emojiChoice: reply.emojiChoice ?? null,
       guidedSpeaking: reply.guidedSpeaking ?? null,
     };
-    this.ttsLiveLines.observe('scenario', { text: reply.aiResponse });
+    this.ttsLiveLines.observe('scenario', {
+      text: reply.aiResponse,
+      audioUrl: clips.audioUrl,
+      praiseAudioUrl: clips.praiseAudioUrl,
+    });
     this.sessionStore.addTurn(sessionId, aiTurn);
 
     return attachAiDebug(
       {
-        ...reply,
+        ...replyOut,
+        audioUrl: clips.audioUrl,
+        praiseAudioUrl: clips.praiseAudioUrl,
         updatedCheckpoints: state.checkpoints,
       },
       chatDebug,
@@ -873,15 +939,27 @@ export class SessionsController {
     }
 
     let evalPartial = heuristicPlacementEval(q, skipped ? '' : raw, skipped);
-    if (!evalPartial && isScenarioNoise(raw) && !skipped) {
+    const teacherLine = placementJudgeContext(q, data.placementRuntime).prompt;
+    if (
+      !evalPartial &&
+      !skipped &&
+      (isScenarioNoise(raw) ||
+        placementCaptureNoise(raw) ||
+        placementEchoOfTeacher(raw, teacherLine))
+    ) {
+      const echo = placementEchoOfTeacher(raw, teacherLine);
       evalPartial = {
         status: 'technical_retry',
         score: null,
         eligibleForPlacement: false,
-        evidence: [],
+        evidence: [raw.slice(0, 80)],
         reasonCode: 'capture_error',
-        reason: 'จับเสียงไม่ชัด เลยยังไม่ให้คะแนน',
+        reason: echo ? PLACEMENT_ECHO_REASON : 'จับเสียงไม่ชัด เลยยังไม่ให้คะแนน',
       };
+    }
+    if (!evalPartial && !skipped && !data.placementRuntime.pendingFollowUp) {
+      // S01 / S03 / Q06: closed answers scored locally (no Gemini tokens).
+      evalPartial = placementLocalScore(q, raw);
     }
     if (!evalPartial) {
       try {
@@ -989,6 +1067,7 @@ export class SessionsController {
       textEn: exchange.aiResponse,
       textTh: exchange.textTh,
       audioUrl: exchange.audioUrl ?? null,
+      praiseAudioUrl: exchange.praiseAudioUrl ?? null,
       expectsUserSpeech: exchange.expectsUserSpeech ?? true,
       visual: exchange.visual ?? null,
       canSkip: exchange.canSkip,
@@ -996,8 +1075,10 @@ export class SessionsController {
       placementResult: reply.result ?? null,
     };
     this.ttsLiveLines.observe('scenario', {
-      text: exchange.aiResponse,
+      text: reply.speechParts?.body ?? exchange.aiResponse,
       audioUrl: exchange.audioUrl,
+      praiseText: reply.speechParts?.lead,
+      praiseAudioUrl: exchange.praiseAudioUrl,
     });
     this.sessionStore.addTurn(sessionId, aiTurn);
 
@@ -1027,7 +1108,7 @@ export class SessionsController {
     }
     const beat = currentScenarioBeat(scenario, state);
     const goal = scenario.goals.find((g) => beat.focusGoalIds.includes(g.id));
-    if (!goal) return { tier: null };
+    if (!goal || goal.requiresPattern) return { tier: null };
     try {
       const verdict = await Promise.race([
         this.chat.evaluateScenarioUtterance({
@@ -1075,11 +1156,13 @@ export class SessionsController {
       throw new BadRequestException('Lesson locked');
     }
 
-    const alreadyCompleted = await this.lessonsService.hasCompletedLesson(
-      user.id,
-      config.lessonId,
-    );
-    const bananaCost = bananaCostToStartLesson(config, alreadyCompleted);
+    const alreadyCompletedToday =
+      await this.lessonsService.hasCompletedLessonOnLocalDay(
+        user.id,
+        config.lessonId,
+        user.timezone,
+      );
+    const bananaCost = bananaCostToStartLesson(config, alreadyCompletedToday);
     const spendRef = randomUUID();
     if (bananaCost > 0) {
       await this.economy.spendBananas(
@@ -1597,6 +1680,7 @@ export class SessionsController {
           data.learnerFirstName ??
           learnerNameFallback(teachingLanguageFromConfig(config)),
         sessionProgressTurn: data.session.progressTurn,
+        inputMode: body.inputMode === 'tap' ? 'tap' : 'speech',
       });
       reply = generated.reply;
       turnAiDebug = generated.aiDebug;
@@ -3332,7 +3416,7 @@ export class SessionsController {
         isComplete: isTaskComplete,
       });
 
-      const audioUrl = audioUrlForConversationLine(
+      const { audioUrl, praiseAudioUrl } = audioClipsForConversationReply(
         config.simulationId,
         finalized.reply.aiResponse,
       );
@@ -3345,6 +3429,7 @@ export class SessionsController {
         textEn: finalized.reply.aiResponse,
         textTh: finalized.reply.textTh,
         audioUrl,
+        praiseAudioUrl,
       };
       this.sessionStore.addTurn(sessionId, aiTurn);
 
@@ -3352,6 +3437,7 @@ export class SessionsController {
         aiResponse: finalized.reply.aiResponse,
         textTh: finalized.reply.textTh,
         audioUrl,
+        praiseAudioUrl,
         isTaskComplete,
         updatedCheckpoints: finalized.checkpoints,
         feedbackHints: {
@@ -3719,6 +3805,11 @@ export class SessionsController {
     }
 
     if (data.session.sessionType === 'training' && data.lessonConfig) {
+      // "I already know this": the learner skips the rest of the lesson, so
+      // the path must treat it as finished (same as reaching Celebrate).
+      if (body.markComplete === true) {
+        data.session.isComplete = true;
+      }
       let lessonRewards;
       let newAchievements: Awaited<
         ReturnType<AchievementsService['syncForUser']>
@@ -3904,7 +3995,11 @@ export class SessionsController {
 
         duration = Math.min(duration, config.estimatedMinutes * 60);
 
-        const report = await this.chat.generateReport(data.turns, duration);
+        const report = await this.chat.generateReport(
+          data.turns,
+          duration,
+          (config.vocabDrill ?? []).map((item) => item.word),
+        );
 
         let speakingAssessment: SpeakingAssessmentResult | undefined;
         if (data.speakingMetrics?.turns?.length && data.simulationConfig) {

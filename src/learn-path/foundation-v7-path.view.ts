@@ -15,7 +15,17 @@ import {
   type FoundationV7Capability,
   type FoundationV7Node,
   type LearnCourse,
+  wordCardsPoolById,
+  WORD_CARDS_COURSES,
+  listenDrillPoolById,
+  LISTEN_DRILL_COURSES,
+  IN_ON_AT_COURSES,
 } from './foundation-v7-path.data';
+import { LISTEN_DRILL_MIN_ITEMS, listenDrillInsertIndex, listenDrillNodesForChapter } from './listen-drill.data';
+import { inOnAtNodeForChapter } from './in-on-at.path';
+import { OBJECT_PRONOUN_NODE_IDS, objectPronounNodesForChapter } from './object-pronouns.path';
+import { inOnAtTopicById } from '../in-on-at/in-on-at.data';
+import { WORD_CARDS_MIN_WORDS, wordCardsInsertIndex, wordCardsNodeForChapter } from './word-cards.data';
 import { conversationCutsceneUrl } from './conversation-cutscenes';
 import type { FoundationV5ClientNode } from './learn-path.service';
 
@@ -70,6 +80,9 @@ const TYPE_CAPABILITY: Partial<Record<FoundationV7Node['type'], FoundationV7Capa
   listen_up: 'listen_up',
   story_bites: 'story_bites',
   explain_it: 'explain_it',
+  word_cards: 'word_cards',
+  listen_drill: 'listen_drill',
+  in_on_at: 'in_on_at',
 };
 
 const POOL_GATED_TYPES: ReadonlySet<FoundationV7Node['type']> = new Set([
@@ -205,6 +218,18 @@ export function hasFoundationV7Content(node: FoundationV7Node): boolean {
       return Boolean(
         ref.poolId && isValidStoryBitesPack(storyBitesPoolById(ref.poolId)),
       );
+    case 'word_cards':
+      return Boolean(
+        ref.poolId &&
+          (wordCardsPoolById(ref.poolId)?.items.length ?? 0) >= WORD_CARDS_MIN_WORDS,
+      );
+    case 'listen_drill':
+      return Boolean(
+        ref.poolId &&
+          (listenDrillPoolById(ref.poolId)?.items.length ?? 0) >= LISTEN_DRILL_MIN_ITEMS,
+      );
+    case 'in_on_at':
+      return Boolean(ref.topicId && inOnAtTopicById(ref.topicId));
     default:
       return false;
   }
@@ -224,6 +249,7 @@ export function toFoundationV7ClientChapters(
   const emoji = course.catalog.metadata.chapterEmoji ?? '🍌';
   let previousPlayableId: string | undefined;
   return course.catalog.chapters.map((chapter) => {
+    if (course.openChapterStarts?.includes(chapter.number)) previousPlayableId = undefined;
     const context: MapContext = {
       capabilities,
       released: isChapterReleased(course, chapter.number),
@@ -237,13 +263,67 @@ export function toFoundationV7ClientChapters(
       emoji,
       outcome: chapter.outcome,
       ...(chapter.zone !== undefined ? { zone: chapter.zone } : {}),
-      items: chapter.items.map((node): FoundationV7ClientNode => {
+      items: withWordCards(chapter, capabilities, course).map((node): FoundationV7ClientNode => {
         const mapped = mapClientNode(node, previousPlayableId, context);
+        if (
+          node.type === 'word_cards' ||
+          node.type === 'listen_drill' ||
+          node.type === 'in_on_at' ||
+          OBJECT_PRONOUN_NODE_IDS.has(node.id)
+        ) {
+          // Optional review: unlocks with the chapter flow but never gates
+          // the next node or counts toward progress.
+          return { ...mapped.node, countsTowardProgress: false, optional: true };
+        }
         previousPlayableId = mapped.nextPrevious;
         return mapped.node;
       }),
     };
   });
+}
+
+/**
+ * Chapter items plus the generated optional nodes (new clients only):
+ * … Word Cards, Listen Up (easy), then the closing conversation.
+ */
+function withWordCards(
+  chapter: LearnCourse['catalog']['chapters'][number],
+  capabilities: readonly FoundationV7Capability[],
+  course: LearnCourse,
+): FoundationV7Node[] {
+  const items = [...chapter.items];
+  // Object pronouns first: Ch 10's mid Listen Up goes right after its lesson.
+  if (capabilities.includes('object_pronouns') && course === FOUNDATION_V7_COURSE) {
+    const extras = objectPronounNodesForChapter(chapter.id);
+    const at = extras ? items.findIndex((item) => item.id === extras.after) : -1;
+    if (extras && at >= 0) items.splice(at + 1, 0, ...extras.nodes);
+  }
+  if (capabilities.includes('word_cards') && WORD_CARDS_COURSES.includes(course)) {
+    const review = wordCardsNodeForChapter(chapter);
+    if (review) items.splice(wordCardsInsertIndex(items), 0, review);
+  }
+  if (capabilities.includes('listen_drill') && LISTEN_DRILL_COURSES.includes(course)) {
+    for (const { node, afterNodeId } of listenDrillNodesForChapter(chapter)) {
+      if (!afterNodeId) {
+        items.splice(listenDrillInsertIndex(items), 0, node);
+        continue;
+      }
+      // Mid-chapter drill: right after the node that taught its sentences.
+      const at = items.findIndex((item) => item.id === afterNodeId);
+      if (at >= 0) items.splice(at + 1, 0, node);
+    }
+  }
+  if (capabilities.includes('in_on_at') && IN_ON_AT_COURSES.includes(course)) {
+    const practice = inOnAtNodeForChapter(chapter);
+    // End of the chapter's lessons, before the closing Listen Up drill (which
+    // warms up the talk right after it), or before the talk if there is none.
+    if (practice) {
+      let at = listenDrillInsertIndex(items);
+      while (at > 0 && items[at - 1].type === 'listen_drill') at--;
+      items.splice(at, 0, practice);
+    }
+  }
+  return items;
 }
 
 /** Path Finale block — after the last chapter, not numbered as a chapter. */

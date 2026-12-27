@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   classifyContentCourse,
+  contentItemTitle,
   foundationV7PathPosition,
   foundationV7StageCatalog,
   foundationV7StageIdForRating,
+  foundationV7StageIdForSession,
 } from './content-course';
 
 describe('classifyContentCourse', () => {
@@ -29,6 +31,8 @@ describe('classifyContentCourse', () => {
     assert.equal(classifyContentCourse('game_say_it'), 'minigame');
     assert.equal(classifyContentCourse('game_explain_it'), 'minigame');
     assert.equal(classifyContentCourse('game_emoji_speak'), 'minigame');
+    assert.equal(classifyContentCourse('game_word_cards'), 'minigame');
+    assert.equal(contentItemTitle('game_word_cards'), 'Word Cards');
     assert.equal(classifyContentCourse('game_speak_challenge'), 'minigame');
     assert.equal(classifyContentCourse('game_word_choice'), 'minigame');
   });
@@ -40,6 +44,8 @@ describe('classifyContentCourse', () => {
       'foundation',
     );
     assert.equal(classifyContentCourse('skip_quiz:v7_u04'), 'foundation');
+    assert.equal(classifyContentCourse('word_cards:word_cards_v7_u04'), 'foundation');
+    assert.equal(classifyContentCourse('listen_drill:listen_drill_v7_u04'), 'foundation');
   });
 
   it('tags stage scores with their chapter', () => {
@@ -54,15 +60,17 @@ describe('classifyContentCourse', () => {
   });
 
   it('lists every map node in chapter order, not only scored games', () => {
-    const stages = foundationV7StageCatalog();
+    // Foundation only (A2 stages share chapter codes like 1.1).
+    const stages = foundationV7StageCatalog().filter((s) => !/(^|:)a2_/.test(s.gameId));
     const chapter1 = stages.filter((stage) => stage.code.startsWith('1.'));
+    // Same map as the app: Listen Up (easy) sits before the conversation.
     assert.deepEqual(
       chapter1.map((stage) => stage.code),
-      ['1.1', '1.2', '1.3', '1.4', '1.5'],
+      ['1.1', '1.2', '1.3', '1.4', '1.L', '1.5'],
     );
     assert.deepEqual(
       chapter1.map((stage) => stage.nodeOrder),
-      [1, 2, 3, 4, 5],
+      [1, 2, 3, 4, 5, 6],
     );
     const chapter2 = stages.filter(
       (stage) => stage.code.startsWith('2.') && stage.kind !== 'skip_quiz',
@@ -75,8 +83,35 @@ describe('classifyContentCourse', () => {
         ['2.3', 3],
         ['2.4', 4],
         ['2.5', 5],
+        ['2.L', 6],
+        ['2.6', 7],
       ],
     );
+  });
+
+  it('places generated path nodes (Listen Up easy, object pronouns) like the app', () => {
+    const drill = foundationV7PathPosition('listen_drill:listen_drill_v7_u04');
+    assert.equal(drill?.code, '4.L');
+    assert.equal(drill?.chapterNumber, 4);
+    const ch7 = foundationV7StageCatalog().filter(
+      (s) => s.code.startsWith('7.') && s.kind !== 'skip_quiz' && !/(^|:)a2_/.test(s.gameId),
+    );
+    const codes = ch7.map((s) => s.code);
+    assert.ok(codes.indexOf('7.P1') === codes.indexOf('7.5') + 1, codes.join(' '));
+    assert.deepEqual(
+      ch7.map((s) => s.nodeOrder),
+      ch7.map((_, i) => i + 1),
+    );
+  });
+
+  it('places Adventure A2 after Foundations, and maps pronunciation sessions', () => {
+    const a2 = foundationV7PathPosition('new_words:a2_c01n01');
+    assert.equal(a2?.code, '1.1');
+    assert.equal(a2?.chapterNumber, 1);
+    assert.ok((a2?.order ?? 0) > (foundationV7PathPosition('skip_quiz:v7_u04')?.order ?? Infinity));
+    assert.equal(foundationV7PathPosition('skip_quiz:a2_c02')?.code, '2.0');
+    assert.equal(foundationV7StageIdForSession({ lessonId: 'pron_final_s_1', simulationId: null }), 'v7_u05n03');
+    assert.match(contentItemTitle('v7_u04n04'), /coming soon$/);
   });
 
   it('maps lesson ratings onto the same stage ids as the score table', () => {

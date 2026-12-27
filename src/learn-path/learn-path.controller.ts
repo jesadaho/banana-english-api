@@ -31,12 +31,9 @@ function parseCapabilities(raw: unknown): FoundationV7Capability[] {
     ? raw.split(',').map(value => value.trim()).filter(value => value && !RETIRED_CAPABILITIES.has(value))
     : [];
   const supported: readonly string[] = FOUNDATION_V7_CAPABILITIES;
-  if (capabilities.some(value => !supported.includes(value))) {
-    throw new BadRequestException(
-      `Supported capabilities: ${FOUNDATION_V7_CAPABILITIES.join(', ')}`,
-    );
-  }
-  return capabilities as FoundationV7Capability[];
+  // A newer app may know node types this API build doesn't yet: drop them
+  // instead of 400 (which left the whole learn path empty for those users).
+  return capabilities.filter(value => supported.includes(value)) as FoundationV7Capability[];
 }
 
 function requireCourse(pathId: string): LearnCourse {
@@ -65,6 +62,15 @@ export class LearnPathController {
   @Get('foundation-v6')
   async foundationV6(@Req() req: AuthedRequest) {
     return this.learnPath.getFoundationV6(req.user.id);
+  }
+
+  /** Settings: wipe learn-path progress (map back to the start). */
+  @Post('reset-course')
+  resetCourse(
+    @Req() req: AuthedRequest,
+    @Body() body?: { pathId?: string },
+  ) {
+    return this.learnPath.resetCourse(req.user.id, body?.pathId);
   }
 
   /** Catalog-driven courses: `foundation-v7`, `adventure-a2` (slug or pathId). */

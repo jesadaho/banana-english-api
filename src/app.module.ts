@@ -26,6 +26,10 @@ import { DailySpeakModule } from './daily-speak/daily-speak.module';
 import { ReferralsModule } from './referrals/referrals.module';
 import { ExplainItModule } from './explain-it/explain-it.module';
 import { SayItModule } from './say-it/say-it.module';
+import { InOnAtModule } from './in-on-at/in-on-at.module';
+import { ClipsModule } from './clips/clips.module';
+import { LiveTalkModule } from './live-talk/live-talk.module';
+import { TapModeModule } from './tap-mode/tap-mode.module';
 import { DescribeItModule } from './describe-it/describe-it.module';
 import { DebugModule } from './debug/debug.module';
 import { PurchasesModule } from './purchases/purchases.module';
@@ -35,6 +39,8 @@ import { ArticlesModule } from './articles/articles.module';
 import { BugReportsModule } from './bug-reports/bug-reports.module';
 import { PhonicsModule } from './phonics/phonics.module';
 import { SubscriptionsModule } from './subscriptions/subscriptions.module';
+import { YearRecapModule } from './year-recap/year-recap.module';
+import { WeeklyReportModule } from './weekly-report/weekly-report.module';
 
 @Module({
   imports: [
@@ -69,7 +75,13 @@ import { SubscriptionsModule } from './subscriptions/subscriptions.module';
     DailySpeakModule,
     ReferralsModule,
     SubscriptionsModule,
+    WeeklyReportModule,
+    YearRecapModule,
     SayItModule,
+    InOnAtModule,
+    LiveTalkModule,
+    TapModeModule,
+    ClipsModule,
     DescribeItModule,
     ExplainItModule,
     DebugModule,

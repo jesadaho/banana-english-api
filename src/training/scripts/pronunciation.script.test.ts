@@ -18,6 +18,7 @@ describe('pronunciation script', () => {
     assert.equal(isTrainingV2Lesson('fnd_v6_pron_catch_slowly'), true);
   });
 
+
   it('opens from the chapter intro without asking for speech', () => {
     const opening = buildPronunciationOpening(config);
     assert.equal(opening.expectsUserSpeech, false);

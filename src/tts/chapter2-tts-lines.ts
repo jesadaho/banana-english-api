@@ -130,10 +130,10 @@ export async function collectFoundationBankLines(
   return [...lines].sort((a, b) => a.localeCompare(b));
 }
 
-/** Adventure A2 chapters 1–8 scripted lesson lines. Praise stays inside the sentence. */
+/** Adventure A2 scripted lesson lines. Praise stays inside the sentence. */
 export async function collectAdventureA2BankLines(
   fromChapter = 1,
-  toChapter = 8,
+  toChapter = 32,
   name = FOUNDATION_PROBE_LEARNER,
 ): Promise<string[]> {
   const lines = new Set<string>();

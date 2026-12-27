@@ -170,7 +170,7 @@ describe('Describe It foundation pack', () => {
   it('reads the age on Profile Card reveals and hints only the first card', () => {
     const items = dealDescribeItCards('fnd_v7_u08n09');
     assert.deepEqual(items.map((item) => item.answerEn), [
-      'His name is John. He is twenty-five years old.',
+      'His name is John. He is twenty years old.',
       'Her name is May. She is eighteen years old.',
       'His name is Max. He is nineteen years old.',
       'He has a phone.',

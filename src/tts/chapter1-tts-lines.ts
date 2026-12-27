@@ -1,7 +1,10 @@
 import {
   buildChoiceLessonAfterUser,
+  buildSoftAdvanceTextEn,
   pinChoiceLessonAiReply,
+  supportedCompletionText,
   type ChoiceLessonDef,
+  type LessonCompletionStatus,
 } from '../training/scripts/choice-lesson.script';
 import type { ScriptTurnResult } from '../training/scripts/types';
 import { getFoundationChoiceLesson } from '../training/scripts/foundation.registry';
@@ -18,6 +21,15 @@ export const CHAPTER1_TTS_LESSON_IDS = [
   'greetings',
   'introductions',
   'yes_no_maybe',
+] as const;
+
+/**
+ * Choice boards we bank today. Family was live on the v2 path but never
+ * collected (only ch1 was). Soft-complete finals are banked for each.
+ */
+export const FOUNDATION_CHOICE_TTS_LESSON_IDS = [
+  ...CHAPTER1_TTS_LESSON_IDS,
+  'ee_about_me_family',
 ] as const;
 
 const PRAISES = ['ถูกต้องครับ!', 'ดีมากครับ!', 'เยี่ยมครับ!'] as const;
@@ -141,16 +153,23 @@ function addBankable(bucket: Set<string>, text: string, name: string): void {
 }
 
 /**
- * Spoken lines from the PoolGate 5-scenario matrix for Chapter 1.
+ * Spoken lines from the PoolGate 5-scenario matrix for Foundation choice lessons.
  * Lines that still contain the learner name are omitted.
  */
 export function collectChapter1BankLines(
   name = FOUNDATION_PROBE_LEARNER,
 ): string[] {
+  return collectFoundationChoiceBankLines(name);
+}
+
+/** Same as {@link collectChapter1BankLines} — covers every Foundation choice board. */
+export function collectFoundationChoiceBankLines(
+  name = FOUNDATION_PROBE_LEARNER,
+): string[] {
   const lines = new Set<string>();
   const seeds = praiseSeeds();
 
-  for (const lessonId of CHAPTER1_TTS_LESSON_IDS) {
+  for (const lessonId of FOUNDATION_CHOICE_TTS_LESSON_IDS) {
     const def = getFoundationChoiceLesson(lessonId);
     if (!def) throw new Error(`missing lesson ${lessonId}`);
 
@@ -158,9 +177,44 @@ export function collectChapter1BankLines(
     collectInPool(def, name, lines);
     collectAssessed(def, name, lines, seeds);
     collectSoftAdvance(def, name, lines);
+    collectSoftCompleteFinals(def, name, lines);
   }
 
   return [...lines].sort();
+}
+
+/**
+ * Soft-advance on the last step can finish as "with support" or "needs review".
+ * The full soft-advance walk only lands on needs-review (many softs), so bank both.
+ */
+function collectSoftCompleteFinals(
+  def: ChoiceLessonDef,
+  name: string,
+  lines: Set<string>,
+): void {
+  const history = openingTurn(def, name);
+  const failedBoard = def.boardForStep(def.maxStep, history, name);
+  if (!failedBoard) return;
+
+  for (const status of [
+    'completed_with_support',
+    'needs_review',
+  ] as const satisfies readonly LessonCompletionStatus[]) {
+    const nextScripted: ScriptTurnResult = {
+      textEn: supportedCompletionText(status, name),
+      textTh: '',
+      isLessonComplete: true,
+      expectsUserSpeech: false,
+      completionStatus: status,
+    };
+    addBankable(
+      lines,
+      spoken({
+        textEn: buildSoftAdvanceTextEn(failedBoard, null, nextScripted),
+      }),
+      name,
+    );
+  }
 }
 
 /** Scenario 1 — exact in-pool answer, fully scripted next line. */

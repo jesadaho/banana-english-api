@@ -1,6 +1,15 @@
 import catalogJson from './foundation-v7-path.catalog.json';
 import adventureA2CatalogJson from './adventure-a2-path.catalog.json';
 import { getInteractiveScenario } from '../interactive-scenario/interactive-scenario.data';
+import { wordCardsItemsForChapter, wordCardsNodeForChapter, type WordCardItem } from './word-cards.data';
+import {
+  LISTEN_DRILL_SHOW_MEANING_UNTIL_CHAPTER,
+  listenDrillItemsForChapter,
+  listenDrillNodesForChapter,
+  type ListenDrillItem,
+} from './listen-drill.data';
+import { inOnAtNodeForChapter } from './in-on-at.path';
+import { OBJECT_PRONOUN_NODES } from './object-pronouns.path';
 
 export type FoundationV7NodeType =
   | 'lesson'
@@ -14,7 +23,13 @@ export type FoundationV7NodeType =
   | 'info_task'
   | 'interactive_scenario'
   | 'listen_up'
-  | 'explain_it';
+  | 'explain_it'
+  /** Generated per chapter (not in the catalog JSON); optional review. */
+  | 'word_cards'
+  /** Generated per chapter (authored sentences); optional listening drill. */
+  | 'listen_drill'
+  /** Generated for chosen chapters; optional in · on · at practice. */
+  | 'in_on_at';
 
 /** Old app builds omit newer capabilities, so those nodes stay locked for them. */
 export const FOUNDATION_V7_CAPABILITIES = [
@@ -24,6 +39,11 @@ export const FOUNDATION_V7_CAPABILITIES = [
   'listen_up',
   'story_bites',
   'explain_it',
+  'word_cards',
+  'listen_drill',
+  'in_on_at',
+  /** Optional object-pronoun lesson + Say It sets in Ch 7, 10, 11. */
+  'object_pronouns',
 ] as const;
 export type FoundationV7Capability = (typeof FOUNDATION_V7_CAPABILITIES)[number];
 export type FoundationV7ContentRef = {
@@ -101,13 +121,20 @@ export type LearnCourse = {
   slug: string;
   catalog: LearnPathCatalog;
   nodes: FoundationV7Node[];
+  /** Chapters whose first playable node opens without finishing the chapter before. */
+  openChapterStarts?: readonly number[];
 };
 
-function buildCourse(slug: string, catalog: LearnPathCatalog): LearnCourse {
+function buildCourse(
+  slug: string,
+  catalog: LearnPathCatalog,
+  options: { openChapterStarts?: readonly number[] } = {},
+): LearnCourse {
   return {
     pathId: catalog.metadata.pathId,
     slug,
     catalog,
+    ...(options.openChapterStarts ? { openChapterStarts: options.openChapterStarts } : {}),
     nodes: [
       ...catalog.chapters.flatMap((ch) => ch.items),
       ...(catalog.pathFinale?.items ?? []),
@@ -126,6 +153,8 @@ export const FOUNDATION_V7_COURSE = buildCourse('foundation-v7', FOUNDATION_V7_C
 export const ADVENTURE_A2_COURSE = buildCourse(
   'adventure-a2',
   adventureA2CatalogJson as LearnPathCatalog,
+  // Section 2–4 each open without the previous zone finale.
+  { openChapterStarts: [9, 17, 25] },
 );
 
 export const LEARN_COURSES: readonly LearnCourse[] = [
@@ -136,9 +165,12 @@ export const LEARN_COURSES: readonly LearnCourse[] = [
 export const FOUNDATION_V7_NODES = FOUNDATION_V7_COURSE.nodes;
 
 /** Every node of every catalog-driven course (V7 and later). */
-export const ALL_LEARN_PATH_NODES: readonly FoundationV7Node[] = LEARN_COURSES.flatMap(
-  (course) => course.nodes,
-);
+export const ALL_LEARN_PATH_NODES: readonly FoundationV7Node[] = [
+  ...LEARN_COURSES.flatMap((course) => course.nodes),
+  // Generated optional nodes that reuse catalog content types (Say It topic
+  // lookup and reward ids find them here).
+  ...OBJECT_PRONOUN_NODES,
+];
 
 /** Accepts either the pathId (`adventure_a2`) or the URL slug (`adventure-a2`). */
 export function learnCourseById(id: string): LearnCourse | undefined {
@@ -171,6 +203,9 @@ export function foundationV7NodeTypeCounts(
     interactive_scenario: 0,
     listen_up: 0,
     explain_it: 0,
+    word_cards: 0,
+    listen_drill: 0,
+    in_on_at: 0,
   };
   for (const node of course.nodes) result[node.type]++;
   return result;
@@ -184,11 +219,14 @@ const CANONICAL_POOL_TYPES: ReadonlySet<FoundationV7NodeType> = new Set([
   'listen_up',
   'story_bites',
   'explain_it',
+  'word_cards',
+  'listen_drill',
 ]);
 
 function canonicalRewardIdForNode(node: FoundationV7Node): string | null {
   const ref = node.contentRef;
   if (node.type === 'say_it' && ref.topicId) return `say_it:${ref.topicId}`;
+  if (node.type === 'in_on_at' && ref.topicId) return `in_on_at:${ref.topicId}`;
   if (node.type === 'interactive_scenario' && ref.scenarioId) {
     return `interactive_scenario:${ref.scenarioId}`;
   }
@@ -208,6 +246,77 @@ for (const node of ALL_LEARN_PATH_NODES) {
     }
   }
 }
+// Word Cards review nodes are generated per chapter, not stored in the catalogs.
+// Foundation (A1) only for now; A2 comes later.
+export const WORD_CARDS_COURSES: readonly LearnCourse[] = [FOUNDATION_V7_COURSE];
+const wordCardsPools = new Map<string, { chapterId: string; items: WordCardItem[] }>();
+for (const course of WORD_CARDS_COURSES) {
+  for (const chapter of course.catalog.chapters) {
+    const node = wordCardsNodeForChapter(chapter);
+    if (!node?.contentRef.poolId) continue;
+    const canonical = canonicalRewardIdForNode(node);
+    if (!canonical) continue;
+    for (const alias of [node.id, node.contentRef.poolId, canonical]) {
+      rewardAliases.set(alias, canonical);
+    }
+    wordCardsPools.set(node.contentRef.poolId, {
+      chapterId: chapter.id,
+      items: wordCardsItemsForChapter(chapter),
+    });
+  }
+}
+
+/** Words for a `word_cards_<chapterId>` pool (Word Cards review node). */
+export function wordCardsPoolById(
+  poolId: string,
+): { chapterId: string; items: WordCardItem[] } | undefined {
+  return wordCardsPools.get(poolId);
+}
+
+// Listen Up (easy) nodes: authored per chapter, Foundation (A1) only for now.
+export const LISTEN_DRILL_COURSES: readonly LearnCourse[] = [FOUNDATION_V7_COURSE];
+export type ListenDrillPool = {
+  chapterId: string;
+  items: ListenDrillItem[];
+  /** Beginners (Ch 1–3) see the Thai meaning before answering. */
+  showMeaning: boolean;
+};
+const listenDrillPools = new Map<string, ListenDrillPool>();
+for (const course of LISTEN_DRILL_COURSES) {
+  for (const chapter of course.catalog.chapters) {
+    for (const { slot, node } of listenDrillNodesForChapter(chapter)) {
+      if (!node.contentRef.poolId) continue;
+      const canonical = canonicalRewardIdForNode(node);
+      if (!canonical) continue;
+      for (const alias of [node.id, node.contentRef.poolId, canonical]) {
+        rewardAliases.set(alias, canonical);
+      }
+      listenDrillPools.set(node.contentRef.poolId, {
+        chapterId: chapter.id,
+        items: listenDrillItemsForChapter(chapter.id, slot),
+        showMeaning: chapter.number <= LISTEN_DRILL_SHOW_MEANING_UNTIL_CHAPTER,
+      });
+    }
+  }
+}
+
+// in · on · at practice nodes (Foundation only). Completing the topic in the
+// game (`in_on_at:<topic>`) completes the node.
+export const IN_ON_AT_COURSES: readonly LearnCourse[] = [FOUNDATION_V7_COURSE];
+for (const course of IN_ON_AT_COURSES) {
+  for (const chapter of course.catalog.chapters) {
+    const node = inOnAtNodeForChapter(chapter);
+    const canonical = node ? canonicalRewardIdForNode(node) : null;
+    if (!node || !canonical) continue;
+    for (const alias of [node.id, canonical]) rewardAliases.set(alias, canonical);
+  }
+}
+
+/** Sentences for a `listen_drill_<chapterId>[_2]` pool (Listen Up easy node). */
+export function listenDrillPoolById(poolId: string): ListenDrillPool | undefined {
+  return listenDrillPools.get(poolId);
+}
+
 rewardAliases.set('fnd_v2_say_first_conversation', 'say_it:fnd_v2_first_conversation');
 rewardAliases.set('new_words_demo', 'new_words:new_words_demo');
 rewardAliases.set('new_words:new_words_demo', 'new_words:new_words_demo');

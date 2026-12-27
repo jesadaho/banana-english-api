@@ -1,0 +1,5280 @@
+{
+ "version": 1,
+ "generatedAt": "2026-11-12",
+ "maxLines": 64,
+ "clips": [
+  {
+   "youtubeId": "ToASm7lW1t8",
+   "title": "What vs Which : English In A Minute",
+   "channel": "BBC Learning English",
+   "level": "A1",
+   "category": "learning",
+   "parrotoCategory": "BBC learning english",
+   "lines": [
+    {
+     "startMs": 50,
+     "endMs": 1400,
+     "text": "Hello again, everyone.",
+     "textTh": "สวัสดีอีกครั้งครับทุกคน",
+     "highlights": []
+    },
+    {
+     "startMs": 1400,
+     "endMs": 3580,
+     "text": "Tom here for BBC Learning English.",
+     "textTh": "ผมทอม จาก BBC Learning English",
+     "highlights": []
+    },
+    {
+     "startMs": 3580,
+     "endMs": 10440,
+     "text": "Today, I'm going to explain the difference between what and which in questions.",
+     "textTh": "วันนี้ผมจะอธิบายความต่างของ what กับ which ในคำถาม",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 7,
+       "end": 27,
+       "text": "I'm going to explain",
+       "pattern": "I'm going to + V",
+       "th": "ฉันจะ...(ตั้งใจไว้แล้ว)"
+      },
+      {
+       "type": "phrase",
+       "start": 28,
+       "end": 50,
+       "text": "the difference between",
+       "th": "ความแตกต่างระหว่าง"
+      }
+     ]
+    },
+    {
+     "startMs": 10440,
+     "endMs": 15840,
+     "text": "'What' is used to ask a question which has a lot of possible answers.",
+     "textTh": "ใช้ 'what' ถามคำถามที่ตอบได้หลายแบบ",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 7,
+       "end": 21,
+       "text": "is used to ask",
+       "pattern": "be used to + V",
+       "th": "ใช้เพื่อ..."
+      },
+      {
+       "type": "phrase",
+       "start": 43,
+       "end": 51,
+       "text": "a lot of",
+       "th": "จำนวนมาก"
+      }
+     ]
+    },
+    {
+     "startMs": 15840,
+     "endMs": 21020,
+     "text": "Consider the question: What do you want to eat for lunch?",
+     "textTh": "ลองดูคำถามนี้: มื้อกลางวันอยากกินอะไร",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 23,
+       "end": 46,
+       "text": "What do you want to eat",
+       "pattern": "What do you want to + V?",
+       "th": "อยากจะ...อะไร"
+      }
+     ]
+    },
+    {
+     "startMs": 21020,
+     "endMs": 25760,
+     "text": "Here, there are no choices to limit your reply.",
+     "textTh": "ตรงนี้ไม่มีตัวเลือกมาจำกัดคำตอบ",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 6,
+       "end": 26,
+       "text": "there are no choices",
+       "pattern": "There are no + noun",
+       "th": "ไม่มี..."
+      }
+     ]
+    },
+    {
+     "startMs": 25760,
+     "endMs": 28800,
+     "text": "You could choose anything you want.",
+     "textTh": "จะเลือกอะไรก็ได้ตามใจเลย",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 16,
+       "text": "You could choose",
+       "pattern": "You could + V",
+       "th": "คุณสามารถ...ได้ (เสนอทางเลือก)"
+      },
+      {
+       "type": "phrase",
+       "start": 17,
+       "end": 34,
+       "text": "anything you want",
+       "th": "อะไรก็ได้ที่อยากได้"
+      }
+     ]
+    },
+    {
+     "startMs": 28800,
+     "endMs": 33220,
+     "text": "We use 'which' when we have options to choose from.",
+     "textTh": "เราใช้ 'which' เมื่อมีตัวเลือกให้เลือก",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 19,
+       "text": "We use 'which' when",
+       "pattern": "We use X when ...",
+       "th": "เราใช้ X เมื่อ..."
+      },
+      {
+       "type": "collocation",
+       "start": 39,
+       "end": 50,
+       "text": "choose from",
+       "th": "เลือกจาก"
+      }
+     ]
+    },
+    {
+     "startMs": 33220,
+     "endMs": 39680,
+     "text": "So, here we have two choices – a sandwich and a melon.",
+     "textTh": "ตรงนี้มีสองตัวเลือก แซนด์วิชกับเมลอน",
+     "highlights": []
+    },
+    {
+     "startMs": 39680,
+     "endMs": 43400,
+     "text": "So I can say: Which do you want to eat?",
+     "textTh": "ผมเลยถามได้ว่า อยากกินอันไหน",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 14,
+       "end": 39,
+       "text": "Which do you want to eat?",
+       "pattern": "Which do you want to + V?",
+       "th": "อยากจะ...อันไหน"
+      }
+     ]
+    },
+    {
+     "startMs": 43400,
+     "endMs": 47039,
+     "text": "The sandwich or the melon?",
+     "textTh": "แซนด์วิชหรือเมลอน",
+     "highlights": []
+    },
+    {
+     "startMs": 47039,
+     "endMs": 49800,
+     "text": "Now, next time you need to ask a question,",
+     "textTh": "ครั้งหน้าที่ต้องตั้งคำถาม",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 5,
+       "end": 14,
+       "text": "next time",
+       "th": "คราวหน้า"
+      }
+     ]
+    },
+    {
+     "startMs": 49800,
+     "endMs": 52280,
+     "text": "you'll know which word to use.",
+     "textTh": "ก็จะรู้แล้วว่าควรใช้คำไหน",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 29,
+       "text": "you'll know which word to use",
+       "pattern": "know which + noun + to + V",
+       "th": "รู้ว่าจะ...อันไหน"
+      }
+     ]
+    },
+    {
+     "startMs": 52280,
+     "endMs": 57580,
+     "text": "'What' for anything and 'which' when you have a choice.",
+     "textTh": "'What' ใช้กับอะไรก็ได้ ส่วน 'which' ใช้เมื่อมีตัวเลือก",
+     "highlights": [
+      {
+       "type": "collocation",
+       "start": 41,
+       "end": 54,
+       "text": "have a choice",
+       "th": "มีทางเลือก"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "youtubeId": "4SWSI5tJTUE",
+   "title": "So done with: The English We Speak",
+   "channel": "BBC Learning English",
+   "level": "B1",
+   "category": "learning",
+   "parrotoCategory": "BBC learning english",
+   "lines": [
+    {
+     "startMs": 7650,
+     "endMs": 10380,
+     "text": "Hello and welcome to The English We Speak.",
+     "textTh": "สวัสดีและยินดีต้อนรับสู่ The English We Speak",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 10,
+       "end": 20,
+       "text": "welcome to",
+       "th": "ยินดีต้อนรับสู่"
+      }
+     ]
+    },
+    {
+     "startMs": 10380,
+     "endMs": 11140,
+     "text": "I'm Neil.",
+     "textTh": "ผมนีล",
+     "highlights": []
+    },
+    {
+     "startMs": 11140,
+     "endMs": 12630,
+     "text": "Hello, I'm Feifei.",
+     "textTh": "สวัสดี ฉันเฟยเฟย",
+     "highlights": []
+    },
+    {
+     "startMs": 12630,
+     "endMs": 14120,
+     "text": "All well, Neil?",
+     "textTh": "สบายดีไหม นีล",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 8,
+       "text": "All well",
+       "th": "สบายดีไหม (ทักทายแบบกันเอง)"
+      }
+     ]
+    },
+    {
+     "startMs": 14120,
+     "endMs": 16200,
+     "text": "Not great, Feifei.",
+     "textTh": "ไม่ค่อยดีเลย เฟยเฟย",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 9,
+       "text": "Not great",
+       "th": "ไม่ค่อยดี"
+      }
+     ]
+    },
+    {
+     "startMs": 16200,
+     "endMs": 17420,
+     "text": "What's up?",
+     "textTh": "เป็นอะไรเหรอ",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 10,
+       "text": "What's up?",
+       "th": "มีอะไรเหรอ / เป็นอะไร"
+      }
+     ]
+    },
+    {
+     "startMs": 17420,
+     "endMs": 19830,
+     "text": "I'm just so done with writing this report.",
+     "textTh": "ผมเบื่อการเขียนรายงานนี้สุดๆ แล้ว",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 29,
+       "text": "I'm just so done with writing",
+       "pattern": "I'm so done with + V-ing/noun",
+       "th": "ฉันเบื่อ...สุดๆ แล้ว"
+      },
+      {
+       "type": "idiom",
+       "start": 9,
+       "end": 21,
+       "text": "so done with",
+       "th": "เบื่อ...เต็มทนแล้ว"
+      }
+     ]
+    },
+    {
+     "startMs": 19830,
+     "endMs": 21723,
+     "text": "You're done with it?",
+     "textTh": "เขียนเสร็จแล้วเหรอ",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 7,
+       "end": 16,
+       "text": "done with",
+       "th": "ทำ...เสร็จแล้ว"
+      }
+     ]
+    },
+    {
+     "startMs": 21723,
+     "endMs": 22670,
+     "text": "You've finished?",
+     "textTh": "เสร็จแล้วเหรอ",
+     "highlights": []
+    },
+    {
+     "startMs": 22670,
+     "endMs": 23658,
+     "text": "I wish.",
+     "textTh": "ก็อยากให้เป็นอย่างนั้น",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 7,
+       "text": "I wish.",
+       "th": "ก็อยากให้เป็นอย่างนั้นแหละ"
+      }
+     ]
+    },
+    {
+     "startMs": 23658,
+     "endMs": 24645,
+     "text": "The opposite.",
+     "textTh": "ตรงกันข้ามเลย",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 13,
+       "text": "The opposite.",
+       "th": "ตรงกันข้ามเลย"
+      }
+     ]
+    },
+    {
+     "startMs": 24645,
+     "endMs": 26740,
+     "text": "Lots more to do.",
+     "textTh": "ยังเหลืออีกเยอะ",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 15,
+       "text": "Lots more to do",
+       "th": "ยังเหลืองานอีกเยอะ"
+      }
+     ]
+    },
+    {
+     "startMs": 26740,
+     "endMs": 28280,
+     "text": "So you're not done yet?",
+     "textTh": "งั้นก็ยังไม่เสร็จสินะ",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 10,
+       "end": 22,
+       "text": "not done yet",
+       "th": "ยังไม่เสร็จ"
+      }
+     ]
+    },
+    {
+     "startMs": 28280,
+     "endMs": 29173,
+     "text": "No, sadly.",
+     "textTh": "ยังเลย น่าเสียดาย",
+     "highlights": []
+    },
+    {
+     "startMs": 29173,
+     "endMs": 32853,
+     "text": "If you say you're 'so done with' something -",
+     "textTh": "ถ้าพูดว่า 'so done with' อะไรสักอย่าง",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 17,
+       "text": "If you say you're",
+       "pattern": "If you say + clause",
+       "th": "ถ้าคุณพูดว่า..."
+      },
+      {
+       "type": "idiom",
+       "start": 19,
+       "end": 31,
+       "text": "so done with",
+       "th": "เบื่อ...เต็มทนแล้ว"
+      }
+     ]
+    },
+    {
+     "startMs": 32853,
+     "endMs": 35500,
+     "text": "it means you are irritated and bored by it!",
+     "textTh": "แปลว่ารำคาญและเบื่อสิ่งนั้นมาก",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 16,
+       "text": "it means you are",
+       "pattern": "It means + clause",
+       "th": "แปลว่า..."
+      },
+      {
+       "type": "collocation",
+       "start": 17,
+       "end": 39,
+       "text": "irritated and bored by",
+       "th": "รำคาญและเบื่อ..."
+      }
+     ]
+    },
+    {
+     "startMs": 35500,
+     "endMs": 37800,
+     "text": "It's often a task that you don't want to do.",
+     "textTh": "มักเป็นงานที่เราไม่อยากทำ",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 11,
+       "end": 43,
+       "text": "a task that you don't want to do",
+       "pattern": "noun + that you don't want to + V",
+       "th": "...ที่คุณไม่อยากทำ"
+      }
+     ]
+    },
+    {
+     "startMs": 37800,
+     "endMs": 38327,
+     "text": "Indeed.",
+     "textTh": "ใช่เลย",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 7,
+       "text": "Indeed.",
+       "th": "ใช่เลย / แน่นอน"
+      }
+     ]
+    },
+    {
+     "startMs": 38327,
+     "endMs": 42940,
+     "text": "For example, I could say: \"I'm so done with recording with Neil.\"",
+     "textTh": "เช่น ฉันพูดได้ว่า \"ฉันเบื่อการอัดเสียงกับนีลสุดๆ แล้ว\"",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 11,
+       "text": "For example",
+       "th": "ตัวอย่างเช่น"
+      },
+      {
+       "type": "pattern",
+       "start": 27,
+       "end": 53,
+       "text": "I'm so done with recording",
+       "pattern": "I'm so done with + V-ing",
+       "th": "ฉันเบื่อ...สุดๆ แล้ว"
+      }
+     ]
+    },
+    {
+     "startMs": 42940,
+     "endMs": 44805,
+     "text": "Well, you could say it, Feifei.",
+     "textTh": "ก็พูดได้นะ เฟยเฟย",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 6,
+       "end": 22,
+       "text": "you could say it",
+       "pattern": "You could + V",
+       "th": "คุณก็...ได้นะ"
+      }
+     ]
+    },
+    {
+     "startMs": 44805,
+     "endMs": 46640,
+     "text": "But it wouldn't be true!",
+     "textTh": "แต่มันไม่จริงหรอก",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 4,
+       "end": 23,
+       "text": "it wouldn't be true",
+       "pattern": "It wouldn't be + adj",
+       "th": "มันคงไม่..."
+      }
+     ]
+    },
+    {
+     "startMs": 46640,
+     "endMs": 48184,
+     "text": "Of course it's not true.",
+     "textTh": "แน่นอนว่าไม่จริงอยู่แล้ว",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 9,
+       "text": "Of course",
+       "th": "แน่นอน"
+      }
+     ]
+    },
+    {
+     "startMs": 48184,
+     "endMs": 49740,
+     "text": "Let's hear some examples.",
+     "textTh": "มาฟังตัวอย่างกัน",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 24,
+       "text": "Let's hear some examples",
+       "pattern": "Let's + V",
+       "th": "มา...กันเถอะ"
+      }
+     ]
+    },
+    {
+     "startMs": 52470,
+     "endMs": 54244,
+     "text": "I need a new job.",
+     "textTh": "ตัวอย่าง: ฉันต้องหางานใหม่แล้ว",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 16,
+       "text": "I need a new job",
+       "pattern": "I need + noun",
+       "th": "ฉันต้องการ..."
+      },
+      {
+       "type": "collocation",
+       "start": 7,
+       "end": 16,
+       "text": "a new job",
+       "th": "งานใหม่"
+      }
+     ]
+    },
+    {
+     "startMs": 54244,
+     "endMs": 57680,
+     "text": "I'm so done with delivering pizza.",
+     "textTh": "ฉันเบื่อการส่งพิซซ่าสุดๆ แล้ว",
+     "highlights": [
+      {
+       "type": "idiom",
+       "start": 4,
+       "end": 16,
+       "text": "so done with",
+       "th": "เบื่อ...เต็มทนแล้ว"
+      }
+     ]
+    },
+    {
+     "startMs": 57680,
+     "endMs": 59678,
+     "text": "I need to get to bed earlier.",
+     "textTh": "ฉันต้องเข้านอนให้เร็วขึ้น",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 28,
+       "text": "I need to get to bed earlier",
+       "pattern": "I need to + V",
+       "th": "ฉันต้อง..."
+      },
+      {
+       "type": "phrase",
+       "start": 10,
+       "end": 20,
+       "text": "get to bed",
+       "th": "เข้านอน"
+      }
+     ]
+    },
+    {
+     "startMs": 59678,
+     "endMs": 62660,
+     "text": "I'm so done with feeling like a zombie every day.",
+     "textTh": "ฉันเบื่อการรู้สึกเหมือนซอมบี้ทุกวันสุดๆ แล้ว",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 24,
+       "text": "I'm so done with feeling",
+       "pattern": "I'm so done with + V-ing",
+       "th": "ฉันเบื่อ...สุดๆ แล้ว"
+      },
+      {
+       "type": "idiom",
+       "start": 17,
+       "end": 38,
+       "text": "feeling like a zombie",
+       "th": "รู้สึกเหมือนซอมบี้ (เพลียมาก)"
+      }
+     ]
+    },
+    {
+     "startMs": 62750,
+     "endMs": 65600,
+     "text": "I'm so done with learning Hungarian.",
+     "textTh": "ฉันเบื่อการเรียนภาษาฮังการีสุดๆ แล้ว",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 25,
+       "text": "I'm so done with learning",
+       "pattern": "I'm so done with + V-ing",
+       "th": "ฉันเบื่อ...สุดๆ แล้ว"
+      }
+     ]
+    },
+    {
+     "startMs": 65600,
+     "endMs": 68020,
+     "text": "The grammar is so hard!",
+     "textTh": "ไวยากรณ์ยากมาก",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 22,
+       "text": "The grammar is so hard",
+       "pattern": "noun + is so + adj",
+       "th": "...มากเลย"
+      }
+     ]
+    },
+    {
+     "startMs": 69990,
+     "endMs": 72840,
+     "text": "So Neil, do you need some help with the report?",
+     "textTh": "นีล ต้องให้ช่วยเรื่องรายงานไหม",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 9,
+       "end": 35,
+       "text": "do you need some help with",
+       "pattern": "Do you need some help with + noun?",
+       "th": "ต้องการให้ช่วย...ไหม"
+      },
+      {
+       "type": "collocation",
+       "start": 26,
+       "end": 35,
+       "text": "help with",
+       "th": "ช่วยเรื่อง..."
+      }
+     ]
+    },
+    {
+     "startMs": 72840,
+     "endMs": 73640,
+     "text": "That's kind.",
+     "textTh": "ใจดีจัง",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 12,
+       "text": "That's kind.",
+       "th": "ใจดีจัง / ขอบคุณที่ห่วงนะ"
+      }
+     ]
+    },
+    {
+     "startMs": 73640,
+     "endMs": 77480,
+     "text": "I just need to sit down, focus, and write the thing.",
+     "textTh": "ผมแค่ต้องนั่งลง ตั้งใจ แล้วเขียนมันให้เสร็จ",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 23,
+       "text": "I just need to sit down",
+       "pattern": "I just need to + V",
+       "th": "ฉันแค่ต้อง..."
+      },
+      {
+       "type": "phrasal_verb",
+       "start": 15,
+       "end": 23,
+       "text": "sit down",
+       "th": "นั่งลง"
+      },
+      {
+       "type": "phrase",
+       "start": 25,
+       "end": 30,
+       "text": "focus",
+       "th": "ตั้งใจ / มีสมาธิ"
+      }
+     ]
+    },
+    {
+     "startMs": 77480,
+     "endMs": 78260,
+     "text": "It's just boring.",
+     "textTh": "มันแค่น่าเบื่อ",
+     "highlights": []
+    },
+    {
+     "startMs": 78260,
+     "endMs": 80954,
+     "text": "If you like, we can swap.",
+     "textTh": "ถ้าอยากก็สลับงานกันได้นะ",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 11,
+       "text": "If you like",
+       "th": "ถ้าคุณอยาก"
+      },
+      {
+       "type": "pattern",
+       "start": 13,
+       "end": 24,
+       "text": "we can swap",
+       "pattern": "We can + V",
+       "th": "เรา...ได้นะ"
+      }
+     ]
+    },
+    {
+     "startMs": 80954,
+     "endMs": 84580,
+     "text": "I'm making an incredibly dull spreadsheet right now.",
+     "textTh": "ตอนนี้ฉันทำสเปรดชีตที่น่าเบื่อสุดๆ อยู่",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 10,
+       "text": "I'm making",
+       "pattern": "I'm + V-ing (now)",
+       "th": "ฉันกำลัง..."
+      },
+      {
+       "type": "collocation",
+       "start": 14,
+       "end": 29,
+       "text": "incredibly dull",
+       "th": "น่าเบื่อสุดๆ"
+      },
+      {
+       "type": "phrase",
+       "start": 42,
+       "end": 51,
+       "text": "right now",
+       "th": "ตอนนี้เลย"
+      }
+     ]
+    },
+    {
+     "startMs": 84580,
+     "endMs": 85020,
+     "text": "Wow.",
+     "textTh": "ว้าว",
+     "highlights": []
+    },
+    {
+     "startMs": 85020,
+     "endMs": 85900,
+     "text": "Sounds great.",
+     "textTh": "ฟังดูดีมาก (ประชด)",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 13,
+       "text": "Sounds great.",
+       "th": "ฟังดูดีจัง"
+      }
+     ]
+    },
+    {
+     "startMs": 85900,
+     "endMs": 87849,
+     "text": "I'm so done with it.",
+     "textTh": "ฉันเบื่อมันสุดๆ แล้ว",
+     "highlights": [
+      {
+       "type": "idiom",
+       "start": 4,
+       "end": 16,
+       "text": "so done with",
+       "th": "เบื่อ...เต็มทนแล้ว"
+      }
+     ]
+    },
+    {
+     "startMs": 87849,
+     "endMs": 88922,
+     "text": "Tell you what.",
+     "textTh": "เอางี้นะ",
+     "highlights": [
+      {
+       "type": "idiom",
+       "start": 0,
+       "end": 14,
+       "text": "Tell you what.",
+       "th": "เอางี้นะ (เสนอไอเดีย)"
+      }
+     ]
+    },
+    {
+     "startMs": 88922,
+     "endMs": 92460,
+     "text": "Let's work hard all afternoon and then treat ourselves to dinner.",
+     "textTh": "ตั้งใจทำงานกันทั้งบ่าย แล้วค่อยไปกินมื้อเย็นให้รางวัลตัวเองกัน",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 15,
+       "text": "Let's work hard",
+       "pattern": "Let's + V",
+       "th": "มา...กันเถอะ"
+      },
+      {
+       "type": "collocation",
+       "start": 6,
+       "end": 15,
+       "text": "work hard",
+       "th": "ทำงานหนัก"
+      },
+      {
+       "type": "phrase",
+       "start": 39,
+       "end": 57,
+       "text": "treat ourselves to",
+       "th": "ให้รางวัลตัวเองด้วย..."
+      }
+     ]
+    },
+    {
+     "startMs": 92460,
+     "endMs": 92823,
+     "text": "Done!",
+     "textTh": "ตกลง",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 5,
+       "text": "Done!",
+       "th": "ตกลง!"
+      }
+     ]
+    },
+    {
+     "startMs": 92823,
+     "endMs": 96209,
+     "text": "Which means, of course, that I agree to your suggestion.",
+     "textTh": "ซึ่งแน่นอนว่าแปลว่าฉันเห็นด้วยกับข้อเสนอของคุณ",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 11,
+       "text": "Which means",
+       "pattern": "Which means + clause",
+       "th": "ซึ่งแปลว่า..."
+      },
+      {
+       "type": "collocation",
+       "start": 31,
+       "end": 39,
+       "text": "agree to",
+       "th": "ตกลงตาม..."
+      }
+     ]
+    },
+    {
+     "startMs": 96209,
+     "endMs": 96622,
+     "text": "Perfect.",
+     "textTh": "เยี่ยม",
+     "highlights": []
+    },
+    {
+     "startMs": 96622,
+     "endMs": 97860,
+     "text": "Bye for now.",
+     "textTh": "แล้วพบกันใหม่",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 11,
+       "text": "Bye for now",
+       "th": "ลาก่อน แล้วพบกันใหม่"
+      }
+     ]
+    },
+    {
+     "startMs": 97860,
+     "endMs": 99480,
+     "text": "See you later!",
+     "textTh": "แล้วเจอกันนะ",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 13,
+       "text": "See you later",
+       "th": "แล้วเจอกัน"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "youtubeId": "RPvhXI-3Ppw",
+   "title": "When 'tell' doesn't mean 'tell' - English In A Minute",
+   "channel": "BBC Learning English",
+   "level": "A2",
+   "category": "learning",
+   "parrotoCategory": "BBC learning english",
+   "lines": [
+    {
+     "startMs": 0,
+     "endMs": 1140,
+     "text": "Hi, everyone!",
+     "textTh": "สวัสดีทุกคน",
+     "highlights": []
+    },
+    {
+     "startMs": 1140,
+     "endMs": 6620,
+     "text": "Think of 'tell' and you think of speaking, but 'tell' doesn't always mean 'tell'.",
+     "textTh": "พอนึกถึงคำว่า 'tell' ก็นึกถึงการพูด แต่ 'tell' ไม่ได้แปลว่าบอกเสมอไป",
+     "highlights": [
+      {
+       "type": "phrasal_verb",
+       "start": 0,
+       "end": 8,
+       "text": "Think of",
+       "th": "นึกถึง"
+      },
+      {
+       "type": "pattern",
+       "start": 54,
+       "end": 73,
+       "text": "doesn't always mean",
+       "pattern": "doesn't always + V",
+       "th": "ไม่ได้...เสมอไป"
+      }
+     ]
+    },
+    {
+     "startMs": 6620,
+     "endMs": 9220,
+     "text": "Let me tell you why.",
+     "textTh": "ขอบอกเหตุผลนะ",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 19,
+       "text": "Let me tell you why",
+       "pattern": "Let me + V",
+       "th": "ขอ...นะ"
+      }
+     ]
+    },
+    {
+     "startMs": 9220,
+     "endMs": 10920,
+     "text": "OK, that time I meant speaking.",
+     "textTh": "โอเค รอบนี้หมายถึงการพูดจริงๆ",
+     "highlights": []
+    },
+    {
+     "startMs": 10920,
+     "endMs": 14200,
+     "text": "Not only does the verb 'tell' mean 'say something to someone',",
+     "textTh": "กริยา 'tell' ไม่ได้แปลว่า 'พูดอะไรกับใคร' อย่างเดียว",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 13,
+       "text": "Not only does",
+       "pattern": "Not only does + S + V, ...",
+       "th": "ไม่เพียงแต่..."
+      }
+     ]
+    },
+    {
+     "startMs": 14200,
+     "endMs": 20340,
+     "text": "it also has a meaning similar to 'know', 'recognise', 'understand', or 'perceive'.",
+     "textTh": "ยังมีความหมายคล้าย 'รู้' 'จำได้' 'เข้าใจ' หรือ 'สังเกตได้' ด้วย",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 11,
+       "text": "it also has",
+       "pattern": "S + also + V",
+       "th": "...ด้วย"
+      },
+      {
+       "type": "collocation",
+       "start": 22,
+       "end": 32,
+       "text": "similar to",
+       "th": "คล้ายกับ"
+      }
+     ]
+    },
+    {
+     "startMs": 20340,
+     "endMs": 22940,
+     "text": "We often use it in combination with the verb 'can'",
+     "textTh": "เรามักใช้คู่กับกริยา 'can'",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 15,
+       "text": "We often use it",
+       "pattern": "We often use X",
+       "th": "เรามักใช้..."
+      },
+      {
+       "type": "phrase",
+       "start": 16,
+       "end": 35,
+       "text": "in combination with",
+       "th": "ใช้ร่วมกับ"
+      }
+     ]
+    },
+    {
+     "startMs": 22940,
+     "endMs": 27370,
+     "text": "to make 'can tell' for the present and 'could tell' for the past.",
+     "textTh": "เป็น 'can tell' สำหรับปัจจุบัน และ 'could tell' สำหรับอดีต",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 9,
+       "end": 17,
+       "text": "can tell",
+       "th": "ดูออก / รู้ได้"
+      }
+     ]
+    },
+    {
+     "startMs": 27370,
+     "endMs": 29296,
+     "text": "I can tell he's from France.",
+     "textTh": "ฉันดูออกว่าเขามาจากฝรั่งเศส",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 27,
+       "text": "I can tell he's from France",
+       "pattern": "I can tell + clause",
+       "th": "ฉันดูออกว่า..."
+      },
+      {
+       "type": "phrase",
+       "start": 2,
+       "end": 10,
+       "text": "can tell",
+       "th": "ดูออก / รู้ได้"
+      }
+     ]
+    },
+    {
+     "startMs": 29296,
+     "endMs": 30590,
+     "text": "He has an accent!",
+     "textTh": "เขามีสำเนียง",
+     "highlights": []
+    },
+    {
+     "startMs": 30590,
+     "endMs": 34580,
+     "text": "Or: We could tell it was going to rain because of the clouds.",
+     "textTh": "หรือ: เรารู้ได้ว่าฝนจะตกเพราะเมฆ",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 7,
+       "end": 17,
+       "text": "could tell",
+       "th": "ดูออก (อดีต)"
+      },
+      {
+       "type": "pattern",
+       "start": 18,
+       "end": 38,
+       "text": "it was going to rain",
+       "pattern": "was going to + V",
+       "th": "กำลังจะ...(ในอดีต)"
+      },
+      {
+       "type": "phrase",
+       "start": 39,
+       "end": 49,
+       "text": "because of",
+       "th": "เพราะ..."
+      }
+     ]
+    },
+    {
+     "startMs": 34580,
+     "endMs": 37040,
+     "text": "We often use it to talk about differences.",
+     "textTh": "เรามักใช้พูดถึงความแตกต่าง",
+     "highlights": [
+      {
+       "type": "phrasal_verb",
+       "start": 19,
+       "end": 29,
+       "text": "talk about",
+       "th": "พูดถึง"
+      }
+     ]
+    },
+    {
+     "startMs": 37040,
+     "endMs": 40360,
+     "text": "Then, we might use the negative or the question.",
+     "textTh": "ตอนนั้นอาจใช้รูปปฏิเสธหรือคำถาม",
+     "highlights": []
+    },
+    {
+     "startMs": 40360,
+     "endMs": 45160,
+     "text": "Can you tell the difference between this cup and that cup?",
+     "textTh": "คุณแยกออกไหมว่าแก้วนี้กับแก้วนั้นต่างกันยังไง",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 35,
+       "text": "Can you tell the difference between",
+       "pattern": "Can you tell the difference between A and B?",
+       "th": "แยกออกไหมว่า A กับ B ต่างกัน"
+      },
+      {
+       "type": "collocation",
+       "start": 8,
+       "end": 27,
+       "text": "tell the difference",
+       "th": "แยกความแตกต่างออก"
+      }
+     ]
+    },
+    {
+     "startMs": 45160,
+     "endMs": 48260,
+     "text": "I can't tell the difference between this cup and that cup.",
+     "textTh": "ฉันแยกไม่ออกว่าแก้วนี้กับแก้วนั้นต่างกันยังไง",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 35,
+       "text": "I can't tell the difference between",
+       "pattern": "I can't tell the difference between A and B",
+       "th": "ฉันแยกไม่ออกว่า A กับ B ต่างกัน"
+      },
+      {
+       "type": "collocation",
+       "start": 8,
+       "end": 27,
+       "text": "tell the difference",
+       "th": "แยกความแตกต่างออก"
+      }
+     ]
+    },
+    {
+     "startMs": 48260,
+     "endMs": 51220,
+     "text": "We often use 'can tell' with the pronoun 'you'",
+     "textTh": "เรามักใช้ 'can tell' กับสรรพนาม 'you'",
+     "highlights": []
+    },
+    {
+     "startMs": 51220,
+     "endMs": 54980,
+     "text": "to talk about something that many people should find obvious.",
+     "textTh": "เพื่อพูดถึงสิ่งที่คนส่วนใหญ่น่าจะเห็นได้ชัด",
+     "highlights": [
+      {
+       "type": "collocation",
+       "start": 48,
+       "end": 60,
+       "text": "find obvious",
+       "th": "เห็นว่าชัดเจน"
+      }
+     ]
+    },
+    {
+     "startMs": 54980,
+     "endMs": 58740,
+     "text": "You can tell he's an English teacher: he knows all the answers.",
+     "textTh": "ดูก็รู้ว่าเขาเป็นครูภาษาอังกฤษ เขารู้คำตอบหมดเลย",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 12,
+       "text": "You can tell",
+       "th": "ดูก็รู้ว่า"
+      },
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 17,
+       "text": "You can tell he's",
+       "pattern": "You can tell + clause",
+       "th": "ดูก็รู้ว่า..."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "youtubeId": "kePBvNotYy4",
+   "title": "Talking about daily routines in English (present simple)",
+   "channel": "English Panda",
+   "level": "A2",
+   "category": "daily",
+   "parrotoCategory": "Daily English Conversation",
+   "lines": [
+    {
+     "startMs": 6730,
+     "endMs": 7311,
+     "text": "Hi!",
+     "textTh": "สวัสดี",
+     "highlights": []
+    },
+    {
+     "startMs": 7311,
+     "endMs": 11238,
+     "text": "Let me tell you about my daily routine.",
+     "textTh": "ขอเล่ากิจวัตรประจำวันของฉันให้ฟังนะ",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 21,
+       "text": "Let me tell you about",
+       "pattern": "Let me tell you about + noun",
+       "th": "ขอเล่า...ให้ฟังนะ"
+      },
+      {
+       "type": "collocation",
+       "start": 25,
+       "end": 38,
+       "text": "daily routine",
+       "th": "กิจวัตรประจำวัน"
+      }
+     ]
+    },
+    {
+     "startMs": 18970,
+     "endMs": 23160,
+     "text": "Every day, I wake up at seven o'clock in the morning.",
+     "textTh": "ทุกวันฉันตื่นตอนเจ็ดโมงเช้า",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 11,
+       "end": 23,
+       "text": "I wake up at",
+       "pattern": "I wake up at + time",
+       "th": "ฉันตื่นตอน..."
+      },
+      {
+       "type": "phrasal_verb",
+       "start": 13,
+       "end": 20,
+       "text": "wake up",
+       "th": "ตื่นนอน"
+      },
+      {
+       "type": "phrase",
+       "start": 38,
+       "end": 52,
+       "text": "in the morning",
+       "th": "ตอนเช้า"
+      }
+     ]
+    },
+    {
+     "startMs": 30730,
+     "endMs": 35635,
+     "text": "First, I eat breakfast in the kitchen and feed my dog.",
+     "textTh": "อย่างแรก ฉันกินข้าวเช้าในครัวและให้อาหารหมา",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 12,
+       "text": "First, I eat",
+       "pattern": "First, I + V",
+       "th": "อย่างแรก ฉัน..."
+      },
+      {
+       "type": "collocation",
+       "start": 9,
+       "end": 22,
+       "text": "eat breakfast",
+       "th": "กินข้าวเช้า"
+      },
+      {
+       "type": "collocation",
+       "start": 42,
+       "end": 53,
+       "text": "feed my dog",
+       "th": "ให้อาหารหมา"
+      }
+     ]
+    },
+    {
+     "startMs": 37370,
+     "endMs": 44751,
+     "text": "Next, I brush my teeth I take a shower, I dry my hair,",
+     "textTh": "ต่อมา ฉันแปรงฟัน อาบน้ำ เป่าผม",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 13,
+       "text": "Next, I brush",
+       "pattern": "Next, I + V",
+       "th": "ต่อมา ฉัน..."
+      },
+      {
+       "type": "collocation",
+       "start": 8,
+       "end": 22,
+       "text": "brush my teeth",
+       "th": "แปรงฟัน"
+      },
+      {
+       "type": "collocation",
+       "start": 25,
+       "end": 38,
+       "text": "take a shower",
+       "th": "อาบน้ำ"
+      }
+     ]
+    },
+    {
+     "startMs": 45444,
+     "endMs": 51245,
+     "text": "I do my makeup and I leave home around eight thirty.",
+     "textTh": "แต่งหน้า แล้วออกจากบ้านราวแปดโมงครึ่ง",
+     "highlights": [
+      {
+       "type": "collocation",
+       "start": 2,
+       "end": 14,
+       "text": "do my makeup",
+       "th": "แต่งหน้า"
+      },
+      {
+       "type": "pattern",
+       "start": 19,
+       "end": 38,
+       "text": "I leave home around",
+       "pattern": "I leave home around + time",
+       "th": "ฉันออกจากบ้านราว..."
+      },
+      {
+       "type": "collocation",
+       "start": 21,
+       "end": 31,
+       "text": "leave home",
+       "th": "ออกจากบ้าน"
+      }
+     ]
+    },
+    {
+     "startMs": 52810,
+     "endMs": 57587,
+     "text": "I work downtown so I drive my car every day.",
+     "textTh": "ฉันทำงานในเมืองเลยขับรถทุกวัน",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 26,
+       "text": "I work downtown so I drive",
+       "pattern": "S + V, so + S + V",
+       "th": "...ก็เลย..."
+      },
+      {
+       "type": "collocation",
+       "start": 21,
+       "end": 33,
+       "text": "drive my car",
+       "th": "ขับรถ"
+      },
+      {
+       "type": "phrase",
+       "start": 34,
+       "end": 43,
+       "text": "every day",
+       "th": "ทุกวัน"
+      }
+     ]
+    },
+    {
+     "startMs": 61130,
+     "endMs": 67170,
+     "text": "I start work at nine o'clock and I always arrive a few minutes early.",
+     "textTh": "ฉันเริ่มงานเก้าโมง และมาถึงก่อนเวลาสองสามนาทีเสมอ",
+     "highlights": [
+      {
+       "type": "collocation",
+       "start": 2,
+       "end": 12,
+       "text": "start work",
+       "th": "เริ่มงาน"
+      },
+      {
+       "type": "pattern",
+       "start": 33,
+       "end": 48,
+       "text": "I always arrive",
+       "pattern": "I always + V",
+       "th": "ฉัน...เสมอ"
+      },
+      {
+       "type": "phrase",
+       "start": 49,
+       "end": 68,
+       "text": "a few minutes early",
+       "th": "ก่อนเวลาสองสามนาที"
+      }
+     ]
+    },
+    {
+     "startMs": 69290,
+     "endMs": 73379,
+     "text": "I have lunch with my co-workers around noon",
+     "textTh": "ฉันกินข้าวเที่ยงกับเพื่อนร่วมงานราวเที่ยง",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 17,
+       "text": "I have lunch with",
+       "pattern": "I have lunch with + person",
+       "th": "ฉันกินข้าวเที่ยงกับ..."
+      },
+      {
+       "type": "collocation",
+       "start": 2,
+       "end": 12,
+       "text": "have lunch",
+       "th": "กินข้าวเที่ยง"
+      }
+     ]
+    },
+    {
+     "startMs": 73763,
+     "endMs": 77235,
+     "text": "and I finish work at five o'clock.",
+     "textTh": "และเลิกงานตอนห้าโมงเย็น",
+     "highlights": [
+      {
+       "type": "collocation",
+       "start": 6,
+       "end": 17,
+       "text": "finish work",
+       "th": "เลิกงาน"
+      }
+     ]
+    },
+    {
+     "startMs": 85695,
+     "endMs": 90024,
+     "text": "I get home, I walk my dog and I have dinner.",
+     "textTh": "ฉันกลับถึงบ้าน พาหมาไปเดินเล่น แล้วกินข้าวเย็น",
+     "highlights": [
+      {
+       "type": "phrasal_verb",
+       "start": 2,
+       "end": 10,
+       "text": "get home",
+       "th": "กลับถึงบ้าน"
+      },
+      {
+       "type": "collocation",
+       "start": 14,
+       "end": 25,
+       "text": "walk my dog",
+       "th": "พาหมาไปเดินเล่น"
+      },
+      {
+       "type": "collocation",
+       "start": 32,
+       "end": 43,
+       "text": "have dinner",
+       "th": "กินข้าวเย็น"
+      }
+     ]
+    },
+    {
+     "startMs": 90645,
+     "endMs": 96046,
+     "text": "In the evening, I take another shower and brush my teeth.",
+     "textTh": "ตอนเย็น ฉันอาบน้ำอีกรอบและแปรงฟัน",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 14,
+       "text": "In the evening",
+       "th": "ตอนเย็น"
+      },
+      {
+       "type": "collocation",
+       "start": 18,
+       "end": 37,
+       "text": "take another shower",
+       "th": "อาบน้ำอีกรอบ"
+      }
+     ]
+    },
+    {
+     "startMs": 96046,
+     "endMs": 99557,
+     "text": "I go to bed at 10 o'clock every night,",
+     "textTh": "ฉันเข้านอนตอนสี่ทุ่มทุกคืน",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 14,
+       "text": "I go to bed at",
+       "pattern": "I go to bed at + time",
+       "th": "ฉันเข้านอนตอน..."
+      },
+      {
+       "type": "phrase",
+       "start": 2,
+       "end": 11,
+       "text": "go to bed",
+       "th": "เข้านอน"
+      },
+      {
+       "type": "phrase",
+       "start": 26,
+       "end": 37,
+       "text": "every night",
+       "th": "ทุกคืน"
+      }
+     ]
+    },
+    {
+     "startMs": 99557,
+     "endMs": 102790,
+     "text": "and that is my daily routine.",
+     "textTh": "และนั่นคือกิจวัตรประจำวันของฉัน",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 4,
+       "end": 14,
+       "text": "that is my",
+       "pattern": "That is my + noun",
+       "th": "นั่นคือ...ของฉัน"
+      },
+      {
+       "type": "collocation",
+       "start": 15,
+       "end": 28,
+       "text": "daily routine",
+       "th": "กิจวัตรประจำวัน"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "youtubeId": "SRMXzq3bN_8",
+   "title": "Weird Things All Couples Fight About",
+   "channel": "BuzzFeedVideo",
+   "level": "B1",
+   "category": "celebs",
+   "parrotoCategory": "Entertainment",
+   "lines": [
+    {
+     "startMs": 757,
+     "endMs": 2047,
+     "text": "What are you doing?",
+     "textTh": "ทำอะไรอยู่น่ะ",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 19,
+       "text": "What are you doing?",
+       "pattern": "What are you + V-ing?",
+       "th": "คุณกำลัง...อะไร"
+      }
+     ]
+    },
+    {
+     "startMs": 2047,
+     "endMs": 3242,
+     "text": "Drying my hands.",
+     "textTh": "เช็ดมืออยู่",
+     "highlights": [
+      {
+       "type": "collocation",
+       "start": 0,
+       "end": 15,
+       "text": "Drying my hands",
+       "th": "เช็ดมือให้แห้ง"
+      }
+     ]
+    },
+    {
+     "startMs": 3242,
+     "endMs": 6365,
+     "text": "Those are the decorative towels, you can't use them.",
+     "textTh": "นั่นผ้าเช็ดตัวไว้ตกแต่ง ใช้ไม่ได้นะ",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 33,
+       "end": 51,
+       "text": "you can't use them",
+       "pattern": "You can't + V",
+       "th": "คุณ...ไม่ได้นะ"
+      }
+     ]
+    },
+    {
+     "startMs": 6365,
+     "endMs": 7701,
+     "text": "Why?",
+     "textTh": "ทำไม",
+     "highlights": []
+    },
+    {
+     "startMs": 7701,
+     "endMs": 9024,
+     "text": "Because they're decorative.",
+     "textTh": "ก็เพราะมันไว้ตกแต่งไง",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 15,
+       "text": "Because they're",
+       "pattern": "Because + clause",
+       "th": "ก็เพราะ..."
+      }
+     ]
+    },
+    {
+     "startMs": 9024,
+     "endMs": 10267,
+     "text": "Then why are they out?",
+     "textTh": "แล้วเอามาวางไว้ทำไม",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 5,
+       "end": 22,
+       "text": "why are they out?",
+       "pattern": "Then why + be + S ...?",
+       "th": "แล้วทำไม..."
+      }
+     ]
+    },
+    {
+     "startMs": 10267,
+     "endMs": 11729,
+     "text": "Because they're decorative!",
+     "textTh": "ก็เพราะมันไว้ตกแต่งไง!",
+     "highlights": []
+    },
+    {
+     "startMs": 11729,
+     "endMs": 14085,
+     "text": "That's literally the stupidest thing I've ever heard.",
+     "textTh": "นี่มันเรื่องที่โง่ที่สุดที่เคยได้ยินมาเลย",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 7,
+       "end": 16,
+       "text": "literally",
+       "th": "แบบสุดๆ / จริงๆ เลย"
+      },
+      {
+       "type": "pattern",
+       "start": 17,
+       "end": 52,
+       "text": "the stupidest thing I've ever heard",
+       "pattern": "the + adj-est + noun + I've ever + V3",
+       "th": "...ที่สุดที่ฉันเคย..."
+      }
+     ]
+    },
+    {
+     "startMs": 14085,
+     "endMs": 16501,
+     "text": "That is disgusting, can you please go do it in the bathroom?",
+     "textTh": "น่าขยะแขยงมาก ไปทำในห้องน้ำได้ไหม",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 20,
+       "end": 43,
+       "text": "can you please go do it",
+       "pattern": "Can you please + V?",
+       "th": "ช่วย...หน่อยได้ไหม"
+      }
+     ]
+    },
+    {
+     "startMs": 16501,
+     "endMs": 16801,
+     "text": "Why?",
+     "textTh": "ทำไม",
+     "highlights": []
+    },
+    {
+     "startMs": 16801,
+     "endMs": 18707,
+     "text": "I don't wanna miss the dessert round.",
+     "textTh": "ไม่อยากพลาดรอบของหวาน",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 18,
+       "text": "I don't wanna miss",
+       "pattern": "I don't wanna + V",
+       "th": "ฉันไม่อยาก..."
+      },
+      {
+       "type": "phrase",
+       "start": 8,
+       "end": 13,
+       "text": "wanna",
+       "th": "= want to อยาก"
+      },
+      {
+       "type": "phrase",
+       "start": 14,
+       "end": 18,
+       "text": "miss",
+       "th": "พลาด"
+      }
+     ]
+    },
+    {
+     "startMs": 18707,
+     "endMs": 20366,
+     "text": "No, you do this all the time,",
+     "textTh": "ไม่ คุณทำแบบนี้ตลอดเลย",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 4,
+       "end": 28,
+       "text": "you do this all the time",
+       "pattern": "You + V + all the time",
+       "th": "คุณ...ตลอดเลย"
+      },
+      {
+       "type": "phrase",
+       "start": 16,
+       "end": 28,
+       "text": "all the time",
+       "th": "ตลอดเวลา"
+      }
+     ]
+    },
+    {
+     "startMs": 20366,
+     "endMs": 24942,
+     "text": "and I am constantly finding pie-- I don't know where that went.",
+     "textTh": "แล้วฉันก็เจอเศษพายอยู่เรื่อย... ไม่รู้ว่ามันหายไปไหน",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 9,
+       "end": 19,
+       "text": "constantly",
+       "th": "อยู่ตลอด"
+      },
+      {
+       "type": "pattern",
+       "start": 34,
+       "end": 62,
+       "text": "I don't know where that went",
+       "pattern": "I don't know where + clause",
+       "th": "ไม่รู้ว่า...ไปไหน"
+      }
+     ]
+    },
+    {
+     "startMs": 24942,
+     "endMs": 28124,
+     "text": "How wonderful life is - How wonderful life is",
+     "textTh": "ชีวิตช่างวิเศษเหลือเกิน (ร้องเพลง)",
+     "highlights": []
+    },
+    {
+     "startMs": 28124,
+     "endMs": 30888,
+     "text": "Now you're in my world - Now you're in the world My world!",
+     "textTh": "ตอนนี้เธออยู่ในโลกของฉัน (ร้องเพลง)",
+     "highlights": []
+    },
+    {
+     "startMs": 30888,
+     "endMs": 31334,
+     "text": "It's my world.",
+     "textTh": "มันโลกของฉันต่างหาก",
+     "highlights": []
+    },
+    {
+     "startMs": 31334,
+     "endMs": 31780,
+     "text": "No, no it is...",
+     "textTh": "ไม่ ไม่ใช่...",
+     "highlights": []
+    },
+    {
+     "startMs": 31780,
+     "endMs": 33463,
+     "text": "No, it is the world.",
+     "textTh": "ไม่ มันคือโลก (ของทุกคน)",
+     "highlights": []
+    },
+    {
+     "startMs": 33463,
+     "endMs": 35216,
+     "text": "Close all the way.",
+     "textTh": "ปิดให้สนิท",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 6,
+       "end": 17,
+       "text": "all the way",
+       "th": "จนสุด / ให้สนิท"
+      }
+     ]
+    },
+    {
+     "startMs": 40306,
+     "endMs": 42456,
+     "text": "Isn't that nice?",
+     "textTh": "ดีขึ้นไหมล่ะ",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 16,
+       "text": "Isn't that nice?",
+       "pattern": "Isn't that + adj?",
+       "th": "...ไม่ใช่เหรอ / ดีไหมล่ะ"
+      }
+     ]
+    },
+    {
+     "startMs": 42456,
+     "endMs": 45660,
+     "text": "Don't give him that, his stomach can't handle it, he'll get sick.",
+     "textTh": "อย่าให้อันนั้นนะ ท้องเขารับไม่ไหว เดี๋ยวป่วย",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 19,
+       "text": "Don't give him that",
+       "pattern": "Don't + V",
+       "th": "อย่า..."
+      },
+      {
+       "type": "phrase",
+       "start": 33,
+       "end": 48,
+       "text": "can't handle it",
+       "th": "รับไม่ไหว"
+      },
+      {
+       "type": "collocation",
+       "start": 56,
+       "end": 64,
+       "text": "get sick",
+       "th": "ป่วย"
+      }
+     ]
+    },
+    {
+     "startMs": 45660,
+     "endMs": 47715,
+     "text": "Oh, he's a cat, he's fine.",
+     "textTh": "โอ๊ย มันเป็นแมว ไม่เป็นไรหรอก",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 16,
+       "end": 25,
+       "text": "he's fine",
+       "th": "ไม่เป็นไรหรอก"
+      }
+     ]
+    },
+    {
+     "startMs": 47715,
+     "endMs": 49117,
+     "text": "Told you.",
+     "textTh": "บอกแล้วไง",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 9,
+       "text": "Told you.",
+       "th": "บอกแล้วไง"
+      }
+     ]
+    },
+    {
+     "startMs": 49208,
+     "endMs": 50420,
+     "text": "Shut up.",
+     "textTh": "เงียบไปเลย",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 8,
+       "text": "Shut up.",
+       "th": "เงียบไปเลย (กันเอง)"
+      }
+     ]
+    },
+    {
+     "startMs": 50420,
+     "endMs": 51872,
+     "text": "Did you take a Lactaid?",
+     "textTh": "กินยาแลคเทดหรือยัง",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 12,
+       "text": "Did you take",
+       "pattern": "Did you take + noun?",
+       "th": "คุณกิน/เอา...หรือยัง"
+      }
+     ]
+    },
+    {
+     "startMs": 51872,
+     "endMs": 53299,
+     "text": "No.",
+     "textTh": "ยัง",
+     "highlights": []
+    },
+    {
+     "startMs": 53299,
+     "endMs": 55318,
+     "text": "I'll be fine.",
+     "textTh": "ไม่เป็นไรหรอก",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 13,
+       "text": "I'll be fine.",
+       "th": "ไม่เป็นไรหรอก"
+      }
+     ]
+    },
+    {
+     "startMs": 55318,
+     "endMs": 56666,
+     "text": "Told ya.",
+     "textTh": "บอกแล้วไง",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 8,
+       "text": "Told ya.",
+       "th": "บอกแล้วไง"
+      }
+     ]
+    },
+    {
+     "startMs": 56729,
+     "endMs": 58207,
+     "text": "Shut up.",
+     "textTh": "เงียบไปเลย",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 8,
+       "text": "Shut up.",
+       "th": "เงียบไปเลย (กันเอง)"
+      }
+     ]
+    },
+    {
+     "startMs": 58455,
+     "endMs": 60582,
+     "text": "You know where I saw this earlier?",
+     "textTh": "รู้ไหมเมื่อกี้ฉันเห็นอันนี้ที่ไหน",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 20,
+       "text": "You know where I saw",
+       "pattern": "You know where + clause?",
+       "th": "รู้ไหมว่า...ที่ไหน"
+      }
+     ]
+    },
+    {
+     "startMs": 60582,
+     "endMs": 62081,
+     "text": "The bathtub.",
+     "textTh": "ในอ่างอาบน้ำ",
+     "highlights": []
+    },
+    {
+     "startMs": 62081,
+     "endMs": 64181,
+     "text": "Oh yeah, I needed to scrub it.",
+     "textTh": "อ๋อ ใช่ ต้องเอาไปขัดอ่าง",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 9,
+       "end": 29,
+       "text": "I needed to scrub it",
+       "pattern": "I needed to + V",
+       "th": "ฉันต้อง..."
+      },
+      {
+       "type": "phrase",
+       "start": 21,
+       "end": 26,
+       "text": "scrub",
+       "th": "ขัด"
+      }
+     ]
+    },
+    {
+     "startMs": 64181,
+     "endMs": 66444,
+     "text": "Yeah, but I just found it in the sink.",
+     "textTh": "ใช่ แต่เพิ่งเจอมันในอ่างล้างจาน",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 10,
+       "end": 25,
+       "text": "I just found it",
+       "pattern": "I just + V2",
+       "th": "ฉันเพิ่ง..."
+      }
+     ]
+    },
+    {
+     "startMs": 66444,
+     "endMs": 68501,
+     "text": "I needed to do dishes after.",
+     "textTh": "ก็ต้องล้างจานต่อไง",
+     "highlights": [
+      {
+       "type": "collocation",
+       "start": 12,
+       "end": 21,
+       "text": "do dishes",
+       "th": "ล้างจาน"
+      }
+     ]
+    },
+    {
+     "startMs": 68501,
+     "endMs": 69743,
+     "text": "What?",
+     "textTh": "อะไรนะ",
+     "highlights": []
+    },
+    {
+     "startMs": 69743,
+     "endMs": 71065,
+     "text": "It touched soap!",
+     "textTh": "มันโดนสบู่แล้ว!",
+     "highlights": []
+    },
+    {
+     "startMs": 71065,
+     "endMs": 72946,
+     "text": "If it touched soap that means it's clean.",
+     "textTh": "ถ้าโดนสบู่ก็แปลว่าสะอาดแล้ว",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 19,
+       "end": 40,
+       "text": "that means it's clean",
+       "pattern": "If ..., that means + clause",
+       "th": "ถ้า... ก็แปลว่า..."
+      }
+     ]
+    },
+    {
+     "startMs": 72946,
+     "endMs": 74165,
+     "text": "You can't just make up your own rules",
+     "textTh": "คุณจะมาตั้งกฎเองไม่ได้นะ",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 22,
+       "text": "You can't just make up",
+       "pattern": "You can't just + V",
+       "th": "คุณจะ...เอาเองไม่ได้นะ"
+      },
+      {
+       "type": "phrasal_verb",
+       "start": 15,
+       "end": 22,
+       "text": "make up",
+       "th": "แต่งขึ้นเอง"
+      }
+     ]
+    },
+    {
+     "startMs": 74165,
+     "endMs": 75663,
+     "text": "to suit you as we play the game.",
+     "textTh": "ให้เข้าข้างตัวเองตอนที่เราเล่นเกมอยู่",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 3,
+       "end": 11,
+       "text": "suit you",
+       "th": "เข้าทางคุณ"
+      },
+      {
+       "type": "collocation",
+       "start": 18,
+       "end": 31,
+       "text": "play the game",
+       "th": "เล่นเกม"
+      }
+     ]
+    },
+    {
+     "startMs": 75663,
+     "endMs": 77185,
+     "text": "Well stop taking the fun out of it then.",
+     "textTh": "งั้นก็เลิกทำให้มันหมดสนุกได้แล้ว",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 5,
+       "end": 16,
+       "text": "stop taking",
+       "pattern": "Stop + V-ing",
+       "th": "หยุด...ได้แล้ว"
+      },
+      {
+       "type": "idiom",
+       "start": 10,
+       "end": 34,
+       "text": "taking the fun out of it",
+       "th": "ทำให้หมดสนุก"
+      }
+     ]
+    },
+    {
+     "startMs": 77185,
+     "endMs": 78484,
+     "text": "I'm not taking the fun out of it!",
+     "textTh": "ฉันไม่ได้ทำให้มันหมดสนุก!",
+     "highlights": [
+      {
+       "type": "idiom",
+       "start": 8,
+       "end": 32,
+       "text": "taking the fun out of it",
+       "th": "ทำให้หมดสนุก"
+      }
+     ]
+    },
+    {
+     "startMs": 78484,
+     "endMs": 80941,
+     "text": "What takes the fun out of it is when you cheat.",
+     "textTh": "ที่ทำให้หมดสนุกคือตอนคุณโกงต่างหาก",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 31,
+       "text": "What takes the fun out of it is",
+       "pattern": "What + V + is ...",
+       "th": "สิ่งที่...คือ..."
+      },
+      {
+       "type": "idiom",
+       "start": 5,
+       "end": 28,
+       "text": "takes the fun out of it",
+       "th": "ทำให้หมดสนุก"
+      }
+     ]
+    },
+    {
+     "startMs": 81656,
+     "endMs": 83200,
+     "text": "Ahh!",
+     "textTh": "อ๊าก!",
+     "highlights": []
+    },
+    {
+     "startMs": 83200,
+     "endMs": 84296,
+     "text": "What's up?",
+     "textTh": "เป็นอะไร",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 10,
+       "text": "What's up?",
+       "th": "เป็นอะไร / มีอะไร"
+      }
+     ]
+    },
+    {
+     "startMs": 84296,
+     "endMs": 86432,
+     "text": "You left the toilet seat up.",
+     "textTh": "คุณไม่ได้ปิดฝาชักโครก",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 8,
+       "text": "You left",
+       "pattern": "You left + noun + adj/adv",
+       "th": "คุณทิ้ง...ไว้"
+      },
+      {
+       "type": "collocation",
+       "start": 4,
+       "end": 27,
+       "text": "left the toilet seat up",
+       "th": "เปิดฝาชักโครกทิ้งไว้"
+      }
+     ]
+    },
+    {
+     "startMs": 86432,
+     "endMs": 89959,
+     "text": "Oh, it's not that big of a deal, just put it down.",
+     "textTh": "โธ่ ไม่ใช่เรื่องใหญ่หรอก ก็แค่ปิดลง",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 4,
+       "end": 31,
+       "text": "it's not that big of a deal",
+       "pattern": "It's not that big of a deal",
+       "th": "ไม่ใช่เรื่องใหญ่หรอก"
+      },
+      {
+       "type": "idiom",
+       "start": 9,
+       "end": 31,
+       "text": "not that big of a deal",
+       "th": "ไม่ใช่เรื่องใหญ่"
+      },
+      {
+       "type": "phrasal_verb",
+       "start": 38,
+       "end": 49,
+       "text": "put it down",
+       "th": "วางลง/ปิดลง"
+      }
+     ]
+    },
+    {
+     "startMs": 92669,
+     "endMs": 95085,
+     "text": "Don't pull my underwear!",
+     "textTh": "อย่าดึงกางเกงในฉัน!",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 10,
+       "text": "Don't pull",
+       "pattern": "Don't + V",
+       "th": "อย่า..."
+      }
+     ]
+    },
+    {
+     "startMs": 95085,
+     "endMs": 97569,
+     "text": "Stop pulling my under-- Ahh!",
+     "textTh": "หยุดดึงกางเกงในฉัน... อ๊าก!",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 12,
+       "text": "Stop pulling",
+       "pattern": "Stop + V-ing",
+       "th": "หยุด..."
+      }
+     ]
+    },
+    {
+     "startMs": 102104,
+     "endMs": 103307,
+     "text": "Go away!",
+     "textTh": "ไปให้พ้น!",
+     "highlights": [
+      {
+       "type": "phrasal_verb",
+       "start": 0,
+       "end": 8,
+       "text": "Go away!",
+       "th": "ไปให้พ้น"
+      }
+     ]
+    },
+    {
+     "startMs": 103307,
+     "endMs": 104700,
+     "text": "Get off!",
+     "textTh": "ปล่อยนะ!",
+     "highlights": [
+      {
+       "type": "phrasal_verb",
+       "start": 0,
+       "end": 8,
+       "text": "Get off!",
+       "th": "ปล่อย / ลงไป"
+      }
+     ]
+    },
+    {
+     "startMs": 117869,
+     "endMs": 119977,
+     "text": "We're not made of money you know?",
+     "textTh": "เราไม่ได้รวยล้นฟ้านะรู้ไหม",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 23,
+       "text": "We're not made of money",
+       "pattern": "We're not made of money",
+       "th": "เราไม่ได้มีเงินเหลือเฟือนะ"
+      },
+      {
+       "type": "idiom",
+       "start": 10,
+       "end": 23,
+       "text": "made of money",
+       "th": "รวยล้นฟ้า (ใช้แบบปฏิเสธ)"
+      }
+     ]
+    },
+    {
+     "startMs": 122471,
+     "endMs": 124578,
+     "text": "'Cause lights are money.",
+     "textTh": "เพราะเปิดไฟก็คือเงิน",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 6,
+       "text": "'Cause",
+       "th": "= because เพราะ"
+      }
+     ]
+    },
+    {
+     "startMs": 124886,
+     "endMs": 127318,
+     "text": "Remember that time you threw up?",
+     "textTh": "จำตอนที่คุณอ้วกได้ไหม",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 22,
+       "text": "Remember that time you",
+       "pattern": "Remember that time + clause?",
+       "th": "จำตอนที่...ได้ไหม"
+      },
+      {
+       "type": "phrasal_verb",
+       "start": 23,
+       "end": 31,
+       "text": "threw up",
+       "th": "อาเจียน / อ้วก"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "youtubeId": "KcfgSxXvw2I",
+   "title": "Please Make English Mistakes | Learn English Conversation",
+   "channel": "Shaw English Online",
+   "level": "B1",
+   "category": "learning",
+   "parrotoCategory": "Learning resources",
+   "lines": [
+    {
+     "startMs": 509,
+     "endMs": 1669,
+     "text": "Hi, everybody.",
+     "textTh": "สวัสดีทุกคน",
+     "highlights": []
+    },
+    {
+     "startMs": 1669,
+     "endMs": 2670,
+     "text": "I'm Lynn.",
+     "textTh": "ฉันชื่อลิน",
+     "highlights": []
+    },
+    {
+     "startMs": 2670,
+     "endMs": 4589,
+     "text": "Thanks for watching my video.",
+     "textTh": "ขอบคุณที่ดูวิดีโอของฉัน",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 19,
+       "text": "Thanks for watching",
+       "pattern": "Thanks for + V-ing",
+       "th": "ขอบคุณที่..."
+      }
+     ]
+    },
+    {
+     "startMs": 4589,
+     "endMs": 10734,
+     "text": "Today we're gonna talk about not worrying about making mistakes in English.",
+     "textTh": "วันนี้เราจะคุยเรื่องการไม่ต้องกังวลว่าจะพูดภาษาอังกฤษผิด",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 6,
+       "end": 28,
+       "text": "we're gonna talk about",
+       "pattern": "We're gonna talk about + noun/V-ing",
+       "th": "เราจะคุยเรื่อง..."
+      },
+      {
+       "type": "phrase",
+       "start": 12,
+       "end": 17,
+       "text": "gonna",
+       "th": "= going to จะ"
+      },
+      {
+       "type": "collocation",
+       "start": 48,
+       "end": 63,
+       "text": "making mistakes",
+       "th": "ทำผิดพลาด"
+      }
+     ]
+    },
+    {
+     "startMs": 10734,
+     "endMs": 14020,
+     "text": "When you speak English, you might make a mistake.",
+     "textTh": "เวลาพูดภาษาอังกฤษ คุณอาจพูดผิดได้",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 24,
+       "end": 38,
+       "text": "you might make",
+       "pattern": "S + might + V",
+       "th": "อาจจะ..."
+      },
+      {
+       "type": "collocation",
+       "start": 34,
+       "end": 48,
+       "text": "make a mistake",
+       "th": "ทำผิดพลาด"
+      }
+     ]
+    },
+    {
+     "startMs": 14020,
+     "endMs": 15660,
+     "text": "That's okay.",
+     "textTh": "ไม่เป็นไรเลย",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 12,
+       "text": "That's okay.",
+       "th": "ไม่เป็นไร"
+      }
+     ]
+    },
+    {
+     "startMs": 15660,
+     "endMs": 19440,
+     "text": "This is a really helpful video, so keep watching.",
+     "textTh": "วิดีโอนี้มีประโยชน์มาก ดูต่อนะ",
+     "highlights": [
+      {
+       "type": "collocation",
+       "start": 35,
+       "end": 48,
+       "text": "keep watching",
+       "th": "ดูต่อไป"
+      },
+      {
+       "type": "pattern",
+       "start": 35,
+       "end": 48,
+       "text": "keep watching",
+       "pattern": "Keep + V-ing",
+       "th": "...ต่อไปนะ"
+      }
+     ]
+    },
+    {
+     "startMs": 22360,
+     "endMs": 26121,
+     "text": "A lot of my students are scared to speak English",
+     "textTh": "นักเรียนฉันหลายคนกลัวที่จะพูดภาษาอังกฤษ",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 8,
+       "text": "A lot of",
+       "th": "หลาย / จำนวนมาก"
+      },
+      {
+       "type": "pattern",
+       "start": 21,
+       "end": 40,
+       "text": "are scared to speak",
+       "pattern": "be scared to + V",
+       "th": "กลัวที่จะ..."
+      }
+     ]
+    },
+    {
+     "startMs": 26121,
+     "endMs": 29438,
+     "text": "because they're afraid of making a mistake.",
+     "textTh": "เพราะกลัวว่าจะพูดผิด",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 8,
+       "end": 32,
+       "text": "they're afraid of making",
+       "pattern": "be afraid of + V-ing",
+       "th": "กลัวว่าจะ..."
+      },
+      {
+       "type": "collocation",
+       "start": 26,
+       "end": 42,
+       "text": "making a mistake",
+       "th": "ทำผิดพลาด"
+      }
+     ]
+    },
+    {
+     "startMs": 29438,
+     "endMs": 34441,
+     "text": "They think their English needs to be perfect before they even try.",
+     "textTh": "เขาคิดว่าภาษาอังกฤษต้องเป๊ะก่อนถึงจะลองพูด",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 25,
+       "end": 44,
+       "text": "needs to be perfect",
+       "pattern": "need to be + adj",
+       "th": "ต้อง...ก่อน"
+      }
+     ]
+    },
+    {
+     "startMs": 34441,
+     "endMs": 37625,
+     "text": "Well, I'm here to tell you that's not true.",
+     "textTh": "ฉันอยากบอกว่านั่นไม่จริงเลย",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 6,
+       "end": 26,
+       "text": "I'm here to tell you",
+       "pattern": "I'm here to tell you + clause",
+       "th": "ฉันอยากบอกคุณว่า..."
+      }
+     ]
+    },
+    {
+     "startMs": 37625,
+     "endMs": 39708,
+     "text": "Everyone makes mistakes.",
+     "textTh": "ทุกคนทำผิดพลาดได้",
+     "highlights": [
+      {
+       "type": "collocation",
+       "start": 9,
+       "end": 23,
+       "text": "makes mistakes",
+       "th": "ทำผิดพลาด"
+      }
+     ]
+    },
+    {
+     "startMs": 39708,
+     "endMs": 42190,
+     "text": "It's part of the learning process.",
+     "textTh": "มันเป็นส่วนหนึ่งของการเรียนรู้",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 12,
+       "text": "It's part of",
+       "pattern": "It's part of + noun",
+       "th": "มันเป็นส่วนหนึ่งของ..."
+      },
+      {
+       "type": "phrase",
+       "start": 5,
+       "end": 12,
+       "text": "part of",
+       "th": "ส่วนหนึ่งของ"
+      }
+     ]
+    },
+    {
+     "startMs": 42190,
+     "endMs": 45901,
+     "text": "So my tip for you is just try speaking",
+     "textTh": "เคล็ดลับของฉันคือ ลองพูดไปเลย",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 20,
+       "text": "So my tip for you is",
+       "pattern": "My tip for you is + V/clause",
+       "th": "เคล็ดลับคือ..."
+      },
+      {
+       "type": "phrase",
+       "start": 3,
+       "end": 9,
+       "text": "my tip",
+       "th": "เคล็ดลับของฉัน"
+      }
+     ]
+    },
+    {
+     "startMs": 45901,
+     "endMs": 48956,
+     "text": "even if your English has a lot of mistakes,",
+     "textTh": "ถึงภาษาอังกฤษจะผิดเยอะก็ตาม",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 7,
+       "text": "even if",
+       "th": "ถึงแม้ว่า"
+      },
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 24,
+       "text": "even if your English has",
+       "pattern": "even if + clause",
+       "th": "ถึงแม้ว่า..."
+      }
+     ]
+    },
+    {
+     "startMs": 48956,
+     "endMs": 53380,
+     "text": "or you think it sounds broken, that's okay.",
+     "textTh": "หรือคุณคิดว่ามันฟังดูไม่ค่อยดี ก็ไม่เป็นไร",
+     "highlights": [
+      {
+       "type": "collocation",
+       "start": 16,
+       "end": 29,
+       "text": "sounds broken",
+       "th": "ฟังดูกระท่อนกระแท่น"
+      }
+     ]
+    },
+    {
+     "startMs": 53380,
+     "endMs": 58523,
+     "text": "Speaking in English is much better than not speaking at all.",
+     "textTh": "ได้พูดภาษาอังกฤษดีกว่าไม่พูดเลยเยอะ",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 20,
+       "end": 39,
+       "text": "is much better than",
+       "pattern": "A is much better than B",
+       "th": "A ดีกว่า B มาก"
+      },
+      {
+       "type": "phrase",
+       "start": 40,
+       "end": 59,
+       "text": "not speaking at all",
+       "th": "ไม่พูดเลย"
+      }
+     ]
+    },
+    {
+     "startMs": 58523,
+     "endMs": 63185,
+     "text": "If you don't try to use your English, then you'll never improve.",
+     "textTh": "ถ้าไม่ลองใช้ภาษาอังกฤษ ก็จะไม่มีวันเก่งขึ้น",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 16,
+       "text": "If you don't try",
+       "pattern": "If you don't + V, you'll never + V",
+       "th": "ถ้าไม่... ก็จะไม่มีวัน..."
+      }
+     ]
+    },
+    {
+     "startMs": 63185,
+     "endMs": 66195,
+     "text": "It's much more important and useful",
+     "textTh": "มันสำคัญและมีประโยชน์กว่ามาก",
+     "highlights": [
+      {
+       "type": "collocation",
+       "start": 5,
+       "end": 24,
+       "text": "much more important",
+       "th": "สำคัญกว่ามาก"
+      }
+     ]
+    },
+    {
+     "startMs": 66195,
+     "endMs": 71177,
+     "text": "to speak English even with some mistakes than to not speak at all.",
+     "textTh": "ที่จะพูดภาษาอังกฤษแม้จะผิดบ้าง มากกว่าไม่พูดเลย",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 41,
+       "end": 58,
+       "text": "than to not speak",
+       "pattern": "to + V ... than to not + V",
+       "th": "...ดีกว่าไม่...เลย"
+      },
+      {
+       "type": "phrase",
+       "start": 59,
+       "end": 65,
+       "text": "at all",
+       "th": "เลย"
+      }
+     ]
+    },
+    {
+     "startMs": 71177,
+     "endMs": 74353,
+     "text": "Everyone makes mistakes when learning English.",
+     "textTh": "ทุกคนทำผิดพลาดตอนเรียนภาษาอังกฤษ",
+     "highlights": [
+      {
+       "type": "collocation",
+       "start": 9,
+       "end": 23,
+       "text": "makes mistakes",
+       "th": "ทำผิดพลาด"
+      },
+      {
+       "type": "pattern",
+       "start": 24,
+       "end": 45,
+       "text": "when learning English",
+       "pattern": "when + V-ing",
+       "th": "ตอนที่..."
+      }
+     ]
+    },
+    {
+     "startMs": 74353,
+     "endMs": 78430,
+     "text": "And the person that you're talking to can tell you your mistakes.",
+     "textTh": "และคนที่คุณคุยด้วยก็บอกคุณได้ว่าผิดตรงไหน",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 4,
+       "end": 37,
+       "text": "the person that you're talking to",
+       "pattern": "the person that you're + V-ing + to",
+       "th": "คนที่คุณกำลัง...ด้วย"
+      }
+     ]
+    },
+    {
+     "startMs": 78430,
+     "endMs": 81123,
+     "text": "And that helps you to learn and improve.",
+     "textTh": "และนั่นช่วยให้คุณเรียนรู้และพัฒนา",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 4,
+       "end": 27,
+       "text": "that helps you to learn",
+       "pattern": "help + someone + to + V",
+       "th": "ช่วยให้..."
+      }
+     ]
+    },
+    {
+     "startMs": 81123,
+     "endMs": 84997,
+     "text": "So the best thing you can do is just try speaking",
+     "textTh": "สิ่งที่ดีที่สุดที่ทำได้คือลองพูดไปเลย",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 3,
+       "end": 31,
+       "text": "the best thing you can do is",
+       "pattern": "The best thing you can do is + V",
+       "th": "สิ่งที่ดีที่สุดคือ..."
+      }
+     ]
+    },
+    {
+     "startMs": 84997,
+     "endMs": 89400,
+     "text": "even if you have a lot of mistakes, that's okay.",
+     "textTh": "ถึงจะผิดเยอะก็ไม่เป็นไร",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 7,
+       "text": "even if",
+       "th": "ถึงแม้ว่า"
+      }
+     ]
+    },
+    {
+     "startMs": 89400,
+     "endMs": 91028,
+     "text": "Okay, students.",
+     "textTh": "โอเค นักเรียน",
+     "highlights": []
+    },
+    {
+     "startMs": 91028,
+     "endMs": 95028,
+     "text": "So speak, speak, and speak some more.",
+     "textTh": "พูด พูด แล้วก็พูดเยอะๆ",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 27,
+       "end": 36,
+       "text": "some more",
+       "th": "อีกเยอะๆ"
+      }
+     ]
+    },
+    {
+     "startMs": 95028,
+     "endMs": 96869,
+     "text": "Just keep trying.",
+     "textTh": "ลองต่อไปเรื่อยๆ",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 16,
+       "text": "Just keep trying",
+       "pattern": "Just keep + V-ing",
+       "th": "...ต่อไปเรื่อยๆ"
+      },
+      {
+       "type": "collocation",
+       "start": 5,
+       "end": 16,
+       "text": "keep trying",
+       "th": "พยายามต่อไป"
+      }
+     ]
+    },
+    {
+     "startMs": 96869,
+     "endMs": 99501,
+     "text": "I know when my students speak English",
+     "textTh": "ฉันรู้ว่าเวลาเด็กๆ ของฉันพูดภาษาอังกฤษ",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 11,
+       "text": "I know when",
+       "pattern": "I know when + clause",
+       "th": "ฉันรู้ว่าเวลาที่..."
+      }
+     ]
+    },
+    {
+     "startMs": 99501,
+     "endMs": 102319,
+     "text": "and they make a mistake, I don't care.",
+     "textTh": "แล้วพูดผิด ฉันไม่ได้สนใจเลย",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 25,
+       "end": 37,
+       "text": "I don't care",
+       "th": "ไม่สนใจ / ไม่เป็นไร"
+      }
+     ]
+    },
+    {
+     "startMs": 102319,
+     "endMs": 105929,
+     "text": "In fact, I'm really happy that they're trying their English.",
+     "textTh": "ที่จริงฉันดีใจมากที่พวกเขาพยายาม",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 7,
+       "text": "In fact",
+       "th": "ที่จริงแล้ว"
+      },
+      {
+       "type": "pattern",
+       "start": 9,
+       "end": 30,
+       "text": "I'm really happy that",
+       "pattern": "I'm really happy that + clause",
+       "th": "ฉันดีใจมากที่..."
+      }
+     ]
+    },
+    {
+     "startMs": 105929,
+     "endMs": 109400,
+     "text": "I know English is hard, but I believe in you guys.",
+     "textTh": "ฉันรู้ว่าภาษาอังกฤษยาก แต่ฉันเชื่อในตัวพวกคุณ",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 27,
+       "text": "I know English is hard, but",
+       "pattern": "I know + clause, but + clause",
+       "th": "ฉันรู้ว่า... แต่..."
+      },
+      {
+       "type": "phrasal_verb",
+       "start": 30,
+       "end": 40,
+       "text": "believe in",
+       "th": "เชื่อมั่นใน"
+      }
+     ]
+    },
+    {
+     "startMs": 109400,
+     "endMs": 111435,
+     "text": "And I know you can do it.",
+     "textTh": "และฉันรู้ว่าคุณทำได้",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 4,
+       "end": 24,
+       "text": "I know you can do it",
+       "pattern": "I know you can + V",
+       "th": "ฉันรู้ว่าคุณ...ได้"
+      }
+     ]
+    },
+    {
+     "startMs": 111435,
+     "endMs": 114770,
+     "text": "Thanks for watching everybody and see you next time.",
+     "textTh": "ขอบคุณที่ดูนะทุกคน แล้วเจอกันคราวหน้า",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 19,
+       "text": "Thanks for watching",
+       "pattern": "Thanks for + V-ing",
+       "th": "ขอบคุณที่..."
+      },
+      {
+       "type": "phrase",
+       "start": 34,
+       "end": 51,
+       "text": "see you next time",
+       "th": "เจอกันคราวหน้า"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "youtubeId": "-CD9unyq7T8",
+   "title": "Kiki's Delivery Service | Kiki Meets Ursula (Clip) | HBO Max Family",
+   "channel": "HBO Max Family",
+   "level": "A2",
+   "category": "cartoons",
+   "parrotoCategory": "Movie short clip",
+   "lines": [
+    {
+     "startMs": 0,
+     "endMs": 1673,
+     "text": "There you are!",
+     "textTh": "อยู่นี่เอง!",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 14,
+       "text": "There you are!",
+       "th": "อยู่นี่เอง!"
+      }
+     ]
+    },
+    {
+     "startMs": 6440,
+     "endMs": 7260,
+     "text": "Hello?",
+     "textTh": "สวัสดีค่ะ",
+     "highlights": []
+    },
+    {
+     "startMs": 7260,
+     "endMs": 8640,
+     "text": "Anyone home?",
+     "textTh": "มีใครอยู่บ้านไหมคะ",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 12,
+       "text": "Anyone home?",
+       "th": "มีใครอยู่บ้านไหม"
+      }
+     ]
+    },
+    {
+     "startMs": 8640,
+     "endMs": 10144,
+     "text": "Is anybody here?",
+     "textTh": "มีใครอยู่ไหมคะ",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 16,
+       "text": "Is anybody here?",
+       "pattern": "Is anybody + place?",
+       "th": "มีใคร...ไหม"
+      }
+     ]
+    },
+    {
+     "startMs": 10144,
+     "endMs": 10769,
+     "text": "Anybody?",
+     "textTh": "มีใครไหม",
+     "highlights": []
+    },
+    {
+     "startMs": 10769,
+     "endMs": 11714,
+     "text": "Hello?",
+     "textTh": "สวัสดีค่ะ",
+     "highlights": []
+    },
+    {
+     "startMs": 18790,
+     "endMs": 20480,
+     "text": "Anybody here!?",
+     "textTh": "มีใครอยู่ไหมคะ!?",
+     "highlights": []
+    },
+    {
+     "startMs": 20480,
+     "endMs": 23130,
+     "text": "Yes, stop shouting, I'm on the roof.",
+     "textTh": "เออ เลิกตะโกนได้แล้ว ฉันอยู่บนหลังคา",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 5,
+       "end": 18,
+       "text": "stop shouting",
+       "pattern": "Stop + V-ing",
+       "th": "เลิก...ได้แล้ว"
+      },
+      {
+       "type": "phrase",
+       "start": 24,
+       "end": 35,
+       "text": "on the roof",
+       "th": "บนหลังคา"
+      }
+     ]
+    },
+    {
+     "startMs": 23130,
+     "endMs": 24563,
+     "text": "What do you want?",
+     "textTh": "ต้องการอะไร",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 17,
+       "text": "What do you want?",
+       "pattern": "What do you want?",
+       "th": "ต้องการอะไร"
+      }
+     ]
+    },
+    {
+     "startMs": 25300,
+     "endMs": 27163,
+     "text": "Why don't you come up?",
+     "textTh": "ขึ้นมาข้างบนสิ",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 22,
+       "text": "Why don't you come up?",
+       "pattern": "Why don't you + V?",
+       "th": "ทำไมไม่...ล่ะ (ชวน)"
+      },
+      {
+       "type": "phrasal_verb",
+       "start": 14,
+       "end": 21,
+       "text": "come up",
+       "th": "ขึ้นมา"
+      }
+     ]
+    },
+    {
+     "startMs": 38890,
+     "endMs": 40220,
+     "text": "What do you want?",
+     "textTh": "ต้องการอะไรล่ะ",
+     "highlights": []
+    },
+    {
+     "startMs": 40220,
+     "endMs": 43630,
+     "text": "Oh, well, you have a black cat in your cabin window",
+     "textTh": "คือว่า มีแมวดำอยู่ที่หน้าต่างกระท่อมของคุณ",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 10,
+       "end": 30,
+       "text": "you have a black cat",
+       "pattern": "You have + noun",
+       "th": "คุณมี..."
+      }
+     ]
+    },
+    {
+     "startMs": 43630,
+     "endMs": 46223,
+     "text": "and you see, it's mine and I need it back.",
+     "textTh": "แล้วก็ มันเป็นของฉัน ฉันต้องเอาคืน",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 4,
+       "end": 11,
+       "text": "you see",
+       "th": "คือว่านะ (อธิบาย)"
+      },
+      {
+       "type": "pattern",
+       "start": 27,
+       "end": 41,
+       "text": "I need it back",
+       "pattern": "I need + it + back",
+       "th": "ฉันต้องเอา...คืน"
+      },
+      {
+       "type": "phrase",
+       "start": 29,
+       "end": 41,
+       "text": "need it back",
+       "th": "ต้องการคืน"
+      }
+     ]
+    },
+    {
+     "startMs": 47690,
+     "endMs": 49890,
+     "text": "You're a good birdie, aren't you?",
+     "textTh": "เธอเป็นนกน้อยที่ดีใช่ไหม",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 22,
+       "end": 33,
+       "text": "aren't you?",
+       "pattern": "..., aren't you?",
+       "th": "...ใช่ไหม (tag question)"
+      }
+     ]
+    },
+    {
+     "startMs": 52827,
+     "endMs": 54410,
+     "text": "So why was it alone in the forest, huh?",
+     "textTh": "แล้วทำไมมันอยู่ตัวเดียวในป่าล่ะ",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 19,
+       "text": "So why was it alone",
+       "pattern": "Why was + S + adj ...?",
+       "th": "ทำไม...ถึง..."
+      }
+     ]
+    },
+    {
+     "startMs": 54410,
+     "endMs": 56000,
+     "text": "That's where I dropped it.",
+     "textTh": "ฉันทำมันตกตรงนั้น",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 25,
+       "text": "That's where I dropped it",
+       "pattern": "That's where + clause",
+       "th": "ตรงนั้นคือที่ที่..."
+      },
+      {
+       "type": "phrase",
+       "start": 15,
+       "end": 25,
+       "text": "dropped it",
+       "th": "ทำตก"
+      }
+     ]
+    },
+    {
+     "startMs": 56000,
+     "endMs": 57670,
+     "text": "May I have it back, please?",
+     "textTh": "ขอคืนได้ไหมคะ",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 5,
+       "text": "May I",
+       "th": "ขออนุญาต...ได้ไหม"
+      },
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 27,
+       "text": "May I have it back, please?",
+       "pattern": "May I have + it + back, please?",
+       "th": "ขอ...คืนได้ไหม"
+      }
+     ]
+    },
+    {
+     "startMs": 58080,
+     "endMs": 62120,
+     "text": "I really need to finish this.",
+     "textTh": "ฉันต้องทำอันนี้ให้เสร็จจริงๆ",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 23,
+       "text": "I really need to finish",
+       "pattern": "I really need to + V",
+       "th": "ฉันต้อง...จริงๆ"
+      }
+     ]
+    },
+    {
+     "startMs": 62120,
+     "endMs": 63703,
+     "text": "That's my girl.",
+     "textTh": "นั่นแหละสาวน้อยของฉัน",
+     "highlights": [
+      {
+       "type": "idiom",
+       "start": 0,
+       "end": 15,
+       "text": "That's my girl.",
+       "th": "เก่งมาก (ชม)"
+      }
+     ]
+    },
+    {
+     "startMs": 64320,
+     "endMs": 67132,
+     "text": "You're just about through, okay.",
+     "textTh": "ใกล้เสร็จแล้ว โอเค",
+     "highlights": [
+      {
+       "type": "idiom",
+       "start": 7,
+       "end": 25,
+       "text": "just about through",
+       "th": "ใกล้เสร็จแล้ว"
+      }
+     ]
+    },
+    {
+     "startMs": 71599,
+     "endMs": 72882,
+     "text": "Oooh.",
+     "textTh": "โอ้",
+     "highlights": []
+    },
+    {
+     "startMs": 75680,
+     "endMs": 77130,
+     "text": "Well, why didn't you tell me sooner",
+     "textTh": "ทำไมไม่บอกเร็วกว่านี้ล่ะ",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 6,
+       "end": 28,
+       "text": "why didn't you tell me",
+       "pattern": "Why didn't you + V?",
+       "th": "ทำไมไม่...ล่ะ"
+      },
+      {
+       "type": "phrase",
+       "start": 29,
+       "end": 35,
+       "text": "sooner",
+       "th": "เร็วกว่านี้"
+      }
+     ]
+    },
+    {
+     "startMs": 77130,
+     "endMs": 79150,
+     "text": "why you needed it in such a hurry?",
+     "textTh": "ว่าทำไมถึงต้องรีบใช้ขนาดนี้",
+     "highlights": [
+      {
+       "type": "idiom",
+       "start": 18,
+       "end": 33,
+       "text": "in such a hurry",
+       "th": "รีบขนาดนี้"
+      }
+     ]
+    },
+    {
+     "startMs": 80030,
+     "endMs": 81900,
+     "text": "He keeps me company.",
+     "textTh": "มันอยู่เป็นเพื่อนฉัน",
+     "highlights": [
+      {
+       "type": "idiom",
+       "start": 3,
+       "end": 19,
+       "text": "keeps me company",
+       "th": "อยู่เป็นเพื่อน"
+      }
+     ]
+    },
+    {
+     "startMs": 81900,
+     "endMs": 83360,
+     "text": "I've gotten sort of fond of him, you know?",
+     "textTh": "ฉันเริ่มผูกพันกับมันแล้วนะ",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 31,
+       "text": "I've gotten sort of fond of him",
+       "pattern": "I've gotten + adj + of",
+       "th": "ฉันเริ่ม...แล้ว"
+      },
+      {
+       "type": "phrase",
+       "start": 12,
+       "end": 19,
+       "text": "sort of",
+       "th": "ค่อนข้าง"
+      },
+      {
+       "type": "collocation",
+       "start": 20,
+       "end": 27,
+       "text": "fond of",
+       "th": "ชอบ / ผูกพันกับ"
+      }
+     ]
+    },
+    {
+     "startMs": 83360,
+     "endMs": 84784,
+     "text": "Thank you.",
+     "textTh": "ขอบคุณค่ะ",
+     "highlights": []
+    },
+    {
+     "startMs": 84784,
+     "endMs": 89830,
+     "text": "Oh no, his head's falling off.",
+     "textTh": "ตายแล้ว หัวมันจะหลุด",
+     "highlights": [
+      {
+       "type": "phrasal_verb",
+       "start": 18,
+       "end": 29,
+       "text": "falling off",
+       "th": "หลุดออก"
+      }
+     ]
+    },
+    {
+     "startMs": 89830,
+     "endMs": 91080,
+     "text": "Ooh, it must've been the crows.",
+     "textTh": "อ๊ะ ต้องเป็นฝีมือพวกอีกาแน่",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 5,
+       "end": 20,
+       "text": "it must've been",
+       "pattern": "It must have been + noun",
+       "th": "ต้องเป็น...แน่ๆ"
+      }
+     ]
+    },
+    {
+     "startMs": 91080,
+     "endMs": 92960,
+     "text": "They were making such a big fuss over him.",
+     "textTh": "พวกมันรุมจิกมันใหญ่เลย",
+     "highlights": [
+      {
+       "type": "idiom",
+       "start": 10,
+       "end": 37,
+       "text": "making such a big fuss over",
+       "th": "ทำวุ่นวายใหญ่โตกับ"
+      }
+     ]
+    },
+    {
+     "startMs": 92960,
+     "endMs": 94000,
+     "text": "This is terrible.",
+     "textTh": "แย่แล้ว",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 17,
+       "text": "This is terrible.",
+       "pattern": "This is + adj",
+       "th": "นี่มัน..."
+      }
+     ]
+    },
+    {
+     "startMs": 94000,
+     "endMs": 96020,
+     "text": "I can't deliver it like this.",
+     "textTh": "ส่งของแบบนี้ไม่ได้แน่ๆ",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 18,
+       "text": "I can't deliver it",
+       "pattern": "I can't + V",
+       "th": "ฉัน...ไม่ได้"
+      },
+      {
+       "type": "phrase",
+       "start": 19,
+       "end": 28,
+       "text": "like this",
+       "th": "แบบนี้"
+      }
+     ]
+    },
+    {
+     "startMs": 96020,
+     "endMs": 97173,
+     "text": "Hmm.",
+     "textTh": "อืม",
+     "highlights": []
+    },
+    {
+     "startMs": 97860,
+     "endMs": 98930,
+     "text": "Hey, I know.",
+     "textTh": "นี่ ฉันมีไอเดีย",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 12,
+       "text": "Hey, I know.",
+       "th": "นี่ ฉันรู้แล้ว (มีไอเดีย)"
+      }
+     ]
+    },
+    {
+     "startMs": 98930,
+     "endMs": 101123,
+     "text": "How about we work out a deal?",
+     "textTh": "เรามาตกลงกันดีไหม",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 12,
+       "text": "How about we",
+       "pattern": "How about we + V?",
+       "th": "เรา...กันดีไหม"
+      },
+      {
+       "type": "phrasal_verb",
+       "start": 13,
+       "end": 28,
+       "text": "work out a deal",
+       "th": "ตกลงกัน"
+      }
+     ]
+    },
+    {
+     "startMs": 101123,
+     "endMs": 102276,
+     "text": "Huh?",
+     "textTh": "หือ",
+     "highlights": []
+    },
+    {
+     "startMs": 103287,
+     "endMs": 105550,
+     "text": "So, you're on your own at 13.",
+     "textTh": "งั้นเธอใช้ชีวิตเองตั้งแต่ 13 เลยเหรอ",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 11,
+       "end": 22,
+       "text": "on your own",
+       "th": "ด้วยตัวเอง / ลำพัง"
+      }
+     ]
+    },
+    {
+     "startMs": 105550,
+     "endMs": 110170,
+     "text": "That's pretty exciting, to be completely independent and a witch, impressive.",
+     "textTh": "น่าตื่นเต้นนะ ได้อิสระเต็มที่และเป็นแม่มดด้วย สุดยอด",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 22,
+       "text": "That's pretty exciting",
+       "pattern": "That's pretty + adj",
+       "th": "นั่นค่อนข้าง...นะ"
+      },
+      {
+       "type": "collocation",
+       "start": 7,
+       "end": 22,
+       "text": "pretty exciting",
+       "th": "ค่อนข้างน่าตื่นเต้น"
+      },
+      {
+       "type": "collocation",
+       "start": 30,
+       "end": 52,
+       "text": "completely independent",
+       "th": "อิสระเต็มที่"
+      }
+     ]
+    },
+    {
+     "startMs": 110170,
+     "endMs": 111250,
+     "text": "How's it going?",
+     "textTh": "เป็นยังไงบ้าง",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 15,
+       "text": "How's it going?",
+       "th": "เป็นยังไงบ้าง"
+      }
+     ]
+    },
+    {
+     "startMs": 111250,
+     "endMs": 113230,
+     "text": "Trust me, he'll be good as new.",
+     "textTh": "เชื่อฉันสิ เดี๋ยวมันจะดีเหมือนใหม่",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 8,
+       "text": "Trust me",
+       "th": "เชื่อฉันสิ"
+      },
+      {
+       "type": "idiom",
+       "start": 19,
+       "end": 30,
+       "text": "good as new",
+       "th": "ดีเหมือนใหม่"
+      }
+     ]
+    },
+    {
+     "startMs": 113230,
+     "endMs": 113833,
+     "text": "Huh.",
+     "textTh": "หืม",
+     "highlights": []
+    },
+    {
+     "startMs": 114630,
+     "endMs": 116383,
+     "text": "Almost done.",
+     "textTh": "ใกล้เสร็จแล้ว",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 12,
+       "text": "Almost done.",
+       "th": "ใกล้เสร็จแล้ว"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "youtubeId": "ZGpdSACJCVg",
+   "title": "Zootopia Movie CLIP - Assistant Mayor Bellwether (2016) - Ginnifer Goodwin, Jason Bateman Movie HD",
+   "channel": "Rotten Tomatoes Coming Soon",
+   "level": "B2",
+   "category": "cartoons",
+   "parrotoCategory": "Movie short clip",
+   "lines": [
+    {
+     "startMs": 7130,
+     "endMs": 8860,
+     "text": "SO fluffy!",
+     "textTh": "ขนฟูมากเลย!",
+     "highlights": []
+    },
+    {
+     "startMs": 8860,
+     "endMs": 9400,
+     "text": "Hey!",
+     "textTh": "เฮ้!",
+     "highlights": []
+    },
+    {
+     "startMs": 9400,
+     "endMs": 11660,
+     "text": "Sheep never let me get this close.",
+     "textTh": "แกะไม่เคยให้ฉันเข้าใกล้ขนาดนี้เลย",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 6,
+       "end": 22,
+       "text": "never let me get",
+       "pattern": "never let + someone + V",
+       "th": "ไม่เคยให้..."
+      },
+      {
+       "type": "phrase",
+       "start": 23,
+       "end": 33,
+       "text": "this close",
+       "th": "ใกล้ขนาดนี้"
+      }
+     ]
+    },
+    {
+     "startMs": 11660,
+     "endMs": 13620,
+     "text": "You can't just touch a sheep's wool!",
+     "textTh": "จะมาจับขนแกะเฉยๆ ไม่ได้นะ!",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 20,
+       "text": "You can't just touch",
+       "pattern": "You can't just + V",
+       "th": "จะ...เฉยๆ ไม่ได้นะ"
+      }
+     ]
+    },
+    {
+     "startMs": 13620,
+     "endMs": 14160,
+     "text": "It's like cotton candy.",
+     "textTh": "เหมือนสายไหมเลย",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 9,
+       "text": "It's like",
+       "pattern": "It's like + noun",
+       "th": "มันเหมือน..."
+      },
+      {
+       "type": "collocation",
+       "start": 10,
+       "end": 22,
+       "text": "cotton candy",
+       "th": "สายไหม"
+      }
+     ]
+    },
+    {
+     "startMs": 14160,
+     "endMs": 15060,
+     "text": "Stop it!",
+     "textTh": "หยุดนะ!",
+     "highlights": []
+    },
+    {
+     "startMs": 15060,
+     "endMs": 15560,
+     "text": "Where to?",
+     "textTh": "ไปไหนดี",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 9,
+       "text": "Where to?",
+       "th": "ไปไหน"
+      }
+     ]
+    },
+    {
+     "startMs": 15560,
+     "endMs": 19020,
+     "text": "Ah, rainforest district, vine and Tujunga.",
+     "textTh": "อ้อ เขตป่าฝน ถนนไวน์ตัดกับทูจังกา",
+     "highlights": []
+    },
+    {
+     "startMs": 19020,
+     "endMs": 19400,
+     "text": "There!",
+     "textTh": "นั่นไง!",
+     "highlights": []
+    },
+    {
+     "startMs": 19400,
+     "endMs": 21680,
+     "text": "Traffic cams for the whole city!",
+     "textTh": "กล้องจราจรทั้งเมืองเลย!",
+     "highlights": []
+    },
+    {
+     "startMs": 21680,
+     "endMs": 24004,
+     "text": "Oh this is so exciting actually, I mean, well,",
+     "textTh": "ตื่นเต้นจังเลย คือแบบว่า",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 3,
+       "end": 22,
+       "text": "this is so exciting",
+       "pattern": "This is so + adj",
+       "th": "นี่...มากเลย"
+      },
+      {
+       "type": "phrase",
+       "start": 33,
+       "end": 39,
+       "text": "I mean",
+       "th": "คือแบบว่า"
+      }
+     ]
+    },
+    {
+     "startMs": 24004,
+     "endMs": 26440,
+     "text": "you know, I never get to do anything this important.",
+     "textTh": "ฉันไม่เคยได้ทำอะไรที่สำคัญขนาดนี้เลย",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 10,
+       "end": 27,
+       "text": "I never get to do",
+       "pattern": "I never get to + V",
+       "th": "ฉันไม่เคยได้..."
+      },
+      {
+       "type": "phrase",
+       "start": 18,
+       "end": 27,
+       "text": "get to do",
+       "th": "ได้ทำ (ได้โอกาส)"
+      }
+     ]
+    },
+    {
+     "startMs": 26440,
+     "endMs": 28500,
+     "text": "But you're the assistant mayor of Zootopia?",
+     "textTh": "แต่คุณเป็นรองนายกเทศมนตรีของซูโทเปียนี่",
+     "highlights": [
+      {
+       "type": "collocation",
+       "start": 15,
+       "end": 30,
+       "text": "assistant mayor",
+       "th": "รองนายกเทศมนตรี"
+      }
+     ]
+    },
+    {
+     "startMs": 28500,
+     "endMs": 30500,
+     "text": "Oh, I'm more of a glorified secretary.",
+     "textTh": "โอ๊ย ฉันก็แค่เลขาที่มีตำแหน่งดูดีเท่านั้นแหละ",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 4,
+       "end": 17,
+       "text": "I'm more of a",
+       "pattern": "I'm more of a + noun",
+       "th": "ฉันเป็น...มากกว่า"
+      },
+      {
+       "type": "idiom",
+       "start": 18,
+       "end": 37,
+       "text": "glorified secretary",
+       "th": "เลขาที่ตำแหน่งฟังดูดี"
+      }
+     ]
+    },
+    {
+     "startMs": 30500,
+     "endMs": 33260,
+     "text": "I think Mayor Lionheart just wanted the sheep vote,",
+     "textTh": "ฉันว่านายกไลออนฮาร์ตแค่อยากได้คะแนนเสียงจากแกะ",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 35,
+       "text": "I think Mayor Lionheart just wanted",
+       "pattern": "I think + S + just wanted + noun",
+       "th": "ฉันว่า...แค่อยากได้..."
+      },
+      {
+       "type": "collocation",
+       "start": 40,
+       "end": 50,
+       "text": "sheep vote",
+       "th": "คะแนนเสียงจากแกะ"
+      }
+     ]
+    },
+    {
+     "startMs": 33260,
+     "endMs": 35260,
+     "text": "but he did give me that nice mug!",
+     "textTh": "แต่เขาก็ให้แก้วสวยๆ ใบนั้นมานะ!",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 4,
+       "end": 18,
+       "text": "he did give me",
+       "pattern": "S + did + V (เน้น)",
+       "th": "...ก็...จริงๆ นะ"
+      }
+     ]
+    },
+    {
+     "startMs": 35260,
+     "endMs": 37140,
+     "text": "Oh, hmm.",
+     "textTh": "อ้อ อืม",
+     "highlights": []
+    },
+    {
+     "startMs": 37140,
+     "endMs": 38880,
+     "text": "Feels good to be appreciated.",
+     "textTh": "รู้สึกดีที่มีคนเห็นคุณค่า",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 10,
+       "text": "Feels good",
+       "th": "รู้สึกดี"
+      },
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 28,
+       "text": "Feels good to be appreciated",
+       "pattern": "Feels good to be + V3",
+       "th": "รู้สึกดีที่ได้..."
+      }
+     ]
+    },
+    {
+     "startMs": 38930,
+     "endMs": 40140,
+     "text": "\"Smell-wether!\"",
+     "textTh": "\"สเมลเวเธอร์!\"",
+     "highlights": []
+    },
+    {
+     "startMs": 40140,
+     "endMs": 42800,
+     "text": "Agh, that's a fun little name he likes to use.",
+     "textTh": "แหะ เป็นชื่อเล่นที่เขาชอบเรียกน่ะ",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 18,
+       "end": 29,
+       "text": "little name",
+       "th": "ชื่อเล่น"
+      },
+      {
+       "type": "pattern",
+       "start": 30,
+       "end": 45,
+       "text": "he likes to use",
+       "pattern": "S + likes to + V",
+       "th": "...ชอบ..."
+      }
+     ]
+    },
+    {
+     "startMs": 42870,
+     "endMs": 47033,
+     "text": "I called him \"Lion-fart\" once, and he did not care for that one,",
+     "textTh": "ฉันเคยเรียกเขาว่า \"ไลออน-ฟาร์ต\" ครั้งนึง เขาไม่ชอบเลย",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 12,
+       "text": "I called him",
+       "pattern": "call + someone + name",
+       "th": "เรียกเขาว่า..."
+      },
+      {
+       "type": "idiom",
+       "start": 38,
+       "end": 54,
+       "text": "did not care for",
+       "th": "ไม่ชอบ"
+      }
+     ]
+    },
+    {
+     "startMs": 47033,
+     "endMs": 48771,
+     "text": "let me tell you, it wasn't a good day for me.",
+     "textTh": "บอกเลยว่าวันนั้นไม่ใช่วันที่ดีสำหรับฉัน",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 15,
+       "text": "let me tell you",
+       "th": "บอกเลยนะ"
+      },
+      {
+       "type": "pattern",
+       "start": 17,
+       "end": 44,
+       "text": "it wasn't a good day for me",
+       "pattern": "It wasn't a good day for + someone",
+       "th": "วันนั้นไม่ใช่วันที่ดีสำหรับ..."
+      }
+     ]
+    },
+    {
+     "startMs": 48771,
+     "endMs": 49071,
+     "text": "Yes sir?",
+     "textTh": "ค่ะท่าน",
+     "highlights": []
+    },
+    {
+     "startMs": 49071,
+     "endMs": 50900,
+     "text": "I thought that you were gonna cancel my afternoon!",
+     "textTh": "นึกว่าเธอจะยกเลิกนัดบ่ายฉันซะอีก!",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 29,
+       "text": "I thought that you were gonna",
+       "pattern": "I thought you were gonna + V",
+       "th": "นึกว่าคุณจะ..."
+      },
+      {
+       "type": "phrase",
+       "start": 24,
+       "end": 29,
+       "text": "gonna",
+       "th": "= going to จะ"
+      }
+     ]
+    },
+    {
+     "startMs": 50900,
+     "endMs": 52160,
+     "text": "Oh dear.",
+     "textTh": "ตายแล้ว",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 8,
+       "text": "Oh dear.",
+       "th": "ตายแล้ว / แย่แล้ว"
+      }
+     ]
+    },
+    {
+     "startMs": 52160,
+     "endMs": 54060,
+     "text": "I better go, let me know what you find.",
+     "textTh": "ฉันไปก่อนดีกว่า เจออะไรบอกด้วยนะ",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 11,
+       "text": "I better go",
+       "pattern": "I better + V",
+       "th": "ฉัน...ดีกว่า"
+      },
+      {
+       "type": "phrase",
+       "start": 13,
+       "end": 24,
+       "text": "let me know",
+       "th": "บอกให้รู้ด้วย"
+      }
+     ]
+    },
+    {
+     "startMs": 54060,
+     "endMs": 56560,
+     "text": "It was really nice for me to be...",
+     "textTh": "ดีใจมากที่ได้...",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 31,
+       "text": "It was really nice for me to be",
+       "pattern": "It was really nice to + V",
+       "th": "ดีใจมากที่ได้..."
+      }
+     ]
+    },
+    {
+     "startMs": 56560,
+     "endMs": 57980,
+     "text": "While we're young, \"Smell-wether\"!",
+     "textTh": "เร็วๆ หน่อย \"สเมลเวเธอร์\"!",
+     "highlights": [
+      {
+       "type": "idiom",
+       "start": 0,
+       "end": 17,
+       "text": "While we're young",
+       "th": "เร็วๆ หน่อย (ประชด)"
+      }
+     ]
+    },
+    {
+     "startMs": 57980,
+     "endMs": 60780,
+     "text": "Oh!",
+     "textTh": "อ้าว!",
+     "highlights": []
+    },
+    {
+     "startMs": 60780,
+     "endMs": 62840,
+     "text": "Do you think that when she goes to sleep, she counts herself?",
+     "textTh": "คิดว่าเวลาเธอนอน เธอนับแกะเป็นตัวเองไหม",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 17,
+       "text": "Do you think that",
+       "pattern": "Do you think that + clause?",
+       "th": "คุณคิดว่า...ไหม"
+      },
+      {
+       "type": "phrase",
+       "start": 27,
+       "end": 40,
+       "text": "goes to sleep",
+       "th": "เข้านอน"
+      },
+      {
+       "type": "phrase",
+       "start": 46,
+       "end": 60,
+       "text": "counts herself",
+       "th": "นับตัวเอง (แทนนับแกะ)"
+      }
+     ]
+    },
+    {
+     "startMs": 62840,
+     "endMs": 63820,
+     "text": "Oh, shush.",
+     "textTh": "โอ๊ย เงียบเลย",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 4,
+       "end": 9,
+       "text": "shush",
+       "th": "เงียบ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "youtubeId": "VLZ0nVy3IW4",
+   "title": "We Bare Bears | Grizz's Rescue Mission! | Cartoon Network",
+   "channel": "Cartoon Network",
+   "level": "B1",
+   "category": "cartoons",
+   "parrotoCategory": "Movie short clip",
+   "lines": [
+    {
+     "startMs": 1180,
+     "endMs": 3415,
+     "text": "One last door for my one last flyer.",
+     "textTh": "ประตูบานสุดท้ายสำหรับใบปลิวใบสุดท้าย",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 8,
+       "text": "One last",
+       "th": "อันสุดท้าย"
+      }
+     ]
+    },
+    {
+     "startMs": 3415,
+     "endMs": 3715,
+     "text": "Aah!",
+     "textTh": "อ๊าก!",
+     "highlights": []
+    },
+    {
+     "startMs": 3715,
+     "endMs": 5651,
+     "text": "What are you doing here?",
+     "textTh": "มาทำอะไรที่นี่",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 24,
+       "text": "What are you doing here?",
+       "pattern": "What are you doing + place?",
+       "th": "มาทำอะไรที่..."
+      }
+     ]
+    },
+    {
+     "startMs": 5651,
+     "endMs": 7220,
+     "text": "Oh, uh, just walking.",
+     "textTh": "อ้อ แค่เดินเล่นน่ะ",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 8,
+       "end": 20,
+       "text": "just walking",
+       "th": "แค่เดินเล่น"
+      }
+     ]
+    },
+    {
+     "startMs": 7220,
+     "endMs": 8688,
+     "text": "Just walking these dogs.",
+     "textTh": "แค่พาหมาพวกนี้เดินเล่น",
+     "highlights": [
+      {
+       "type": "collocation",
+       "start": 5,
+       "end": 23,
+       "text": "walking these dogs",
+       "th": "พาหมาเดินเล่น"
+      }
+     ]
+    },
+    {
+     "startMs": 8688,
+     "endMs": 11157,
+     "text": "For their health.",
+     "textTh": "เพื่อสุขภาพของมัน",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 16,
+       "text": "For their health",
+       "th": "เพื่อสุขภาพ"
+      }
+     ]
+    },
+    {
+     "startMs": 11157,
+     "endMs": 14714,
+     "text": "Mm-hmm.",
+     "textTh": "อืมฮึ",
+     "highlights": []
+    },
+    {
+     "startMs": 15732,
+     "endMs": 17673,
+     "text": "Did you guys hear that?",
+     "textTh": "พวกนายได้ยินไหม",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 23,
+       "text": "Did you guys hear that?",
+       "pattern": "Did you guys + V?",
+       "th": "พวกเธอ...ไหม"
+      }
+     ]
+    },
+    {
+     "startMs": 17673,
+     "endMs": 18397,
+     "text": "Someone clucked.",
+     "textTh": "มีใครทำเสียงไก่",
+     "highlights": []
+    },
+    {
+     "startMs": 18397,
+     "endMs": 20086,
+     "text": "It wasn't you, right?",
+     "textTh": "ไม่ใช่นายใช่ไหม",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 21,
+       "text": "It wasn't you, right?",
+       "pattern": "..., right?",
+       "th": "...ใช่ไหม"
+      }
+     ]
+    },
+    {
+     "startMs": 20770,
+     "endMs": 22602,
+     "text": "Then it's got to be that lost chicken.",
+     "textTh": "งั้นต้องเป็นไก่หลงตัวนั้นแน่",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 5,
+       "end": 19,
+       "text": "it's got to be",
+       "pattern": "It's got to be + noun",
+       "th": "ต้องเป็น...แน่ๆ"
+      },
+      {
+       "type": "collocation",
+       "start": 25,
+       "end": 37,
+       "text": "lost chicken",
+       "th": "ไก่หลงทาง"
+      }
+     ]
+    },
+    {
+     "startMs": 22602,
+     "endMs": 24370,
+     "text": "Come on, pups.",
+     "textTh": "มาเร็ว หมาน้อย",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 7,
+       "text": "Come on",
+       "th": "มาเร็ว"
+      }
+     ]
+    },
+    {
+     "startMs": 24370,
+     "endMs": 26906,
+     "text": "I think this calls for a rescue mission.",
+     "textTh": "ฉันว่างานนี้ต้องออกภารกิจช่วยเหลือแล้ว",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 22,
+       "text": "I think this calls for",
+       "pattern": "This calls for + noun",
+       "th": "เรื่องนี้ต้องใช้...แล้ว"
+      },
+      {
+       "type": "collocation",
+       "start": 25,
+       "end": 39,
+       "text": "rescue mission",
+       "th": "ภารกิจช่วยเหลือ"
+      }
+     ]
+    },
+    {
+     "startMs": 26906,
+     "endMs": 28728,
+     "text": "Let's roll out.",
+     "textTh": "ออกเดินทางกันเลย",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 14,
+       "text": "Let's roll out",
+       "pattern": "Let's + V",
+       "th": "มา...กันเถอะ"
+      },
+      {
+       "type": "phrasal_verb",
+       "start": 6,
+       "end": 14,
+       "text": "roll out",
+       "th": "ออกเดินทาง"
+      }
+     ]
+    },
+    {
+     "startMs": 36419,
+     "endMs": 37283,
+     "text": "Come here.",
+     "textTh": "มานี่",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 9,
+       "text": "Come here",
+       "th": "มานี่"
+      }
+     ]
+    },
+    {
+     "startMs": 37283,
+     "endMs": 37650,
+     "text": "Ah.",
+     "textTh": "อ้า",
+     "highlights": []
+    },
+    {
+     "startMs": 37650,
+     "endMs": 38751,
+     "text": "Come here, buddy.",
+     "textTh": "มานี่สิ เพื่อนยาก",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 11,
+       "end": 16,
+       "text": "buddy",
+       "th": "เพื่อน (เรียกแบบสนิท)"
+      }
+     ]
+    },
+    {
+     "startMs": 38751,
+     "endMs": 42455,
+     "text": "For millennia, we've been taught that time is a constant stream,",
+     "textTh": "หลายพันปีมาแล้ว เราถูกสอนว่าเวลาไหลไปอย่างต่อเนื่อง",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 13,
+       "text": "For millennia",
+       "th": "หลายพันปี"
+      },
+      {
+       "type": "pattern",
+       "start": 15,
+       "end": 37,
+       "text": "we've been taught that",
+       "pattern": "We've been taught that + clause",
+       "th": "เราถูกสอนมาว่า..."
+      },
+      {
+       "type": "collocation",
+       "start": 48,
+       "end": 63,
+       "text": "constant stream",
+       "th": "กระแสที่ไหลต่อเนื่อง"
+      }
+     ]
+    },
+    {
+     "startMs": 42455,
+     "endMs": 45557,
+     "text": "that traversing is impossible, but who writes the textbooks?",
+     "textTh": "ว่าการข้ามเวลาเป็นไปไม่ได้ แต่ใครเป็นคนเขียนตำราล่ะ",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 35,
+       "end": 60,
+       "text": "who writes the textbooks?",
+       "pattern": "Who + V + noun?",
+       "th": "ใครเป็นคน..."
+      }
+     ]
+    },
+    {
+     "startMs": 45557,
+     "endMs": 46542,
+     "text": "That's right.",
+     "textTh": "ใช่แล้ว",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 13,
+       "text": "That's right.",
+       "th": "ใช่แล้ว"
+      }
+     ]
+    },
+    {
+     "startMs": 46542,
+     "endMs": 47527,
+     "text": "The government.",
+     "textTh": "รัฐบาลไง",
+     "highlights": []
+    },
+    {
+     "startMs": 47527,
+     "endMs": 50530,
+     "text": "They're keeping time travel for themselves.",
+     "textTh": "พวกเขาเก็บการข้ามเวลาไว้ใช้เอง",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 15,
+       "text": "They're keeping",
+       "pattern": "S + are keeping + noun",
+       "th": "พวกเขากำลังเก็บ..."
+      },
+      {
+       "type": "phrase",
+       "start": 28,
+       "end": 42,
+       "text": "for themselves",
+       "th": "ไว้ใช้เอง"
+      }
+     ]
+    },
+    {
+     "startMs": 50530,
+     "endMs": 51386,
+     "text": "But no longer.",
+     "textTh": "แต่ต่อจากนี้ไม่ใช่แล้ว",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 4,
+       "end": 13,
+       "text": "no longer",
+       "th": "ไม่อีกต่อไป"
+      }
+     ]
+    },
+    {
+     "startMs": 51386,
+     "endMs": 53099,
+     "text": "I believe I've cracked the code.",
+     "textTh": "ฉันเชื่อว่าฉันไขรหัสได้แล้ว",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 14,
+       "text": "I believe I've",
+       "pattern": "I believe + S + have + V3",
+       "th": "ฉันเชื่อว่า...แล้ว"
+      },
+      {
+       "type": "idiom",
+       "start": 15,
+       "end": 31,
+       "text": "cracked the code",
+       "th": "ไขรหัสได้ / หาทางได้"
+      }
+     ]
+    },
+    {
+     "startMs": 53099,
+     "endMs": 55134,
+     "text": "I've worked out the bugs from my previous iterations,",
+     "textTh": "ฉันแก้บั๊กจากเวอร์ชันก่อนๆ เรียบร้อยแล้ว",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 15,
+       "text": "I've worked out",
+       "pattern": "I've + V3",
+       "th": "ฉัน...เรียบร้อยแล้ว"
+      },
+      {
+       "type": "phrasal_verb",
+       "start": 5,
+       "end": 24,
+       "text": "worked out the bugs",
+       "th": "แก้ปัญหาเรียบร้อย"
+      }
+     ]
+    },
+    {
+     "startMs": 55134,
+     "endMs": 60973,
+     "text": "and not only that, I have procured a new willing test subject.",
+     "textTh": "ไม่ใช่แค่นั้น ฉันยังได้หนูทดลองคนใหม่ที่เต็มใจด้วย",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 4,
+       "end": 17,
+       "text": "not only that",
+       "th": "ไม่ใช่แค่นั้น"
+      },
+      {
+       "type": "collocation",
+       "start": 49,
+       "end": 61,
+       "text": "test subject",
+       "th": "ผู้ทดลอง / หนูทดลอง"
+      }
+     ]
+    },
+    {
+     "startMs": 60973,
+     "endMs": 61361,
+     "text": "Mark.",
+     "textTh": "มาร์ค",
+     "highlights": []
+    }
+   ]
+  },
+  {
+   "youtubeId": "oITK6vDpSpM",
+   "title": "The Powerpuff Girls | Ultimate Friendship Week | Cartoon Network",
+   "channel": "The Powerpuff Girls",
+   "level": "A2",
+   "category": "cartoons",
+   "parrotoCategory": "Movie short clip",
+   "lines": [
+    {
+     "startMs": 517,
+     "endMs": 3249,
+     "text": "Now are you ready to begin our Ultimate Friendship Week?",
+     "textTh": "พร้อมเริ่มสัปดาห์แห่งมิตรภาพสุดยอดของเราหรือยัง",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 4,
+       "end": 26,
+       "text": "are you ready to begin",
+       "pattern": "Are you ready to + V?",
+       "th": "พร้อมจะ...หรือยัง"
+      }
+     ]
+    },
+    {
+     "startMs": 3249,
+     "endMs": 5184,
+     "text": "First, I thought we could draw some pictures",
+     "textTh": "อย่างแรก ฉันว่าเราน่าจะมาวาดรูปกัน",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 7,
+       "end": 30,
+       "text": "I thought we could draw",
+       "pattern": "I thought we could + V",
+       "th": "ฉันว่าเราน่าจะ..."
+      }
+     ]
+    },
+    {
+     "startMs": 5184,
+     "endMs": 8187,
+     "text": "with these new markers I got -- neon 12-pack.",
+     "textTh": "ด้วยปากกาเมจิกใหม่ที่ฉันได้มา สีนีออนแพ็ค 12 แท่ง",
+     "highlights": []
+    },
+    {
+     "startMs": 8187,
+     "endMs": 10523,
+     "text": "Eh, I kind of already drew pictures today with Chelsea.",
+     "textTh": "เอ่อ วันนี้ฉันวาดรูปไปแล้วกับเชลซี",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 4,
+       "end": 26,
+       "text": "I kind of already drew",
+       "pattern": "I kind of already + V2",
+       "th": "ฉันแบบ...ไปแล้ว"
+      },
+      {
+       "type": "phrase",
+       "start": 6,
+       "end": 13,
+       "text": "kind of",
+       "th": "ค่อนข้าง / แบบว่า"
+      }
+     ]
+    },
+    {
+     "startMs": 10523,
+     "endMs": 13926,
+     "text": "She has glitter neon markers -- a 24-pack.",
+     "textTh": "เธอมีปากกานีออนกากเพชร แพ็ค 24 แท่ง",
+     "highlights": []
+    },
+    {
+     "startMs": 13926,
+     "endMs": 15528,
+     "text": "Whoa.",
+     "textTh": "ว้าว",
+     "highlights": []
+    },
+    {
+     "startMs": 15528,
+     "endMs": 16970,
+     "text": "Wait a minute.",
+     "textTh": "เดี๋ยวก่อนนะ",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 14,
+       "text": "Wait a minute.",
+       "th": "เดี๋ยวก่อนนะ"
+      }
+     ]
+    },
+    {
+     "startMs": 16970,
+     "endMs": 17931,
+     "text": "Who's Chelsea?",
+     "textTh": "เชลซีคือใคร",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 14,
+       "text": "Who's Chelsea?",
+       "pattern": "Who's + name?",
+       "th": "...คือใคร"
+      }
+     ]
+    },
+    {
+     "startMs": 17931,
+     "endMs": 19065,
+     "text": "I met her in class.",
+     "textTh": "ฉันเจอเธอในห้องเรียน",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 18,
+       "text": "I met her in class",
+       "pattern": "I met + someone + place",
+       "th": "ฉันเจอ...ที่..."
+      },
+      {
+       "type": "phrase",
+       "start": 2,
+       "end": 9,
+       "text": "met her",
+       "th": "เจอเธอ / รู้จักเธอ"
+      }
+     ]
+    },
+    {
+     "startMs": 19065,
+     "endMs": 19666,
+     "text": "Oh, man.",
+     "textTh": "โอ้โห",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 8,
+       "text": "Oh, man.",
+       "th": "โอ้โห / ตายจริง"
+      }
+     ]
+    },
+    {
+     "startMs": 19666,
+     "endMs": 21167,
+     "text": "She's so cool and funny.",
+     "textTh": "เธอเท่และตลกมาก",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 23,
+       "text": "She's so cool and funny",
+       "pattern": "S + is so + adj",
+       "th": "...มากเลย"
+      }
+     ]
+    },
+    {
+     "startMs": 21167,
+     "endMs": 22401,
+     "text": "Um, okay.",
+     "textTh": "อืม โอเค",
+     "highlights": []
+    },
+    {
+     "startMs": 22401,
+     "endMs": 24070,
+     "text": "Well, let's do something else, then.",
+     "textTh": "งั้นเราทำอย่างอื่นกันดีกว่า",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 6,
+       "end": 29,
+       "text": "let's do something else",
+       "pattern": "Let's + V",
+       "th": "มา...กันเถอะ"
+      },
+      {
+       "type": "phrase",
+       "start": 15,
+       "end": 29,
+       "text": "something else",
+       "th": "อย่างอื่น"
+      }
+     ]
+    },
+    {
+     "startMs": 24070,
+     "endMs": 25071,
+     "text": "Roller skating.",
+     "textTh": "เล่นโรลเลอร์สเก็ต",
+     "highlights": [
+      {
+       "type": "collocation",
+       "start": 0,
+       "end": 14,
+       "text": "Roller skating",
+       "th": "โรลเลอร์สเก็ต"
+      }
+     ]
+    },
+    {
+     "startMs": 25071,
+     "endMs": 25371,
+     "text": "Yeah!",
+     "textTh": "เย้!",
+     "highlights": []
+    },
+    {
+     "startMs": 25371,
+     "endMs": 26506,
+     "text": "I love roller skating.",
+     "textTh": "ฉันชอบเล่นโรลเลอร์สเก็ตมาก",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 21,
+       "text": "I love roller skating",
+       "pattern": "I love + V-ing",
+       "th": "ฉันชอบ...มาก"
+      }
+     ]
+    },
+    {
+     "startMs": 26506,
+     "endMs": 28708,
+     "text": "Chelsea and I were skating around the halls all day.",
+     "textTh": "ฉันกับเชลซีไถสเก็ตรอบโถงทั้งวันเลย",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 44,
+       "end": 51,
+       "text": "all day",
+       "th": "ทั้งวัน"
+      }
+     ]
+    },
+    {
+     "startMs": 28708,
+     "endMs": 31076,
+     "text": "She wears these shoes with little wheels in the heel.",
+     "textTh": "เธอใส่รองเท้าที่มีล้อเล็กๆ ที่ส้น",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 26,
+       "text": "She wears these shoes with",
+       "pattern": "S + wears + noun + with ...",
+       "th": "เธอใส่...ที่มี..."
+      }
+     ]
+    },
+    {
+     "startMs": 31076,
+     "endMs": 32344,
+     "text": "It's just so cute.",
+     "textTh": "น่ารักมากเลย",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 17,
+       "text": "It's just so cute",
+       "pattern": "It's just so + adj",
+       "th": "มัน...มากเลย"
+      }
+     ]
+    },
+    {
+     "startMs": 32344,
+     "endMs": 34581,
+     "text": "You drew pictures and roller skated...",
+     "textTh": "พวกเธอวาดรูปและเล่นสเก็ต...",
+     "highlights": []
+    },
+    {
+     "startMs": 34581,
+     "endMs": 36049,
+     "text": "without me?",
+     "textTh": "โดยไม่มีฉันเหรอ",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 10,
+       "text": "without me",
+       "th": "โดยไม่มีฉัน"
+      }
+     ]
+    },
+    {
+     "startMs": 36049,
+     "endMs": 36862,
+     "text": "Yeah, we did.",
+     "textTh": "ใช่ เราทำแล้ว",
+     "highlights": []
+    },
+    {
+     "startMs": 36862,
+     "endMs": 38538,
+     "text": "You should have been there.",
+     "textTh": "เธอน่าจะไปด้วยนะ",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 26,
+       "text": "You should have been there",
+       "pattern": "You should have + V3",
+       "th": "เธอน่าจะ...นะ"
+      }
+     ]
+    },
+    {
+     "startMs": 40423,
+     "endMs": 41904,
+     "text": "Ooh, I got to take this.",
+     "textTh": "อุ๊ย ต้องรับสายนี้",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 5,
+       "end": 23,
+       "text": "I got to take this",
+       "pattern": "I got to + V",
+       "th": "ฉันต้อง..."
+      },
+      {
+       "type": "phrase",
+       "start": 7,
+       "end": 13,
+       "text": "got to",
+       "th": "ต้อง (= have got to)"
+      }
+     ]
+    },
+    {
+     "startMs": 41904,
+     "endMs": 42354,
+     "text": "It's Chelsea.",
+     "textTh": "เชลซีโทรมา",
+     "highlights": []
+    },
+    {
+     "startMs": 42354,
+     "endMs": 43222,
+     "text": "Yo, Chells Bells.",
+     "textTh": "ไง เชลส์เบลส์",
+     "highlights": []
+    },
+    {
+     "startMs": 43222,
+     "endMs": 44089,
+     "text": "What is up?",
+     "textTh": "ว่าไง",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 11,
+       "text": "What is up?",
+       "th": "ว่าไง / มีอะไร"
+      }
+     ]
+    },
+    {
+     "startMs": 44089,
+     "endMs": 46025,
+     "text": "No, I'm totally free.",
+     "textTh": "ไม่ ว่างเต็มที่เลย",
+     "highlights": [
+      {
+       "type": "collocation",
+       "start": 8,
+       "end": 20,
+       "text": "totally free",
+       "th": "ว่างเต็มที่"
+      }
+     ]
+    },
+    {
+     "startMs": 46025,
+     "endMs": 47226,
+     "text": "I'll catch up with you guys later.",
+     "textTh": "ไว้เจอพวกเธอทีหลังนะ",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 33,
+       "text": "I'll catch up with you guys later",
+       "pattern": "I'll + V + later",
+       "th": "เดี๋ยวฉันจะ...ทีหลัง"
+      },
+      {
+       "type": "phrasal_verb",
+       "start": 5,
+       "end": 18,
+       "text": "catch up with",
+       "th": "เจอกันทีหลัง / ตามไปเจอ"
+      }
+     ]
+    },
+    {
+     "startMs": 47226,
+     "endMs": 49461,
+     "text": "I'm just gonna go grab a scoop at Penguin Pete's with Chelsea.",
+     "textTh": "ฉันจะไปกินไอติมที่ร้านเพนกวินพีทกับเชลซีหน่อย",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 22,
+       "text": "I'm just gonna go grab",
+       "pattern": "I'm just gonna go + V",
+       "th": "ฉันแค่จะไป..."
+      },
+      {
+       "type": "idiom",
+       "start": 18,
+       "end": 30,
+       "text": "grab a scoop",
+       "th": "ไปกินไอติม (สกู๊ป)"
+      }
+     ]
+    },
+    {
+     "startMs": 49461,
+     "endMs": 50051,
+     "text": "That cool?",
+     "textTh": "โอเคไหม",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 10,
+       "text": "That cool?",
+       "th": "โอเคไหม"
+      }
+     ]
+    },
+    {
+     "startMs": 50051,
+     "endMs": 51230,
+     "text": "Girl, I know it!",
+     "textTh": "ใช่เลยเพื่อน!",
+     "highlights": [
+      {
+       "type": "idiom",
+       "start": 0,
+       "end": 16,
+       "text": "Girl, I know it!",
+       "th": "ใช่เลยเพื่อน (สนิท)"
+      }
+     ]
+    },
+    {
+     "startMs": 51230,
+     "endMs": 51942,
+     "text": "Ha ha!",
+     "textTh": "ฮ่าๆ!",
+     "highlights": []
+    },
+    {
+     "startMs": 51942,
+     "endMs": 53416,
+     "text": "You are so cute.",
+     "textTh": "เธอน่ารักมาก",
+     "highlights": [
+      {
+       "type": "pattern",
+       "start": 0,
+       "end": 15,
+       "text": "You are so cute",
+       "pattern": "You are so + adj",
+       "th": "เธอ...มาก"
+      }
+     ]
+    },
+    {
+     "startMs": 53416,
+     "endMs": 54534,
+     "text": "Uh...",
+     "textTh": "เอ่อ...",
+     "highlights": []
+    },
+    {
+     "startMs": 54534,
+     "endMs": 55702,
+     "text": "yeah.",
+     "textTh": "ใช่",
+     "highlights": []
+    },
+    {
+     "startMs": 55702,
+     "endMs": 57389,
+     "text": "Totally cool.",
+     "textTh": "โอเคมากเลย",
+     "highlights": [
+      {
+       "type": "phrase",
+       "start": 0,
+       "end": 13,
+       "text": "Totally cool.",
+       "th": "โอเคมากเลย"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

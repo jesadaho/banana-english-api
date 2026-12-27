@@ -36,6 +36,11 @@ import {
   isFoundationChoiceLesson,
 } from '../scripts/foundation.registry';
 import {
+  buildPhonicsLockedAfterUser,
+  buildPhonicsLockedOpening,
+  isPhonicsLockedLesson,
+} from '../scripts/phonics-locked.script';
+import {
   buildPronunciationAfterUser,
   buildPronunciationOpening,
   isPronunciationScriptLesson,
@@ -49,6 +54,8 @@ export type TrainingEngineTurnInput = {
   learnerFirstName: string;
   /** Session Core Flow beat — used when AI advanced ahead of replay progress. */
   sessionProgressTurn?: number;
+  /** Tap Mode: answer built from word chips — exact match only. */
+  inputMode?: 'speech' | 'tap';
 };
 
 /** Single-target "ลองพูดตาม" turn — the learner may skip it. */
@@ -119,6 +126,13 @@ export class TrainingTurnEngine {
       };
     }
 
+    if (isPhonicsLockedLesson(config.lessonId)) {
+      return {
+        reply: this.toReply(buildPhonicsLockedOpening(config.lessonId)),
+        aiDebug: scriptedAiDebug(),
+      };
+    }
+
     if (isPronunciationScriptLesson(config.lessonId)) {
       return {
         reply: withRepeatSkip(this.toReply(buildPronunciationOpening(config))),
@@ -151,6 +165,15 @@ export class TrainingTurnEngine {
     const stories = getStoriesChoiceLesson(input.config.lessonId);
     if (stories) {
       return this.runChoiceLessonTurn(input, stories);
+    }
+
+    if (isPhonicsLockedLesson(input.config.lessonId)) {
+      const reply = buildPhonicsLockedAfterUser({
+        lessonId: input.config.lessonId,
+        turns: input.turns,
+        userText: input.userText,
+      });
+      return { reply: this.toReply(reply), aiDebug: scriptedAiDebug() };
     }
 
     if (isPronunciationScriptLesson(input.config.lessonId)) {

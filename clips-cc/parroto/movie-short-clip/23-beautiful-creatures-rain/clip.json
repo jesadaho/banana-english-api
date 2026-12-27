@@ -1,0 +1,21 @@
+{
+  "category": "Movie short clip",
+  "index": 23,
+  "title": "Beautiful Creatures - Rain",
+  "level": "B1",
+  "duration": "01:03",
+  "source": "YouTube",
+  "pro": false,
+  "views": 16657,
+  "in_app": null,
+  "search_query": "Beautiful Creatures - Rain",
+  "search_url": "https://www.youtube.com/results?search_query=Beautiful%20Creatures%20-%20Rain",
+  "youtube_id": "ltfI3B45_Qw",
+  "resolved_title": "Beautiful Creatures - \"Lena Rains on Ethan\"",
+  "url": "https://www.youtube.com/watch?v=ltfI3B45_Qw",
+  "channel": "Warner Bros.",
+  "resolved_duration": 63,
+  "dest": "/Users/jesada/Project/banana-english-api/clips-cc/parroto/movie-short-clip/23-beautiful-creatures-rain",
+  "ok": false,
+  "subtitle_files": []
+}

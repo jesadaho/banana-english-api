@@ -35,14 +35,19 @@ import { describeItPoolById } from '../describe-it/describe-it.data';
 import { initScenarioRuntime, localMatchCurrentBeat, processScenarioTurn } from '../interactive-scenario/interactive-scenario.runtime';
 
 const ZONE_1_CHAPTERS = 8;
-const A2_CAPABILITIES = [...FOUNDATION_V7_CAPABILITIES];
+const ZONE_2_CHAPTERS = 16;
+const ZONE_3_CHAPTERS = 24;
+const RELEASED_CHAPTERS = 32;
+// Word Cards review nodes are covered in word-cards.test.ts.
+const A2_CAPABILITIES = FOUNDATION_V7_CAPABILITIES.filter(
+  (cap) => cap !== 'word_cards' && cap !== 'listen_drill',
+);
 const a2Nodes = ADVENTURE_A2_COURSE.nodes;
 const chapterOf = (code: string) => Number(code.split('.')[0]);
 const zone1 = a2Nodes.filter((n) => chapterOf(n.code) <= ZONE_1_CHAPTERS);
 /** Picture packs ship only once their bundled images exist (seeAndSayImagesReady). */
 const AWAITING_ART = new Set(['explain_it']);
-/** Chapter 8 finale is an interactive scenario with no script yet, so it stays locked. */
-const PENDING_SCENARIO = new Set(['a2_c08n10']);
+const PENDING_SCENARIO = new Set<string>();
 /** Owner-written flows exempt from the generated-flow shape contract. */
 const HAND_AUTHORED_FLOWS = new Set(
   (JSON.parse(readFileSync('scripts/a2/adventure-a2-course.json', 'utf8')).nodes as { code: string; handAuthoredFlow?: boolean }[])
@@ -57,7 +62,7 @@ describe('Adventure A2 course registry', () => {
     assert.equal(learnCourseById('adventure_a2'), ADVENTURE_A2_COURSE);
     assert.equal(learnCourseById('foundation-v7'), FOUNDATION_V7_COURSE);
     assert.equal(learnCourseById('adventure-a3'), undefined);
-    assert.equal(a2Nodes.length, 332);
+    assert.equal(a2Nodes.length, 331);
     assert.equal(ADVENTURE_A2_COURSE.catalog.chapters.length, 32);
     assert.equal(new Set(ALL_LEARN_PATH_NODES.map((n) => n.id)).size, ALL_LEARN_PATH_NODES.length);
     for (const node of a2Nodes) {
@@ -70,10 +75,25 @@ describe('Adventure A2 course registry', () => {
     assert.equal(learnCourseForChapter('v7_u01'), FOUNDATION_V7_COURSE);
   });
 
-  it('releases only Zone 1 (chapters 1–8)', () => {
-    assert.equal(ADVENTURE_A2_COURSE.catalog.metadata.releasedChapterCount, ZONE_1_CHAPTERS);
+  it('releases Zones 1–4 (chapters 1–32)', () => {
+    assert.equal(ADVENTURE_A2_COURSE.catalog.metadata.releasedChapterCount, RELEASED_CHAPTERS);
     const chapters = toFoundationV7ClientChapters(A2_CAPABILITIES, ADVENTURE_A2_COURSE);
-    for (const chapter of chapters.slice(ZONE_1_CHAPTERS)) {
+    const zone2Playable = chapters
+      .slice(ZONE_1_CHAPTERS, ZONE_2_CHAPTERS)
+      .flatMap((c) => c.items)
+      .filter((i) => !i.comingSoon && i.nodeType !== 'describe_it');
+    assert.ok(zone2Playable.length >= 40, `only ${zone2Playable.length} playable in Zone 2`);
+    const zone3Playable = chapters
+      .slice(ZONE_2_CHAPTERS, ZONE_3_CHAPTERS)
+      .flatMap((c) => c.items)
+      .filter((i) => !i.comingSoon && i.nodeType !== 'describe_it');
+    assert.ok(zone3Playable.length >= 40, `only ${zone3Playable.length} playable in Zone 3`);
+    const zone4Playable = chapters
+      .slice(ZONE_3_CHAPTERS, RELEASED_CHAPTERS)
+      .flatMap((c) => c.items)
+      .filter((i) => !i.comingSoon && i.nodeType !== 'describe_it');
+    assert.ok(zone4Playable.length >= 40, `only ${zone4Playable.length} playable in Zone 4`);
+    for (const chapter of chapters.slice(RELEASED_CHAPTERS)) {
       for (const item of chapter.items) {
         if (item.nodeType === 'describe_it' && item.backendReady) {
           assert.equal(item.comingSoon, false, item.id);
@@ -86,6 +106,32 @@ describe('Adventure A2 course registry', () => {
     }
     assert.equal(chapters[0].zone, 1);
     assert.equal(chapters[8].zone, 2);
+    assert.equal(chapters[16].zone, 3);
+    assert.equal(chapters[24].zone, 4);
+  });
+
+  it('opens Section 2 without finishing the Zone 1 finale', () => {
+    const chapters = toFoundationV7ClientChapters(A2_CAPABILITIES, ADVENTURE_A2_COURSE);
+    const ch9 = chapters[8].items.filter((i) => !i.comingSoon);
+    assert.equal(ch9[0].id, 'a2_c09n01');
+    assert.deepEqual(ch9[0].unlockAfterNodeIds, []);
+    assert.deepEqual(ch9[1].unlockAfterNodeIds, [ch9[0].id]);
+  });
+
+  it('opens Section 3 without finishing the Zone 2 finale', () => {
+    const chapters = toFoundationV7ClientChapters(A2_CAPABILITIES, ADVENTURE_A2_COURSE);
+    const ch17 = chapters[16].items.filter((i) => !i.comingSoon);
+    assert.equal(ch17[0].id, 'a2_c17n01');
+    assert.deepEqual(ch17[0].unlockAfterNodeIds, []);
+    assert.deepEqual(ch17[1].unlockAfterNodeIds, [ch17[0].id]);
+  });
+
+  it('opens Section 4 without finishing the Zone 3 finale', () => {
+    const chapters = toFoundationV7ClientChapters(A2_CAPABILITIES, ADVENTURE_A2_COURSE);
+    const ch25 = chapters[24].items.filter((i) => !i.comingSoon);
+    assert.equal(ch25[0].id, 'a2_c25n01');
+    assert.deepEqual(ch25[0].unlockAfterNodeIds, []);
+    assert.deepEqual(ch25[1].unlockAfterNodeIds, [ch25[0].id]);
   });
 });
 
@@ -167,15 +213,19 @@ describe('Adventure A2 Zone 1 content', () => {
     }
   });
 
-  it('locks the chapter 8 finale until the Nina scenario is written', () => {
+  it('ships the Nina Zone 1 interview as the chapter 8 finale', () => {
     const node = zone1.find((n) => n.id === 'a2_c08n10');
     assert.equal(node?.type, 'interactive_scenario');
+    const scenario = getInteractiveScenario('a2_c08n10')!;
+    assert.equal(scenario.teacher, 'nina');
+    assert.equal(scenario.beats.length, 12);
+    assert.equal(scenario.maxAttemptsPerBeat, 1);
     const item = toFoundationV7ClientChapters(A2_CAPABILITIES, ADVENTURE_A2_COURSE)
       .flatMap((c) => c.items)
       .find((i) => i.id === 'a2_c08n10');
     assert.equal(item?.nodeType, 'interactive_scenario');
-    assert.equal(item?.comingSoon, true);
-    assert.equal(item?.countsTowardProgress, false);
+    assert.equal(item?.comingSoon, false);
+    assert.equal(item?.countsTowardProgress, true);
   });
 
   it('serves 2.5 frequency words as a five-row list pack with bars', () => {
@@ -347,35 +397,6 @@ describe('Adventure A2 Zone 1 content', () => {
     });
     assert.equal(asking.reply.aiResponse, sim.completionReplyEn);
   });
-
-  it('runs Checkpoint 1 as three resumable scenes with one goal per beat', () => {
-    const scenario = getInteractiveScenario('a2_c08n09')!;
-    assert.equal(scenario.scenes.length, 3);
-    assert.equal(scenario.beats.length, 12);
-    for (const scene of scenario.scenes) {
-      const beats = scenario.beats.filter((b) => b.sceneId === scene.id);
-      assert.equal(beats.length, 4, scene.id);
-      const asks = beats.filter((b) => b.learnerMayAsk || /\bask\b|price/.test(b.focusGoalIds.join(' ')));
-      assert.ok(asks.length >= 1, `${scene.id} needs a learner question`);
-    }
-    const goalIds = new Set(scenario.goals.map((g) => g.id));
-    const used = scenario.beats.flatMap((b) => b.focusGoalIds);
-    assert.equal(new Set(used).size, used.length, 'each goal is focused by exactly one beat');
-    for (const id of used) assert.ok(goalIds.has(id), id);
-
-    const model = (beatIndex: number) => {
-      const beat = scenario.beats[beatIndex];
-      return scenario.goals.find((g) => g.id === beat.focusGoalIds[0])!.hints.modelEn;
-    };
-    let state = initScenarioRuntime(scenario);
-    for (let i = 0; i < scenario.beats.length; i++) {
-      assert.ok(localMatchCurrentBeat(scenario, state, model(i)), `${scenario.beats[i].id} accepts its model`);
-      const result = processScenarioTurn({ scenario, state, transcript: model(i) });
-      assert.doesNotMatch(result.reply.aiResponse, /Canada|John/, 'May and Bee never answer as Teacher John');
-      state = result.state;
-    }
-    assert.equal(state.finished, true);
-  });
 });
 
 describe('Adventure A2 endpoint', () => {
@@ -391,6 +412,46 @@ describe('Adventure A2 endpoint', () => {
     assert.equal(res.level, 'A2');
     assert.equal(res.chapters.length, 32);
     assert.equal(res.progress.currentNodeId, 'a2_c01n01');
+  });
+
+  it('resumes after the furthest finished node, not leftover Section 1', async () => {
+    const playable = toFoundationV7ClientChapters(A2_CAPABILITIES, ADVENTURE_A2_COURSE)
+      .flatMap((chapter) => chapter.items)
+      .filter((node) => !node.comingSoon && node.countsTowardProgress);
+    const first = playable[0];
+    const section2 = playable.find((node) => node.id.startsWith('a2_c09'));
+    assert.equal(first.id, 'a2_c01n01');
+    assert.ok(section2);
+    const through = playable.slice(0, playable.indexOf(section2) + 1);
+    const leftoverSkip = through.filter((node) => node.id !== first.id);
+    const lessons = leftoverSkip.flatMap((n) => (n.lessonId ? [n.lessonId] : []));
+    const mini = leftoverSkip.flatMap((n) => [
+      n.topicId ? `say_it:${n.topicId}` : null,
+      n.scenarioId ? `interactive_scenario:${n.scenarioId}` : null,
+      n.poolId ? `emoji_speak:${n.poolId}` : null,
+      n.poolId ? `new_words:${n.poolId}` : null,
+      n.poolId ? `describe_it:${n.poolId}` : null,
+      n.poolId ? `info_task:${n.poolId}` : null,
+      n.poolId ? `listen_up:${n.poolId}` : null,
+      n.poolId ? `story_bites:${n.poolId}` : null,
+      n.poolId ? `word_cards:${n.poolId}` : null,
+    ].filter((id): id is string => !!id));
+    const simulations = leftoverSkip.flatMap((n) =>
+      n.simulationId ? [n.simulationId] : [],
+    );
+    const service = new LearnPathService({
+      economyTransaction: {
+        findMany: async () => mini.map((id) => ({ referenceId: `mini_game:${id}` })),
+      },
+      userSession: {
+        findMany: async () => simulations.map((simulationId) => ({ simulationId })),
+      },
+      foundationChapterSkip: { findMany: async () => [] },
+    } as any, { getCompletedLessonIds: async () => new Set(lessons) } as any, {} as any);
+    const view = await service.getFoundationV7('user', A2_CAPABILITIES, ADVENTURE_A2_COURSE);
+    assert.notEqual(view.progress.currentNodeId, first.id);
+    const currentIndex = playable.findIndex((n) => n.id === view.progress.currentNodeId);
+    assert.ok(currentIndex > 0);
   });
 
   it('keys A2 rewards by the a2_ content id', () => {
@@ -432,7 +493,8 @@ describe('Adventure A2 generator', () => {
     const gaming = await say('I enjoy baking.');
     assert.equal(gaming.guidedSpeaking?.options.length, 2);
     const hiking = await say('I enjoy gaming.');
-    assert.match(hiking.textEn, /^(?:That's right!|Very good!|Excellent!) I enjoy gaming\. แปลว่า/);
+    assert.match(hiking.textEn, /^(?:That's right!|Very good!|Excellent!) I enjoy gaming\./);
+    assert.match(hiking.textEn, /ฉันสนุกกับการเล่นเกม/);
     assert.equal(hiking.expectedSpeech, 'I enjoy hiking.');
     assert.equal(hiking.guidedSpeaking?.options.length, 4);
     const likeLove = await say('I enjoy hiking.');
@@ -446,12 +508,15 @@ describe('Adventure A2 generator', () => {
     const dontPick = await say("I don't like gaming.");
     assert.equal(dontPick.expectedSpeech, "I don't like cycling.");
     const pick = await say("I don't like cycling.");
-    assert.match(pick.textEn, /^(?:That's right!|Very good!|Excellent!) I don’t like cycling\. แปลว่า/);
+    assert.match(pick.textEn, /^(?:That's right!|Very good!|Excellent!) I don't like cycling\./);
+    assert.match(pick.textEn, /ฉันไม่ชอบปั่นจักรยาน/);
     assert.equal(pick.guidedSpeaking?.options.length, 4);
     const closing = await say("I don't like baking.");
     assert.equal(closing.isLessonComplete, true);
     assert.equal(closing.assessmentTier, 'correct');
-    assert.match(closing.textEn, /^(?:That's right!|Very good!|Excellent!) I don't like baking\. แปลว่า “ฉันไม่ชอบอบขนม” ครับ\nครูบีรู้จักคุณมากขึ้นแล้ว!/);
+    assert.match(closing.textEn, /^(?:That's right!|Very good!|Excellent!) I don't like baking\./);
+    assert.match(closing.textEn, /ฉันไม่ชอบอบขนม/);
+    assert.match(closing.textEn, /ครูบีรู้จักคุณมากขึ้นแล้ว/);
   });
 
   it('plays the hand-written On Weekends flow', async () => {

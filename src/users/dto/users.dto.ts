@@ -13,7 +13,7 @@ export class UpsertUserDto {
   @IsOptional()
   @IsString()
   @MinLength(1)
-  @MaxLength(80)
+  @MaxLength(16)
   displayName?: string;
 
   @IsOptional()
@@ -25,6 +25,10 @@ export class UpsertUserDto {
   @IsOptional()
   @IsIn(['thai', 'english'])
   lessonTeachingLanguage?: 'thai' | 'english';
+
+  @IsOptional()
+  @IsIn(['th', 'en'])
+  contentLocale?: 'th' | 'en';
 
   @IsOptional()
   @IsString()
@@ -53,7 +57,7 @@ export class CompleteOnboardingDto {
   @IsOptional()
   @IsString()
   @MinLength(1)
-  @MaxLength(80)
+  @MaxLength(16)
   displayName?: string;
 }
 
@@ -100,7 +104,7 @@ export class UnlockAvatarDto {
   @MaxLength(64)
   avatarId!: string;
 
-  /** Client-reported Perfect Star count (minigames). Used for gated avatars. */
+  /** Legacy client-reported Perfect Star count; used only when none are stored. */
   @IsOptional()
   @IsInt()
   @Min(0)

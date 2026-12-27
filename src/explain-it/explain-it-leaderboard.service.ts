@@ -6,6 +6,7 @@ import {
 import { User } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { explainItTopicById } from './explain-it.data';
+import { leaderboardTier } from '../mini-games/emoji-speak-endless-leaderboard.service';
 
 export type ExplainItLeaderboardEntry = {
   rank: number;
@@ -13,6 +14,8 @@ export type ExplainItLeaderboardEntry = {
   score: number;
   avatarId: string | null;
   isYou?: boolean;
+  /** Owner's live membership → Pro / Pro Max avatar frame on the board. */
+  subscriptionTier?: string;
 };
 
 @Injectable()
@@ -95,7 +98,7 @@ export class ExplainItLeaderboardService {
       where: { topicId: topic },
       orderBy: [{ bestScore: 'desc' }, { updatedAt: 'asc' }],
       take: ExplainItLeaderboardService.LEADERBOARD_TOP_SIZE,
-      include: { user: { select: { displayName: true } } },
+      include: { user: { select: { displayName: true, subscriptionTier: true, subscriptionExpiresAt: true } } },
     });
 
     const top: ExplainItLeaderboardEntry[] = topRows.map((row, i) => ({
@@ -103,12 +106,13 @@ export class ExplainItLeaderboardService {
       name: row.user.displayName?.trim() || row.displayName?.trim() || 'Player',
       score: row.bestScore,
       avatarId: row.avatarId,
+      subscriptionTier: leaderboardTier(row.user),
       isYou: row.userId === user.id,
     }));
 
     const mine = await this.prisma.explainItTopicScore.findUnique({
       where: { userId_topicId: { userId: user.id, topicId: topic } },
-      include: { user: { select: { displayName: true } } },
+      include: { user: { select: { displayName: true, subscriptionTier: true, subscriptionExpiresAt: true } } },
     });
 
     let me: ExplainItLeaderboardEntry | null = null;
@@ -134,6 +138,7 @@ export class ExplainItLeaderboardService {
           'You',
         score: mine.bestScore,
         avatarId: mine.avatarId,
+        subscriptionTier: leaderboardTier(mine.user),
         isYou: true,
       };
     }

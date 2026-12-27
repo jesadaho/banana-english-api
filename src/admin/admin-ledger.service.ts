@@ -129,6 +129,8 @@ export class AdminLedgerService {
         firebaseUid: true,
         bananaBalance: true,
         freeBananaBalance: true,
+        avatarId: true,
+        unlockedAvatarIds: true,
         updatedAt: true,
       },
     });
@@ -153,7 +155,11 @@ export class AdminLedgerService {
     ]);
 
     return {
-      user: this.toUserSummary(user),
+      user: {
+        ...this.toUserSummary(user),
+        avatarId: user.avatarId,
+        unlockedAvatarIds: user.unlockedAvatarIds,
+      },
       purchases: purchases.map((row) => ({
         id: row.id,
         productId: row.productId,

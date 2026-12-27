@@ -34,6 +34,7 @@ import {
   introReplyInstruction,
   isPlausibleIntroDisplayName,
 } from '../topics/intro_script';
+import { resolvePronunciationPracticeWords } from '../sessions/pronunciation-practice-words';
 import { ChatTurn } from '../session-store/session-store.service';
 import {
   FreeTalkSessionSummary,
@@ -63,6 +64,7 @@ import {
 import { GroqChatService } from '../groq/groq-chat.service';
 import { isGeminiBillingError } from '../common/ai-user-message';
 import { GeminiModelPool, parseGeminiChatModels } from './gemini-model-pool';
+import { cleanGloss, type WordGloss } from '../clips/clip-words.rules';
 
 const REPLY_SCHEMA = {
   type: 'object',
@@ -568,6 +570,84 @@ function buildSimulationReplySchema(criteria: string[]) {
     required: ['aiResponse', 'textTh', 'updatedCheckpoints', 'feedbackHints'],
   };
 }
+
+const CAPTION_PUNCTUATE_PROMPT = `You fix raw English speech captions (no punctuation) for a listening app.
+Split the text into sentences and add capital letters and punctuation (. , ? ! ').
+Rules: keep EVERY word and the exact word order — do not add, remove, fix or reorder words.
+Prefer short sentences (≤ 15 words); split long run-ons at natural pauses.
+Return JSON: { "sentences": [ ... ] }.`;
+
+const CLIP_PREPARE_PROMPT = `You prepare English video subtitle lines for Thai learners (A1–B1).
+For each numbered line return:
+- i: the line number
+- th: natural, simple spoken Thai translation of the line
+- hide: 0-based word indexes (split on spaces) a learner should rebuild by listening. If the line has ≤ 8 words, hide every word. Otherwise pick up to 6 words that are hard to hear or key to meaning (names, numbers, contractions, content words), not "a/the/to".
+- distractors: 2 short English words that SOUND like a hidden word but are wrong (e.g. large → lunch, can → can't, two → to). Never a word that is in the line.
+- highlights: 0–2 useful phrases or patterns in this line. Each item has start (inclusive 0-based word index), end (exclusive), kind (phrase or pattern), and a short Thai labelTh. Use [] if none. Never overlap spans.
+Return JSON matching the schema, one item per line.`;
+
+const CLIP_WORD_PROMPT = `You explain ONE English word to a Thai learner (A1–B1), as it is used in the given line.
+Return JSON:
+- lemma: dictionary form (bites → bite, went → go, gonna → going to)
+- pos: part of speech in THIS line (noun, verb, adjective, adverb, pronoun, preposition, conjunction, phrasal verb, idiom, interjection…)
+- th: short natural Thai meaning IN THIS LINE (2–8 words). If the word is part of a phrase here (grab a bite, figure out, kind of), give the phrase meaning and say which phrase in note.
+- note: optional, ≤ 1 short Thai sentence (the phrase it belongs to, or a common trap). Empty if nothing useful.
+- example: one short, easy English example using the same meaning (≤ 10 words)
+- exampleTh: Thai for the example`;
+
+const CLIP_WORD_SCHEMA = {
+  type: 'object',
+  properties: {
+    lemma: { type: 'string' },
+    pos: { type: 'string' },
+    th: { type: 'string' },
+    note: { type: 'string' },
+    example: { type: 'string' },
+    exampleTh: { type: 'string' },
+  },
+  required: ['lemma', 'pos', 'th'],
+};
+
+const CLIP_PREPARE_SCHEMA = {
+  type: 'object',
+  properties: {
+    items: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          i: { type: 'integer' },
+          th: { type: 'string' },
+          hide: { type: 'array', items: { type: 'integer' } },
+          distractors: { type: 'array', items: { type: 'string' } },
+          highlights: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                start: { type: 'integer' },
+                end: { type: 'integer' },
+                kind: { type: 'string', enum: ['phrase', 'pattern'] },
+                labelTh: { type: 'string' },
+              },
+              required: ['start', 'end', 'kind', 'labelTh'],
+            },
+          },
+        },
+        required: ['i', 'th', 'hide', 'distractors'],
+      },
+    },
+  },
+  required: ['items'],
+};
+
+const LIVE_TALK_IDEAS_PROMPT = `You help Thai learners (A1–A2) answer in a live English speaking room.
+The host just asked the group a question. Give exactly 3 different short answers a learner could say out loud.
+- Simple words, 4–12 words each, natural spoken English, about the learner themself (use "I").
+- Make the 3 answers different: e.g. a short answer, an answer with a reason, an answer that asks back.
+- If the question is unclear (speech-to-text mistakes), answer what the host most likely meant.
+Each item: id (idea_1..idea_3), label (Thai, 2–4 words, the intent), sentenceEn, pronunciation (Thai phonetic reading of sentenceEn, e.g. "I like it" -> "ไอ ไลค์ อิท").
+Return JSON matching the schema.`;
 
 const HINTS_SCHEMA = {
   type: 'object',
@@ -1387,7 +1467,7 @@ export class GeminiChatService {
     const mixHint =
       languageLevel === 'easy'
         ? 'Mostly Thai with English ~30–40% (e.g. "โอ้ Jim มาแล้ว! How are you? พร้อมคุยไหมครับ?").'
-        : 'Mostly English ~60–70% with light Thai (e.g. "Hey Jim! มาแล้วครับ How are you feeling today?").';
+        : 'Mostly English ~60–70% with light Thai (e.g. "Hey Jim! มาแล้วครับ How are you feeling today?"). If you ask a question, include both Thai and English (e.g. "เป็นไงบ้างครับ? How are you?").';
 
     try {
       const { value: retryReply } = await this.generateJson<FreeTalkTurnReply>({
@@ -2675,9 +2755,142 @@ ${
     return result.hints;
   }
 
+  /**
+   * Clips: unpunctuated auto captions → sentences. Same words, same order;
+   * only casing and punctuation change. Chunked so long clips stay in budget.
+   */
+  async punctuateCaptions(text: string): Promise<string[]> {
+    const words = text.split(/\s+/).filter(Boolean);
+    const out: string[] = [];
+    for (let i = 0; i < words.length; i += 600) {
+      const chunk = words.slice(i, i + 600).join(' ');
+      const { value } = await this.generateJson<{ sentences: string[] }>({
+        ...GEMINI_BACKGROUND,
+        systemInstruction: CAPTION_PUNCTUATE_PROMPT,
+        contents: [{ role: 'user', parts: [{ text: chunk }] }],
+        schema: {
+          type: 'object',
+          properties: { sentences: { type: 'array', items: { type: 'string' } } },
+          required: ['sentences'],
+        },
+        maxOutputTokens: Math.min(8000, 400 + Math.ceil(chunk.length / 2)),
+        disableThinking: true,
+      });
+      out.push(...(value.sentences ?? []).map((s) => s.trim()).filter(Boolean));
+    }
+    return out;
+  }
+
+  /**
+   * Clips: Thai translation + dictation picks for each line (admin "prepare").
+   * Returns one item per input line (same order); missing items stay empty.
+   */
+  /** Clips: one tapped word, meaning in its line (Thai). */
+  async glossClipWord(params: {
+    sentence: string;
+    sentenceTh: string;
+    word: string;
+    wordIdx: number;
+  }): Promise<WordGloss | null> {
+    const { value } = await this.generateJson<Record<string, unknown>>({
+      ...GEMINI_LIVE_TURN,
+      systemInstruction: CLIP_WORD_PROMPT,
+      contents: [
+        {
+          role: 'user',
+          parts: [
+            {
+              text:
+                `Line: ${params.sentence}\n` +
+                (params.sentenceTh ? `Thai of the line: ${params.sentenceTh}\n` : '') +
+                `Word: "${params.word}" (word #${params.wordIdx + 1} in the line)`,
+            },
+          ],
+        },
+      ],
+      schema: CLIP_WORD_SCHEMA,
+      maxOutputTokens: 300,
+      singleAttempt: true,
+      disableThinking: true,
+      timeoutMs: 8000,
+    });
+    return cleanGloss(value);
+  }
+
+  async prepareClipSentences(
+    lines: string[],
+  ): Promise<Array<{ th: string; hide: number[]; distractors: string[]; highlights: unknown[] }>> {
+    const out: Array<{ th: string; hide: number[]; distractors: string[]; highlights: unknown[] }> =
+      lines.map(() => ({ th: '', hide: [], distractors: [], highlights: [] }));
+    for (let start = 0; start < lines.length; start += 20) {
+      const chunk = lines.slice(start, start + 20);
+      const numbered = chunk
+        .map((line, i) => `${i}. ${line}`)
+        .join('\n');
+      const { value } = await this.generateJson<{
+        items: Array<{ i: number; th: string; hide: number[]; distractors: string[]; highlights?: unknown[] }>;
+      }>({
+        ...GEMINI_BACKGROUND,
+        systemInstruction: CLIP_PREPARE_PROMPT,
+        contents: [{ role: 'user', parts: [{ text: numbered }] }],
+        schema: CLIP_PREPARE_SCHEMA,
+        maxOutputTokens: 300 + chunk.length * 160,
+        disableThinking: true,
+      });
+      for (const item of value.items ?? []) {
+        const at = start + item.i;
+        if (!Number.isInteger(item.i) || at < start || at >= start + chunk.length) continue;
+        out[at] = {
+          th: (item.th ?? '').trim(),
+          hide: Array.isArray(item.hide) ? item.hide : [],
+          distractors: Array.isArray(item.distractors) ? item.distractors : [],
+          highlights: Array.isArray(item.highlights) ? item.highlights : [],
+        };
+      }
+    }
+    return out;
+  }
+
+  /**
+   * Live Talk "💡 ideas": 3 short answers a learner could say to the host's
+   * question. Single fast attempt, no thinking — it's a tap-and-wait chip.
+   */
+  async generateLiveTalkAnswerIdeas(params: {
+    question: string;
+    context: string[];
+  }): Promise<HintOption[]> {
+    const earlier = params.context
+      .slice(-3)
+      .map((line) => `- ${line}`)
+      .join('\n');
+    const { value } = await this.generateJson<HintsResponse>({
+      ...GEMINI_LIVE_TURN,
+      systemInstruction: LIVE_TALK_IDEAS_PROMPT,
+      contents: [
+        {
+          role: 'user',
+          parts: [
+            {
+              text:
+                (earlier ? `Host said earlier:\n${earlier}\n\n` : '') +
+                `Host's question: ${params.question}`,
+            },
+          ],
+        },
+      ],
+      schema: HINTS_SCHEMA,
+      maxOutputTokens: 400,
+      singleAttempt: true,
+      disableThinking: true,
+      timeoutMs: 8000,
+    });
+    return value.hints.slice(0, 3);
+  }
+
   async generateReport(
     history: ChatTurn[],
     durationSeconds: number,
+    extraCanonicalTexts: string[] = [],
   ): Promise<GptReport> {
     const context = this.formatHistoryForReport(history);
     const { value: report } = await this.generateJson<GptReport>({
@@ -2697,7 +2910,11 @@ ${
       maxOutputTokens: 1600,
     });
 
-    const sanitized = this.sanitizeReportForLearnerParticipation(report, history);
+    const sanitized = this.sanitizeReportForLearnerParticipation(
+      report,
+      history,
+      extraCanonicalTexts,
+    );
 
     return {
       ...sanitized,
@@ -2927,6 +3144,8 @@ ${text}`,
       'correct = answers the task in understandable English (any true or made-up personal content is fine).\n' +
       'close = clearly attempts the task with the right idea but a noticeable grammar error (e.g. "I from Thailand", "She wake up at seven").\n' +
       'incorrect = off-task, only Thai, silence/noise, or does not answer what was asked.\n' +
+      'If the Pass rubric says a form is required (e.g. plural), an answer missing it is incorrect, not close.\n' +
+      'If the task has one right answer (a job, colour, number, place in a picture), a different answer is incorrect, not close — close is only for the right answer said with a grammar error.\n' +
       'For close: set "corrected" to the learner\'s OWN sentence with the smallest grammar fix ' +
       '(keep their words and content, e.g. "I wake up six" → "I wake up at six."). Otherwise "corrected" = "".\n' +
       'Return JSON {"tier": ..., "corrected": ...} only.';
@@ -2978,28 +3197,60 @@ ${text}`,
     evidence: string[];
     reason: string;
   }> {
-    const examples = [...params.anchors2, ...params.anchors1].filter(Boolean);
-    const rubric = [
-      params.requiredEvidence,
-      params.sceneFacts ? `Scene facts: ${params.sceneFacts}` : '',
-      'correct = communicative task complete (placement score 2).',
-      'close = partial attempt with the right idea (placement score 1).',
-      'incorrect = off-task or no English communicative answer (placement score 0).',
+    const systemInstruction = [
+      'You score one spoken answer in an English placement test for Thai learners.',
+      'The learner text comes from automatic speech recognition (ASR).',
+      'Scores:',
+      '"2" = the learner did what the task asks (see Required evidence). Grammar mistakes are fine when the meaning is clear. Anything at least as good as a score-2 example is "2".',
+      '"1" = a real attempt that shows part of the required evidence, e.g. one key word or the right idea without the full answer. Anything comparable to a score-1 example is at least "1".',
+      '"0" = a real attempt that is off-task, wrong for the question or picture, or not understandable English.',
+      '"unclear" = the text is not a learner attempt at all: typical ASR hallucinations on silence or noise ("Thank you.", "Thanks for watching."), or text that mostly repeats the teacher\'s own line. Never use "unclear" for a genuine but weak answer, and never for a cannot-answer line.',
+      'ASR runs in English mode, so Thai like ทำไม่ได้ / ไม่รู้ / ไม่เข้าใจ is translated. "You can\'t do it.", "I cannot do it.", "I don\'t know.", "I don\'t know the answer.", "I don\'t understand." mean the learner gave up: score "0", not "unclear".',
+      'Thai-accent ASR often swaps similar sounds: bag/back, red/read/raised/race/lead/late, keys/kiss, seven/seben, eat/it. When a near-sound word makes the answer right in context, score it as the intended word.',
       'Example answers are not a whitelist. Short answers are fine.',
+      'Return JSON {"score": "2" | "1" | "0" | "unclear"} only.',
+    ].join('\n');
+    const userPrompt = [
+      `Teacher said: "${params.exactPrompt}"`,
+      `Item: ${params.questionId} (${params.stage}${params.delivery ? `, ${params.delivery}` : ''})`,
+      `Task: ${params.target}`,
+      `Required evidence: ${params.requiredEvidence}`,
+      params.sceneFacts ? `Scene facts: ${params.sceneFacts}` : '',
+      `Score-2 examples: ${params.anchors2.map((e) => `"${e}"`).join(', ') || '-'}`,
+      `Score-1 examples: ${params.anchors1.map((e) => `"${e}"`).join(', ') || '-'}`,
+      `Learner said (ASR): "${params.transcript}"`,
     ]
       .filter(Boolean)
-      .join(' ');
+      .join('\n');
 
     try {
-      const verdict = await this.evaluateScenarioUtterance({
-        npcLine: params.exactPrompt,
-        taskBrief: `${params.questionId} ${params.rubricVersion} (${params.stage}${params.delivery ? `, ${params.delivery}` : ''}): ${params.target}`,
-        rubric,
-        examples,
-        transcript: params.transcript,
+      const { value } = await this.generateJson<{ score: string }>({
+        ...GEMINI_LIVE_TURN,
+        systemInstruction,
+        contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+        schema: {
+          type: 'object',
+          properties: {
+            score: { type: 'string', enum: ['2', '1', '0', 'unclear'] },
+          },
+          required: ['score'],
+        },
+        maxOutputTokens: 96,
+        temperature: 0,
+        disableThinking: true,
       });
+      const evidence = [params.transcript.slice(0, 80)];
+      if (value.score === 'unclear') {
+        return {
+          status: 'technical_retry',
+          score: null,
+          reasonCode: 'capture_error',
+          evidence,
+          reason: 'จับเสียงไม่ชัด หรือติดเสียงครู เลยให้พูดใหม่',
+        };
+      }
       const score: 0 | 1 | 2 =
-        verdict.tier === 'correct' ? 2 : verdict.tier === 'close' ? 1 : 0;
+        value.score === '2' ? 2 : value.score === '1' ? 1 : 0;
       return {
         status: 'scored',
         score,
@@ -3009,7 +3260,7 @@ ${text}`,
             : score === 1
               ? 'target_partially_demonstrated'
               : 'off_topic',
-        evidence: [params.transcript.slice(0, 80)],
+        evidence,
         reason:
           score === 2
             ? 'ครบหลักฐานที่ข้อนี้ขอ'
@@ -3311,6 +3562,20 @@ ${text}`,
       );
     }
 
+    // Every Gemini model is busy (503 / 429 / timeout): answer from Groq
+    // instead of showing learners "high demand". Groq was only used for
+    // billing errors before, so a Gemini capacity dip failed every chat.
+    if (
+      lastError instanceof Error &&
+      this.isRetryableModelError(lastError) &&
+      this.groq.isConfigured()
+    ) {
+      this.logger.warn(
+        `All Gemini models busy (${lastPreview.slice(0, 120)}); falling back to Groq (${this.groq.activeModel()})`,
+      );
+      return this.groq.generateJson<T>(options);
+    }
+
     if (lastPreview) {
       throw new Error(
         `Gemini returned invalid JSON after retries. Last error: ${lastPreview}`,
@@ -3562,6 +3827,9 @@ ${text}`,
     const name = error.name;
     return (
       /\bGemini API failed \((503|429|500|502|504)\):/.test(message) ||
+      // Model retired / renamed (e.g. 2.5 Flash after its shutdown): skip to
+      // the next model in GEMINI_CHAT_MODEL instead of failing the turn.
+      /\bGemini API failed \(404\):/.test(message) ||
       message.includes('"status": "UNAVAILABLE"') ||
       message.includes('high demand') ||
       message.includes('RESOURCE_EXHAUSTED') ||
@@ -3584,6 +3852,7 @@ ${text}`,
   private sanitizeReportForLearnerParticipation(
     report: GptReport,
     history: ChatTurn[],
+    extraCanonicalTexts: string[] = [],
   ): GptReport {
     const userSpoke = history.some(
       (turn) => turn.speaker === 'user' && turn.textEn.trim().length > 0,
@@ -3601,15 +3870,28 @@ ${text}`,
       };
     }
 
+    const bestSentenceEn = this.normalizeFeedbackField(report.bestSentenceEn);
+    const suggestions = (report.turnFeedback ?? [])
+      .map((item) => this.normalizeFeedbackField(item.suggestionEn ?? ''))
+      .filter(Boolean);
+
     return {
       ...report,
-      bestSentenceEn: this.normalizeFeedbackField(report.bestSentenceEn),
+      bestSentenceEn,
       bestSentenceNoteTh: this.normalizeFeedbackField(report.bestSentenceNoteTh),
       grammarTip: this.normalizeFeedbackField(report.grammarTip),
       grammarTipTh: this.normalizeFeedbackField(report.grammarTipTh),
-      pronunciationIssues: report.pronunciationIssues.filter((issue) =>
-        this.isMeaningfulFeedbackText(issue.word),
-      ),
+      pronunciationIssues: resolvePronunciationPracticeWords({
+        issues: report.pronunciationIssues.filter((issue) =>
+          this.isMeaningfulFeedbackText(issue.word),
+        ),
+        canonicalTexts: [
+          bestSentenceEn,
+          ...(report.vocab ?? []).map((item) => `${item.word} ${item.exampleEn}`),
+          ...suggestions,
+          ...extraCanonicalTexts,
+        ],
+      }),
       turnFeedback: (report.turnFeedback ?? [])
         .filter((item) => Number.isFinite(item.userTurnIndex))
         .map((item) => ({

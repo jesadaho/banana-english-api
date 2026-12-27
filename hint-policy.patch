@@ -1,0 +1,273 @@
+--- a/package.json
++++ b/package.json
+@@ -16,7 +16,7 @@
+     "prisma:generate": "prisma generate",
+     "prisma:migrate": "prisma migrate dev",
+     "prisma:deploy": "prisma migrate deploy",
+-    "test": "node --import tsx --test src/events/event.rules.test.ts src/events/event-image.test.ts src/live-talk/live-talk.rules.test.ts src/live-talk/live-talk.service.test.ts src/live-talk/live-talk.livekit.test.ts src/live-talk/live-talk-games.rules.test.ts src/live-talk/live-talk-schedule.rules.test.ts src/weekly-report/weekly-report.rules.test.ts src/weekly-report/weekly-report.week.test.ts src/weekly-report/weekly-report.job.test.ts src/sessions/speaking-assessment.service.test.ts src/lessons/daily-routine-turn.test.ts src/lessons/lesson-turn-driver.test.ts src/lessons/foundation-v7-lessons.test.ts src/lessons/foundation-v7-runtime.test.ts src/training/greetings-turn.test.ts src/training/daily-routine-turn.test.ts src/training/foundation-v2.test.ts src/training/foundation-incorrect-hints.test.ts src/training/food-lesson-choice.test.ts src/training/engine/ai-gate.test.ts src/training/about-me-soft-advance.test.ts src/training/around-town-soft-advance.test.ts src/training/around-town-progress.test.ts src/training/stories-soft-advance.test.ts src/simulations/simulations.checkpoint.test.ts src/simulations/conversation-hints.test.ts src/learn-path/foundation-v5-path.test.ts src/learn-path/foundation-v6-path.test.ts src/phonics/phonics.service.test.ts src/emoji-speak/emoji-speak.service.test.ts src/learn-path/foundation-v7-path.test.ts src/learn-path/word-cards.test.ts src/mini-games/word-cards-leaderboard.test.ts src/learn-path/foundation-v7-conversations-prod-runner.test.ts src/interactive-scenario/interactive-scenario.runtime.test.ts src/placement/placement.routing.test.ts src/placement/placement.access.test.ts src/admin/admin-placement-summary.test.ts src/admin/admin-early-bird.report.test.ts src/admin/cohort-segments.test.ts src/stt/gcp-stt.service.test.ts src/phonics/phonics-lessons.test.ts src/bug-reports/bug-report-storage-path.test.ts src/articles/article-slug.test.ts src/explain-it/explain-it-leaderboard.test.ts src/explain-it/explain-it-packs.test.ts src/describe-it/describe-it.test.ts src/in-on-at/in-on-at.data.test.ts src/learn-path/adventure-a2-path.test.ts src/learn-path/conversation-cutscenes.test.ts src/economy/banana-refill.test.ts src/economy/banana-day-caps.test.ts src/referrals/referrals.constants.test.ts src/subscriptions/subscription.constants.test.ts src/subscriptions/subscription-products.test.ts src/tts/chapter1-tts-lines.test.ts src/tts/chapter2-tts-lines.test.ts src/tts/conversation-tts-bank.test.ts src/tts/conversation-tts-lines.test.ts src/tts/tts-live-lines.test.ts src/session-store/session-persistence.test.ts src/training/scripts/phonics-locked.script.test.ts src/placement/placement-capture.test.ts src/placement/placement-v3.test.ts src/common/rate-limit.test.ts src/common/timezone.util.test.ts src/users/avatar-catalog.test.ts src/users/perfect-stars.test.ts src/users/placement-rank.test.ts",
++    "test": "node --import tsx --test src/events/event.rules.test.ts src/events/event-image.test.ts src/live-talk/live-talk.rules.test.ts src/live-talk/live-talk.service.test.ts src/live-talk/live-talk.livekit.test.ts src/live-talk/live-talk-games.rules.test.ts src/live-talk/live-talk-schedule.rules.test.ts src/weekly-report/weekly-report.rules.test.ts src/weekly-report/weekly-report.week.test.ts src/weekly-report/weekly-report.job.test.ts src/sessions/speaking-assessment.service.test.ts src/lessons/daily-routine-turn.test.ts src/lessons/lesson-turn-driver.test.ts src/lessons/foundation-v7-lessons.test.ts src/lessons/foundation-v7-runtime.test.ts src/training/greetings-turn.test.ts src/training/daily-routine-turn.test.ts src/training/foundation-v2.test.ts src/training/foundation-incorrect-hints.test.ts src/training/food-lesson-choice.test.ts src/training/engine/ai-gate.test.ts src/training/about-me-soft-advance.test.ts src/training/around-town-soft-advance.test.ts src/training/around-town-progress.test.ts src/training/stories-soft-advance.test.ts src/simulations/simulations.checkpoint.test.ts src/simulations/conversation-hints.test.ts src/learn-path/foundation-v5-path.test.ts src/learn-path/foundation-v6-path.test.ts src/phonics/phonics.service.test.ts src/emoji-speak/emoji-speak.service.test.ts src/learn-path/foundation-v7-path.test.ts src/learn-path/word-cards.test.ts src/mini-games/word-cards-leaderboard.test.ts src/learn-path/foundation-v7-conversations-prod-runner.test.ts src/interactive-scenario/interactive-scenario.runtime.test.ts src/placement/placement.routing.test.ts src/placement/placement.access.test.ts src/admin/admin-placement-summary.test.ts src/admin/admin-early-bird.report.test.ts src/admin/cohort-segments.test.ts src/stt/gcp-stt.service.test.ts src/phonics/phonics-lessons.test.ts src/bug-reports/bug-report-storage-path.test.ts src/articles/article-slug.test.ts src/explain-it/explain-it-leaderboard.test.ts src/explain-it/explain-it-packs.test.ts src/describe-it/describe-it.test.ts src/in-on-at/in-on-at.data.test.ts src/learn-path/adventure-a2-path.test.ts src/learn-path/conversation-cutscenes.test.ts src/economy/banana-refill.test.ts src/economy/banana-day-caps.test.ts src/referrals/referrals.constants.test.ts src/subscriptions/subscription.constants.test.ts src/subscriptions/subscription-products.test.ts src/tts/chapter1-tts-lines.test.ts src/tts/chapter2-tts-lines.test.ts src/tts/conversation-tts-bank.test.ts src/tts/conversation-tts-lines.test.ts src/tts/tts-live-lines.test.ts src/session-store/session-persistence.test.ts src/training/scripts/phonics-locked.script.test.ts src/placement/placement-capture.test.ts src/placement/placement-v3.test.ts src/common/rate-limit.test.ts src/common/timezone.util.test.ts src/users/avatar-catalog.test.ts src/users/perfect-stars.test.ts src/users/placement-rank.test.ts src/hints/hint-policy.test.ts",
+     "test:phonics": "node --import tsx --test src/phonics/phonics.service.test.ts src/phonics/phonics-lessons.test.ts",
+     "test:foundation-v7": "node --import tsx --test src/learn-path/foundation-v7-path.test.ts src/lessons/foundation-v7-lessons.test.ts src/lessons/foundation-v7-runtime.test.ts src/learn-path/foundation-v7-conversations-prod-runner.test.ts src/interactive-scenario/interactive-scenario.runtime.test.ts src/describe-it/describe-it.test.ts src/learn-path/adventure-a2-path.test.ts src/learn-path/conversation-cutscenes.test.ts src/economy/banana-refill.test.ts src/economy/banana-day-caps.test.ts",
+     "test:daily-routine": "node --import tsx --test src/lessons/daily-routine-turn.test.ts",
+--- a/src/say-it/say-it.service.ts
++++ b/src/say-it/say-it.service.ts
+@@ -9,6 +9,7 @@
+   type SayItPhrase,
+   type SayItTopic,
+ } from './say-it.data';
++import { hintPolicyFor, itemHint, type ItemHint } from '../hints/hint-policy';
+ 
+ @Injectable()
+ export class SayItService {
+@@ -28,13 +29,17 @@
+   dealForTopic(topicId: string, count = SAY_IT_DEAL_COUNT, displayName?: string | null): {
+     topicId: string;
+     dealCount: number;
+-    phrases: SayItPhrase[];
++    phrases: (SayItPhrase & { hint: ItemHint })[];
+   } {
+     this.getTopic(topicId);
+     const effectiveCount = isFoundationPathSayItTopic(topicId)
+       ? foundationSayItDealCount(topicId)
+       : count;
+-    const phrases = dealSayItPhrases(topicId, effectiveCount, displayName);
++    // Hints are decided here (see hints/hint-policy.ts); the app follows them.
++    const policy = hintPolicyFor('say_it', topicId);
++    const phrases = dealSayItPhrases(topicId, effectiveCount, displayName).map(
++      (phrase, index) => ({ ...phrase, hint: itemHint(policy, null, index) }),
++    );
+     return {
+       topicId,
+       dealCount: phrases.length,
+--- a/src/describe-it/describe-it.service.ts
++++ b/src/describe-it/describe-it.service.ts
+@@ -6,6 +6,7 @@
+   type DescribeItDealtCard,
+   type DescribeItPool,
+ } from './describe-it.data';
++import { hintPolicyFor, itemHint, type ItemHint } from '../hints/hint-policy';
+ 
+ @Injectable()
+ export class DescribeItService {
+@@ -20,10 +21,15 @@
+   dealForPool(poolId: string): {
+     poolId: string;
+     dealCount: number;
+-    items: DescribeItDealtCard[];
++    items: (DescribeItDealtCard & { hint: ItemHint })[];
+   } {
+     this.getPool(poolId);
+-    const items = dealDescribeItCards(poolId);
++    // Hints are decided here (see hints/hint-policy.ts); the app follows them.
++    const policy = hintPolicyFor('describe_it', poolId);
++    const items = dealDescribeItCards(poolId).map((card, index) => ({
++      ...card,
++      hint: itemHint(policy, card.hintEn, index),
++    }));
+     return {
+       poolId,
+       dealCount: items.length || DESCRIBE_IT_DEAL_COUNT,
+--- /dev/null
++++ b/src/hints/hint-policy.ts
+@@ -0,0 +1,147 @@
++/**
++ * Speaking-game hints, decided here and sent with every dealt item so the
++ * app only follows them (no app release to change hint behaviour).
++ *
++ * Code defaults below; override without a code change with env
++ * `HINT_POLICY` (JSON, read per request), e.g.
++ *   {"describe_it":{"a1":{"frame":{"later":"none"}},"pools":{"fnd_v7_u12n06_day_in_pictures":{"wordBank":"always"}}},
++ *    "say_it":{"a1":{"letterHints":1}}}
++ * Order: pools[id] over a1 (Foundation ids `fnd_…`) over default over code.
++ */
++
++export type FrameMode = 'full' | 'first_word' | 'none';
++export type WordBankMode = 'never' | 'retry' | 'always';
++
++export type HintPolicy = {
++  /** Describe It sentence frame (`hintEn`): first item, later items, a missed item's 2nd try. */
++  frame: { first: FrameMode; later: FrameMode; retry: FrameMode };
++  /** Tap Mode word bank while speaking. `retry` = only when a missed item comes back. */
++  wordBank: WordBankMode;
++  /** Say It letter-hint uses per round (0 hides the button). */
++  letterHints: number;
++  /** Say It "show answer" button. */
++  reveal: boolean;
++};
++
++/** Sent on each dealt item as `hint`. */
++export type ItemHint = {
++  /** Frame on the first try (null = none). */
++  frame: string | null;
++  /** Frame when a missed item comes back (null = none). */
++  retryFrame: string | null;
++  wordBank: WordBankMode;
++  letterHints: number;
++  reveal: boolean;
++};
++
++export type HintGame = 'describe_it' | 'say_it';
++
++type PolicyPatch = Partial<Omit<HintPolicy, 'frame'>> & { frame?: Partial<HintPolicy['frame']> };
++type GameOverrides = { default?: PolicyPatch; a1?: PolicyPatch; pools?: Record<string, PolicyPatch> };
++
++const BASE: HintPolicy = {
++  frame: { first: 'full', later: 'full', retry: 'full' },
++  wordBank: 'never',
++  letterHints: 3,
++  reveal: true,
++};
++
++/** A1: frame fades out after the first item; word bank only on a 2nd try. */
++const CODE_DEFAULTS: Record<HintGame, GameOverrides> = {
++  describe_it: {
++    a1: { frame: { first: 'full', later: 'first_word', retry: 'full' }, wordBank: 'retry' },
++  },
++  say_it: {
++    a1: { wordBank: 'retry' },
++  },
++};
++
++const FRAME_MODES: FrameMode[] = ['full', 'first_word', 'none'];
++const BANK_MODES: WordBankMode[] = ['never', 'retry', 'always'];
++
++function cleanPatch(raw: unknown): PolicyPatch {
++  if (!raw || typeof raw !== 'object') return {};
++  const r = raw as Record<string, unknown>;
++  const out: PolicyPatch = {};
++  if (r.frame && typeof r.frame === 'object') {
++    const f = r.frame as Record<string, unknown>;
++    const frame: Partial<HintPolicy['frame']> = {};
++    for (const k of ['first', 'later', 'retry'] as const) {
++      if (FRAME_MODES.includes(f[k] as FrameMode)) frame[k] = f[k] as FrameMode;
++    }
++    out.frame = frame;
++  }
++  if (BANK_MODES.includes(r.wordBank as WordBankMode)) out.wordBank = r.wordBank as WordBankMode;
++  if (typeof r.letterHints === 'number' && Number.isInteger(r.letterHints)) {
++    out.letterHints = Math.max(0, Math.min(10, r.letterHints));
++  }
++  if (typeof r.reveal === 'boolean') out.reveal = r.reveal;
++  return out;
++}
++
++function apply(base: HintPolicy, patch: PolicyPatch | undefined): HintPolicy {
++  if (!patch) return base;
++  const p = cleanPatch(patch);
++  return {
++    frame: { ...base.frame, ...(p.frame ?? {}) },
++    wordBank: p.wordBank ?? base.wordBank,
++    letterHints: p.letterHints ?? base.letterHints,
++    reveal: p.reveal ?? base.reveal,
++  };
++}
++
++/** Parsed `HINT_POLICY` env; bad JSON = no overrides. */
++export function parseHintPolicyEnv(raw: string | undefined): Partial<Record<HintGame, GameOverrides>> {
++  if (!raw?.trim()) return {};
++  try {
++    const parsed = JSON.parse(raw) as unknown;
++    return parsed && typeof parsed === 'object' ? (parsed as Partial<Record<HintGame, GameOverrides>>) : {};
++  } catch {
++    return {};
++  }
++}
++
++export function isA1Content(id: string): boolean {
++  return id.startsWith('fnd_');
++}
++
++export function hintPolicyFor(
++  game: HintGame,
++  contentId: string,
++  env: Partial<Record<HintGame, GameOverrides>> = parseHintPolicyEnv(process.env.HINT_POLICY),
++): HintPolicy {
++  const code = CODE_DEFAULTS[game] ?? {};
++  const over = env[game] ?? {};
++  const a1 = isA1Content(contentId);
++  let p = BASE;
++  p = apply(p, code.default);
++  p = apply(p, over.default);
++  if (a1) {
++    p = apply(p, code.a1);
++    p = apply(p, over.a1);
++  }
++  p = apply(p, code.pools?.[contentId]);
++  p = apply(p, over.pools?.[contentId]);
++  return p;
++}
++
++/** `She is a _____` → `She ___` (short frames stay as they are). */
++export function frameText(hint: string | null | undefined, mode: FrameMode): string | null {
++  const h = (hint ?? '').trim();
++  if (!h || mode === 'none') return null;
++  if (mode === 'full') return h;
++  const words = h.split(/\s+/);
++  if (words.length <= 2 || words[0]!.includes('_')) return h;
++  return `${words[0]} ___`;
++}
++
++/** Hint for the item at `index` in the deal (0 = first shown). */
++export function itemHint(policy: HintPolicy, hintEn: string | null | undefined, index: number): ItemHint {
++  return {
++    frame: frameText(hintEn, index === 0 ? policy.frame.first : policy.frame.later),
++    retryFrame: frameText(hintEn, policy.frame.retry),
++    wordBank: policy.wordBank,
++    letterHints: policy.letterHints,
++    reveal: policy.reveal,
++  };
++}
+--- /dev/null
++++ b/src/hints/hint-policy.test.ts
+@@ -0,0 +1,51 @@
++import assert from 'node:assert/strict';
++import { describe, it } from 'node:test';
++import { frameText, hintPolicyFor, itemHint, parseHintPolicyEnv } from './hint-policy';
++
++describe('hint policy', () => {
++  it('A1 Describe It: full frame first, first word later, full on retry, word bank on retry', () => {
++    const p = hintPolicyFor('describe_it', 'fnd_v7_u04n05', {});
++    assert.deepEqual(itemHint(p, 'She is a _____', 0), {
++      frame: 'She is a _____',
++      retryFrame: 'She is a _____',
++      wordBank: 'retry',
++      letterHints: 3,
++      reveal: true,
++    });
++    assert.equal(itemHint(p, 'She is a _____', 1).frame, 'She ___');
++    assert.equal(itemHint(p, 'She _____', 1).frame, 'She _____');
++    assert.equal(itemHint(p, undefined, 1).frame, null);
++  });
++
++  it('other courses keep the full frame and no word bank', () => {
++    const p = hintPolicyFor('describe_it', 'a2_c03n08', {});
++    assert.equal(itemHint(p, 'It has a _____', 3).frame, 'It has a _____');
++    assert.equal(p.wordBank, 'never');
++    assert.equal(hintPolicyFor('say_it', 'time', {}).wordBank, 'never');
++    assert.equal(hintPolicyFor('say_it', 'fnd_v7_u09n13', {}).wordBank, 'retry');
++  });
++
++  it('env overrides: a1, then per pool; bad values ignored', () => {
++    const env = parseHintPolicyEnv(
++      JSON.stringify({
++        describe_it: { a1: { frame: { later: 'none' } }, pools: { fnd_x: { wordBank: 'always', frame: { first: 'bogus' } } } },
++        say_it: { a1: { letterHints: 1, reveal: false } },
++      }),
++    );
++    const a1 = hintPolicyFor('describe_it', 'fnd_y', env);
++    assert.equal(a1.frame.later, 'none');
++    assert.equal(a1.frame.first, 'full');
++    const pool = hintPolicyFor('describe_it', 'fnd_x', env);
++    assert.equal(pool.wordBank, 'always');
++    assert.equal(pool.frame.first, 'full');
++    const say = hintPolicyFor('say_it', 'fnd_z', env);
++    assert.equal(say.letterHints, 1);
++    assert.equal(say.reveal, false);
++    assert.deepEqual(parseHintPolicyEnv('{not json'), {});
++  });
++
++  it('frameText modes', () => {
++    assert.equal(frameText('I am _____', 'none'), null);
++    assert.equal(frameText('A blue bag and a _____', 'first_word'), 'A ___');
++  });
++});

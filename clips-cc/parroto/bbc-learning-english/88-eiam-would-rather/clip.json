@@ -1,0 +1,21 @@
+{
+  "category": "BBC learning english",
+  "index": 88,
+  "title": "EIAM: Would rather",
+  "level": "B1",
+  "duration": "00:48",
+  "source": "YouTube",
+  "pro": false,
+  "views": 4344,
+  "in_app": null,
+  "search_query": "EIAM: Would rather",
+  "search_url": "https://www.youtube.com/results?search_query=EIAM%3A%20Would%20rather",
+  "youtube_id": "ltz-j7gqIAo",
+  "resolved_title": "eiam",
+  "url": "https://www.youtube.com/watch?v=ltz-j7gqIAo",
+  "channel": "pisi eia",
+  "resolved_duration": 41,
+  "dest": "/Users/jesada/Project/banana-english-api/clips-cc/parroto/bbc-learning-english/88-eiam-would-rather",
+  "ok": false,
+  "subtitle_files": []
+}

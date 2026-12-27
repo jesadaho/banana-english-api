@@ -1,0 +1,20 @@
+-- Put every Parroto clip in its category by YouTube id (from clips-cc/parroto/category-map.json).
+BEGIN;
+
+UPDATE "Clip" SET category = 'cartoons' WHERE "youtubeId" IN ('-CD9unyq7T8', '2PCgztYXnxk', '467GFAwZvR4', '4x5kjvpQZ-4', '61aTz7qykko', '7cTumvjrm3g', '9O-JGh4e2Mk', 'DN0WfyjjqH0', 'Iumb9BHBK2I', 'KWk4emh3-qc', 'OvFgqEBqA7w', 'SkcucKDrbOI', 'VLZ0nVy3IW4', 'ZGpdSACJCVg', '_tOU5Le9YiY', 'dbtN9HOOqhk', 'h6XP82TyFWw', 'hjmpMGQxNqI', 'kP9TfCWaQT4', 'kyix1XapomE', 'ncXbAhTzIYc', 'oITK6vDpSpM', 'pLCPo5vECtY', 'ps8qwWG8Uio', 'qww9QZeNhy0', 't6-fT0hjTvc', 't9XsZnHo1R0', 'vf6c6n35wr4', 'voj9wvMPmBM', 'xlnPHQ3TLX8');
+UPDATE "Clip" SET category = 'celebs' WHERE "youtubeId" IN ('-Bci1a1CF80', 'CqJEMC5AXbE', 'DEFD9TSHg_A', 'H2UXnEpwEAA', 'LqdU0AsS3iQ', 'NCPCoAtCqfc', 'SRMXzq3bN_8', 'U64e2wfecSo', 'UHXCSeoU-YM', 'YQZEoZ4W0ac', 'b_T4APy8sPI', 'cQLeuw9rTFo', 'h21FNLIG2LM', 'nVL1QkOP5Pk', 'sZbQ1BwAfj0', 'u_bwk8xMOeI', 'v5HfW52Aq-U', 'wx2oSZ_JTew');
+UPDATE "Clip" SET category = 'daily' WHERE "youtubeId" IN ('CQDJKdmpxOI', 'NFQx7P6D8zM', 'UnEmEbWytI8', 'ceOhxZjDt-g', 'ctxwg0WIlD4', 'eUazfCkQq84', 'gcGGftyxwRA', 'ifZWcPXDyFc', 'kePBvNotYy4', 'oLTNt_BGaVI', 'ottNem6wjSc', 'sMg4vj6ugSs', 'uUMPULuwdLI', 'uWgaabEb_gQ');
+UPDATE "Clip" SET category = 'learning' WHERE "youtubeId" IN ('0TNG3uPcey0', '0bHeJbPkAHA', '2hnJy9H8J3Y', '3Bjnkq9LsIE', '3R3uTv1xJT0', '3_-4i9oQoSw', '44H2dV40_ec', '46E38QvVDMU', '4SWSI5tJTUE', '4TboGdB01x0', '4kOBvS-asdE', '5u-QhifdwV8', '6zX3GAngHrw', '7CeNTtbhYLs', '7IApemA46CQ', '7pm-YQGFs8E', '88CRj4K3SrA', '8HhyqlDmnWA', '97GmvIJWXdE', '9PXluC2FMD0', 'AGoWL2Vbp1c', 'AfZmcOuKtkE', 'BZTvxkAfGa8', 'BqyChjVdM3E', 'CAU2zx2Ri_M', 'D0RbNkLaEuQ', 'Dfo-7GOtEY8', 'EP91nmLYTVQ', 'FA2Ih6WnUZ0', 'FoiI0sZazug', 'G8HvcYHhwtE', 'GxmRGPWRhfw', 'H-DJEU9N1y4', 'Hd5TucosUiA', 'I-O6thNzaWo', 'I0quE9MCm3A', 'IVnOQyOscAI', 'J2t1Ncy6Yg0', 'JO3wb4mXskY', 'K74ym19xdYE', 'K7jtbc8jYGc', 'KMkf54nX0C4', 'KcfgSxXvw2I', 'LRPeRpb9GEc', 'LSJNx4iKUS4', 'LrjlW00kkws', 'N9B59PHIFbA', 'NUTfoXjVXek', 'Op0UETzQ6g0', 'Or_Zm7QdSgc', 'PRbgz0Aw9I0', 'PrYU7hY0MYM', 'QU-XUmujbuM', 'RPvhXI-3Ppw', 'RTAwB-5Fv48', 'SZHUh5zBNZo', 'TItI5ucoZnA', 'TiOPB8WDZKI', 'ToASm7lW1t8', 'VFJEhsvs320', 'VPKuzI1LRJU', 'W3d9SfPdS48', 'XWazel_LHSs', 'XakoA2D0Okw', 'XlBfQXcGg9w', '_1Sd22L6TKY', '_k5DYl0el14', 'as9mHpTjMU0', 'awIXN5LgWKY', 'bY7hVunxyN8', 'cMwXry40Mjc', 'cP484B5-RUc', 'ddovsoUANC4', 'diFnTcWb49U', 'dl6X7ad5-rU', 'e7-qXZiesbc', 'eYb87RWyQGw', 'frY_jGHJLAI', 'fyqR1yb09CQ', 'geM5-oJnVNo', 'h2OpN73FmHc', 'hK8KwiGOWb4', 'i7SfiMG0UPM', 'jfk-CZNqrzc', 'jzm8iO50TY4', 'lOKD08QAhyc', 'nOjqYJ95wQM', 'oOjJaxQDE6s', 'oeV3zgQV-Ss', 'ojAXl3hX0Sg', 'oqVwab_i05Q', 'pSqGi9Ljk7g', 'pa591u8SkLY', 'pgZW-sRpRoI', 'qCAQ_nEKHE0', 'qUri6Agl-rg', 'qovmTjLylvE', 's7pNSO1hmwI', 'sqmPv29tL_g', 't25LxJkZ1Ng', 'tB88DEBk5tw', 'tD4GqfPmcKA', 'tFirN40-6mY', 'tFpBnKI3w4w', 'tug9rDqJDdQ', 'u5vTi-nrMnI', 'uG5eu23tj64', 'uLoZ0OfxXfc', 'uPACgfqVVy4', 'uS_y_65CcpA', 'uT3jtaXONM4', 'uldbn_Prt8s', 'w81zxKdz4Ns', 'wXEys7bJqvE', 'xWa10o_FEW4', 'y6iM7q5LH88', 'zCu0xgGqIEo');
+UPDATE "Clip" SET category = 'listening' WHERE "youtubeId" IN ('96SnY-0Ofw0', '98pYyFdHw38', 'ApzkloKc3Lc', 'BKK3QuZ0nFM', 'OX-XEa50fFw', 'Qwv2TnDZVzQ', 'SXR3KPLyyt0', 'Wlehc1l50bk', 'XWq58Abc7zk', 'eYAaLWdx_h0', 'erjMgola4fQ', 'gOMypAhVaXE', 'h6sAX1y35Zg', 'jbdoyphEcsc', 'uVGV8LG3HHM', 'v95eemWZ-4s');
+UPDATE "Clip" SET category = 'movies' WHERE "youtubeId" IN ('HlBYdiXdUa8', 'KjB6r-HDDI0', 'MPYlxeG-8_w', 'O15dxrBNuAQ', 'PssKpzB0Ah0', 'Rb7kZeztbf4', 'S3AVcCggRnU', 'SzS8Ao0H6Co', 'n2lTpPptOWA', 'nb_fFj_0rq8', 'p2oIXSgqUjk', 'qkAjPl_SFqA', 'scl9OrXgzWM', 'sfM7_JLk-84', 'uc6-2z4e9oA', 'x3sH0RqVPhg', 'zPS7XiJGmno');
+UPDATE "Clip" SET category = 'songs' WHERE "youtubeId" IN ('SSxt-8hdwNo', 'SlQR9iu09bQ');
+
+-- Non-Parroto clips: Listening Time titles -> listening
+UPDATE "Clip" SET category = 'listening' WHERE title ~* '^[ABC][12] English Listening Practice' AND category <> 'listening';
+
+-- Study tips -> Learning
+UPDATE "Clip" SET category = 'learning' WHERE category = 'tips';
+
+SELECT category, count(*) FROM "Clip" GROUP BY category ORDER BY 2 DESC;
+
+COMMIT;
