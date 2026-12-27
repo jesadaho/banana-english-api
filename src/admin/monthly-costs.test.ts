@@ -20,6 +20,7 @@ describe('monthly operating costs', () => {
         storeFeeThb: 0,
         liveTalkThb: 0,
         tokenUsd: null,
+        adsThb: null,
         netThb: null,
       },
     ]);
@@ -112,6 +113,48 @@ describe('monthly operating costs', () => {
     assert.equal(report.months[0]?.railwayThb, 680);
     assert.equal(report.months[0]?.devAiThb, 2380);
     assert.equal(report.months[0]?.netThb, Math.round(0 - 680 - 2380 - 2 * 34));
+  });
+
+  it('leaves ads empty and does not subtract them when the Facebook pull is missing', () => {
+    const report = buildMonthlyCosts(
+      [{ month: '2026-12', sessions: 1 }],
+      dec,
+      [{ month: '2026-12', netUsd: 200 }],
+      [{ month: '2026-12', revenueThb: 1000, storeThb: 0 }],
+      'THB',
+    );
+    const overhead = 20 * USD_THB_FALLBACK + 70 * USD_THB_FALLBACK;
+    assert.equal(report.months[0]?.adsThb, null);
+    assert.equal(report.months[0]?.netThb, Math.round(1000 - overhead - 200 - 200));
+  });
+
+  it('subtracts Facebook ad spend from net profit after a successful pull', () => {
+    const report = buildMonthlyCosts(
+      [{ month: '2026-12', sessions: 1 }],
+      dec,
+      [
+        { month: '2026-11', netUsd: 1500 },
+        { month: '2026-12', netUsd: 200.4 },
+      ],
+      [
+        { month: '2026-11', revenueThb: 500, storeThb: 0 },
+        { month: '2026-12', revenueThb: 1000, storeThb: 800 },
+      ],
+      'THB',
+      USD_THB_FALLBACK,
+      [
+        { month: '2026-11', adsThb: 80 },
+        { month: '2026-12', adsThb: 250 },
+      ],
+    );
+    const overhead = 20 * USD_THB_FALLBACK + 70 * USD_THB_FALLBACK;
+    assert.deepEqual(
+      report.months.map((row) => [row.month, row.adsThb, row.netThb]),
+      [
+        ['2026-12', 250, Math.round(1000 - 120 - overhead - 200 - 200.4 - 250)],
+        ['2026-11', 80, Math.round(500 - overhead - 1500 - 80)],
+      ],
+    );
   });
 
   it('reads a mid-market baht quote and rejects a rate that cannot be a baht price', () => {

@@ -4,10 +4,13 @@ import { AdminAuthGuard } from './admin-auth.guard';
 import { estimatedThbForProduct } from './admin-metrics.util';
 import { BillingExportService } from './admin-llm-cost.controller';
 import { matchLiveTalkPay, type PayBooking, type PayRoom } from '../live-talk/live-talk-pay';
+import { FacebookAdSpendService } from './facebook-ad-spend.service';
+import { FACEBOOK_NOT_CONNECTED_NOTE } from './facebook-ad-spend';
 import {
   buildMonthlyCosts,
   currentUsdThb,
   tokenQueryStart,
+  type AdsMonth,
   type RevenueMonth,
 } from './monthly-costs';
 
@@ -17,9 +20,10 @@ export class AdminMonthlyCostController {
   constructor(
     private readonly prisma: PrismaService,
     private readonly billing: BillingExportService,
+    private readonly facebookSpend: FacebookAdSpendService,
   ) {}
 
-  /** Railway, Live Talk, and Gemini token spend by Bangkok month. */
+  /** Railway, Live Talk, Gemini token spend, and Facebook ads by Bangkok month. */
   @Get('monthly-costs')
   async monthlyCosts() {
     const pay = matchLiveTalkPay(...(await this.liveTalkPayInputs()));
@@ -43,11 +47,22 @@ export class AdminMonthlyCostController {
       tokenNote = error instanceof Error ? error.message : 'billing_query_failed';
     }
     const fx = await currentUsdThb();
+    let ads: AdsMonth[] | null = null;
+    let adsNote: string | null = FACEBOOK_NOT_CONNECTED_NOTE;
+    try {
+      const pulled = await this.facebookSpend.monthlyAds(now, fx.rate);
+      ads = pulled.months;
+      adsNote = pulled.note;
+    } catch {
+      ads = null;
+      adsNote = FACEBOOK_NOT_CONNECTED_NOTE;
+    }
     return {
-      ...buildMonthlyCosts(sessions, now, tokens, revenue, tokenCurrency, fx.rate),
+      ...buildMonthlyCosts(sessions, now, tokens, revenue, tokenCurrency, fx.rate, ads),
       usdThbSource: fx.source,
       tokenCurrency,
       tokenNote,
+      adsNote,
       hostLives,
       hostLiveSessions,
     };

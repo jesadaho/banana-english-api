@@ -43,6 +43,9 @@ export type RevenueMonth = {
   storeThb?: number;
 };
 
+/** Facebook ad spend for one Bangkok month, in baht. */
+export type AdsMonth = { month: string; adsThb: number };
+
 export type MonthlyCostRow = {
   month: string;
   label: string;
@@ -62,9 +65,14 @@ export type MonthlyCostRow = {
   /** Null when the Gemini bill was not available. Zero is a real empty month. */
   tokenUsd: number | null;
   /**
+   * Facebook ad spend in baht. Null when Facebook is not connected or the
+   * spend pull failed. Zero is a real empty month after a successful pull.
+   */
+  adsThb: number | null;
+  /**
    * Revenue minus the store fee, Railway, development AI, Live Talk, and the
    * token bill. Dollar bills are converted at [usdThb]. Null when the token
-   * bill is missing.
+   * bill is missing. Facebook ads are subtracted only when [adsThb] is a number.
    */
   netThb: number | null;
 };
@@ -72,7 +80,7 @@ export type MonthlyCostRow = {
 export type MonthlyCosts = {
   railwayUsdPerMonth: number;
   devAiUsdPerMonth: number;
-  /** Baht per one US dollar used for Railway, development AI, and a USD token bill. */
+  /** Baht per one US dollar used for Railway, development AI, a USD token bill, and non-THB ads. */
   usdThb: number;
   liveTalkThbPerSession: number;
   storeFeeRate: number;
@@ -176,6 +184,7 @@ export function buildMonthlyCosts(
   revenues?: readonly RevenueMonth[],
   tokenCurrency?: string | null,
   usdThb = USD_THB_FALLBACK,
+  ads?: readonly AdsMonth[] | null,
 ): MonthlyCosts {
   const counts = new Map<string, number>();
   for (const row of sessions) {
@@ -193,8 +202,12 @@ export function buildMonthlyCosts(
     addAmount(revenue, row.month, Number(row.revenueThb));
     addAmount(store, row.month, Number(row.storeThb ?? 0));
   }
+  const adSpend = new Map<string, number>();
+  if (ads) {
+    for (const row of ads) addAmount(adSpend, row.month, Number(row.adsThb));
+  }
   const current = bangkokMonthKey(now);
-  const keys = [...counts.keys(), ...tokenNets.keys(), ...revenue.keys(), current].sort();
+  const keys = [...counts.keys(), ...tokenNets.keys(), ...revenue.keys(), ...adSpend.keys(), current].sort();
   const rate = Number.isFinite(usdThb) && usdThb > 0 ? usdThb : USD_THB_FALLBACK;
   const tokenInBaht = !tokenCurrency || tokenCurrency === 'THB';
   const railwayThb = usdToThb(RAILWAY_USD_PER_MONTH, rate);
@@ -208,6 +221,8 @@ export function buildMonthlyCosts(
     const liveTalkThb = held * LIVE_TALK_THB_PER_SESSION;
     const tokenUsd = tokens ? Math.round(token * 1_000_000) / 1_000_000 : null;
     const tokenThb = tokenUsd == null ? 0 : tokenInBaht ? tokenUsd : tokenUsd * rate;
+    const adsThb = ads ? Math.round(adSpend.get(key) ?? 0) : null;
+    const adsCost = adsThb ?? 0;
     months.push({
       month: key,
       label: labelFor(key),
@@ -220,10 +235,11 @@ export function buildMonthlyCosts(
       devAiThb,
       liveTalkThb,
       tokenUsd,
+      adsThb,
       netThb:
         tokenUsd == null
           ? null
-          : Math.round(revenueThb - storeFeeThb - railwayThb - devAiThb - liveTalkThb - tokenThb),
+          : Math.round(revenueThb - storeFeeThb - railwayThb - devAiThb - liveTalkThb - tokenThb - adsCost),
     });
   }
   months.reverse();
