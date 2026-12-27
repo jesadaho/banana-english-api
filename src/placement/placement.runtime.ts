@@ -267,6 +267,7 @@ function npcForQuestion(
 
 export function buildPlacementOpening(
   state: PlacementRuntimeState,
+  opts?: { introduced?: boolean },
 ): { state: PlacementRuntimeState; reply: PlacementTurnReply } {
   const firstId = PLACEMENT_FIRST_QUESTION_ID;
   const q01 = getPlacementQuestion(firstId)!;
@@ -280,6 +281,7 @@ export function buildPlacementOpening(
   };
   const introTh = openingLines(state);
   const body = npcForQuestion(next, q01, '', REPLAY_HINT_TH);
+  if (opts?.introduced) return { state: next, reply: body };
   const spokenPrompt = exactPromptFor(q01, next).prompt;
   return {
     state: next,

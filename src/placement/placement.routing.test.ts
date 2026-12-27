@@ -784,3 +784,14 @@ describe('leaving the test halfway', () => {
     assert.equal(finishPlacementEarly(state), state);
   });
 });
+
+describe('opening after the onboarding has introduced Teacher Bee', () => {
+  it('goes straight to the question', () => {
+    const { state, reply } = buildPlacementOpening(emptyState(), {
+      introduced: true,
+    });
+    assert.equal(reply.aiResponse, "What's your name?");
+    assert.equal(state.currentQuestionId, 'S01');
+    assert.match(buildPlacementOpening(emptyState()).reply.aiResponse, /ครูพี่บี/);
+  });
+});
