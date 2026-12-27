@@ -728,6 +728,7 @@ export class SessionsController {
     if (placement && data.placementRuntime) {
       const opened = buildPlacementOpening(data.placementRuntime, {
         introduced: extras?.introduced === true,
+        asOnboarding: placementSource === 'debug',
       });
       data.placementRuntime = opened.state;
       openingReply = await this.placementExchange(opened.reply);
