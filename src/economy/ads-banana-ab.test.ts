@@ -52,6 +52,17 @@ describe('ads banana A/B', () => {
     assert.equal(arm, hashAdsBananaArm('u1'));
   });
 
+  it('assigns about 20% of new users to A and 80% to B', () => {
+    let a = 0;
+    const n = 4000;
+    for (let i = 0; i < n; i += 1) {
+      if (hashAdsBananaArm(`user-${i}`) === 'A') a += 1;
+    }
+    const share = a / n;
+    assert.ok(share > 0.16 && share < 0.24, `A share ${share}`);
+    assert.equal(hashAdsBananaArm('user-0'), hashAdsBananaArm('user-0'));
+  });
+
   it('allows three rewarded bananas per local day for arm B only', () => {
     assert.equal(rewardedAdsRemaining('B', false, '2026-12-21', 0, '2026-12-21'), 3);
     assert.equal(rewardedAdsRemaining('B', false, '2026-12-21', 3, '2026-12-21'), 0);

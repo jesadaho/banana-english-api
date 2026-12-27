@@ -5,7 +5,8 @@ import type { ClientInfo } from '../common/client-info';
  * A/B test: rewarded ads for bananas.
  *   A = free cap 5, no ads (control)
  *   B = free cap 3, watch a rewarded ad for 1 banana, at most 3 per local day
- * New free users on mobile build 370+ from the start time are split 50/50 by a stable hash of their id.
+ * New free users on mobile build 370+ from the start time are split A 20% / B 80% by a stable hash of their id.
+ * Users who already have a stored arm keep it.
  * The arm is stored the first time it matters and does not change later.
  * Pro and Pro Max are not assigned.
  *
@@ -71,12 +72,14 @@ export function supportsRewardedBananaAds(client?: ClientInfo): boolean {
   return build !== undefined && Number(build) >= 370;
 }
 
-/** Stable 50/50 split by user id. */
+/** Stable A 20% / B 80% split by user id. */
 export function hashAdsBananaArm(userId: string): AdsBananaArm {
-  const byte = createHash('sha256')
-    .update(`${ADS_BANANA_EXPERIMENT}:${userId}`)
-    .digest()[0];
-  return byte % 2 === 0 ? 'A' : 'B';
+  const bucket =
+    createHash('sha256')
+      .update(`${ADS_BANANA_EXPERIMENT}:${userId}`)
+      .digest()
+      .readUInt16BE(0) % 100;
+  return bucket < 20 ? 'A' : 'B';
 }
 
 /** Stored arm first; else a new one if eligible; null = not in the test. */
