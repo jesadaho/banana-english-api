@@ -388,6 +388,31 @@ export class AdminAbTestsController {
         AND e.source = 'rewarded_ad' AND e.currency = 'BANANA' AND e.amount > 0
         ${bangkokDayFilter(Prisma.sql`c."adsBananaArmAt"`, window)}
       GROUP BY c."adsBananaArm"`;
+    const subscriptionDays = await this.prisma.$queryRaw<
+      { arm: string; date: string; day: number; subscribers: number }[]
+    >`
+      WITH first_subscription AS (
+        SELECT DISTINCT ON (u.id)
+          u.id, u."adsBananaArm" AS arm, u."adsBananaArmAt" AS assigned_at,
+          g."createdAt" AS subscribed_at
+        FROM "User" u
+        JOIN "SubscriptionGrant" g ON g."userId" = u.id
+        WHERE u."adsBananaArm" IN ('A', 'B') AND u."onboardingCompleted"
+          AND u."adsBananaArmAt" IS NOT NULL
+          AND g.source = 'revenuecat' AND coalesce(g."isSandbox", false) = false
+          AND g."createdAt" >= u."adsBananaArmAt"
+          AND g."createdAt" < u."adsBananaArmAt" + interval '7 days'
+          ${bangkokDayFilter(Prisma.sql`u."adsBananaArmAt"`, window)}
+        ORDER BY u.id, g."createdAt"
+      )
+      SELECT arm,
+        to_char((subscribed_at AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Bangkok', 'YYYY-MM-DD') AS date,
+        (((subscribed_at AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Bangkok')::date
+          - ((assigned_at AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Bangkok')::date)::int AS day,
+        count(*)::int AS subscribers
+      FROM first_subscription
+      GROUP BY arm, date, day
+      ORDER BY date, day, arm`;
 
     const pct = (x: number, n: number) => (n ? Math.round((x / n) * 1000) / 10 : null);
     const arm = (name: string) => rows.find((r) => r.arm === name);
@@ -416,6 +441,7 @@ export class AdminAbTestsController {
       day0BananasSpent: { A: a?.spend0 ?? null, B: b?.spend0 ?? null },
       rewardedWatches: { A: watch('A')?.watches ?? 0, B: watch('B')?.watches ?? 0 },
       rewardedWatchers: { A: watch('A')?.watchers ?? 0, B: watch('B')?.watchers ?? 0 },
+      subscriptionDays,
       metrics: {
         d1: metric('r1', 'm1'),
         d3: metric('r3', 'm3'),
