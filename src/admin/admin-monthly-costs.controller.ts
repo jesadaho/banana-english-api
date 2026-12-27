@@ -3,6 +3,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { AdminAuthGuard } from './admin-auth.guard';
 import { estimatedThbForProduct } from './admin-metrics.util';
 import { BillingExportService } from './admin-llm-cost.controller';
+import { matchLiveTalkPay, type PayBooking, type PayRoom } from '../live-talk/live-talk-pay';
 import {
   buildMonthlyCosts,
   currentUsdThb,
@@ -21,15 +22,10 @@ export class AdminMonthlyCostController {
   /** Railway, Live Talk, and Gemini token spend by Bangkok month. */
   @Get('monthly-costs')
   async monthlyCosts() {
-    const rows = await this.prisma.$queryRaw<{ month: string; sessions: number }[]>`
-      SELECT to_char((("createdAt" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Bangkok'), 'YYYY-MM') AS month,
-             COUNT(*)::int AS sessions
-      FROM "LiveTalkRoom"
-      WHERE "waitingUntil" IS NULL
-      GROUP BY 1
-      ORDER BY 1
-    `;
-    const sessions = rows.map((row) => ({ month: row.month, sessions: Number(row.sessions) }));
+    const pay = matchLiveTalkPay(...(await this.liveTalkPayInputs()));
+    const sessions = pay.months;
+    const hostLives = pay.hosts;
+    const hostLiveSessions = pay.sessions;
     const revenue = await this.revenueByMonth();
     const now = new Date();
     let tokens: { month: string; netUsd: number }[] | null = null;
@@ -52,7 +48,49 @@ export class AdminMonthlyCostController {
       usdThbSource: fx.source,
       tokenCurrency,
       tokenNote,
+      hostLives,
+      hostLiveSessions,
     };
+  }
+
+  /** Bookings and rooms used to pay a host only when both happened. */
+  private async liveTalkPayInputs(): Promise<[PayBooking[], PayRoom[]]> {
+    const [bookings, rooms] = await Promise.all([
+      this.prisma.liveTalkSession.findMany({
+        include: {
+          host: { select: { displayName: true, email: true, hostLevel: true } },
+        },
+      }),
+      this.prisma.liveTalkRoom.findMany({
+        include: {
+          host: { select: { displayName: true, email: true, hostLevel: true } },
+        },
+      }),
+    ]);
+    return [
+      bookings.map((row) => ({
+        id: row.id,
+        hostUserId: row.hostUserId,
+        displayName: row.host.displayName?.trim() || 'เพื่อน',
+        email: row.host.email,
+        hostLevel: row.host.hostLevel || 'none',
+        title: row.title,
+        status: row.status,
+        startsAt: row.startsAt,
+        durationMin: row.durationMin,
+      })),
+      rooms.map((row) => ({
+        id: row.id,
+        hostUserId: row.hostUserId,
+        displayName: row.host.displayName?.trim() || 'เพื่อน',
+        email: row.host.email,
+        hostLevel: row.host.hostLevel || 'none',
+        title: row.title,
+        createdAt: row.createdAt,
+        endedAt: row.endedAt,
+        waitingUntil: row.waitingUntil,
+      })),
+    ];
   }
 
   /** List price in baht. Presale is counted on the paid order, not the grant. */
