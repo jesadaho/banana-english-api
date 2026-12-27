@@ -69,6 +69,9 @@ model User {
   /** Rewarded-ad banana A/B arm: A = cap 5, no ads. B = cap 4, ads. Null = not in the test. */
   adsBananaArm            String?
   adsBananaArmAt          DateTime?
+  /** First-day banana A/B arm: A = 7 bananas, B = 6 bananas. Null = not in the test. */
+  day0BananaArm           String?
+  day0BananaArmAt         DateTime?
   /** Learner-local day of the last rewarded-ad credit, and how many that day. */
   rewardedAdDay           DateTime? @db.Date
   rewardedAdCount         Int       @default(0)

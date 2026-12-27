@@ -363,6 +363,7 @@ export class UsersService {
   async completeOnboarding(
     user: User,
     dto: CompleteOnboardingDto,
+    client?: ClientInfo,
   ): Promise<UserProfileResponse> {
     if (dto.displayName) {
       const trimmed = dto.displayName.trim();
@@ -382,7 +383,7 @@ export class UsersService {
       }
     }
 
-    const updated = await this.economy.creditOnboardingBonus(user.id);
+    const updated = await this.economy.creditOnboardingBonus(user.id, client);
     return this.getProfile(updated);
   }
 

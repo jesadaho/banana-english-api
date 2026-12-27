@@ -149,10 +149,10 @@ export class UsersController {
 
   @Post('me/complete-onboarding')
   async completeOnboarding(
-    @Req() req: AuthedRequest,
+    @Req() req: AuthedRequest & { headers: Parameters<typeof clientInfoFrom>[0] },
     @Body() body: CompleteOnboardingDto,
   ) {
-    return this.users.completeOnboarding(req.user, body);
+    return this.users.completeOnboarding(req.user, body, clientInfoFrom(req.headers));
   }
 
   @Post('me/english-level-survey')

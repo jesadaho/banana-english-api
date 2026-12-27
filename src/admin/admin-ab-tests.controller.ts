@@ -16,6 +16,12 @@ import {
   parseBananaBonusAbSettings,
   twoProportionPValue,
 } from '../economy/banana-bonus-ab';
+import {
+  DAY0_BANANA_EXPERIMENT,
+  ENV_DAY0_BANANA_AB,
+  ENV_DAY0_BANANA_AB_START,
+  parseDay0BananaAbSettings,
+} from '../economy/day0-banana-ab';
 import { AdminAuthGuard } from './admin-auth.guard';
 import {
   ENV_PAYWALL_AB,
@@ -447,6 +453,85 @@ export class AdminAbTestsController {
       rewardedWatches: { A: watch('A')?.watches ?? 0, B: watch('B')?.watches ?? 0 },
       rewardedWatchers: { A: watch('A')?.watchers ?? 0, B: watch('B')?.watchers ?? 0 },
       subscriptionDays,
+      metrics: {
+        d1: metric('r1', 'm1'),
+        d3: metric('r3', 'm3'),
+        d7: metric('r7', 'm7'),
+        subscribed7d: metric('subs7', 'm7subs'),
+      },
+    };
+  }
+
+  /**
+   * First-day banana test. A keeps the current 7 bananas on day 0.
+   * B gets 6. Ads arm B is not included. From/To filter the Bangkok day the arm was stored.
+   */
+  @Get('day0-banana')
+  async day0Banana(@Query('from') from?: string, @Query('to') to?: string) {
+    const settings = parseDay0BananaAbSettings(
+      this.config.get<string>(ENV_DAY0_BANANA_AB),
+      this.config.get<string>(ENV_DAY0_BANANA_AB_START),
+    );
+    const window = parseAbDateWindow(from, to);
+    const rows = await this.prisma.$queryRaw<ArmRow[]>`
+      WITH c AS (
+        SELECT id, "day0BananaArm" AS arm, "createdAt",
+               (("createdAt" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Bangkok')::date AS d0
+        FROM "User"
+        WHERE "day0BananaArm" IS NOT NULL AND "onboardingCompleted"
+        ${bangkokDayFilter(Prisma.sql`"day0BananaArmAt"`, window)}
+      ),
+      act AS (
+        SELECT DISTINCT s."userId", ((s."createdAt" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Bangkok')::date - c.d0 AS dn
+        FROM "UserSession" s JOIN c ON c.id = s."userId"
+        WHERE s."createdAt" < c."createdAt" + interval '9 days'
+      ),
+      t AS (SELECT (now() AT TIME ZONE 'Asia/Bangkok')::date AS today)
+      SELECT c.arm,
+        count(*)::int AS n,
+        count(*) FILTER (WHERE c.d0 <= t.today - 2)::int AS m1,
+        count(*) FILTER (WHERE c.d0 <= t.today - 2 AND EXISTS (SELECT 1 FROM act a WHERE a."userId" = c.id AND a.dn = 1))::int AS r1,
+        count(*) FILTER (WHERE c.d0 <= t.today - 4)::int AS m3,
+        count(*) FILTER (WHERE c.d0 <= t.today - 4 AND EXISTS (SELECT 1 FROM act a WHERE a."userId" = c.id AND a.dn = 3))::int AS r3,
+        count(*) FILTER (WHERE c.d0 <= t.today - 8)::int AS m7,
+        count(*) FILTER (WHERE c.d0 <= t.today - 8 AND EXISTS (SELECT 1 FROM act a WHERE a."userId" = c.id AND a.dn = 7))::int AS r7,
+        avg((SELECT count(*) FROM "UserSession" s WHERE s."userId" = c.id
+             AND ((s."createdAt" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Bangkok')::date = c.d0))::float8 AS s0,
+        avg((SELECT coalesce(-sum(e.amount), 0) FROM "EconomyTransaction" e
+             WHERE e."userId" = c.id AND e.currency = 'BANANA' AND e.amount < 0
+             AND ((e."createdAt" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Bangkok')::date = c.d0))::float8 AS spend0,
+        count(*) FILTER (WHERE c.d0 <= t.today - 8 AND EXISTS (
+          SELECT 1 FROM "SubscriptionGrant" g WHERE g."userId" = c.id AND g.source = 'revenuecat'
+          AND coalesce(g."isSandbox", false) = false AND g."createdAt" < c."createdAt" + interval '7 days'))::int AS subs7,
+        count(*) FILTER (WHERE c.d0 <= t.today - 8)::int AS m7subs
+      FROM c, t
+      GROUP BY c.arm
+      ORDER BY c.arm`;
+
+    const pct = (x: number, n: number) => (n ? Math.round((x / n) * 1000) / 10 : null);
+    const arm = (name: string) => rows.find((r) => r.arm === name);
+    const a = arm('A');
+    const b = arm('B');
+    const metric = (key: 'r1' | 'r3' | 'r7' | 'subs7', denom: 'm1' | 'm3' | 'm7' | 'm7subs') => ({
+      a: a ? { x: a[key], n: a[denom], pct: pct(a[key], a[denom]) } : null,
+      b: b ? { x: b[key], n: b[denom], pct: pct(b[key], b[denom]) } : null,
+      pValue: a && b ? twoProportionPValue(a[key], a[denom], b[key], b[denom]) : null,
+    });
+    return {
+      experiment: DAY0_BANANA_EXPERIMENT,
+      title: 'First-day bananas',
+      arms: {
+        A: '7 bananas on day 0 (control)',
+        B: '6 bananas on day 0',
+      },
+      enabled: settings.enabled,
+      start: settings.start.toISOString(),
+      from: window?.from ?? null,
+      to: window?.to ?? null,
+      targetPerArm: 540,
+      users: { A: a?.n ?? 0, B: b?.n ?? 0 },
+      day0Sessions: { A: a?.s0 ?? null, B: b?.s0 ?? null },
+      day0BananasSpent: { A: a?.spend0 ?? null, B: b?.spend0 ?? null },
       metrics: {
         d1: metric('r1', 'm1'),
         d3: metric('r3', 'm3'),

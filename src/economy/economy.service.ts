@@ -71,6 +71,14 @@ import {
   type BananaBonusArm,
 } from './banana-bonus-ab';
 import {
+  ENV_DAY0_BANANA_AB,
+  ENV_DAY0_BANANA_AB_START,
+  applyDay0BananaArm,
+  day0BananaArmFor,
+  parseDay0BananaAbSettings,
+  type Day0BananaArm,
+} from './day0-banana-ab';
+import {
   completedOnLocalDay,
   getUserLocalTime,
   isSameDateKey,
@@ -244,8 +252,48 @@ export class EconomyService {
   }
 
   /** Day bonus config for this user: arm A has no signup-day bonus. */
-  private dayBonusFor(user: Pick<User, 'id' | 'createdAt' | 'bananaBonusArm'>): BananaDayBonusConfig {
-    return applyBananaBonusArm(this.dayBonus(), this.bananaBonusArm(user));
+  private dayBonusFor(
+    user: Pick<User, 'id' | 'createdAt' | 'bananaBonusArm'> & {
+      day0BananaArm?: string | null;
+      adsBananaArm?: string | null;
+    },
+  ): BananaDayBonusConfig {
+    const cfg = applyBananaBonusArm(this.dayBonus(), this.bananaBonusArm(user));
+    const arm =
+      user.day0BananaArm === 'A' || user.day0BananaArm === 'B'
+        ? user.day0BananaArm
+        : null;
+    return applyDay0BananaArm(cfg, arm, user.adsBananaArm);
+  }
+
+  private day0BananaAb() {
+    return parseDay0BananaAbSettings(
+      this.config.get<string>(ENV_DAY0_BANANA_AB),
+      this.config.get<string>(ENV_DAY0_BANANA_AB_START),
+    );
+  }
+
+  /** Store the first-day arm before the day-0 bonus, and never after it. */
+  private async persistDay0BananaArm(user: User, now = new Date()): Promise<User> {
+    if (user.day0BananaArm === 'A' || user.day0BananaArm === 'B') return user;
+    const paid = effectiveSubscriptionTier(user, now) !== 'FREE';
+    const arm: Day0BananaArm | null = day0BananaArmFor(user, this.day0BananaAb(), paid);
+    if (!arm) return user;
+    const credited = await this.prisma.economyTransaction.findFirst({
+      where: {
+        userId: user.id,
+        source: SIGNUP_DAY_BONUS_SOURCE,
+        referenceId: signupDayBonusRef(0),
+        currency: Currency.BANANA,
+      },
+    });
+    if (credited) return user;
+    await this.prisma.user.updateMany({
+      where: { id: user.id, day0BananaArm: null },
+      data: { day0BananaArm: arm, day0BananaArmAt: now },
+    });
+    const fresh = await this.prisma.user.findUnique({ where: { id: user.id } });
+    return fresh ?? { ...user, day0BananaArm: arm, day0BananaArmAt: now };
   }
 
   /** Store the arm the first time it matters, so it never changes later. */
@@ -473,7 +521,7 @@ export class EconomyService {
     };
   }
 
-  async creditOnboardingBonus(userId: string): Promise<User> {
+  async creditOnboardingBonus(userId: string, client?: ClientInfo): Promise<User> {
     await this.ensureDayBonus();
     const bonus = this.onboardingBananaBonus();
     const done = await this.prisma.$transaction(async (tx) => {
@@ -522,7 +570,9 @@ export class EconomyService {
     });
     // Day 0 signup bonus right away (it used to wait for the 09:00 Bangkok
     // job, so early-morning signups had only the free pool). Idempotent.
-    const withArm = await this.persistBananaBonusArm(done);
+    // Store the ads arm first so a cap-3 learner is not put in the 6-banana test.
+    const withAds = client ? await this.persistAdsBananaArm(done, client) : done;
+    const withArm = await this.persistBananaBonusArm(withAds);
     const day0 = await this.maybeCreditSignupDayBonus({ ...withArm, timezone: 'Asia/Bangkok' });
     return day0.user;
   }
@@ -557,6 +607,7 @@ export class EconomyService {
     }
     user = await this.persistBananaBonusArm(user);
     const dayIndex = signupLocalDayIndex(user.createdAt, user.timezone, now);
+    if (dayIndex === 0) user = await this.persistDay0BananaArm(user, now);
     const amount = signupDayBonusAmount(dayIndex, this.dayBonusFor(user));
     if (amount <= 0) return { user, credited: 0, dayIndex };
 
