@@ -164,8 +164,11 @@ export function exactPromptFor(
   };
 }
 
-function openingLines(state: PlacementRuntimeState): string {
-  if (state.entrySource === 'profile_settings') {
+function openingLines(
+  state: PlacementRuntimeState,
+  asOnboarding = false,
+): string {
+  if (state.entrySource === 'profile_settings' && !asOnboarding) {
     return 'มาลองวัดระดับภาษาอังกฤษกันครับ ตอบเท่าที่ได้เลย';
   }
   return 'สวัสดีครับ ผมครูพี่บี กล้วยหอมที่จะมาช่วยให้คุณพูดภาษาอังกฤษได้อย่างมั่นใจ วันนี้เรามาวัดระดับภาษาอังกฤษของคุณกัน ตอบเท่าที่ได้เลยครับ';
@@ -267,7 +270,8 @@ function npcForQuestion(
 
 export function buildPlacementOpening(
   state: PlacementRuntimeState,
-  opts?: { introduced?: boolean },
+  /** asOnboarding: a debug preview hears what a new learner hears. */
+  opts?: { introduced?: boolean; asOnboarding?: boolean },
 ): { state: PlacementRuntimeState; reply: PlacementTurnReply } {
   const firstId = PLACEMENT_FIRST_QUESTION_ID;
   const q01 = getPlacementQuestion(firstId)!;
@@ -279,7 +283,7 @@ export function buildPlacementOpening(
       ? state.askedQuestionIds
       : [...state.askedQuestionIds, firstId],
   };
-  const introTh = openingLines(state);
+  const introTh = openingLines(state, opts?.asOnboarding);
   const body = npcForQuestion(next, q01, '', REPLAY_HINT_TH);
   if (opts?.introduced) return { state: next, reply: body };
   const spokenPrompt = exactPromptFor(q01, next).prompt;

@@ -369,6 +369,18 @@ describe('placement routing walk', () => {
     assert.ok(reply.progressScores.every((score) => score === null));
   });
 
+  it('gives a debug preview the opening a new learner hears', () => {
+    const state = initPlacementRuntime({
+      entrySource: 'profile_settings',
+      learnerName: 'Maya',
+    });
+    assert.match(
+      buildPlacementOpening(state, { asOnboarding: true }).reply.aiResponse,
+      /^สวัสดีครับ ผมครูพี่บี .* What's your name\?$/,
+    );
+    assert.match(buildPlacementOpening(state).reply.aiResponse, /^มาลองวัดระดับ/);
+  });
+
   it('colors scored items 0 gray / 1 yellow / 2 green over 26 slots', () => {
     let { state, reply } = buildPlacementOpening(
       initPlacementRuntime({ entrySource: 'onboarding', learnerName: 'Maya' }),
