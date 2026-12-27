@@ -6,6 +6,8 @@ import {
   facebookInsightsRange,
   facebookInsightsUrl,
   normalizeAdAccountId,
+  insightsFresh,
+  parseAccount,
   parseInsightPage,
   rollFacebookSpendByMonth,
   spendToSatangThb,
@@ -25,10 +27,30 @@ describe('Facebook ad spend', () => {
     ]);
   });
 
-  it('keeps baht spend and converts a non-THB amount with the Accounting rate', () => {
+  it('keeps baht spend and converts only USD with the Accounting rate', () => {
     assert.equal(spendToSatangThb(12.5, 'THB', 34), 1250);
     assert.equal(spendToSatangThb(2, 'USD', 34), 6800);
     assert.equal(spendToSatangThb(2, 'usd', USD_THB_FALLBACK), 2 * USD_THB_FALLBACK * 100);
+    assert.throws(() => spendToSatangThb(2, 'EUR', 34), /facebook_currency_unsupported/);
+    assert.throws(() => spendToSatangThb(2, '', 34), /facebook_currency_unsupported/);
+  });
+
+  it('accepts a Bangkok baht or dollar ad account and rejects another timezone', () => {
+    assert.deepEqual(parseAccount({ currency: 'thb', timezone_name: 'Asia/Bangkok' }), {
+      currency: 'THB',
+      timezone: 'Asia/Bangkok',
+    });
+    assert.equal(parseAccount({ currency: 'USD', timezone_name: 'Asia/Bangkok' }).currency, 'USD');
+    assert.throws(
+      () => parseAccount({ currency: 'THB', timezone_name: 'America/Los_Angeles' }),
+      /facebook_timezone_unsupported/,
+    );
+  });
+
+  it('treats stored spend as stale after one hour', () => {
+    const now = Date.parse('2026-12-27T09:00:00.000Z');
+    assert.equal(insightsFresh(new Date(now - 30 * 60 * 1000), now), true);
+    assert.equal(insightsFresh(new Date(now - 2 * 60 * 60 * 1000), now), false);
   });
 
   it('reads daily Insights rows and ignores a missing credential pair', () => {

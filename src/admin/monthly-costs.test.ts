@@ -128,7 +128,7 @@ describe('monthly operating costs', () => {
     assert.equal(report.months[0]?.netThb, Math.round(1000 - overhead - 200 - 200));
   });
 
-  it('subtracts Facebook ad spend from net profit after a successful pull', () => {
+  it('attaches Facebook ad spend without adding months or changing net profit', () => {
     const report = buildMonthlyCosts(
       [{ month: '2026-12', sessions: 1 }],
       dec,
@@ -143,6 +143,7 @@ describe('monthly operating costs', () => {
       'THB',
       USD_THB_FALLBACK,
       [
+        { month: '2025-07', adsThb: 0 },
         { month: '2026-11', adsThb: 80 },
         { month: '2026-12', adsThb: 250 },
       ],
@@ -151,8 +152,8 @@ describe('monthly operating costs', () => {
     assert.deepEqual(
       report.months.map((row) => [row.month, row.adsThb, row.netThb]),
       [
-        ['2026-12', 250, Math.round(1000 - 120 - overhead - 200 - 200.4 - 250)],
-        ['2026-11', 80, Math.round(500 - overhead - 1500 - 80)],
+        ['2026-12', 250, Math.round(1000 - 120 - overhead - 200 - 200.4)],
+        ['2026-11', 80, Math.round(500 - overhead - 1500)],
       ],
     );
   });

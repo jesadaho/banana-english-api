@@ -65,14 +65,16 @@ export type MonthlyCostRow = {
   /** Null when the Gemini bill was not available. Zero is a real empty month. */
   tokenUsd: number | null;
   /**
-   * Facebook ad spend in baht. Null when Facebook is not connected or the
-   * spend pull failed. Zero is a real empty month after a successful pull.
+   * Facebook ad spend in baht. Null when no stored pull is available. Zero is a
+   * real empty month after spend has been stored.
    */
   adsThb: number | null;
   /**
    * Revenue minus the store fee, Railway, development AI, Live Talk, and the
    * token bill. Dollar bills are converted at [usdThb]. Null when the token
-   * bill is missing. Facebook ads are subtracted only when [adsThb] is a number.
+   * bill is missing. Facebook ads stay out of this figure so an older admin
+   * page keeps the same profit. Accounting subtracts [adsThb] when it shows
+   * the ads column.
    */
   netThb: number | null;
 };
@@ -80,7 +82,7 @@ export type MonthlyCostRow = {
 export type MonthlyCosts = {
   railwayUsdPerMonth: number;
   devAiUsdPerMonth: number;
-  /** Baht per one US dollar used for Railway, development AI, a USD token bill, and non-THB ads. */
+  /** Baht per one US dollar used for Railway, development AI, a USD token bill, and USD ads. */
   usdThb: number;
   liveTalkThbPerSession: number;
   storeFeeRate: number;
@@ -207,7 +209,7 @@ export function buildMonthlyCosts(
     for (const row of ads) addAmount(adSpend, row.month, Number(row.adsThb));
   }
   const current = bangkokMonthKey(now);
-  const keys = [...counts.keys(), ...tokenNets.keys(), ...revenue.keys(), ...adSpend.keys(), current].sort();
+  const keys = [...counts.keys(), ...tokenNets.keys(), ...revenue.keys(), current].sort();
   const rate = Number.isFinite(usdThb) && usdThb > 0 ? usdThb : USD_THB_FALLBACK;
   const tokenInBaht = !tokenCurrency || tokenCurrency === 'THB';
   const railwayThb = usdToThb(RAILWAY_USD_PER_MONTH, rate);
@@ -222,7 +224,6 @@ export function buildMonthlyCosts(
     const tokenUsd = tokens ? Math.round(token * 1_000_000) / 1_000_000 : null;
     const tokenThb = tokenUsd == null ? 0 : tokenInBaht ? tokenUsd : tokenUsd * rate;
     const adsThb = ads ? Math.round(adSpend.get(key) ?? 0) : null;
-    const adsCost = adsThb ?? 0;
     months.push({
       month: key,
       label: labelFor(key),
@@ -239,7 +240,7 @@ export function buildMonthlyCosts(
       netThb:
         tokenUsd == null
           ? null
-          : Math.round(revenueThb - storeFeeThb - railwayThb - devAiThb - liveTalkThb - tokenThb - adsCost),
+          : Math.round(revenueThb - storeFeeThb - railwayThb - devAiThb - liveTalkThb - tokenThb),
     });
   }
   months.reverse();

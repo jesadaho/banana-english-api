@@ -2,12 +2,17 @@ import { BadRequestException, Body, Controller, Get, Put, Query, UseGuards } fro
 import { PrismaService } from '../prisma/prisma.service';
 import { AdminAuthGuard } from './admin-auth.guard';
 import { estimatedThbForGrant, estimatedThbForProduct } from './admin-metrics.util';
+import { FacebookAdSpendService } from './facebook-ad-spend.service';
+import { FACEBOOK_SPEND_CHANNEL } from './facebook-ad-spend';
 import { MARKETING_CHANNELS, marketingChannel, marketingRatios, validMarketingDay } from './marketing-funnel.rules';
 
 @Controller('admin/marketing')
 @UseGuards(AdminAuthGuard)
 export class AdminMarketingController {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly facebookSpend: FacebookAdSpendService,
+  ) {}
 
   @Put('spend')
   async save(@Body() body: { day?: unknown; channel?: unknown; spend?: unknown; installs?: unknown }) {
@@ -19,7 +24,18 @@ export class AdminMarketingController {
       throw new BadRequestException('Invalid day, channel, spend or installs');
     }
     const day = body.day, channel = body.channel;
-    const data = { spendSatang: Math.round(body.spend * 100), installs: body.installs == null ? null : Number(body.installs) };
+    const installs = body.installs == null ? null : Number(body.installs);
+    if (channel === FACEBOOK_SPEND_CHANNEL && this.facebookSpend.connected()) {
+      const current = await this.prisma.marketingSpendDay.findUnique({
+        where: { day_channel: { day, channel } },
+      });
+      return this.prisma.marketingSpendDay.upsert({
+        where: { day_channel: { day, channel } },
+        create: { day, channel, spendSatang: current?.spendSatang ?? 0, installs },
+        update: { installs },
+      });
+    }
+    const data = { spendSatang: Math.round(body.spend * 100), installs };
     return this.prisma.marketingSpendDay.upsert({
       where: { day_channel: { day, channel } }, create: { day, channel, ...data }, update: data,
     });
@@ -68,6 +84,14 @@ export class AdminMarketingController {
         ? entries.reduce((n, s) => n + (s.installs ?? 0), 0) : null;
       return { ...row, installs, ...marketingRatios(spend, installs, row.signups, row.revenue) };
     });
-    return { from, to, rows, spendRows, attribution: 'self_reported', revenueBasis: 'estimated_store_revenue_through_end_date' };
+    return {
+      from,
+      to,
+      rows,
+      spendRows,
+      facebookSpendAuto: this.facebookSpend.connected(),
+      attribution: 'self_reported',
+      revenueBasis: 'estimated_store_revenue_through_end_date',
+    };
   }
 }

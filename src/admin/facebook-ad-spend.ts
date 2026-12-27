@@ -3,8 +3,20 @@ import { bangkokMonthKey, tokenQueryStart, USD_THB_FALLBACK } from './monthly-co
 /** Channel written into MarketingSpendDay for pulled Facebook spend. */
 export const FACEBOOK_SPEND_CHANNEL = 'facebook';
 
-/** Accounting note when credentials are missing or the spend pull fails. */
+/** Accounting note when the ad account id or read token is missing. */
 export const FACEBOOK_NOT_CONNECTED_NOTE = 'Facebook is not connected';
+
+/** Accounting note when a refresh fails and the last stored pull is shown. */
+export const FACEBOOK_STALE_NOTE = 'Facebook spend is from the last successful pull';
+
+/** Accounting note when a refresh fails and no stored pull is available. */
+export const FACEBOOK_PULL_FAILED_NOTE = 'Facebook spend pull failed';
+
+/** Insights dates are usable for Bangkok months only on this account timezone. */
+export const FACEBOOK_ACCOUNT_TIMEZONE = 'Asia/Bangkok';
+
+/** Refresh stored spend when the last successful pull is older than this. */
+export const FACEBOOK_SPEND_TTL_MS = 60 * 60 * 1000;
 
 /** Marketing API version current as of December 2026. */
 export const FACEBOOK_GRAPH_VERSION = 'v27.0';
@@ -94,7 +106,7 @@ export function facebookAccountUrl(accountId: string): string {
 
 /**
  * Convert a Facebook spend figure into satang.
- * THB is stored as-is. Any other currency uses Accounting's USD/THB rate.
+ * THB is stored as-is. USD uses Accounting's USD/THB rate. Other currencies fail.
  */
 export function spendToSatangThb(
   spend: number,
@@ -103,9 +115,12 @@ export function spendToSatangThb(
 ): number {
   if (!Number.isFinite(spend) || spend < 0) return 0;
   const code = (currency ?? '').trim().toUpperCase();
-  const rate = Number.isFinite(usdThb) && usdThb > 0 ? usdThb : USD_THB_FALLBACK;
-  const thb = !code || code === 'THB' ? spend : spend * rate;
-  return Math.round(thb * 100);
+  if (code === 'THB') return Math.round(spend * 100);
+  if (code === 'USD') {
+    const rate = Number.isFinite(usdThb) && usdThb > 0 ? usdThb : USD_THB_FALLBACK;
+    return Math.round(spend * rate * 100);
+  }
+  throw new Error('facebook_currency_unsupported');
 }
 
 /** Roll stored daily satang into Bangkok months. Days are already Bangkok calendar dates. */
@@ -166,12 +181,21 @@ function withoutAccessToken(url: string): string {
   }
 }
 
-export function parseAccountCurrency(body: unknown): string | null {
+export type FacebookAccount = { currency: string; timezone: string };
+
+/** Ad account currency and timezone. Daily Insights dates follow this timezone. */
+export function parseAccount(body: unknown): FacebookAccount {
   const failed = graphErrorMessage(body);
   if (failed) throw new Error(failed);
-  if (!body || typeof body !== 'object') return null;
-  const currency = (body as { currency?: unknown }).currency;
-  return typeof currency === 'string' && currency.trim() ? currency.trim().toUpperCase() : null;
+  if (!body || typeof body !== 'object') throw new Error('facebook_account_invalid');
+  const currencyRaw = (body as { currency?: unknown }).currency;
+  const timezoneRaw = (body as { timezone_name?: unknown }).timezone_name;
+  const currency = typeof currencyRaw === 'string' ? currencyRaw.trim().toUpperCase() : '';
+  const timezone = typeof timezoneRaw === 'string' ? timezoneRaw.trim() : '';
+  if (!currency) throw new Error('facebook_currency_missing');
+  if (timezone !== FACEBOOK_ACCOUNT_TIMEZONE) throw new Error('facebook_timezone_unsupported');
+  if (currency !== 'THB' && currency !== 'USD') throw new Error('facebook_currency_unsupported');
+  return { currency, timezone };
 }
 
 /** Inclusive list of `YYYY-MM-DD` from since through until. */
@@ -187,7 +211,7 @@ export function eachDay(since: string, until: string): string[] {
   return days;
 }
 
-export function insightsFresh(updatedAt: Date | null | undefined, nowMs = Date.now(), ttlMs = 20 * 60 * 60 * 1000): boolean {
+export function insightsFresh(updatedAt: Date | null | undefined, nowMs = Date.now(), ttlMs = FACEBOOK_SPEND_TTL_MS): boolean {
   if (!updatedAt) return false;
   const age = nowMs - updatedAt.getTime();
   return Number.isFinite(age) && age >= 0 && age < ttlMs;

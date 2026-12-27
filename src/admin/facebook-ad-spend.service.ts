@@ -5,7 +5,9 @@ import { PrismaService } from '../prisma/prisma.service';
 import { currentUsdThb } from './monthly-costs';
 import {
   FACEBOOK_NOT_CONNECTED_NOTE,
+  FACEBOOK_PULL_FAILED_NOTE,
   FACEBOOK_SPEND_CHANNEL,
+  FACEBOOK_STALE_NOTE,
   bangkokDayKey,
   chunkDayRange,
   eachDay,
@@ -14,10 +16,11 @@ import {
   facebookInsightsRange,
   facebookInsightsUrl,
   insightsFresh,
-  parseAccountCurrency,
+  parseAccount,
   parseInsightPage,
   rollFacebookSpendByMonth,
   spendToSatangThb,
+  type FacebookAccount,
   type FacebookCredentials,
   type FacebookMonthSpend,
   type InsightSpendRow,
@@ -55,8 +58,8 @@ export class FacebookAdSpendService {
   }
 
   /**
-   * Monthly Facebook spend in baht. Null months mean the pull did not succeed,
-   * so Accounting must leave the ads amount empty.
+   * Monthly Facebook spend in baht. A failed refresh still returns the last
+   * stored pull. Null months mean there is no stored spend to show.
    */
   async monthlyAds(now: Date, usdThb: number): Promise<FacebookAdsResult> {
     if (!this.credentials()) {
@@ -64,17 +67,21 @@ export class FacebookAdSpendService {
     }
     try {
       const ok = await this.refreshSpend(false, usdThb, now);
-      if (!ok) return { months: null, note: FACEBOOK_NOT_CONNECTED_NOTE };
-      const range = facebookInsightsRange(now);
-      const rows = await this.prisma.marketingSpendDay.findMany({
-        where: { channel: FACEBOOK_SPEND_CHANNEL, day: { gte: range.since, lte: range.until } },
-        select: { day: true, spendSatang: true },
-      });
-      return { months: rollFacebookSpendByMonth(rows), note: null };
+      const stored = await this.storedMonths(now);
+      if (ok) return { months: stored ?? [], note: null };
+      if (stored) return { months: stored, note: FACEBOOK_STALE_NOTE };
+      return { months: null, note: FACEBOOK_PULL_FAILED_NOTE };
     } catch (error) {
       this.logger.warn(`Facebook ad spend read failed: ${error instanceof Error ? error.message : error}`);
-      return { months: null, note: FACEBOOK_NOT_CONNECTED_NOTE };
+      const stored = await this.storedMonths(now).catch(() => null);
+      if (stored) return { months: stored, note: FACEBOOK_STALE_NOTE };
+      return { months: null, note: FACEBOOK_PULL_FAILED_NOTE };
     }
+  }
+
+  /** True when Accounting can pull Facebook spend instead of a manual entry. */
+  connected(): boolean {
+    return this.credentials() != null;
   }
 
   private credentials(): FacebookCredentials | null {
@@ -84,10 +91,20 @@ export class FacebookAdSpendService {
     });
   }
 
+  private async storedMonths(now: Date): Promise<FacebookMonthSpend[] | null> {
+    const range = facebookInsightsRange(now);
+    const rows = await this.prisma.marketingSpendDay.findMany({
+      where: { channel: FACEBOOK_SPEND_CHANNEL, day: { gte: range.since, lte: range.until } },
+      select: { day: true, spendSatang: true },
+    });
+    if (!rows.length) return null;
+    return rollFacebookSpendByMonth(rows);
+  }
+
   private async refreshSpend(force: boolean, usdThb?: number, now = new Date()): Promise<boolean> {
     const creds = this.credentials();
     if (!creds) return false;
-    if (!force && (await this.storedFresh())) return true;
+    if (!force && (await this.storedFresh(now))) return true;
     if (!this.pull) {
       this.pull = this.pullAndStore(creds, usdThb, now).finally(() => {
         this.pull = null;
@@ -96,13 +113,14 @@ export class FacebookAdSpendService {
     return this.pull;
   }
 
-  private async storedFresh(): Promise<boolean> {
-    const latest = await this.prisma.marketingSpendDay.findFirst({
-      where: { channel: FACEBOOK_SPEND_CHANNEL },
-      orderBy: { updatedAt: 'desc' },
+  private async storedFresh(now: Date): Promise<boolean> {
+    const range = facebookInsightsRange(now);
+    const oldest = await this.prisma.marketingSpendDay.findFirst({
+      where: { channel: FACEBOOK_SPEND_CHANNEL, day: { gte: range.since, lte: range.until } },
+      orderBy: { updatedAt: 'asc' },
       select: { updatedAt: true },
     });
-    return insightsFresh(latest?.updatedAt);
+    return insightsFresh(oldest?.updatedAt);
   }
 
   private async pullAndStore(
@@ -112,12 +130,7 @@ export class FacebookAdSpendService {
   ): Promise<boolean> {
     try {
       const rate = usdThb ?? (await currentUsdThb()).rate;
-      let accountCurrency: string | null = null;
-      try {
-        accountCurrency = await this.readAccountCurrency(creds);
-      } catch {
-        accountCurrency = null;
-      }
+      const account = await this.readAccount(creds);
       const range = facebookInsightsRange(now);
       const insights: InsightSpendRow[] = [];
       for (const chunk of chunkDayRange(range.since, range.until)) {
@@ -125,27 +138,19 @@ export class FacebookAdSpendService {
       }
       const spendByDay = new Map<string, number>();
       for (const row of insights) {
-        const currency = row.currency || accountCurrency;
-        if (!currency) throw new Error('facebook_currency_missing');
+        const currency = row.currency || account.currency;
         spendByDay.set(row.day, (spendByDay.get(row.day) ?? 0) + spendToSatangThb(row.spend, currency, rate));
       }
       const days = eachDay(range.since, range.until);
-      for (const day of days) {
+      const writes = (days.length ? days : [bangkokDayKey(now)]).map((day) => {
         const spendSatang = spendByDay.get(day) ?? 0;
-        await this.prisma.marketingSpendDay.upsert({
+        return this.prisma.marketingSpendDay.upsert({
           where: { day_channel: { day, channel: FACEBOOK_SPEND_CHANNEL } },
           create: { day, channel: FACEBOOK_SPEND_CHANNEL, spendSatang, installs: null },
           update: { spendSatang },
         });
-      }
-      if (days.length === 0) {
-        const day = bangkokDayKey(now);
-        await this.prisma.marketingSpendDay.upsert({
-          where: { day_channel: { day, channel: FACEBOOK_SPEND_CHANNEL } },
-          create: { day, channel: FACEBOOK_SPEND_CHANNEL, spendSatang: 0, installs: null },
-          update: {},
-        });
-      }
+      });
+      await this.prisma.$transaction(writes);
       return true;
     } catch (error) {
       this.logger.warn(`Facebook ad spend pull failed: ${error instanceof Error ? error.message : error}`);
@@ -153,9 +158,9 @@ export class FacebookAdSpendService {
     }
   }
 
-  private async readAccountCurrency(creds: FacebookCredentials): Promise<string | null> {
+  private async readAccount(creds: FacebookCredentials): Promise<FacebookAccount> {
     const body = await this.graphGet(facebookAccountUrl(creds.accountId), creds.accessToken);
-    return parseAccountCurrency(body);
+    return parseAccount(body);
   }
 
   private async readInsights(
@@ -170,6 +175,7 @@ export class FacebookAdSpendService {
       rows.push(...parsed.rows);
       url = parsed.next;
     }
+    if (url) throw new Error('facebook_insights_truncated');
     return rows;
   }
 

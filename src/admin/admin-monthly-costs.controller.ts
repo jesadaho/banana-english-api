@@ -5,7 +5,7 @@ import { estimatedThbForProduct } from './admin-metrics.util';
 import { BillingExportService } from './admin-llm-cost.controller';
 import { matchLiveTalkPay, type PayBooking, type PayRoom } from '../live-talk/live-talk-pay';
 import { FacebookAdSpendService } from './facebook-ad-spend.service';
-import { FACEBOOK_NOT_CONNECTED_NOTE } from './facebook-ad-spend';
+import { FACEBOOK_PULL_FAILED_NOTE } from './facebook-ad-spend';
 import {
   buildMonthlyCosts,
   currentUsdThb,
@@ -48,14 +48,14 @@ export class AdminMonthlyCostController {
     }
     const fx = await currentUsdThb();
     let ads: AdsMonth[] | null = null;
-    let adsNote: string | null = FACEBOOK_NOT_CONNECTED_NOTE;
+    let adsNote: string | null = FACEBOOK_PULL_FAILED_NOTE;
     try {
       const pulled = await this.facebookSpend.monthlyAds(now, fx.rate);
       ads = pulled.months;
       adsNote = pulled.note;
     } catch {
       ads = null;
-      adsNote = FACEBOOK_NOT_CONNECTED_NOTE;
+      adsNote = FACEBOOK_PULL_FAILED_NOTE;
     }
     return {
       ...buildMonthlyCosts(sessions, now, tokens, revenue, tokenCurrency, fx.rate, ads),
