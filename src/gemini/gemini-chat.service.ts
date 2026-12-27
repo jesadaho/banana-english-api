@@ -1,3 +1,7 @@
+import { Optional } from '@nestjs/common';
+import { LlmUsageService } from '../llm-usage/llm-usage.service';
+import { ThaiLlmChatService } from './thaillm-chat.service';
+import { TogetherChatService } from './together-chat.service';
 import {
   Injectable,
   Logger,
@@ -937,8 +941,19 @@ export class GeminiChatService {
   constructor(
     private readonly config: ConfigService,
     private readonly groq: GroqChatService,
+    private readonly thaiLlm: ThaiLlmChatService,
+    private readonly together: TogetherChatService,
+    @Optional() private readonly llmUsage?: LlmUsageService,
   ) {
     this.apiKey = this.config.get<string>('GEMINI_API_KEY') ?? '';
+
+    if (this.chatProvider() === 'thaillm') {
+      this.thaiLlm.assertConfigured();
+      this.together.assertConfigured();
+      this.logger.log(
+        `Chat LLM provider: ThaiLLM (${this.thaiLlm.activeModel()}) with Together fallback (${this.together.activeModel()}); Free Talk: gemini`,
+      );
+    }
 
     const trainingLlm = this.trainingLlmProvider();
     if (trainingLlm === 'groq') {
@@ -1029,7 +1044,7 @@ export class GeminiChatService {
         ? 'textEn is English-only.'
         : 'HARD RULE: textEn must include Thai script characters AND English — code-switch in one line.');
 
-    const { value } = await this.generateJson<FreeTalkTurnReply>({
+    const { value } = await this.generateGeminiTrackedJson<FreeTalkTurnReply>({
       ...GEMINI_LIVE_TURN,
       systemInstruction,
       contents: [
@@ -1134,7 +1149,7 @@ export class GeminiChatService {
     });
 
     const { value: initialReply, aiDebug } =
-      await this.generateJson<FreeTalkTurnReply>({
+      await this.generateGeminiTrackedJson<FreeTalkTurnReply>({
       ...GEMINI_LIVE_TURN,
       systemInstruction,
       contents,
@@ -1210,7 +1225,7 @@ export class GeminiChatService {
   ): Promise<FreeTalkSessionSummary> {
     const context = this.formatHistoryForReport(history);
     const issueBlock = formatFreeTalkIssueLogForReport(issueLog);
-    const { value: report } = await this.generateJson<FreeTalkSessionSummary>({
+    const { value: report } = await this.generateGeminiTrackedJson<FreeTalkSessionSummary>({
       ...GEMINI_BACKGROUND,
       systemInstruction: FREE_TALK_SUMMARY_PROMPT,
       contents: [
@@ -1388,7 +1403,7 @@ export class GeminiChatService {
     );
 
     try {
-      const { value: retryReply } = await this.generateJson<FreeTalkTurnReply>({
+      const { value: retryReply } = await this.generateGeminiTrackedJson<FreeTalkTurnReply>({
         ...GEMINI_LIVE_TURN,
         systemInstruction: context.systemInstruction,
         contents: [
@@ -1465,7 +1480,7 @@ export class GeminiChatService {
         : 'Mostly English ~60–70% with light Thai (e.g. "Hey Jim! มาแล้วครับ How are you feeling today?"). If you ask a question, include both Thai and English (e.g. "เป็นไงบ้างครับ? How are you?").';
 
     try {
-      const { value: retryReply } = await this.generateJson<FreeTalkTurnReply>({
+      const { value: retryReply } = await this.generateGeminiTrackedJson<FreeTalkTurnReply>({
         ...GEMINI_LIVE_TURN,
         systemInstruction: context.systemInstruction,
         contents: [
@@ -2949,7 +2964,7 @@ ${
       required: ['grammar_errors', 'sentence_count'],
     };
 
-    const { value } = await this.generateJson<{ grammar_errors: number; sentence_count: number }>({
+    const { value } = await this.generateGeminiTrackedJson<{ grammar_errors: number; sentence_count: number }>({
       ...GEMINI_BACKGROUND,
       systemInstruction: `You count grammar errors in English learner speech transcripts.
 Return ONLY structured counts — never a score or rating.
@@ -3008,7 +3023,7 @@ Ignore spelling/STT artifacts unless they change grammar meaning.`,
     const goals = params.goalsEn.map((g) => `- ${g}`).join('\n');
     const vocab = params.vocabDrillWords.map((w) => `- ${w}`).join('\n');
 
-    const { value } = await this.generateJson<{
+    const { value } = await this.generateGeminiTrackedJson<{
       content_word_count: number;
       relevant_content_word_count: number;
       specific_content_word_count: number;
@@ -3422,7 +3437,56 @@ ${text}`,
     return this.generateJson<T>(options);
   }
 
+  private chatProvider(): 'gemini' | 'thaillm' {
+    return this.config.get<string>('CHAT_LLM_PROVIDER')?.trim().toLowerCase() === 'thaillm'
+      ? 'thaillm'
+      : 'gemini';
+  }
+
   private async generateJson<T>(
+    options: GenerateJsonOptions,
+  ): Promise<GeminiGenerationResult<T>> {
+    if (this.chatProvider() === 'thaillm') {
+      try {
+        return await this.withLlmUsage('thaillm', this.thaiLlm.activeModel(), () =>
+          this.thaiLlm.generateJson<T>(options),
+        );
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : String(error);
+        this.logger.warn(`ThaiLLM failed; falling back to Together: ${reason.slice(0, 180)}`);
+        return this.withLlmUsage('together', this.together.activeModel(), () =>
+          this.together.generateJson<T>(options),
+        );
+      }
+    }
+    return this.generateGeminiTrackedJson<T>(options);
+  }
+
+  private generateGeminiTrackedJson<T>(options: GenerateJsonOptions) {
+    return this.withLlmUsage('gemini', this.modelPool.activeModels()[0] ?? 'gemini', () =>
+      this.generateGeminiJson<T>(options),
+    );
+  }
+
+  private async withLlmUsage<T>(
+    provider: 'gemini' | 'groq' | 'together' | 'thaillm',
+    model: string,
+    call: () => Promise<GeminiGenerationResult<T>>,
+  ): Promise<GeminiGenerationResult<T>> {
+    const started = performance.now();
+    try {
+      const result = await call();
+      if (result.aiDebug.source === provider) {
+        this.llmUsage?.record(provider, result.aiDebug.model ?? model, performance.now() - started, true);
+      }
+      return result;
+    } catch (error) {
+      this.llmUsage?.record(provider, model, performance.now() - started, false);
+      throw error;
+    }
+  }
+
+  private async generateGeminiJson<T>(
     options: GenerateJsonOptions,
   ): Promise<GeminiGenerationResult<T>> {
     const policy = options.retryPolicy ?? 'background';

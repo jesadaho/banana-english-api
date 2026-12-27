@@ -12,12 +12,16 @@ const AUDIENCE_BLOCK = `Audience (critical):
 - Never address a group. Avoid words like {{NO_GROUP}}, "class", "everyone", "welcome everyone".
 - Talk like you are sitting with this one person, not teaching a room.`;
 
-const LEARNER_NAME_BLOCK = `Using the learner's first name:
-- Use their first name naturally once in the opening.
-- Occasionally when encouraging (not every turn).
-- Once near the lesson ending when celebrating.
+function learnerNameBlock(config: LessonConfig): string {
+  if (config.lessonId === 'introductions') {
+    return `Using the learner's first name:
+- Use their first name naturally in the welcome and in the name practice when it fits.
 - Do not repeat the learner's name in every turn.`;
-
+  }
+  return `Name use for this lesson:
+- Do not address the learner by their name or by a generic fallback like "friend" or "เพื่อน".
+- Do not use the learner's name in the welcome or celebration.`;
+}
 const L1_EXAMPLE_RULE: Record<LessonTeachingLanguage, string> = {
   thai: '',
   english: `Thai text inside the lesson instruction above is an EXAMPLE of the IDEA, not a script.
@@ -150,7 +154,6 @@ export function buildLessonSystemInstruction(
   const parts = [
     personaBlock(lang),
     AUDIENCE_BLOCK,
-    LEARNER_NAME_BLOCK,
     languageStyleBlock(config, lang),
     config.systemInstruction.trim(),
   ];
@@ -169,6 +172,8 @@ export function buildLessonSystemInstruction(
 - Staff/NPC roleplay: English in textEn, Thai subtitle in textTh.`,
     );
   }
+
+  parts.push(learnerNameBlock(config));
 
   return renderTokens(parts.join('\n\n'), lang);
 }
