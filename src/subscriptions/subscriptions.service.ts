@@ -23,6 +23,7 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { BeamClient } from './beam.client';
 import { buyerMix } from './buyer-mix';
+import { grantOs, playDaysBeforePurchase } from './grant-admin-row';
 import { placementBandFromResult } from '../placement/placement-band';
 import {
   addYears,
@@ -323,6 +324,7 @@ export class SubscriptionsService {
                 placementResult: true,
                 surveyGender: true,
                 surveyAgeRange: true,
+                appPlatform: true,
               },
             },
           },
@@ -379,6 +381,19 @@ export class SubscriptionsService {
         }),
       ]);
     const presaleRevenueThb = paidOrders.reduce((sum, row) => sum + row.priceThb, 0);
+    const grantUserIds = [...new Set(grants.map((row) => row.userId))];
+    const activeDays = grantUserIds.length
+      ? await this.prisma.userActiveDay.findMany({
+          where: { userId: { in: grantUserIds } },
+          select: { userId: true, day: true },
+        })
+      : [];
+    const activeDaysByUser = new Map<string, Date[]>();
+    for (const row of activeDays) {
+      const list = activeDaysByUser.get(row.userId) ?? [];
+      list.push(row.day);
+      activeDaysByUser.set(row.userId, list);
+    }
     return {
       range: { from: range.from.toISOString(), to: range.to.toISOString() },
       kpis: {
@@ -420,6 +435,11 @@ export class SubscriptionsService {
         priceThb: row.priceThb,
         productId: row.productId,
         platform: row.platform,
+        os: grantOs(row.platform, row.user.appPlatform),
+        playDaysBefore: playDaysBeforePurchase(
+          activeDaysByUser.get(row.userId) ?? [],
+          row.createdAt,
+        ),
         createdAt: row.createdAt.toISOString(),
       })),
       orders: orders.map((row) => ({
