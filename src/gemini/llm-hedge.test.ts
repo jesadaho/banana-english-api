@@ -1,6 +1,35 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { runLlmHedge, type HedgeEvent } from './llm-hedge';
+import { fallbackTogetherThenGemini, runLlmHedge, type HedgeEvent } from './llm-hedge';
+
+test('Together answers first and Gemini stays unused', async () => {
+  let geminiCalls = 0;
+  const result = await fallbackTogetherThenGemini(
+    async () => 'together',
+    async () => {
+      geminiCalls += 1;
+      return 'gemini';
+    },
+  );
+  assert.equal(result, 'together');
+  assert.equal(geminiCalls, 0);
+});
+
+test('Gemini answers only after Together fails', async () => {
+  const order: string[] = [];
+  const result = await fallbackTogetherThenGemini(
+    async () => {
+      order.push('together');
+      throw new Error('together down');
+    },
+    async () => {
+      order.push('gemini');
+      return 'gemini';
+    },
+  );
+  assert.equal(result, 'gemini');
+  assert.deepEqual(order, ['together', 'gemini']);
+});
 
 test('first valid result wins and cancels the other request', async () => {
   const events: HedgeEvent[] = [];

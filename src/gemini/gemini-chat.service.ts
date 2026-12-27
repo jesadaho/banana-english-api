@@ -1,8 +1,8 @@
-import { runLlmHedge, withAbortSignal, matchesHedgeSchema, hedgeSchemaIssue, hedgeMissingRequiredFields, repairHedgeReply } from './llm-hedge';
+import { fallbackTogetherThenGemini, withAbortSignal, matchesHedgeSchema, hedgeSchemaIssue, hedgeMissingRequiredFields, repairHedgeReply } from './llm-hedge';
 import { Optional } from '@nestjs/common';
 import { LlmUsageService } from '../llm-usage/llm-usage.service';
 import { ThaiLlmChatService } from './thaillm-chat.service';
-import { THAI_TIMEOUT_AB_MS, isThaiLlmTimeout, pickTimeoutFallback } from './thai-timeout-ab';
+import { THAI_TIMEOUT_AB_MS, isThaiLlmTimeout } from './thai-timeout-ab';
 import { COMPACT_REPORT_SCHEMA, COMPACT_REPORT_PROMPT, COMBINED_STATS_SCHEMA, COMBINED_STATS_PROMPT } from './report-optimization';
 import { TogetherChatService } from './together-chat.service';
 import {
@@ -3589,43 +3589,9 @@ ${text}`,
             if (invalidJson) this.llmUsage?.record('hedge_schema_invalid_json', mode, performance.now() - started, true);
             this.llmUsage?.record('hedge_trigger', mode, performance.now() - started, true);
             this.llmUsage?.record(schemaMismatch ? 'hedge_reason_schema' : 'hedge_reason_timeout', mode, performance.now() - started, true);
-            try {
-              return await runLlmHedge({
-                together: async (signal) => {
-                  const result = await this.together.generateJson<T>({
-                    ...options, timeoutMs: 4000, singleAttempt: true, signal,
-                  });
-                  if (!matchesHedgeSchema(result.value, options.schema)) throw new Error('Invalid Together schema');
-                  return result;
-                },
-                gemini: async (signal) => {
-                  const result = await this.generateGeminiJson<T>({
-                    ...options, timeoutMs: 4000, singleAttempt: true, signal: withAbortSignal(4000, signal),
-                    contents: options.contents.map(turn => ({
-                      ...turn, parts: turn.parts.filter(part => part.text?.trim()),
-                    })).filter(turn => turn.parts.length),
-                  });
-                  if (!matchesHedgeSchema(result.value, options.schema)) throw new Error('Invalid Gemini schema');
-                  return result;
-                },
-              }, (event) => {
-                const suffix = event.provider ? '_' + event.provider : '';
-                this.llmUsage?.record('hedge_' + event.type + suffix, mode, event.elapsedMs,
-                  event.type !== 'error' && event.type !== 'both_failed');
-                if (event.provider && (event.type === 'success' || event.type === 'error')) {
-                  const model = event.provider === 'together' ? this.together.activeModel()
-                    : this.modelPool.activeModels()[0] ?? 'gemini';
-                  this.llmUsage?.record(event.provider, model, event.elapsedMs, event.type === 'success');
-                }
-              });
-            } catch (hedgeError) {
-              this.logger.warn('Both hedged LLM requests failed');
-              throw hedgeError;
-            }
+            return this.togetherThenGemini<T>(options, mode, true);
           }
-          return this.withLlmUsage('together', this.together.activeModel(), options, (tracked) =>
-            this.together.generateJson<T>(timeout || schemaMismatch ? { ...tracked, timeoutMs: 2000, singleAttempt: true } : tracked),
-          );
+          return this.togetherThenGemini<T>(options, options.diagnosticMode ?? 'live', false);
         }
       }
       const experiment = this.config.get<string>('THAILLM_TIMEOUT_AB_ENABLED') === 'true';
@@ -3644,32 +3610,59 @@ ${text}`,
         });
       } catch (error) {
         if (experiment && isThaiLlmTimeout(error)) {
-          const arm = pickTimeoutFallback(this.config.get<string>('THAILLM_TIMEOUT_FALLBACK')?.trim().toLowerCase());
           const fallbackStarted = performance.now();
           let ok = false;
           try {
-            const result = arm === 'gemini'
-              ? await this.generateGeminiTrackedJson<T>(options)
-              : await this.withLlmUsage('together', this.together.activeModel(), options, (tracked) =>
-                  this.together.generateJson<T>(tracked),
-                );
+            const result = await this.togetherThenGemini<T>(options, options.diagnosticMode ?? 'live', false);
             ok = true;
             return result;
           } finally {
             const now = performance.now();
-            this.llmUsage?.record(`timeout_ab_response_${arm}`, arm, now - fallbackStarted, ok);
-            this.llmUsage?.record(`timeout_ab_total_${arm}`, arm, now - started, ok);
-            this.logger.log(`ThaiLLM timeout A/B fallback=${arm} responseMs=${Math.round(now - fallbackStarted)} totalMs=${Math.round(now - started)} ok=${ok}`);
+            this.llmUsage?.record('timeout_ab_response_together', 'together', now - fallbackStarted, ok);
+            this.llmUsage?.record('timeout_ab_total_together', 'together', now - started, ok);
+            this.logger.log(`ThaiLLM timeout fallback=together responseMs=${Math.round(now - fallbackStarted)} totalMs=${Math.round(now - started)} ok=${ok}`);
           }
         }
         const reason = error instanceof Error ? error.message : String(error);
         this.logger.warn(`ThaiLLM failed; falling back to Together: ${reason.slice(0, 180)}`);
-        return this.withLlmUsage('together', this.together.activeModel(), options, (tracked) =>
-          this.together.generateJson<T>(tracked),
-        );
+        return this.togetherThenGemini<T>(options, options.diagnosticMode ?? 'live', false);
       }
     }
     return this.generateGeminiTrackedJson<T>(options);
+  }
+
+  /** Together first. Gemini runs only when Together fails. */
+  private async togetherThenGemini<T>(
+    options: GenerateJsonOptions,
+    mode: string,
+    shortTimeout: boolean,
+  ): Promise<GeminiGenerationResult<T>> {
+    return fallbackTogetherThenGemini(
+      () => this.withLlmUsage('together', this.together.activeModel(), options, async (tracked) => {
+        const result = await this.together.generateJson<T>(
+          shortTimeout ? { ...tracked, timeoutMs: 4000, singleAttempt: true } : tracked,
+        );
+        if (shortTimeout && !matchesHedgeSchema(result.value, options.schema)) {
+          throw new Error('Invalid Together schema');
+        }
+        return result;
+      }),
+      () => this.withLlmUsage('gemini', this.modelPool.activeModels()[0] ?? 'gemini', options, async (tracked) => {
+        const result = await this.generateGeminiJson<T>({
+          ...tracked,
+          ...(shortTimeout ? { timeoutMs: 4000, singleAttempt: true } : {}),
+          contents: options.contents.map((turn) => ({
+            ...turn,
+            parts: turn.parts.filter((part) => part.text?.trim()),
+          })).filter((turn) => turn.parts.length),
+        });
+        if (shortTimeout && !matchesHedgeSchema(result.value, options.schema)) {
+          throw new Error('Invalid Gemini schema');
+        }
+        this.logger.warn(`Together failed; Gemini answered ${mode}`);
+        return result;
+      }),
+    );
   }
 
   private generateGeminiTrackedJson<T>(options: GenerateJsonOptions) {

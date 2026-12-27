@@ -5,6 +5,18 @@ export type HedgeEvent = {
   elapsedMs: number;
 };
 
+/** Together first. Gemini runs only when Together fails. */
+export async function fallbackTogetherThenGemini<T>(
+  together: () => Promise<T>,
+  gemini: () => Promise<T>,
+): Promise<T> {
+  try {
+    return await together();
+  } catch {
+    return await gemini();
+  }
+}
+
 /** Race valid results. A failed provider never wins the race. */
 export async function runLlmHedge<T>(
   calls: Partial<Record<HedgeProvider, (signal: AbortSignal) => Promise<T>>>,
