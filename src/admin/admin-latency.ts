@@ -6,7 +6,7 @@ export const LATENCY_METRICS = ['latency_ms', 'stt_ms', 'response_ms'] as const;
 export type LatencyMetric = (typeof LATENCY_METRICS)[number];
 
 /** Breakdowns that need an event-scoped custom dimension. */
-export const LATENCY_DIMENSIONS = ['session_type'] as const;
+export const LATENCY_DIMENSIONS = ['session_type', 'audio_route'] as const;
 
 export function roundLatencyMs(value: number | null | undefined): number | null {
   if (value == null || !Number.isFinite(value)) return null;

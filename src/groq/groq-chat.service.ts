@@ -25,6 +25,7 @@ export type GroqGenerateJsonOptions = {
   schema?: Record<string, unknown>;
   maxOutputTokens?: number;
   temperature?: number;
+  onAttempt?: () => void;
   recoverFromPlainText?: (text: string) => unknown | null;
 };
 
@@ -182,6 +183,7 @@ export class GroqChatService {
       const apiKey = this.nextApiKey();
       let response: Response;
       try {
+        options.onAttempt?.();
         response = await fetch(`${GROQ_BASE_URL}/chat/completions`, {
           method: 'POST',
           headers: {

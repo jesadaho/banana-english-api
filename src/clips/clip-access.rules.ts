@@ -1,4 +1,4 @@
-/** Clips practice lock: Dictation · Shadowing · word meanings (one unlock covers all three). */
+/** App builds before per-mode prices: one unlock covers Dictation, Shadowing and word meanings. */
 export const CLIP_UNLOCK_COST = 2;
 /** Clips a user can practise without bananas (lifetime, distinct clips). */
 export const CLIP_FREE_UNLOCKS = 3;
@@ -59,6 +59,63 @@ export function decideClipAccess(p: {
   return p.spend ? { status: 'spend' } : { status: 'locked' };
 }
 
+export const CLIP_MODES = ['watch', 'dictation', 'shadowing'] as const;
+export type ClipMode = (typeof CLIP_MODES)[number];
+
+/** Bananas for one round of a mode, paid on the mode sheet. */
+export const CLIP_MODE_COST: Record<ClipMode, number> = { watch: 1, dictation: 1, shadowing: 2 };
+
+export function parseClipMode(raw: unknown): ClipMode | null {
+  return (CLIP_MODES as readonly unknown[]).includes(raw) ? (raw as ClipMode) : null;
+}
+
+/**
+ * A paid round is a ClipUnlock whose kind is the mode. It stays open for the
+ * rest of that (Bangkok) day or until the mode is played to the end.
+ */
+export const finishedKind = (mode: ClipMode) => `${mode}_done`;
+
+export type ClipModeDecision =
+  | { status: 'open'; kind: ClipAccessKind | 'round'; unlockId?: string }
+  | { status: 'create_free' }
+  | { status: 'price' };
+
+/** What opening [mode] costs right now. */
+export function decideClipMode(p: {
+  lockEnabled: boolean;
+  proMax: boolean;
+  existing: ExistingUnlock[];
+  freeUsed: number;
+  mode: ClipMode;
+  now?: Date;
+}): ClipModeDecision {
+  if (!p.lockEnabled) return { status: 'open', kind: 'off' };
+  if (p.proMax) return { status: 'open', kind: 'pro_max' };
+  const now = p.now ?? new Date();
+  const free = p.existing.find((u) => u.kind === 'free');
+  if (free) return { status: 'open', kind: 'free', unlockId: free.id };
+  // Paid for the whole clip today on an older app build.
+  const clip = p.existing.find((u) => u.kind === 'banana' && unlockValid(u, now));
+  if (clip) return { status: 'open', kind: 'banana', unlockId: clip.id };
+  const round = p.existing.find((u) => u.kind === p.mode && unlockValid(u, now));
+  if (round) return { status: 'open', kind: 'round', unlockId: round.id };
+  return p.freeUsed < CLIP_FREE_UNLOCKS ? { status: 'create_free' } : { status: 'price' };
+}
+
+/**
+ * Line to open a mode at. A round goes on after its furthest line; so does a
+ * clip that was never finished. Everything else starts at the first line.
+ */
+export function clipStartIdx(p: {
+  progress: { lastIdx: number; completedAt: Date | null } | undefined;
+  inRound: boolean;
+  total: number;
+}): number {
+  if (!p.progress || (p.progress.completedAt && !p.inRound)) return 0;
+  const next = p.progress.lastIdx + 1;
+  return next > 0 && next < p.total ? next : 0;
+}
+
 /** Word meaning allowed? (server-side check for GET …/words/:wordIdx) */
 export function wordAccessAllowed(p: {
   lockEnabled: boolean;
@@ -69,5 +126,10 @@ export function wordAccessAllowed(p: {
 }): boolean {
   if (!p.lockEnabled || p.proMax) return true;
   const now = p.now ?? new Date();
-  return p.existing.some((u) => unlockValid(u, now));
+  return p.existing.some(
+    (u) =>
+      unlockValid(u, now) ||
+      // A round begun before midnight keeps its meanings while the page is open.
+      (u.id === p.token && u.kind !== 'banana'),
+  );
 }

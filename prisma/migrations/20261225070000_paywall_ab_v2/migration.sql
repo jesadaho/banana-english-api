@@ -1,0 +1,1 @@
+ALTER TABLE "User" ADD COLUMN "paywallAbV2Arm" TEXT, ADD COLUMN "paywallAbV2At" TIMESTAMP(3);

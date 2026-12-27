@@ -4,6 +4,7 @@ import { getInteractiveScenario } from '../interactive-scenario/interactive-scen
 import { wordCardsItemsForChapter, wordCardsNodeForChapter, type WordCardItem } from './word-cards.data';
 import { listenDrillItemsForChapter, listenDrillNodeForChapter, type ListenDrillItem } from './listen-drill.data';
 import { OBJECT_PRONOUN_NODES } from './object-pronouns.path';
+import { STORY_TALK_NODES } from './story-talk.path';
 import { inOnAtNodeForChapter } from './in-on-at.path';
 
 export type FoundationV7NodeType =
@@ -304,6 +305,13 @@ for (const course of IN_ON_AT_COURSES) {
     if (!node || !canonical) continue;
     for (const alias of [node.id, canonical]) rewardAliases.set(alias, canonical);
   }
+}
+
+// Story Talk uses the same completion identity as its app scene.
+for (const node of STORY_TALK_NODES) {
+  const canonical = canonicalRewardIdForNode(node);
+  if (!canonical) continue;
+  for (const alias of [node.id, canonical]) rewardAliases.set(alias, canonical);
 }
 
 rewardAliases.set('fnd_v2_say_first_conversation', 'say_it:fnd_v2_first_conversation');

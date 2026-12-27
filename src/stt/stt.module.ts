@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AudioFlowController } from './audio-flow.controller';
 import { RateLimitGuard } from '../common/rate-limit';
 import { TtsModule } from '../tts/tts.module';
 import { UsersModule } from '../users/users.module';
@@ -8,7 +9,7 @@ import { SttWordAttemptController } from './stt-word-attempt.controller';
 
 @Module({
   imports: [TtsModule, UsersModule],
-  controllers: [SttController, SttV2Controller, SttWordAttemptController],
+  controllers: [SttController, SttV2Controller, SttWordAttemptController, AudioFlowController],
   providers: [GcpSttService, RateLimitGuard],
 })
 export class SttModule {}

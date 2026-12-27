@@ -154,13 +154,18 @@ export class AdminAbTestsController {
    * (arm stored); buyer = a real store subscription on/after first exposure.
    */
   @Get('paywall')
-  async paywall() {
-    const settings = parsePaywallAbSettings(
-      this.config.get<string>(ENV_PAYWALL_AB),
-      this.config.get<string>(ENV_PAYWALL_AB_START),
-    );
+  async paywall(@Query('experiment') experiment?: string) {
+    const previous = experiment === 'previous';
+    const settings = previous
+      ? { enabled: false, start: new Date('2026-12-21T13:30:00+07:00') }
+      : parsePaywallAbSettings(
+          this.config.get<string>(ENV_PAYWALL_AB),
+          this.config.get<string>(ENV_PAYWALL_AB_START),
+        );
+    const armColumn = Prisma.raw(previous ? '"paywallArm"' : '"paywallAbV2Arm"');
+    const timeColumn = Prisma.raw(previous ? '"paywallArmAt"' : '"paywallAbV2At"');
     const rows = await this.prisma.$queryRaw<PaywallRow[]>`
-      SELECT u."paywallArm" AS arm, u."surveyAgeRange" AS age,
+      SELECT u.${armColumn} AS arm, u."surveyAgeRange" AS age,
              u."placementResult"->>'publicResult' AS band,
              coalesce(
                CASE WHEN lower(u."appPlatform") IN ('ios', 'android') THEN lower(u."appPlatform") END,
@@ -184,10 +189,10 @@ export class AdminAbTestsController {
                 FROM "SubscriptionGrant" g
                WHERE g."userId" = u.id AND g.source = 'revenuecat'
                  AND coalesce(g."isSandbox", false) = false
-                 AND g."createdAt" >= u."paywallArmAt") AS products
+                 AND g."createdAt" >= u.${timeColumn}) AS products
       FROM "User" u
-      WHERE u."paywallArm" IS NOT NULL
-        AND u."paywallArmAt" >= ${settings.start}`;
+      WHERE u.${armColumn} IS NOT NULL
+        AND u.${timeColumn} >= ${settings.start}`;
 
     type Acc = { n: number; buyers: number; revenue: number; byProduct: Record<string, number> };
     const empty = (): Acc => ({ n: 0, buyers: 0, revenue: 0, byProduct: {} });
@@ -225,13 +230,13 @@ export class AdminAbTestsController {
     });
     const a = arms.A!;
     return {
-      experiment: PAYWALL_EXPERIMENT,
+      experiment: previous ? 'paywall_android_ad_2026_12' : PAYWALL_EXPERIMENT,
       title: 'Paywall default plan',
       enabled: settings.enabled,
       start: settings.start.toISOString(),
-      arms: Object.fromEntries(Object.entries(PAYWALL_ARMS).map(([k, v]) => [k, v.label])),
+      arms: Object.fromEntries(Object.entries(PAYWALL_ARMS).filter(([k]) => previous || k === 'A' || k === 'B').map(([k, v]) => [k, v.label])),
       results: Object.fromEntries(
-        Object.entries(arms).map(([k, acc]) => [
+        Object.entries(arms).filter(([k]) => previous || k === 'A' || k === 'B').map(([k, acc]) => [
           k,
           {
             ...summary(acc),

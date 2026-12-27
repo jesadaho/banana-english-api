@@ -1,3 +1,4 @@
+import { withAbortSignal } from './llm-hedge';
 import { randomInt } from 'node:crypto';
 import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -9,7 +10,9 @@ const DEFAULT_MODEL = 'Typhoon-S-ThaiLLM-8B-Instruct';
 
 type ThaiLlmGenerateJsonOptions = GroqGenerateJsonOptions & {
   timeoutMs?: number;
+  signal?: AbortSignal;
   singleAttempt?: boolean;
+  onAttempt?: () => void;
 };
 
 @Injectable()
@@ -58,6 +61,7 @@ export class ThaiLlmChatService {
     ];
     const started = performance.now();
     const timeoutMs = Math.min(options.timeoutMs ?? 5_000, 8_000);
+    options.onAttempt?.();
     const response = await fetch(THAILLM_CHAT_URL, {
       method: 'POST',
       headers: {
@@ -74,7 +78,7 @@ export class ThaiLlmChatService {
         response_format: { type: 'json_object' },
         stream: false,
       }),
-      signal: AbortSignal.timeout(timeoutMs),
+      signal: withAbortSignal(timeoutMs, options.signal),
     });
     if (!response.ok) {
       await response.body?.cancel();

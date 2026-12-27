@@ -1,6 +1,9 @@
+import { runLlmHedge, withAbortSignal, matchesHedgeSchema, hedgeSchemaIssue, hedgeMissingRequiredFields, repairHedgeReply } from './llm-hedge';
 import { Optional } from '@nestjs/common';
 import { LlmUsageService } from '../llm-usage/llm-usage.service';
 import { ThaiLlmChatService } from './thaillm-chat.service';
+import { THAI_TIMEOUT_AB_MS, isThaiLlmTimeout, pickTimeoutFallback } from './thai-timeout-ab';
+import { COMPACT_REPORT_SCHEMA, COMPACT_REPORT_PROMPT, COMBINED_STATS_SCHEMA, COMBINED_STATS_PROMPT } from './report-optimization';
 import { TogetherChatService } from './together-chat.service';
 import {
   Injectable,
@@ -901,7 +904,12 @@ type GenerateJsonOptions = {
   /** When Gemini ignores JSON mode and returns prose, map it into the schema. */
   recoverFromPlainText?: (text: string) => unknown | null;
   retryPolicy?: GeminiRetryPolicy;
+  diagnosticMode?: string;
+  /** Known lesson step for a missing expectsUserSpeech. Omit when the step is unknown. */
+  expectsUserSpeechHint?: boolean;
+  onAttempt?: () => void;
   timeoutMs?: number;
+  signal?: AbortSignal;
   /** Skip the token-limit ramp; keep the call inside a live scoring budget. */
   singleAttempt?: boolean;
   /** Lowest thinking setting so a short JSON judge is not truncated or late. */
@@ -982,6 +990,7 @@ export class GeminiChatService {
   async correctThaiMix(transcript: string): Promise<string> {
     const text = await this.generateText({
       ...GEMINI_LIVE_TURN,
+      diagnosticMode: 'thai_mix',
       systemInstruction: THAI_MIX_PROMPT,
       contents: [
         {
@@ -998,6 +1007,7 @@ export class GeminiChatService {
   async generateOpening(topicId: string): Promise<GptReply> {
     const { value } = await this.generateJson<GptReply>({
       ...GEMINI_LIVE_TURN,
+      diagnosticMode: 'chat',
       systemInstruction:
         `${conversationSystemPrompt(topicId)}\n\n` +
         'Respond as Teacher B (ครูพี่บี). Return JSON with textEn (English greeting) ' +
@@ -1046,6 +1056,7 @@ export class GeminiChatService {
 
     const { value } = await this.generateGeminiTrackedJson<FreeTalkTurnReply>({
       ...GEMINI_LIVE_TURN,
+      diagnosticMode: 'free_talk',
       systemInstruction,
       contents: [
         {
@@ -1151,6 +1162,7 @@ export class GeminiChatService {
     const { value: initialReply, aiDebug } =
       await this.generateGeminiTrackedJson<FreeTalkTurnReply>({
       ...GEMINI_LIVE_TURN,
+      diagnosticMode: 'free_talk',
       systemInstruction,
       contents,
       schema: FREE_TALK_REPLY_SCHEMA,
@@ -1227,6 +1239,7 @@ export class GeminiChatService {
     const issueBlock = formatFreeTalkIssueLogForReport(issueLog);
     const { value: report } = await this.generateGeminiTrackedJson<FreeTalkSessionSummary>({
       ...GEMINI_BACKGROUND,
+      diagnosticMode: 'free_talk',
       systemInstruction: FREE_TALK_SUMMARY_PROMPT,
       contents: [
         {
@@ -1405,6 +1418,7 @@ export class GeminiChatService {
     try {
       const { value: retryReply } = await this.generateGeminiTrackedJson<FreeTalkTurnReply>({
         ...GEMINI_LIVE_TURN,
+        diagnosticMode: 'free_talk',
         systemInstruction: context.systemInstruction,
         contents: [
           ...context.priorContents,
@@ -1482,6 +1496,7 @@ export class GeminiChatService {
     try {
       const { value: retryReply } = await this.generateGeminiTrackedJson<FreeTalkTurnReply>({
         ...GEMINI_LIVE_TURN,
+        diagnosticMode: 'free_talk',
         systemInstruction: context.systemInstruction,
         contents: [
           ...context.priorContents,
@@ -1588,6 +1603,7 @@ export class GeminiChatService {
 
     const { value, aiDebug } = await this.generateJson<SimulationTurnReply>({
       ...GEMINI_LIVE_TURN,
+      diagnosticMode: 'conversation',
       systemInstruction: this.simulationSystemPrompt(config, 0),
       contents: [
         {
@@ -1626,6 +1642,7 @@ export class GeminiChatService {
     const { value, aiDebug } = await this.generateTrainingJson<TrainingTurnReply>(
       {
       ...GEMINI_LIVE_TURN,
+      diagnosticMode: 'lesson',
       systemInstruction: this.trainingSystemPrompt(
         config,
         0,
@@ -1717,6 +1734,7 @@ export class GeminiChatService {
     const { value: reply, aiDebug } = await this.generateTrainingJson<TrainingTurnReply>(
       {
       ...GEMINI_LIVE_TURN,
+      diagnosticMode: 'lesson',
       systemInstruction: this.trainingSystemPrompt(
         config,
         currentTurn,
@@ -1822,6 +1840,9 @@ export class GeminiChatService {
     const { value, aiDebug } = await this.generateTrainingJson<TrainingTurnReply>(
       {
         ...GEMINI_LIVE_TURN,
+        diagnosticMode: 'lesson',
+        // Non-assess v2 turns end on one speaking task. Assess turns infer the flag from assessmentTier.
+        ...(params.assessMode ? {} : { expectsUserSpeechHint: true }),
         systemInstruction,
         contents,
         schema: buildTrainingV2ReplySchema(),
@@ -2616,6 +2637,7 @@ Return JSON ONLY (critical — never reply with bare prose):
 
     const { value, aiDebug } = await this.generateJson<SimulationTurnReply>({
       ...GEMINI_LIVE_TURN,
+      diagnosticMode: 'conversation',
       systemInstruction: this.simulationSystemPrompt(
         config,
         currentTurn,
@@ -2740,6 +2762,7 @@ ${
 
     const { value, aiDebug } = await this.generateJson<GptReply>({
       ...GEMINI_LIVE_TURN,
+      diagnosticMode: 'chat',
       systemInstruction: `${systemPrompt}\n\n${replyGuide}`,
       contents,
       schema: REPLY_SCHEMA,
@@ -2752,6 +2775,7 @@ ${
     const context = this.formatHistory(history);
     const { value: result } = await this.generateJson<HintsResponse>({
       ...GEMINI_LIVE_TURN,
+      diagnosticMode: 'hints',
       systemInstruction: HINTS_PROMPT,
       contents: [
         {
@@ -2775,6 +2799,7 @@ ${
       const chunk = words.slice(i, i + 600).join(' ');
       const { value } = await this.generateJson<{ sentences: string[] }>({
         ...GEMINI_BACKGROUND,
+        diagnosticMode: 'clips',
         systemInstruction: CAPTION_PUNCTUATE_PROMPT,
         contents: [{ role: 'user', parts: [{ text: chunk }] }],
         schema: {
@@ -2803,6 +2828,7 @@ ${
   }): Promise<WordGloss | null> {
     const { value } = await this.generateJson<Record<string, unknown>>({
       ...GEMINI_LIVE_TURN,
+      diagnosticMode: 'clips',
       systemInstruction: CLIP_WORD_PROMPT,
       contents: [
         {
@@ -2868,6 +2894,7 @@ ${
             }>;
           }>({
             ...GEMINI_BACKGROUND,
+            diagnosticMode: 'clips',
             systemInstruction: CLIP_PREPARE_PROMPT,
             contents: [{ role: 'user', parts: [{ text: numbered }] }],
             schema: CLIP_PREPARE_SCHEMA,
@@ -2909,9 +2936,10 @@ ${
     durationSeconds: number,
   ): Promise<GptReport> {
     const context = this.formatHistoryForReport(history);
-    const { value: report } = await this.generateJson<GptReport>({
+    const reportOptions: GenerateJsonOptions = {
       ...GEMINI_BACKGROUND,
-      systemInstruction: REPORT_PROMPT,
+      diagnosticMode: 'report',
+      systemInstruction: COMPACT_REPORT_PROMPT,
       contents: [
         {
           role: 'user',
@@ -2922,10 +2950,44 @@ ${
           ],
         },
       ],
-      schema: REPORT_SCHEMA,
-      maxOutputTokens: 1600,
-    });
-
+      schema: COMPACT_REPORT_SCHEMA,
+      maxOutputTokens: 1200,
+    };
+    // Fall back to the full Gemini report if
+    // required fields are malformed or the quoted sentence was not spoken.
+    let candidate: GptReport;
+    try {
+      candidate = (await this.generateGeminiTrackedJson<GptReport>(reportOptions)).value;
+    } catch {
+      candidate = (await this.generateGeminiTrackedJson<GptReport>({
+        ...reportOptions, systemInstruction: REPORT_PROMPT, schema: REPORT_SCHEMA, maxOutputTokens: 1600,
+      })).value;
+    }
+    const learnerLines = history.filter((t) => t.speaker === 'user')
+      .map((t) => (t.originalTextEn?.trim() || t.textEn).trim());
+    const normalizeQuote = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const quoted = typeof candidate.bestSentenceEn === 'string' ? normalizeQuote(candidate.bestSentenceEn) : '';
+    const cleanText = (v: unknown): v is string => typeof v === 'string'
+      && !/[{}]|"\w+"\s*:|'\w+'\s*:/.test(v);
+    const valid = ['feedbackEn','feedbackTh','bestSentenceEn','bestSentenceNoteTh','grammarTip','grammarTipTh']
+      .every((key) => cleanText((candidate as unknown as Record<string, unknown>)[key]))
+      && Array.isArray(candidate.vocab) && Array.isArray(candidate.pronunciationIssues)
+      && Array.isArray(candidate.turnFeedback)
+      && (!learnerLines.length || !!quoted && learnerLines.some((line) => normalizeQuote(line).includes(quoted)))
+      && candidate.turnFeedback.length === learnerLines.length
+      && new Set(candidate.turnFeedback.map((t) => t.userTurnIndex)).size === learnerLines.length
+      && candidate.turnFeedback.every((t) => Number.isInteger(t.userTurnIndex)
+        && t.userTurnIndex >= 0 && t.userTurnIndex < learnerLines.length
+        && ['great','good','needs_improvement'].includes(t.status)
+        && cleanText(t.suggestionEn) && cleanText(t.suggestionReasonTh));
+    const report = valid ? candidate : (await this.generateGeminiTrackedJson<GptReport>({
+      ...reportOptions, systemInstruction: REPORT_PROMPT, schema: REPORT_SCHEMA, maxOutputTokens: 1600,
+    })).value;
+    report.turnFeedback = (report.turnFeedback ?? []).map((item) => ({
+      ...item,
+      headlineTh: item.headlineTh || (item.status === 'needs_improvement' ? 'ควรปรับ' : item.status === 'great' ? 'ดีมาก' : 'พูดได้ดี'),
+      detailTh: item.detailTh ?? '',
+    }));
     const sanitized = this.sanitizeReportForLearnerParticipation(report, history);
 
     return {
@@ -2942,6 +3004,51 @@ ${
           this.normalizeFeedbackField(item.suggestionReasonTh ?? ''),
         ),
       })),
+    };
+  }
+
+  async generateCombinedSpeakingStats(params: {
+    transcripts: string[]; scenarioTh: string; goalsEn: string[]; vocabDrillWords: string[];
+  }) {
+    const text = params.transcripts.filter((t) => t.trim()).join('\n');
+    if (!text) return {
+      grammarStats: { grammar_errors: 0, sentence_count: 0 },
+      vocabularyStats: { content_word_count: 0, relevant_content_word_count: 0, specific_content_word_count: 0, repetition_count: 0 },
+    };
+    let value: {
+      grammar_errors: number; sentence_count: number; content_word_count: number;
+      relevant_content_word_count: number; specific_content_word_count: number; repetition_count: number;
+    };
+    try {
+      ({ value } = await this.generateGeminiTrackedJson<typeof value>({
+      ...GEMINI_BACKGROUND, diagnosticMode: 'report', systemInstruction: COMBINED_STATS_PROMPT,
+      contents: [{ role: 'user', parts: [{ text: JSON.stringify({
+        scenarioTh: params.scenarioTh, goalsEn: params.goalsEn,
+        vocabDrillWords: params.vocabDrillWords, transcripts: params.transcripts,
+      }) }] }],
+      schema: COMBINED_STATS_SCHEMA, maxOutputTokens: 256, temperature: 0.1,
+      }));
+    } catch {
+      const [grammarStats, vocabularyStats] = await Promise.all([
+        this.generateGrammarStats(params.transcripts),
+        this.generateVocabularyStats(params),
+      ]);
+      return { grammarStats, vocabularyStats };
+    }
+    const fields = ['grammar_errors','sentence_count','content_word_count','relevant_content_word_count','specific_content_word_count','repetition_count'] as const;
+    if (!fields.every((key) => Number.isInteger(value[key]) && value[key] >= 0)
+      || value.relevant_content_word_count > value.content_word_count
+      || value.specific_content_word_count > value.content_word_count) {
+      const [grammarStats, vocabularyStats] = await Promise.all([
+        this.generateGrammarStats(params.transcripts),
+        this.generateVocabularyStats(params),
+      ]);
+      return { grammarStats, vocabularyStats };
+    }
+    const { grammar_errors, sentence_count, content_word_count, relevant_content_word_count, specific_content_word_count, repetition_count } = value;
+    return {
+      grammarStats: { grammar_errors, sentence_count },
+      vocabularyStats: { content_word_count, relevant_content_word_count, specific_content_word_count, repetition_count },
     };
   }
 
@@ -2966,6 +3073,7 @@ ${
 
     const { value } = await this.generateGeminiTrackedJson<{ grammar_errors: number; sentence_count: number }>({
       ...GEMINI_BACKGROUND,
+      diagnosticMode: 'report',
       systemInstruction: `You count grammar errors in English learner speech transcripts.
 Return ONLY structured counts — never a score or rating.
 Count each distinct grammar mistake once (subject-verb agreement, wrong tense, missing article, etc.).
@@ -3030,6 +3138,7 @@ Ignore spelling/STT artifacts unless they change grammar meaning.`,
       repetition_count: number;
     }>({
       ...GEMINI_BACKGROUND,
+      diagnosticMode: 'report',
       systemInstruction: `You analyze vocabulary in English learner mission transcripts.
 Return ONLY structured counts — never a score or rating.
 
@@ -3085,6 +3194,7 @@ ${text}`,
       communication: number;
     }>({
       ...GEMINI_LIVE_TURN,
+      diagnosticMode: 'assessment',
       systemInstruction: params.systemInstruction,
       contents: [
         {
@@ -3117,6 +3227,7 @@ ${text}`,
 
     const { value } = await this.generateJson<{ tier: 'perfect' | 'also_correct' | 'close_enough' | 'retry' }>({
       ...GEMINI_LIVE_TURN,
+      diagnosticMode: 'assessment',
       systemInstruction: params.systemInstruction,
       contents: [
         {
@@ -3173,6 +3284,7 @@ ${text}`,
       corrected?: string;
     }>({
       ...GEMINI_LIVE_TURN,
+      diagnosticMode: 'assessment',
       systemInstruction,
       contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
       schema,
@@ -3238,6 +3350,7 @@ ${text}`,
     try {
       const { value } = await this.generateJson<{ score: string }>({
         ...GEMINI_LIVE_TURN,
+        diagnosticMode: 'assessment',
         systemInstruction,
         contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
         schema: {
@@ -3310,6 +3423,7 @@ ${text}`,
 
     const { value: result } = await this.generateJson<{ feedbackTh: string }>({
       ...GEMINI_BACKGROUND,
+      diagnosticMode: 'daily_speak',
       systemInstruction: params.systemInstruction,
       contents: [
         {
@@ -3333,6 +3447,7 @@ ${text}`,
     const context = this.formatHistory(history);
     const { value: report } = await this.generateJson<GptIntroReport>({
       ...GEMINI_BACKGROUND,
+      diagnosticMode: 'report',
       systemInstruction: INTRO_REPORT_PROMPT,
       contents: [
         {
@@ -3388,6 +3503,7 @@ ${text}`,
     try {
       const { value } = await this.generateJson<{ userName: string }>({
         ...GEMINI_LIVE_TURN,
+        diagnosticMode: 'intro',
         systemInstruction: INTRO_NAME_EXTRACT_PROMPT,
         contents: [
           {
@@ -3432,7 +3548,7 @@ ${text}`,
   ): Promise<GeminiGenerationResult<T>> {
     const provider = providerOverride ?? this.trainingLlmProvider();
     if (provider === 'groq') {
-      return this.groq.generateJson<T>(options);
+      return this.withLlmUsage('groq', this.groq.activeModel(), options, (tracked) => this.groq.generateJson<T>(tracked));
     }
     return this.generateJson<T>(options);
   }
@@ -3446,16 +3562,110 @@ ${text}`,
   private async generateJson<T>(
     options: GenerateJsonOptions,
   ): Promise<GeminiGenerationResult<T>> {
+    // Background reports require reliable structured output. Route them directly to Gemini.
+    if (options.diagnosticMode === 'report') {
+      return this.generateGeminiTrackedJson<T>(options);
+    }
     if (this.chatProvider() === 'thaillm') {
+      if (this.config.get<string>('THAILLM_HEDGE_ENABLED') === 'true' && options.retryPolicy === 'liveTurn') {
+        const started = performance.now();
+        const configuredMs = Number(this.config.get<string>('THAILLM_HEDGE_MS') ?? 1200);
+        const hedgeMs = Number.isFinite(configuredMs) ? Math.max(1, Math.min(1200, Math.floor(configuredMs))) : 1200;
+        try {
+          return await this.withLlmUsage('thaillm', this.thaiLlm.activeModel(), options, async (tracked) => {
+            const result = await this.thaiLlm.generateJson<T>({
+              ...tracked, timeoutMs: Math.min(options.timeoutMs ?? hedgeMs, hedgeMs),
+            });
+            const repaired = this.repairThaiLlmReply(result.value, options, performance.now() - started);
+            return { ...result, value: repaired };
+          });
+        } catch (error) {
+          const timeout = error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError'
+            || /timed out|timeout|aborted/i.test(error.message));
+          const invalidJson = error instanceof Error && error.message === 'ThaiLLM chat did not return a JSON object';
+          const schemaMismatch = invalidJson || (error instanceof Error && error.message === 'ThaiLLM response does not match schema');
+          if (timeout || schemaMismatch) {
+            const mode = options.diagnosticMode ?? 'live';
+            if (invalidJson) this.llmUsage?.record('hedge_schema_invalid_json', mode, performance.now() - started, true);
+            this.llmUsage?.record('hedge_trigger', mode, performance.now() - started, true);
+            this.llmUsage?.record(schemaMismatch ? 'hedge_reason_schema' : 'hedge_reason_timeout', mode, performance.now() - started, true);
+            try {
+              return await runLlmHedge({
+                together: async (signal) => {
+                  const result = await this.together.generateJson<T>({
+                    ...options, timeoutMs: 4000, singleAttempt: true, signal,
+                  });
+                  if (!matchesHedgeSchema(result.value, options.schema)) throw new Error('Invalid Together schema');
+                  return result;
+                },
+                gemini: async (signal) => {
+                  const result = await this.generateGeminiJson<T>({
+                    ...options, timeoutMs: 4000, singleAttempt: true, signal: withAbortSignal(4000, signal),
+                    contents: options.contents.map(turn => ({
+                      ...turn, parts: turn.parts.filter(part => part.text?.trim()),
+                    })).filter(turn => turn.parts.length),
+                  });
+                  if (!matchesHedgeSchema(result.value, options.schema)) throw new Error('Invalid Gemini schema');
+                  return result;
+                },
+              }, (event) => {
+                const suffix = event.provider ? '_' + event.provider : '';
+                this.llmUsage?.record('hedge_' + event.type + suffix, mode, event.elapsedMs,
+                  event.type !== 'error' && event.type !== 'both_failed');
+                if (event.provider && (event.type === 'success' || event.type === 'error')) {
+                  const model = event.provider === 'together' ? this.together.activeModel()
+                    : this.modelPool.activeModels()[0] ?? 'gemini';
+                  this.llmUsage?.record(event.provider, model, event.elapsedMs, event.type === 'success');
+                }
+              });
+            } catch (hedgeError) {
+              this.logger.warn('Both hedged LLM requests failed');
+              throw hedgeError;
+            }
+          }
+          return this.withLlmUsage('together', this.together.activeModel(), options, (tracked) =>
+            this.together.generateJson<T>(timeout || schemaMismatch ? { ...tracked, timeoutMs: 2000, singleAttempt: true } : tracked),
+          );
+        }
+      }
+      const experiment = this.config.get<string>('THAILLM_TIMEOUT_AB_ENABLED') === 'true';
+      const started = performance.now();
       try {
-        return await this.withLlmUsage('thaillm', this.thaiLlm.activeModel(), () =>
-          this.thaiLlm.generateJson<T>(options),
-        );
+        return await this.withLlmUsage('thaillm', this.thaiLlm.activeModel(), options, async (tracked) => {
+          const result = await this.thaiLlm.generateJson<T>(
+            experiment
+              ? { ...tracked, timeoutMs: Math.min(options.timeoutMs ?? THAI_TIMEOUT_AB_MS, THAI_TIMEOUT_AB_MS) }
+              : tracked,
+          );
+          return {
+            ...result,
+            value: this.repairThaiLlmReply(result.value, options, performance.now() - started, false),
+          };
+        });
       } catch (error) {
+        if (experiment && isThaiLlmTimeout(error)) {
+          const arm = pickTimeoutFallback(this.config.get<string>('THAILLM_TIMEOUT_FALLBACK')?.trim().toLowerCase());
+          const fallbackStarted = performance.now();
+          let ok = false;
+          try {
+            const result = arm === 'gemini'
+              ? await this.generateGeminiTrackedJson<T>(options)
+              : await this.withLlmUsage('together', this.together.activeModel(), options, (tracked) =>
+                  this.together.generateJson<T>(tracked),
+                );
+            ok = true;
+            return result;
+          } finally {
+            const now = performance.now();
+            this.llmUsage?.record(`timeout_ab_response_${arm}`, arm, now - fallbackStarted, ok);
+            this.llmUsage?.record(`timeout_ab_total_${arm}`, arm, now - started, ok);
+            this.logger.log(`ThaiLLM timeout A/B fallback=${arm} responseMs=${Math.round(now - fallbackStarted)} totalMs=${Math.round(now - started)} ok=${ok}`);
+          }
+        }
         const reason = error instanceof Error ? error.message : String(error);
         this.logger.warn(`ThaiLLM failed; falling back to Together: ${reason.slice(0, 180)}`);
-        return this.withLlmUsage('together', this.together.activeModel(), () =>
-          this.together.generateJson<T>(options),
+        return this.withLlmUsage('together', this.together.activeModel(), options, (tracked) =>
+          this.together.generateJson<T>(tracked),
         );
       }
     }
@@ -3463,26 +3673,47 @@ ${text}`,
   }
 
   private generateGeminiTrackedJson<T>(options: GenerateJsonOptions) {
-    return this.withLlmUsage('gemini', this.modelPool.activeModels()[0] ?? 'gemini', () =>
-      this.generateGeminiJson<T>(options),
+    return this.withLlmUsage('gemini', this.modelPool.activeModels()[0] ?? 'gemini', options, (tracked) =>
+      this.generateGeminiJson<T>(tracked),
     );
   }
 
   private async withLlmUsage<T>(
     provider: 'gemini' | 'groq' | 'together' | 'thaillm',
     model: string,
-    call: () => Promise<GeminiGenerationResult<T>>,
+    options: GenerateJsonOptions,
+    call: (tracked: GenerateJsonOptions) => Promise<GeminiGenerationResult<T>>,
   ): Promise<GeminiGenerationResult<T>> {
     const started = performance.now();
+    let attempts = 0;
+    let ok = false;
+    let actualProvider: string = provider;
+    let actualModel = model;
+    const tracked = { ...options, onAttempt: () => { attempts += 1; } };
     try {
-      const result = await call();
+      const result = await call(tracked);
+      ok = true;
+      actualProvider = result.aiDebug.source ?? provider;
+      actualModel = result.aiDebug.model ?? model;
       if (result.aiDebug.source === provider) {
-        this.llmUsage?.record(provider, result.aiDebug.model ?? model, performance.now() - started, true);
+        this.llmUsage?.record(provider, actualModel, performance.now() - started, true);
       }
       return result;
     } catch (error) {
       this.llmUsage?.record(provider, model, performance.now() - started, false);
       throw error;
+    } finally {
+      // Count serialized prompt characters without retaining prompt content.
+      const promptChars = JSON.stringify({
+        systemInstruction: options.systemInstruction,
+        contents: options.contents,
+        schema: options.schema,
+      }).length;
+      this.llmUsage?.recordDiagnostic({
+        provider: actualProvider, model: actualModel,
+        mode: options.diagnosticMode ?? (options.retryPolicy === 'liveTurn' ? 'live' : 'background'),
+        attempts, promptChars, latencyMs: performance.now() - started, ok,
+      });
     }
   }
 
@@ -3500,7 +3731,7 @@ ${text}`,
           4096,
         ];
     const models = options.singleAttempt
-      ? this.modelsForPolicy(policy).slice(0, 2)
+      ? this.modelsForPolicy(policy).slice(0, 1)
       : this.modelsForPolicy(policy);
 
     let lastError: unknown;
@@ -3781,6 +4012,7 @@ ${text}`,
 
     let response: Response;
     try {
+      options.onAttempt?.();
       response = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
         {
@@ -3790,7 +4022,7 @@ ${text}`,
             'x-goog-api-key': this.apiKey,
           },
           body: JSON.stringify(body),
-          signal: AbortSignal.timeout(timeoutMs),
+          signal: withAbortSignal(timeoutMs, options.signal),
         },
       );
     } catch (error) {
@@ -4033,11 +4265,7 @@ ${text}`,
             this.logger.warn(
               `Training reply recovered textEn from truncated JSON (${textEn.length} chars)`,
             );
-            return {
-              textEn,
-              textTh: '',
-              isLessonComplete: false,
-            };
+            return this.recoveredTrainingReply(plain, textEn);
           }
         } catch {
           return null;
@@ -4050,11 +4278,61 @@ ${text}`,
     this.logger.warn(
       `Training reply plain-text fallback: ${plain.slice(0, 120)}`,
     );
+    return this.recoveredTrainingReply(plain, plain);
+  }
+
+  /** Keep any lesson flags already present in a partial reply. */
+  private recoveredTrainingReply(raw: string, textEn: string): TrainingTurnReply {
+    const textThMatch = raw.match(/"textTh"\s*:\s*"((?:[^"\\]|\\.)*)"/);
+    const expectedMatch = raw.match(/"expectedSpeech"\s*:\s*"((?:[^"\\]|\\.)*)"/);
+    const speechMatch = raw.match(/"expectsUserSpeech"\s*:\s*(true|false)/);
+    const completeMatch = raw.match(/"isLessonComplete"\s*:\s*(true|false)/);
+    const tierMatch = raw.match(/"assessmentTier"\s*:\s*"(correct|close|incorrect)"/);
+    let textTh = '';
+    let expectedSpeech: string | undefined;
+    try {
+      if (textThMatch) textTh = JSON.parse(`"${textThMatch[1]}"`) as string;
+      if (expectedMatch) expectedSpeech = JSON.parse(`"${expectedMatch[1]}"`) as string;
+    } catch {
+      textTh = '';
+    }
     return {
-      textEn: plain,
-      textTh: '',
-      isLessonComplete: false,
+      textEn,
+      textTh,
+      isLessonComplete: completeMatch?.[1] === 'true',
+      ...(speechMatch ? { expectsUserSpeech: speechMatch[1] === 'true' } : {}),
+      ...(expectedSpeech != null ? { expectedSpeech } : {}),
+      ...(tierMatch ? { assessmentTier: tierMatch[1] as TrainingTurnReply['assessmentTier'] } : {}),
     };
+  }
+
+  /**
+   * Record missing THaLLE keys, then fill only the ones with a safe default.
+   * A reply that still lacks textEn, or a required flag we cannot infer, stays a mismatch.
+   */
+  private repairThaiLlmReply<T>(
+    value: T,
+    options: GenerateJsonOptions,
+    elapsedMs: number,
+    rejectMismatch = true,
+  ): T {
+    const mode = options.diagnosticMode ?? 'live';
+    for (const field of hedgeMissingRequiredFields(value, options.schema)) {
+      const safe = field.replace(/[^A-Za-z0-9_.[\]]/g, '').slice(0, 80);
+      if (safe) this.llmUsage?.record(`hedge_schema_missing.${safe}`, mode, elapsedMs, true);
+    }
+    const repaired = repairHedgeReply(value, options.schema, {
+      expectsUserSpeech: options.expectsUserSpeechHint,
+    });
+    if (repaired !== value) {
+      this.llmUsage?.record('hedge_schema_repaired', mode, elapsedMs, true);
+    }
+    const issue = hedgeSchemaIssue(repaired, options.schema);
+    if (issue) {
+      this.llmUsage?.record('hedge_schema_' + issue, mode, elapsedMs, true);
+      if (rejectMismatch) throw new Error('ThaiLLM response does not match schema');
+    }
+    return repaired as T;
   }
 
   private parseJsonResponse<T>(text: string): T {

@@ -1,4 +1,5 @@
 import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { withAbortSignal } from './llm-hedge';
 import { ConfigService } from '@nestjs/config';
 import type { AiDebug } from '../common/api.types';
 import type { GroqGenerateJsonOptions } from '../groq/groq-chat.service';
@@ -7,7 +8,9 @@ const TOGETHER_CHAT_URL = 'https://api.together.ai/v1/chat/completions';
 
 type TogetherGenerateJsonOptions = GroqGenerateJsonOptions & {
   timeoutMs?: number;
+  signal?: AbortSignal;
   singleAttempt?: boolean;
+  onAttempt?: () => void;
 };
 
 @Injectable()
@@ -48,11 +51,12 @@ Return one valid JSON object.${schema}`.trim(),
       })),
     ];
     const started = performance.now();
-    const deadline = AbortSignal.timeout(options.timeoutMs ?? 20_000);
+    const deadline = withAbortSignal(options.timeoutMs ?? 20_000, options.signal);
     const maxAttempts = options.singleAttempt ? 1 : 2;
     const maxTokens = options.maxOutputTokens ?? 1024;
 
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      options.onAttempt?.();
       const response = await fetch(TOGETHER_CHAT_URL, {
         method: 'POST',
         headers: {

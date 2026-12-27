@@ -20,8 +20,8 @@ import {
 type AuthedRequest = {
   headers: Record<string, string | string[] | undefined>;
   user: User & {
-    paywallArm?: string | null;
-    paywallArmAt?: Date | null;
+    paywallAbV2Arm?: string | null;
+    paywallAbV2At?: Date | null;
     appPlatform?: string | null;
   };
 };
@@ -43,24 +43,24 @@ export class PaywallController {
     );
     const headerPlatform = normalizePaywallPlatform(clientInfoFrom(req.headers).platform);
     const platform = await this.platformFor(req.user, headerPlatform);
-    const arm = paywallArmFor(req.user, settings, new Date(), platform);
+    const arm = paywallArmFor({ id: req.user.id, paywallArm: req.user.paywallAbV2Arm, paywallArmAt: req.user.paywallAbV2At }, settings, new Date(), platform);
     if (!arm) return { experiment: null, arm: null, ...PAYWALL_DEFAULT };
-    const exposedAt = req.user.paywallArmAt;
+    const exposedAt = req.user.paywallAbV2At;
     const exposedHere =
-      isPaywallArm(req.user.paywallArm) &&
+      isPaywallArm(req.user.paywallAbV2Arm) &&
       exposedAt != null &&
       exposedAt.getTime() >= settings.start.getTime();
     const savePlatform =
       (headerPlatform === 'ios' || headerPlatform === 'android') &&
       req.user.appPlatform !== headerPlatform;
-    if (!exposedHere || req.user.paywallArm !== arm || savePlatform) {
+    if (!exposedHere || req.user.paywallAbV2Arm !== arm || savePlatform) {
       await this.prisma.user.update({
         where: { id: req.user.id },
         data: {
-          paywallArm: arm,
+          paywallAbV2Arm: arm,
           // A changed arm is a new exposure. The same arm keeps its first time.
-          paywallArmAt:
-            exposedHere && exposedAt != null && req.user.paywallArm === arm
+          paywallAbV2At:
+            exposedHere && exposedAt != null && req.user.paywallAbV2Arm === arm
               ? exposedAt
               : new Date(),
           ...(savePlatform ? { appPlatform: headerPlatform } : {}),

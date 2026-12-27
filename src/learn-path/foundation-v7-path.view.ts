@@ -24,6 +24,7 @@ import {
 import { LISTEN_DRILL_MIN_ITEMS, listenDrillInsertIndex, listenDrillNodeForChapter } from './listen-drill.data';
 import { OBJECT_PRONOUN_NODE_IDS, objectPronounNodesForChapter } from './object-pronouns.path';
 import { inOnAtNodeForChapter } from './in-on-at.path';
+import { STORY_TALK_FLAG, STORY_TALK_NODE_IDS, isStoryTalkId, storyTalkForChapter } from './story-talk.path';
 import { inOnAtTopicById } from '../in-on-at/in-on-at.data';
 import { WORD_CARDS_MIN_WORDS, wordCardsInsertIndex, wordCardsNodeForChapter } from './word-cards.data';
 import { conversationCutsceneUrl } from './conversation-cutscenes';
@@ -109,7 +110,7 @@ function mapClientNode(
     (cap) => !context.capabilities.includes(cap),
   );
   const unbuilt =
-    (node.type === 'story_bites' && (!node.contentRef.poolId || !STORY_BITES_ENABLED)) ||
+    (node.type === 'story_bites' && !backendReady && (!node.contentRef.poolId || !STORY_BITES_ENABLED)) ||
     node.type === 'explain_it' ||
     (node.type === 'describe_it' && !DESCRIBE_IT_ENABLED) ||
     (node.type === 'listen_up' && !LISTEN_UP_ENABLED) ||
@@ -214,6 +215,7 @@ export function hasFoundationV7Content(node: FoundationV7Node): boolean {
       if (!LISTEN_UP_ENABLED) return false;
       return Boolean(ref.poolId && isValidListenUpPack(listenUpPoolById(ref.poolId)));
     case 'story_bites':
+      if (isStoryTalkId(ref.poolId)) return true;
       if (!STORY_BITES_ENABLED) return false;
       return Boolean(
         ref.poolId && isValidStoryBitesPack(storyBitesPoolById(ref.poolId)),
@@ -275,6 +277,9 @@ export function toFoundationV7ClientChapters(
           // the next node or counts toward progress.
           return { ...mapped.node, countsTowardProgress: false, optional: true };
         }
+        if (STORY_TALK_NODE_IDS.has(node.id)) {
+          return { ...mapped.node, countsTowardProgress: false };
+        }
         previousPlayableId = mapped.nextPrevious;
         return mapped.node;
       }),
@@ -291,11 +296,21 @@ function withWordCards(
   capabilities: readonly FoundationV7Capability[],
   course: LearnCourse,
 ): FoundationV7Node[] {
-  const items = [...chapter.items];
+  // Unfinished clip slots have no playable content. Keep them out of the path
+  // until a real pack is available; authored Story Talks are inserted below.
+  const items = chapter.items.filter(
+    (node) => node.type !== 'story_bites' || hasFoundationV7Content(node),
+  );
   if (capabilities.includes('object_pronouns') && course === FOUNDATION_V7_COURSE) {
     const extras = objectPronounNodesForChapter(chapter.id);
     const at = extras ? items.findIndex((item) => item.id === extras.after) : -1;
     if (extras && at >= 0) items.splice(at + 1, 0, ...extras.nodes);
+  }
+  if (capabilities.includes('story_bites') && course === FOUNDATION_V7_COURSE &&
+      enabledLearnPathFlags().has(STORY_TALK_FLAG)) {
+    const story = storyTalkForChapter(chapter.id);
+    const at = story ? items.findIndex((item) => item.id === story.after) : -1;
+    if (story && at >= 0) items.splice(at + 1, 0, story.node);
   }
   if (capabilities.includes('word_cards') && WORD_CARDS_COURSES.includes(course)) {
     const review = wordCardsNodeForChapter(chapter);

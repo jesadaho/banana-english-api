@@ -152,12 +152,11 @@ describe('Adventure A2 Zone 1 content', () => {
     assert.ok(items.every((i) => i.comingSoon && !i.poolId));
   });
 
-  it('keeps Story Bites nodes coming soon while Story Bites is off', { skip: STORY_BITES_ENABLED }, () => {
+  it('hides unfinished Story Bites while Story Bites is off', { skip: STORY_BITES_ENABLED }, () => {
     const items = toFoundationV7ClientChapters(A2_CAPABILITIES, ADVENTURE_A2_COURSE)
       .flatMap((c) => c.items)
       .filter((i) => i.nodeType === 'story_bites');
-    assert.ok(items.length > 0);
-    assert.ok(items.every((i) => i.comingSoon && !i.poolId));
+    assert.equal(items.length, 0);
   });
 
   it('opens playable Zone 1 nodes in a linear chain', () => {

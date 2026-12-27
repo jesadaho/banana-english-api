@@ -129,11 +129,11 @@ describe('Foundation V7 catalog and real content', () => {
     );
     assert.equal(defaults.filter(n => n.unavailableReason === 'missing_content').length, 0);
     const placeholders = all().filter(n => n.comingSoon);
-    assert.equal(placeholders.length, 3);
+    assert.equal(placeholders.length, 0);
     assert.ok(placeholders.every(n => !n.countsTowardProgress));
     assert.equal(
       placeholders.filter(n => n.unavailableReason === 'mechanic_not_implemented').length,
-      3,
+      0,
     );
     assert.equal(
       placeholders.filter(n => n.unavailableReason === 'missing_content').length,

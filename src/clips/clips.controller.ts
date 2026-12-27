@@ -50,6 +50,24 @@ export class ClipsController {
     });
   }
 
+  /** Banana price of each mode, for the mode sheet. */
+  @Get(':id/modes')
+  modes(@Req() req: AuthedRequest, @Param('id') id: string) {
+    return this.access.modes(req.user.id, id);
+  }
+
+  /** Open a mode from the sheet; `maxCost` = the price shown there. */
+  @Post(':id/modes/:mode/start')
+  startMode(
+    @Req() req: AuthedRequest,
+    @Param('id') id: string,
+    @Param('mode') mode: string,
+    @Body() body: { maxCost?: number },
+  ) {
+    const maxCost = Number(body?.maxCost);
+    return this.access.startMode(req.user.id, id, mode, Number.isFinite(maxCost) ? maxCost : 0);
+  }
+
   /** Tap a word in line [idx] → Thai meaning in context (cached server-side). */
   @Get(':id/sentences/:idx/words/:wordIdx')
   async word(
@@ -71,7 +89,13 @@ export class ClipsController {
 
   /** That mode was played to the end (watch: past the last line; practice: summary). */
   @Post(':id/session/complete')
-  sessionComplete(@Req() req: AuthedRequest, @Param('id') id: string, @Body() body: { mode?: string }) {
+  async sessionComplete(
+    @Req() req: AuthedRequest,
+    @Param('id') id: string,
+    @Body() body: { mode?: string; partial?: boolean },
+  ) {
+    // One part of a longer clip: the paid round goes on.
+    if (body?.partial !== true) await this.access.finishRound(req.user.id, id, body?.mode);
     return this.sessions.complete(req.user.id, id, body?.mode);
   }
 

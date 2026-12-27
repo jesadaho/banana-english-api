@@ -1,24 +1,13 @@
 import { createHash } from 'node:crypto';
 
-/**
- * A/B test: which plan the membership paywall preselects. Every plan stays
- * visible; only the default (selected) option changes.
- *   A = Pro yearly ฿299
- *   B = Pro Max yearly ฿780
- *   D = Pro Max quarterly ฿380
- * C (Pro Max monthly ฿280) is retired and is not assigned.
- * Android new exposures split 50% A / 50% D.
- * iOS, and any open whose platform is unknown, keep 30% A / 70% B.
- * A stored arm stays only while it is still allowed for that platform.
- * Arms assigned before this experiment start are ignored and re-rolled.
- *
- * Env: PAYWALL_AB=off stops the test (the app falls back to Pro yearly);
- * PAYWALL_AB_START=<ISO time>.
+/** A/B test of the preselected annual plan. All plans remain visible.
+ * A = Pro yearly ฿299; B = Pro Max yearly ฿780. C and D are retired.
+ * Android uses A only. Other platforms retain stable 50:50 assignment.
  */
-export const PAYWALL_EXPERIMENT = 'paywall_android_ad_2026_12';
+export const PAYWALL_EXPERIMENT = 'paywall_default_ab_2026_12_25';
 export const ENV_PAYWALL_AB = 'PAYWALL_AB';
 export const ENV_PAYWALL_AB_START = 'PAYWALL_AB_START';
-export const DEFAULT_PAYWALL_AB_START = '2026-12-21T13:30:00+07:00';
+export const DEFAULT_PAYWALL_AB_START = '2026-12-25T00:00:00Z';
 
 export type PaywallArm = 'A' | 'B' | 'C' | 'D';
 export type PaywallPlatform = 'ios' | 'android' | 'other';
@@ -64,18 +53,15 @@ export function normalizePaywallPlatform(raw?: string | null): PaywallPlatform {
   return 'other';
 }
 
-/** Share of iOS and unknown-platform exposures that land on A. The rest land on B. */
-export const PAYWALL_A_WEIGHT_PCT = 30;
+export const PAYWALL_A_WEIGHT_PCT = 50;
 
 function hashSlot(userId: string): number {
   return createHash('sha256').update(`${PAYWALL_EXPERIMENT}:${userId}`).digest().readUInt32BE(0);
 }
 
-/** Stable split by user id. Android gets A or D. Everyone else gets A or B. */
 export function hashPaywallArm(userId: string, platform: PaywallPlatform = 'other'): PaywallArm {
-  const n = hashSlot(userId);
-  if (platform === 'android') return n % 2 === 0 ? 'A' : 'D';
-  return n % 100 < PAYWALL_A_WEIGHT_PCT ? 'A' : 'B';
+  if (platform === 'android') return 'A';
+  return hashSlot(userId) % 100 < PAYWALL_A_WEIGHT_PCT ? 'A' : 'B';
 }
 
 function armAtInCurrentExperiment(
@@ -87,15 +73,14 @@ function armAtInCurrentExperiment(
   return Number.isFinite(t) && t >= start.getTime();
 }
 
-function armAllowed(arm: PaywallArm, platform: PaywallPlatform): boolean {
-  if (platform === 'android') return arm === 'A' || arm === 'D';
+function armAllowed(arm: PaywallArm, _platform: PaywallPlatform): boolean {
   return arm === 'A' || arm === 'B';
 }
 
 /**
  * Arm to serve now: null when the test is off or not started (app default).
  * A stored arm from this experiment wins when it is still allowed for the
- * platform. Retired C, Android B, and iOS D are re-rolled.
+ * platform. Android always receives A; retired arms are re-rolled.
  * Older arms are re-rolled.
  */
 export function paywallArmFor(
@@ -109,6 +94,8 @@ export function paywallArmFor(
   platform: PaywallPlatform = 'other',
 ): PaywallArm | null {
   if (!settings.enabled || now < settings.start) return null;
+  // Enforce the Android rollout even for users previously assigned B.
+  if (platform === 'android') return 'A';
   if (
     isPaywallArm(user.paywallArm) &&
     armAtInCurrentExperiment(user.paywallArmAt, settings.start) &&

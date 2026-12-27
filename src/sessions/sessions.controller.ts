@@ -1,3 +1,5 @@
+import { FileInterceptor } from '@nestjs/platform-express';
+import { lessonAudioUpload, transcribeRailwayAudio } from './lesson-audio-upload';
 import {
   BadRequestException,
   ConflictException,
@@ -10,6 +12,8 @@ import {
   Req,
   UseGuards,
   UseInterceptors,
+  UploadedFile,
+  ForbiddenException,
 } from '@nestjs/common';
 import { SessionPersistenceInterceptor } from '../session-store/session-persistence.interceptor';
 import { randomUUID } from 'crypto';
@@ -540,6 +544,51 @@ export class SessionsController {
       );
       throwAiServiceBadGateway(err, chatDebug);
     }
+  }
+
+  /** Additive endpoint for clients using the combined audio flow. */
+  @Post(':sessionId/structured-audio-turn')
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: 4 * 1024 * 1024, files: 1 } }))
+  async structuredAudioTurn(
+    @Param('sessionId') sessionId: string,
+    @UploadedFile() file: Express.Multer.File | undefined,
+    @Body() body: { currentTurn?: string; generateAudio?: string; prompt?: string;
+      language?: string; includeWords?: string; transcribeOnly?: string },
+    @Req() req: AuthedRequest,
+  ) {
+    const owned = await this.prisma.userSession.findFirst({
+      where: { id: sessionId, userId: req.user.id,
+        sessionType: { in: ['training', 'simulation', 'interactive_scenario'] } },
+      select: { id: true },
+    });
+    if (!owned) throw new ForbiddenException();
+    const data = this.sessionStore.get(sessionId);
+    if (!data || !['training', 'simulation', 'interactive_scenario'].includes(data.session.sessionType)) {
+      throw new NotFoundException();
+    }
+    const currentTurn = Number(body.currentTurn);
+    if (!file?.buffer?.length || !Number.isSafeInteger(currentTurn) || currentTurn < 0) {
+      throw new BadRequestException('Audio and current turn are required');
+    }
+    let upload: ReturnType<typeof lessonAudioUpload>;
+    try {
+      upload = lessonAudioUpload(file.buffer, file.originalname, file.mimetype || 'application/octet-stream');
+    } catch {
+      throw new BadRequestException('Invalid compressed audio');
+    }
+    const started = performance.now();
+    const { transcript, words } = await transcribeRailwayAudio(
+      upload, body, body.includeWords === 'true',
+      data.session.sessionType === 'simulation' ? 4000 : 15000,
+    );
+    const serverSttMs = Math.round(performance.now() - started);
+    if (body.transcribeOnly === 'true') return { transcript, turn: null, words, timing: { serverSttMs, serverTurnMs: 0 } };
+    const turnStart = performance.now();
+    const turn = await this.processTurn(sessionId, {
+      userSpeechText: transcript, currentTurn, thaiMixEnabled: false,
+      generateAudio: body.generateAudio === 'true', inputMode: 'speech',
+    }, req);
+    return { transcript, turn, words, timing: { serverSttMs, serverTurnMs: Math.round(performance.now() - turnStart) } };
   }
 
   @Post(':sessionId/turn')
@@ -4169,6 +4218,21 @@ export class SessionsController {
       return this.getStoredReport(req.user.id, sessionId);
     }
 
+    // Training has its own lesson results. Never invoke a conversation LLM
+    // report for a training session, including requests from older clients.
+    if (data.session.sessionType === 'training') {
+      const ended = data.endedAt ?? new Date();
+      const durationSeconds = Math.max(0, Math.floor(
+        (ended.getTime() - new Date(data.session.startedAt).getTime()) / 1000,
+      ));
+      return {
+        sessionId, durationSeconds,
+        feedbackEn: '', feedbackTh: '', bestSentenceEn: '', bestSentenceNoteTh: '',
+        grammarTip: '', grammarTipTh: '', pronunciationIssues: [], vocab: [],
+        turns: mergeTurnsWithFeedback(data.turns, []),
+      };
+    }
+
     try {
       const ended = data.endedAt ?? new Date();
       const started = new Date(data.session.startedAt);
@@ -4187,15 +4251,12 @@ export class SessionsController {
 
         duration = Math.min(duration, config.estimatedMinutes * 60);
 
-        const report = await this.chat.generateReport(data.turns, duration);
-
-        let speakingAssessment: SpeakingAssessmentResult | undefined;
-        if (data.speakingMetrics?.turns?.length && data.simulationConfig) {
-          speakingAssessment = await this.buildSpeakingAssessment(
-            data.speakingMetrics,
-            data.simulationConfig,
-          );
-        }
+        const [report, speakingAssessment] = await Promise.all([
+          this.chat.generateReport(data.turns, duration),
+          data.speakingMetrics?.turns?.length && data.simulationConfig
+            ? this.buildSpeakingAssessment(data.speakingMetrics, data.simulationConfig)
+            : Promise.resolve(undefined),
+        ]);
 
         const userSession = await this.prisma.userSession.findUnique({
           where: { id: sessionId },
@@ -4335,6 +4396,10 @@ export class SessionsController {
       );
 
       if (data.session.topicId === 'free_talk') {
+        const speakingAssessmentPromise = data.speakingMetrics?.turns?.length
+          ? this.buildFreeTalkSpeakingAssessment(data.speakingMetrics, data.turns)
+          : Promise.resolve(undefined);
+        void speakingAssessmentPromise.catch(() => undefined);
         let report = data.freeTalk?.endedReport;
         if (!report) {
           report = await this.chat.generateFreeTalkReport(
@@ -4351,13 +4416,7 @@ export class SessionsController {
           await this.users.setFreeTalkMemories(req.user.id, report.memories);
         }
 
-        let speakingAssessment: SpeakingAssessmentResult | undefined;
-        if (data.speakingMetrics?.turns?.length) {
-          speakingAssessment = await this.buildFreeTalkSpeakingAssessment(
-            data.speakingMetrics,
-            data.turns,
-          );
-        }
+        const speakingAssessment = await speakingAssessmentPromise;
 
         return {
           sessionId,
@@ -4576,15 +4635,10 @@ export class SessionsController {
       .map((t) => t.transcript?.trim() ?? '')
       .filter((t) => t.length > 0);
 
-    const [grammarStats, vocabularyStats] = await Promise.all([
-      this.chat.generateGrammarStats(transcripts),
-      this.chat.generateVocabularyStats({
-        transcripts,
-        scenarioTh: config.scenarioTh,
-        goalsEn: config.goalsEn,
-        vocabDrillWords: config.vocabDrill.map((v) => v.word),
-      }),
-    ]);
+    const { grammarStats, vocabularyStats } = await this.chat.generateCombinedSpeakingStats({
+      transcripts, scenarioTh: config.scenarioTh, goalsEn: config.goalsEn,
+      vocabDrillWords: config.vocabDrill.map((v) => v.word),
+    });
 
     return computeSpeakingAssessment({
       metrics,
@@ -4605,19 +4659,11 @@ export class SessionsController {
     const aiTurnCount = turns.filter((t) => t.speaker === 'ai').length;
     const expectedPrompts = Math.max(aiTurnCount, metrics.turns.length, 1);
 
-    const [grammarStats, vocabularyStats] = await Promise.all([
-      this.chat.generateGrammarStats(transcripts),
-      this.chat.generateVocabularyStats({
-        transcripts,
-        scenarioTh: 'คุยเล่นกับครูพี่บี — ฝึกสนทนาภาษาอังกฤษอิสระ',
-        goalsEn: [
-          'natural conversation',
-          'express yourself clearly',
-          'practice spoken English',
-        ],
-        vocabDrillWords: [],
-      }),
-    ]);
+    const { grammarStats, vocabularyStats } = await this.chat.generateCombinedSpeakingStats({
+      transcripts, scenarioTh: 'คุยเล่นกับครูพี่บี — ฝึกสนทนาภาษาอังกฤษอิสระ',
+      goalsEn: ['natural conversation', 'express yourself clearly', 'practice spoken English'],
+      vocabDrillWords: [],
+    });
 
     return computeSpeakingAssessment({
       metrics,

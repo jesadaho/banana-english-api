@@ -250,7 +250,7 @@ export class GaErrorsService {
     const baseMetrics = ['eventCount', 'totalUsers', ...avgMetrics];
     const speak = [GA_SPEAK_LATENCY_EVENT] as const;
 
-    const [totals, daily, byPlatform, byVersion, bySession, companions] = await Promise.all([
+    const [totals, daily, byPlatform, byVersion, bySession, companions, byRouteDay] = await Promise.all([
       this.reportValues(range, { dimensions: [], metrics: baseMetrics, eventNames: speak }),
       this.reportValues(range, {
         dimensions: ['date'],
@@ -282,6 +282,12 @@ export class GaErrorsService {
         dimensions: ['eventName'],
         eventNames: ['stt_ok', 'stt_error', 'stt_fallback_used'],
       }),
+      dims.has('audio_route')
+        ? this.reportValues(range, {
+            dimensions: ['date', 'customEvent:audio_route'],
+            metrics: baseMetrics, eventNames: speak, limit: 1500,
+          })
+        : Promise.resolve([] as MetricRow[]),
     ]);
 
     const slice = (row: MetricRow | undefined) =>
@@ -307,6 +313,13 @@ export class GaErrorsService {
           return { day, ...slice(r) };
         })
         .sort((a, b) => a.day.localeCompare(b.day)),
+      routeDimensionReady: dims.has('audio_route'),
+      dailyByRoute: byRouteDay.map((r) => ({
+        day: /^\d{8}$/.test(r.dims[0] || '')
+          ? (r.dims[0] || '').replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3')
+          : r.dims[0],
+        route: r.dims[1], ...slice(r),
+      })),
       byPlatform: byPlatform.map((r) => ({ platform: r.dims[0], ...slice(r) })),
       byVersion: byVersion.map((r) => ({
         appVersion: r.dims[0],

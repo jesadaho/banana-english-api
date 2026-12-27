@@ -2,6 +2,8 @@ import {
   BadRequestException,
   Body,
   Controller,
+  ForbiddenException,
+  NotFoundException,
   Get,
   Param,
   Post,
@@ -38,6 +40,7 @@ import { isFoundationV6RewardGameId } from '../learn-path/foundation-v6-path.dat
 import { RecentLearnersService } from '../recent-learners/recent-learners.service';
 import { isPhonicsNodeId, PhonicsService } from '../phonics/phonics.service';
 import { EmojiSpeakService } from '../emoji-speak/emoji-speak.service';
+import { isStoryTalkId } from '../learn-path/story-talk.path';
 import {
   canonicalFoundationV7RewardId,
   listenDrillPoolById,
@@ -320,6 +323,31 @@ export class MiniGamesController {
     return this.chargeFirstPlay(req.user, id, LISTEN_UP_BANANA_COST, 'listen_up_start');
   }
 
+  @Get('story-talk/:storyId/access')
+  async storyTalkAccess(
+    @Req() req: AuthedRequest,
+    @Param('storyId') storyId: string,
+  ) {
+    if (!isStoryTalkId(storyId)) throw new NotFoundException('Unknown Story Talk');
+    return { bananaCost: await this.economy.storyTalkBananaCost(req.user, storyId) };
+  }
+
+  @Post('story-talk/:storyId/start')
+  async startStoryTalk(
+    @Req() req: AuthedRequest,
+    @Param('storyId') storyId: string,
+    @Body() body?: { maxBananaCost?: unknown },
+  ) {
+    if (!isStoryTalkId(storyId)) throw new NotFoundException('Unknown Story Talk');
+    const maxCost = body?.maxBananaCost;
+    if (maxCost !== 0 && maxCost !== 1) {
+      throw new BadRequestException('maxBananaCost must match the quoted cost');
+    }
+    const result = await this.economy.unlockStoryTalk(req.user.id, storyId, maxCost);
+    await this.recentLearners.markActivity(req.user.id, 'minigame', `story_bites:${storyId}`);
+    return result;
+  }
+
   @Post('story-bites/:poolId/start')
   startStoryBites(@Req() req: AuthedRequest, @Param('poolId') poolId: string) {
     const id = poolId?.trim();
@@ -574,6 +602,14 @@ export class MiniGamesController {
     }
     if (isPhonicsNodeId(gameId)) {
       await this.phonics.assertPassed(req.user.id, gameId);
+    }
+
+    const canonicalId = canonicalFoundationV7RewardId(gameId);
+    const storyId = canonicalId?.startsWith('story_bites:')
+      ? canonicalId.slice('story_bites:'.length) : undefined;
+    if (storyId && isStoryTalkId(storyId) &&
+        !await this.economy.hasStoryTalkUnlock(req.user.id, storyId)) {
+      throw new ForbiddenException('Start Story Talk before completing it');
     }
 
     const score = readMiniGameScoreBody(body);

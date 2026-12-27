@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   decideClipAccess,
+  decideClipMode,
   lockEnabledFrom,
   wordAccessAllowed,
 } from './clip-access.rules';
@@ -45,6 +46,38 @@ describe('decideClipAccess', () => {
     const yesterday = { id: 'y', kind: 'banana', createdAt: new Date('2026-11-10T16:00:00Z') };
     assert.equal(decideClipAccess({ ...base, existing: [today] }).status, 'unlocked');
     assert.equal(decideClipAccess({ ...base, existing: [yesterday] }).status, 'locked');
+  });
+});
+
+describe('decideClipMode', () => {
+  const p = { ...base, mode: 'dictation' as const };
+  const today = new Date('2026-11-11T02:00:00Z');
+  const yesterday = new Date('2026-11-10T16:00:00Z');
+  it('lock off, Pro Max and free clips open without bananas', () => {
+    assert.deepEqual(decideClipMode({ ...p, lockEnabled: false }), { status: 'open', kind: 'off' });
+    assert.deepEqual(decideClipMode({ ...p, proMax: true }), { status: 'open', kind: 'pro_max' });
+    assert.equal(decideClipMode({ ...p, freeUsed: 2 }).status, 'create_free');
+    const free = { id: 'f', kind: 'free', createdAt: new Date(0) };
+    assert.equal(decideClipMode({ ...p, existing: [free] }).status, 'open');
+  });
+  it('a paid round opens only its own mode, until it is finished or the day ends', () => {
+    const round = (kind: string, createdAt = today) => [{ id: 'r', kind, createdAt }];
+    assert.deepEqual(decideClipMode({ ...p, existing: round('dictation') }), {
+      status: 'open',
+      kind: 'round',
+      unlockId: 'r',
+    });
+    assert.equal(decideClipMode({ ...p, existing: round('watch') }).status, 'price');
+    assert.equal(decideClipMode({ ...p, existing: round('dictation_done') }).status, 'price');
+    assert.equal(decideClipMode({ ...p, existing: round('dictation', yesterday) }).status, 'price');
+  });
+  it('a whole-clip unlock bought today on an older app still counts', () => {
+    const old = [{ id: 'b', kind: 'banana', createdAt: today }];
+    assert.equal(decideClipMode({ ...p, existing: old }).status, 'open');
+  });
+  it('older apps are not unlocked by a round of one mode', () => {
+    const round = [{ id: 'r', kind: 'watch', createdAt: today }];
+    assert.equal(decideClipAccess({ ...base, existing: round }).status, 'locked');
   });
 });
 

@@ -1,6 +1,8 @@
 import { AdminLlmUsageController } from './admin-llm-usage.controller';
 import { LlmUsageModule } from '../llm-usage/llm-usage.module';
 import { Module } from '@nestjs/common';
+import { AdminMarketingController } from './admin-marketing.controller';
+import { AdminAudioFlowController } from './admin-audio-flow.controller';
 import { EconomyModule } from '../economy/economy.module';
 import { PurchasesModule } from '../purchases/purchases.module';
 import { BugReportsModule } from '../bug-reports/bug-reports.module';
@@ -53,6 +55,7 @@ import { AdminEventsController } from './admin-events.controller';
     EventsModule,
   ],
   controllers: [
+    AdminMarketingController,
     AdminLlmUsageController,
     AdminAbTestsController,
     AdminCohortsController,
@@ -69,6 +72,7 @@ import { AdminEventsController } from './admin-events.controller';
     AdminSubscriptionsController,
     AdminTtsLiveLinesController,
     AdminTurnLatencyController,
+    AdminAudioFlowController,
     AdminTtsClipsController,
     AdminEarlyBirdController,
     AdminUsersController,
