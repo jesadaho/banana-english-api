@@ -162,7 +162,7 @@ export function tokenQueryStart(sessionMonths: readonly string[], now: Date): Da
 /**
  * One row per Bangkok month from the first Live Talk through this month.
  * A month with no sessions still carries the Railway bill.
- * `sessions` counts rooms that reached Live; the caller drops lobbies.
+ * `sessions` counts booked Live Talks whose host also opened the room.
  */
 function addAmount(target: Map<string, number>, month: string, amount: number) {
   if (!/^\d{4}-\d{2}$/.test(month) || !Number.isFinite(amount)) return;
