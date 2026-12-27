@@ -225,6 +225,7 @@ import {
   buildPlacementOpening,
   coercePlacementScore,
   currentPlacementQuestion,
+  finishPlacementEarly,
   heuristicPlacementEval,
   PLACEMENT_ECHO_REASON,
   placementCaptureNoise,
@@ -3973,6 +3974,9 @@ export class SessionsController {
       const onboardingPlacement =
         data.scenarioConfig.id === 'onboarding_interview_john' ||
         isPlacementScenarioId(data.scenarioConfig.id);
+      if (body.finishEarly === true && data.placementRuntime) {
+        data.placementRuntime = finishPlacementEarly(data.placementRuntime);
+      }
       if (
         onboardingPlacement &&
         data.placementRuntime?.result
