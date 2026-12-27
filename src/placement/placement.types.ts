@@ -58,7 +58,9 @@ export type PlacementStopReason =
   | 'early_zero_streak'
   | 'insufficient_evidence'
   | 'cancelled'
-  | 'user_finished_after_a2';
+  | 'user_finished_after_a2'
+  /** Left halfway and asked for a level from the answers so far. */
+  | 'user_finished_early';
 export type PlacementRecommendationType =
   | 'course_start'
   | 'chapter_start'

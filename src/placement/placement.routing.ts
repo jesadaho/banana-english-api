@@ -106,6 +106,16 @@ function atLeast(state: PlacementRuntimeState, id: string, min: PlacementScore) 
   return score !== null && score >= min;
 }
 
+/** Fewer spoken answers than this say too little for even a first level. */
+export const PLACEMENT_EARLY_FINISH_MIN_ANSWERS = 3;
+
+/** Questions the learner spoke to and that got a score; skips do not count. */
+export function answeredCount(state: PlacementRuntimeState): number {
+  return Object.values(state.results).filter(
+    (row) => row.status !== 'skipped' && eligibleScore(row) !== null,
+  ).length;
+}
+
 /**
  * Seed+: S01 and S03 both full sentences, or entry items sum ≥7/14.
  * The sum path covers learners who said a name/feeling as a word but still
@@ -209,6 +219,7 @@ export function publicResultFor(
   );
   if (entryScores.length >= stageQuestionCount('foundation_entry')) return 'Seed';
   if (stopReason === 'early_zero_streak' && entryScores.length > 0) return 'Seed';
+  if (stopReason === 'user_finished_early') return 'Seed';
   return null;
 }
 
@@ -360,6 +371,8 @@ export function buildSessionResult(
   let resultStatus: PlacementSessionResult['resultStatus'] = 'completed';
   if (stopReason === 'cancelled') {
     resultStatus = publicResult ? 'provisional' : 'cancelled';
+  } else if (stopReason === 'user_finished_early') {
+    resultStatus = 'provisional';
   } else if (insufficient) resultStatus = 'insufficient_evidence';
   else if (stopReason === 'user_finished_after_a2' && gates.a2) {
     resultStatus = 'completed';

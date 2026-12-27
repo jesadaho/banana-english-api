@@ -10,6 +10,8 @@ import {
   getPlacementQuestion,
 } from './placement.bank';
 import {
+  PLACEMENT_EARLY_FINISH_MIN_ANSWERS,
+  answeredCount,
   b1Gate,
   debugReasonFor,
   deriveEligibility,
@@ -834,6 +836,22 @@ function finish(
       result,
     },
   };
+}
+
+/**
+ * The learner leaves halfway: a provisional level from the answers so far.
+ * Unchanged when the test is over already or too little was answered.
+ */
+export function finishPlacementEarly(
+  state: PlacementRuntimeState,
+): PlacementRuntimeState {
+  if (
+    state.finished ||
+    answeredCount(state) < PLACEMENT_EARLY_FINISH_MIN_ANSWERS
+  ) {
+    return state;
+  }
+  return finish(state, 'user_finished_early').state;
 }
 
 export function makeItemResult(

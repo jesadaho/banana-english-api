@@ -173,6 +173,11 @@ export class EndSessionDto {
   @IsOptional()
   @IsBoolean()
   markComplete?: boolean;
+
+  /** Level test only: left halfway → a first level from the answers so far. */
+  @IsOptional()
+  @IsBoolean()
+  finishEarly?: boolean;
 }
 
 export class ExtractIntroNameDto {

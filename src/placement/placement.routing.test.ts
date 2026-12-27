@@ -24,6 +24,7 @@ import {
   coercePlacementScore,
   collectPlacementBankLines,
   combineTwoPartScore,
+  finishPlacementEarly,
   heuristicPlacementEval,
   initPlacementRuntime,
   makeItemResult,
@@ -734,5 +735,52 @@ describe('placement result labels', () => {
 
   it('keeps the Teacher Bee scenario id', () => {
     assert.equal(PLACEMENT_SCENARIO_ID, 'onboarding_placement_bee');
+  });
+});
+
+describe('leaving the test halfway', () => {
+  function answered(
+    scores: Record<string, PlacementScore>,
+    skipped: string[] = [],
+  ): PlacementRuntimeState {
+    const state = emptyState();
+    for (const [id, score] of Object.entries(scores)) putScore(state, id, score);
+    for (const id of skipped) putScore(state, id, 0, { status: 'skipped' });
+    state.askedQuestionIds = Object.keys(state.results);
+    return state;
+  }
+
+  it('gives a provisional level from three answers', () => {
+    const low = finishPlacementEarly(answered({ S01: 1, S03: 1, Q02: 0 }));
+    assert.equal(low.finished, true);
+    assert.equal(low.result?.publicResult, 'Seed');
+    assert.equal(low.result?.resultStatus, 'provisional');
+    assert.equal(low.result?.stopReason, 'user_finished_early');
+    assert.ok(low.result?.recommendedNodeId);
+    const mid = finishPlacementEarly(answered({ S01: 2, S03: 2, Q02: 1 }));
+    assert.equal(mid.result?.publicResult, 'Seed+');
+  });
+
+  it('keeps a level already confirmed', () => {
+    const state = finishPlacementEarly(
+      answered({ S01: 2, S03: 2, Q02: 2, Q04: 2, Q03: 2, Q05: 2, Q06: 2, Q07: 2 }),
+    );
+    assert.equal(state.result?.publicResult, 'Seed++');
+    assert.equal(state.result?.resultStatus, 'provisional');
+  });
+
+  it('tells nothing from fewer, and a skip is not an answer', () => {
+    for (const state of [
+      answered({ S01: 2, S03: 2 }),
+      answered({ S01: 2, S03: 2 }, ['Q02', 'Q04']),
+    ]) {
+      assert.equal(finishPlacementEarly(state), state);
+      assert.equal(state.result, null);
+    }
+  });
+
+  it('leaves a finished test as it is', () => {
+    const state = { ...answered({ S01: 1, S03: 1, Q02: 1 }), finished: true };
+    assert.equal(finishPlacementEarly(state), state);
   });
 });
