@@ -40,6 +40,11 @@ export class StartSessionDto {
   @IsIn(['onboarding', 'profile_settings', 'growth', 'debug'])
   entrySource?: 'onboarding' | 'profile_settings' | 'growth' | 'debug';
 
+  /** Placement: Teacher Bee has said who he is already → straight to the question. */
+  @IsOptional()
+  @IsBoolean()
+  introduced?: boolean;
+
   /** Placement: display name from onboarding (do not re-ask). */
   @IsOptional()
   @IsString()

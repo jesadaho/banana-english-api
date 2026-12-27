@@ -325,6 +325,7 @@ export class SessionsController {
         chatDebug,
         {
           entrySource: body.entrySource,
+          introduced: body.introduced,
           learnerName: body.learnerName,
         },
       );
@@ -703,6 +704,7 @@ export class SessionsController {
     chatDebug = false,
     extras?: {
       entrySource?: 'onboarding' | 'profile_settings' | 'growth' | 'debug';
+      introduced?: boolean;
       learnerName?: string;
     },
   ) {
@@ -781,7 +783,9 @@ export class SessionsController {
 
     let openingReply: TurnExchangeResponse;
     if (placement && data.placementRuntime) {
-      const opened = buildPlacementOpening(data.placementRuntime);
+      const opened = buildPlacementOpening(data.placementRuntime, {
+        introduced: extras?.introduced === true,
+      });
       data.placementRuntime = opened.state;
       openingReply = await this.placementExchange(opened.reply);
     } else {
