@@ -25,6 +25,7 @@ import { canonicalFoundationV7RewardId } from '../learn-path/foundation-v7-path.
 import {
   acquisitionPlatform,
   latestFcmPlatformByUser,
+  sourceDetailPlatformRows,
 } from './acquisition-platform';
 import {
   classifyContentCourse,
@@ -1096,6 +1097,13 @@ export class AdminMetricsService {
           details: byDetail,
         }))
         .sort((a, b) => b.total - a.total),
+      sourceDetailPlatforms: sourceDetailPlatformRows(
+        users.map((u) => ({
+          source: u.acquisitionSource,
+          detail: u.acquisitionDetail,
+          platform: acquisitionPlatform(u.appPlatform, latestFcm.get(u.id)),
+        })),
+      ),
       sourcesByDay: toTrendRows(byDay),
       sourcesByWeek: toTrendRows(byWeek),
       levels: Object.entries(levels)
