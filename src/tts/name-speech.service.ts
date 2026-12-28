@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { FirebaseAdminService } from '../firebase/firebase-admin.service';
 import { GeminiChatService } from '../gemini/gemini-chat.service';
 import { pcmToWav } from '../gemini/pcm-to-wav.util';
+import { learnerNameFallback } from '../lessons/lesson-prompt';
 import { PrismaService } from '../prisma/prisma.service';
 import { CloudTtsAuthService } from './cloud-tts-auth.service';
 import {
@@ -30,6 +31,8 @@ const MAX_NAME_LENGTH = 24;
 /** Longest a lesson waits for a name that was not prepared ahead. */
 const WAIT_MS = 5_000;
 const RETRY_FAILED_MS = 60 * 60 * 1000;
+/** What lessons call a learner who never gave a name. Not worth saying aloud. */
+const NO_NAME = new Set([learnerNameFallback('thai'), learnerNameFallback('english')]);
 
 type SpokenName = {
   say: string;
@@ -82,7 +85,7 @@ export class NameSpeechService {
     if (!line || !name || !bucket || !this.cloudTts.isConfigured()) return null;
     const index = NAME_LINES.indexOf(line);
     try {
-      const named = await within(this.prepared(name), WAIT_MS);
+      const named = NO_NAME.has(name) ? null : await within(this.prepared(name), WAIT_MS);
       const ready =
         named?.status === 'ready' ? named : await within(this.prepared(''), WAIT_MS);
       if (ready?.status !== 'ready') return null;

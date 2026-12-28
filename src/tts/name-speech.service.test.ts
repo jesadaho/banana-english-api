@@ -73,6 +73,12 @@ test('something that is not a name plays the line without it', async () => {
   assert.equal(t.calls.voice, 0);
 });
 
+test('a learner without a name hears the line without one, and no AI is asked', async () => {
+  const t = setup(async () => 'เพื่อน');
+  assert.match((await t.service.urlFor(shown('เพื่อน'), 'เพื่อน')) ?? '', /plain/);
+  assert.deepEqual(t.calls, { read: 0, voice: 0 });
+});
+
 test('a refused name falls back, and is not paid for again right away', async () => {
   const t = setup(async () => 'พิม', 400);
   assert.match((await t.service.urlFor(shown('Pim'), 'Pim')) ?? '', /plain/);
