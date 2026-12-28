@@ -33,7 +33,7 @@ export function ttsClipKey(voice: string, prompt: string, text: string): string 
 }
 
 export function ttsClipObjectPath(textKey: string): string {
-  return `tts/live/v1/${textKey}.wav`;
+  return `tts/live/v2/${textKey}.mp3`;
 }
 
 export function ttsClipPublicUrl(bucket: string, objectPath: string): string {

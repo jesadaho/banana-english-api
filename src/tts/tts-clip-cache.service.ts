@@ -3,6 +3,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { FirebaseAdminService } from '../firebase/firebase-admin.service';
 import { GeminiTtsService } from '../gemini/gemini-tts.service';
 import type { LessonSceneLine } from '../common/api.types';
+import { wavToMp3 } from './speech-mp3';
 import {
   cacheableClipText,
   pendingClipIsStale,
@@ -34,6 +35,7 @@ type ClipStore = {
 export class TtsClipCacheService {
   private readonly logger = new Logger(TtsClipCacheService.name);
   private readonly store: ClipStore;
+  private readonly converting = new Map<string, Promise<string>>();
 
   constructor(
     prisma: PrismaService,
@@ -56,7 +58,7 @@ export class TtsClipCacheService {
     if (!spoken || !voice) return null;
     const textKey = ttsClipKey(voice.voice, voice.prompt, spoken);
     const existing = await this.store.findUnique({ where: { textKey } });
-    if (existing?.status === 'ready' && existing.audioUrl) return existing.audioUrl;
+    if (existing?.status === 'ready' && existing.audioUrl) return this.playable(existing);
     return null;
   }
 
@@ -73,7 +75,7 @@ export class TtsClipCacheService {
     if (!spoken || !voice) return null;
     const textKey = ttsClipKey(voice.voice, voice.prompt, spoken);
     const existing = await this.store.findUnique({ where: { textKey } });
-    if (existing?.status === 'ready' && existing.audioUrl) return existing.audioUrl;
+    if (existing?.status === 'ready' && existing.audioUrl) return this.playable(existing);
     if (
       existing?.status === 'pending' &&
       !pendingClipIsStale(existing.updatedAt, Date.now())
@@ -105,6 +107,39 @@ export class TtsClipCacheService {
     return null;
   }
 
+  /** Clips saved before MP3 get stuck in the app, so they are converted when next needed. */
+  private async playable(row: ClipRow): Promise<string | null> {
+    const url = row.audioUrl;
+    if (!url || !url.includes('.wav')) return url;
+    let job = this.converting.get(row.textKey);
+    if (!job) {
+      job = this.convert(row.textKey, url).finally(() => this.converting.delete(row.textKey));
+      this.converting.set(row.textKey, job);
+    }
+    return job.catch((error) => {
+      this.logger.warn(`TTS clip conversion failed: ${String(error).slice(0, 180)}`);
+      return null;
+    });
+  }
+
+  private async convert(textKey: string, url: string): Promise<string> {
+    const response = await fetch(url, { signal: AbortSignal.timeout(5_000) });
+    if (!response.ok) throw new Error(`download ${response.status}`);
+    const audio = await wavToMp3(Buffer.from(await response.arrayBuffer()));
+    const uploaded = await this.firebase.uploadPublicFile(
+      ttsClipObjectPath(textKey),
+      audio,
+      'audio/mpeg',
+    );
+    if (!uploaded) throw new Error('upload failed');
+    const audioUrl = ttsClipPublicUrl(uploaded.bucket, uploaded.path);
+    await this.store.update({
+      where: { textKey },
+      data: { audioUrl, objectPath: uploaded.path },
+    });
+    return audioUrl;
+  }
+
   /** One file per scene line, in that speaker's voice. Ready lines gain audioUrl. */
   async rememberScene(
     lines: LessonSceneLine[] | null | undefined,
@@ -128,13 +163,14 @@ export class TtsClipCacheService {
 
   private async produce(textKey: string, text: string, voice: ClipVoice): Promise<void> {
     try {
-      const audio = await this.gemini.synthesizeClip(text, voice.voice, voice.prompt);
-      if (!audio?.length) throw new Error('empty audio');
+      const wav = await this.gemini.synthesizeClip(text, voice.voice, voice.prompt);
+      if (!wav?.length) throw new Error('empty audio');
+      const audio = await wavToMp3(wav);
       const objectPath = ttsClipObjectPath(textKey);
       const uploaded = await this.firebase.uploadPublicFile(
         objectPath,
         audio,
-        'audio/wav',
+        'audio/mpeg',
       );
       if (!uploaded) throw new Error('upload failed');
       await this.store.update({

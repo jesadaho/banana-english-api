@@ -2,7 +2,6 @@ import { Injectable, Logger } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import { FirebaseAdminService } from '../firebase/firebase-admin.service';
 import { GeminiChatService } from '../gemini/gemini-chat.service';
-import { pcmToWav } from '../gemini/pcm-to-wav.util';
 import { learnerNameFallback } from '../lessons/lesson-prompt';
 import { PrismaService } from '../prisma/prisma.service';
 import { CloudTtsAuthService } from './cloud-tts-auth.service';
@@ -23,13 +22,17 @@ import {
   stepsWithoutName,
 } from './name-lines';
 import { nameSpeechRequest } from './name-speech';
+import { pcmToMp3 } from './speech-mp3';
 import { TTS_BANK_MODEL } from './tts-bank';
 import { ttsClipPublicUrl } from './tts-clip';
 
 const TAKES = 3;
 const MAX_NAME_LENGTH = 24;
-/** Longest a lesson waits for a name that was not prepared ahead. */
-const WAIT_MS = 5_000;
+/**
+ * Longest a lesson stays on its loading screen for a name that was not
+ * prepared ahead. Making one takes about three seconds.
+ */
+const WAIT_MS = 15_000;
 const RETRY_FAILED_MS = 60 * 60 * 1000;
 /** What lessons call a learner who never gave a name. Not worth saying aloud. */
 const NO_NAME = new Set([learnerNameFallback('thai'), learnerNameFallback('english')]);
@@ -156,8 +159,8 @@ export class NameSpeechService {
         );
         const uploaded = await this.firebase.uploadPublicFile(
           linePath(version, say, index),
-          pcmToWav(floatsToPcm(audio), NAME_AUDIO_RATE),
-          'audio/wav',
+          await pcmToMp3(floatsToPcm(audio), NAME_AUDIO_RATE),
+          'audio/mpeg',
         );
         if (!uploaded) throw new Error('upload failed');
       }),
@@ -201,7 +204,7 @@ export class NameSpeechService {
 
 function linePath(version: string, say: string, index: number): string {
   const who = say ? createHash('sha256').update(say).digest('hex').slice(0, 24) : 'plain';
-  return `tts/names/v1/${version}/${who}/${index}.wav`;
+  return `tts/names/v2/${version}/${who}/${index}.mp3`;
 }
 
 /** Null when it takes too long. The work itself carries on. */

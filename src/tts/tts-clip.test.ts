@@ -1,3 +1,4 @@
+import { pcmToWav } from '../gemini/pcm-to-wav.util';
 import { createHash } from 'node:crypto';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -39,10 +40,10 @@ describe('tts clip key', () => {
       ttsClipKey(TEACHER_B_CLIP.voice, 'Read every digit.', 'Hello there.'),
       key,
     );
-    assert.equal(ttsClipObjectPath(key), `tts/live/v1/${key}.wav`);
+    assert.equal(ttsClipObjectPath(key), `tts/live/v2/${key}.mp3`);
     assert.equal(
       ttsClipPublicUrl('banana-bucket', ttsClipObjectPath(key)),
-      `https://firebasestorage.googleapis.com/v0/b/banana-bucket/o/${encodeURIComponent(`tts/live/v1/${key}.wav`)}?alt=media`,
+      `https://firebasestorage.googleapis.com/v0/b/banana-bucket/o/${encodeURIComponent(`tts/live/v2/${key}.mp3`)}?alt=media`,
     );
   });
 
@@ -222,7 +223,7 @@ function memoryCache() {
     service,
     rows,
     calls: () => synthesizeCalls,
-    finish: (audio = Buffer.from('wav')) => {
+    finish: (audio = pcmToWav(Buffer.alloc(4800))) => {
       const done = release;
       release = null;
       done?.(audio);
@@ -249,7 +250,7 @@ describe('tts clip cache', () => {
       voice: TEACHER_B_CLIP.voice,
       prompt: TEACHER_B_CLIP.prompt,
       objectPath: ttsClipObjectPath(readyKey),
-      audioUrl: 'https://example.com/ready.wav',
+      audioUrl: 'https://example.com/ready.mp3',
       status: 'ready',
       updatedAt: new Date(),
     });
@@ -266,7 +267,7 @@ describe('tts clip cache', () => {
     });
     assert.equal(
       await cache.service.readyUrlFor('Ready.', TEACHER_B_CLIP),
-      'https://example.com/ready.wav',
+      'https://example.com/ready.mp3',
     );
     assert.equal(await cache.service.readyUrlFor('Pending.', TEACHER_B_CLIP), null);
     assert.equal(await cache.service.readyUrlFor('Missing.', TEACHER_B_CLIP), null);
@@ -283,13 +284,13 @@ describe('tts clip cache', () => {
       voice: TEACHER_B_CLIP.voice,
       prompt: TEACHER_B_CLIP.prompt,
       objectPath: ttsClipObjectPath(key),
-      audioUrl: 'https://example.com/hello.wav',
+      audioUrl: 'https://example.com/hello.mp3',
       status: 'ready',
       updatedAt: new Date(),
     });
     assert.equal(
       await cache.service.urlFor('Hello.', TEACHER_B_CLIP),
-      'https://example.com/hello.wav',
+      'https://example.com/hello.mp3',
     );
     assert.equal(cache.calls(), 0);
   });
@@ -401,8 +402,8 @@ describe('tts clip cache', () => {
         text: row.textKey,
         voice: 'Sadachbia',
         prompt: 'prompt',
-        objectPath: `tts/live/v1/${row.textKey}.wav`,
-        audioUrl: row.status === 'ready' ? 'https://example.com/a.wav' : null,
+        objectPath: `tts/live/v2/${row.textKey}.mp3`,
+        audioUrl: row.status === 'ready' ? 'https://example.com/a.mp3' : null,
         status: row.status,
         error: row.error ?? null,
         updatedAt: row.createdAt,
