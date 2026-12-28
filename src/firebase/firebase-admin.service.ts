@@ -157,6 +157,11 @@ export class FirebaseAdminService implements OnModuleInit {
     }
   }
 
+  /** Bucket for public files, or null when storage is off. */
+  getStorageBucket(): string | null {
+    return this.enabled ? this.storageBucket : null;
+  }
+
   async uploadPublicFile(
     objectPath: string,
     buffer: Buffer,

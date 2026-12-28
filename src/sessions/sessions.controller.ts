@@ -29,6 +29,7 @@ import {
   audioUrlsForSpokenTurn,
   audioUrlsForSplitTurn,
   spokenTurnText,
+  ttsBankKey,
 } from '../tts/tts-bank';
 import {
   applyStartedClip,
@@ -41,6 +42,7 @@ import {
 } from '../tts/conversation-tts-bank';
 import { teacherScenarioVoice } from '../tts/conversation-voices';
 import { TtsClipCacheService } from '../tts/tts-clip-cache.service';
+import { NameSpeechService } from '../tts/name-speech.service';
 import {
   TEACHER_B_CLIP,
   conversationClipVoice,
@@ -292,6 +294,7 @@ export class SessionsController {
     private readonly ttsLiveLines: TtsLiveLinesService,
     private readonly ttsClips: TtsClipCacheService,
     private readonly turnLatency: TurnLatencyService,
+    private readonly nameSpeech: NameSpeechService,
   ) {}
 
   @Post()
@@ -1699,7 +1702,11 @@ export class SessionsController {
     const openingSpoken = {
       ...openingBank,
       audioUrl: await this.cachedUrl(
-        openingBank.audioUrl,
+        openingBank.audioUrl ??
+          (await this.nameSpeech.urlFor(
+            spokenTurnText(reply.ttsText, reply.textEn),
+            learnerFirstName,
+          )),
         spokenTurnText(reply.ttsText, reply.textEn),
         openingVoice,
         learnerFirstName,
@@ -1998,13 +2005,16 @@ export class SessionsController {
       roleplayIntro,
       ttsInstruction: reply.ttsInstruction,
     });
+    const namedUrl = await this.nameSpeech.urlFor(bodyText, data.learnerFirstName);
     const resolved = await resolveLessonTurnSpeech({
       bodyText,
       praiseText: requestedPraise,
       voice: turnVoice,
       excludeName: data.learnerFirstName,
       readyClipUrl: (text, voice, excludeName) =>
-        this.ttsClips.readyUrlFor(text, voice, excludeName),
+        namedUrl && text === ttsBankKey(bodyText)
+          ? Promise.resolve(namedUrl)
+          : this.ttsClips.readyUrlFor(text, voice, excludeName),
     });
     const startedUrl =
       !resolved.audioUrl && resolved.cacheText

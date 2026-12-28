@@ -853,6 +853,21 @@ model TtsClip {
   @@index([status, updatedAt])
 }
 
+/// How Teacher B says a learner's first name. Shared by everyone who typed it.
+model SpokenName {
+  /// First name as typed, in lower case. Empty = the lines without a name.
+  name      String   @id
+  /// Thai spelling that is read aloud. Empty when it is not a name.
+  say       String
+  /// ready | not_a_name | failed
+  status    String
+  /// Recorded parts the finished files were joined from.
+  version   String
+  error     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
 /**
  * Spoken lines the API sent without a banked clip, so the app calls live TTS.
  * One row per normalized sentence. hitCount is lifetime.

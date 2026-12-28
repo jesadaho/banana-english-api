@@ -1,3 +1,5 @@
+import { nameVoiceForThisApp } from '../common/request-app';
+import { wavToMp3 } from './speech-mp3';
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { FirebaseAdminService } from '../firebase/firebase-admin.service';
@@ -9,6 +11,7 @@ import {
   sceneLineVoice,
   ttsClipKey,
   ttsClipObjectPath,
+  ttsClipMp3Path,
   ttsClipPublicUrl,
   type ClipVoice,
 } from './tts-clip';
@@ -33,6 +36,7 @@ type ClipStore = {
 @Injectable()
 export class TtsClipCacheService {
   private readonly logger = new Logger(TtsClipCacheService.name);
+  private readonly mp3 = new Map<string, Promise<string>>();
   private readonly store: ClipStore;
 
   constructor(
@@ -56,7 +60,9 @@ export class TtsClipCacheService {
     if (!spoken || !voice) return null;
     const textKey = ttsClipKey(voice.voice, voice.prompt, spoken);
     const existing = await this.store.findUnique({ where: { textKey } });
-    if (existing?.status === 'ready' && existing.audioUrl) return existing.audioUrl;
+    if (existing?.status === 'ready' && existing.audioUrl) {
+      return this.playable(textKey, existing.audioUrl);
+    }
     return null;
   }
 
@@ -73,7 +79,9 @@ export class TtsClipCacheService {
     if (!spoken || !voice) return null;
     const textKey = ttsClipKey(voice.voice, voice.prompt, spoken);
     const existing = await this.store.findUnique({ where: { textKey } });
-    if (existing?.status === 'ready' && existing.audioUrl) return existing.audioUrl;
+    if (existing?.status === 'ready' && existing.audioUrl) {
+      return this.playable(textKey, existing.audioUrl);
+    }
     if (
       existing?.status === 'pending' &&
       !pendingClipIsStale(existing.updatedAt, Date.now())
@@ -103,6 +111,40 @@ export class TtsClipCacheService {
       this.logger.warn(`TTS clip failed: ${String(error).slice(0, 180)}`);
     });
     return null;
+  }
+
+  /**
+   * Installed apps misread the length of a WAV clip. Newer apps get the clip as
+   * MP3, made once. The saved clip stays as it is for older apps.
+   */
+  private async playable(textKey: string, url: string): Promise<string | null> {
+    if (!url.includes('.wav') || !nameVoiceForThisApp()) return url;
+    let job = this.mp3.get(textKey);
+    if (!job) {
+      job = this.mp3Of(textKey, url);
+      this.mp3.set(textKey, job);
+    }
+    return job.catch((error) => {
+      this.mp3.delete(textKey);
+      this.logger.warn(`TTS clip conversion failed: ${String(error).slice(0, 180)}`);
+      return null;
+    });
+  }
+
+  private async mp3Of(textKey: string, url: string): Promise<string> {
+    const path = ttsClipMp3Path(textKey);
+    const bucket = this.firebase.getStorageBucket();
+    if (!bucket) throw new Error('no storage bucket');
+    const mp3Url = ttsClipPublicUrl(bucket, path);
+    const made = await fetch(mp3Url, { method: 'HEAD', signal: AbortSignal.timeout(3_000) });
+    if (made.ok) return mp3Url;
+    const response = await fetch(url, { signal: AbortSignal.timeout(5_000) });
+    if (!response.ok) throw new Error(`download ${response.status}`);
+    const audio = await wavToMp3(Buffer.from(await response.arrayBuffer()));
+    if (!(await this.firebase.uploadPublicFile(path, audio, 'audio/mpeg'))) {
+      throw new Error('upload failed');
+    }
+    return mp3Url;
   }
 
   /** One file per scene line, in that speaker's voice. Ready lines gain audioUrl. */

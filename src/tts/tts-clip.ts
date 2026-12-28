@@ -225,3 +225,8 @@ export function cacheableClipText(
   if (!voice?.voice || !voice.prompt) return null;
   return cacheableLiveLine(text, excludeName);
 }
+
+/** The same clip as MP3, for apps that take it. */
+export function ttsClipMp3Path(textKey: string): string {
+  return `tts/live/v2/${textKey}.mp3`;
+}

@@ -146,10 +146,43 @@ function deferringAnswer(
   throw new Error(`${def.lessonId}: no out-of-pool answer at progress ${def.progressFn(turns)}`);
 }
 
-function addBankable(bucket: Set<string>, text: string, name: string): void {
+/** `named` collects the lines that say the learner's name instead of dropping them. */
+type LineBucket = Set<string> & { named?: Set<string> };
+
+function addBankable(bucket: LineBucket, text: string, name: string): void {
   const key = ttsBankKey(text);
-  if (!key || lineContainsLearnerName(key, name)) return;
+  if (!key) return;
+  if (lineContainsLearnerName(key, name)) {
+    bucket.named?.add(key);
+    return;
+  }
   bucket.add(key);
+}
+
+function walkLesson(
+  def: ChoiceLessonDef,
+  name: string,
+  lines: LineBucket,
+  seeds: string[],
+): void {
+  addBankable(lines, spoken(def.buildOpening(name)), name);
+  collectInPool(def, name, lines);
+  collectAssessed(def, name, lines, seeds);
+  collectSoftAdvance(def, name, lines);
+  collectSoftCompleteFinals(def, name, lines);
+}
+
+/** Every line of one lesson that says the learner's name, with `{name}` in its place. */
+export function collectNameTemplates(
+  lessonId: Parameters<typeof getFoundationChoiceLesson>[0],
+): string[] {
+  const def = getFoundationChoiceLesson(lessonId);
+  if (!def) throw new Error(`missing lesson ${lessonId}`);
+  const probe = 'Zzyzx';
+  const lines: LineBucket = new Set<string>();
+  lines.named = new Set<string>();
+  walkLesson(def, probe, lines, praiseSeeds());
+  return [...lines.named].map((line) => line.replaceAll(probe, '{name}')).sort();
 }
 
 /**
@@ -173,11 +206,7 @@ export function collectFoundationChoiceBankLines(
     const def = getFoundationChoiceLesson(lessonId);
     if (!def) throw new Error(`missing lesson ${lessonId}`);
 
-    addBankable(lines, spoken(def.buildOpening(name)), name);
-    collectInPool(def, name, lines);
-    collectAssessed(def, name, lines, seeds);
-    collectSoftAdvance(def, name, lines);
-    collectSoftCompleteFinals(def, name, lines);
+    walkLesson(def, name, lines, seeds);
   }
 
   return [...lines].sort();
@@ -190,7 +219,7 @@ export function collectFoundationChoiceBankLines(
 function collectSoftCompleteFinals(
   def: ChoiceLessonDef,
   name: string,
-  lines: Set<string>,
+  lines: LineBucket,
 ): void {
   const history = openingTurn(def, name);
   const failedBoard = def.boardForStep(def.maxStep, history, name);
@@ -221,7 +250,7 @@ function collectSoftCompleteFinals(
 function collectInPool(
   def: ChoiceLessonDef,
   name: string,
-  lines: Set<string>,
+  lines: LineBucket,
 ): void {
   const turns = openingTurn(def, name);
   for (let step = 1; step <= def.maxStep; step++) {
@@ -243,7 +272,7 @@ function collectInPool(
 function collectAssessed(
   def: ChoiceLessonDef,
   name: string,
-  lines: Set<string>,
+  lines: LineBucket,
   seeds: string[],
 ): void {
   let sessionProgressTurn = 1;
@@ -307,7 +336,7 @@ function collectAssessed(
 function collectSoftAdvance(
   def: ChoiceLessonDef,
   name: string,
-  lines: Set<string>,
+  lines: LineBucket,
 ): void {
   let sessionProgressTurn = 1;
   const turns = openingTurn(def, name);
