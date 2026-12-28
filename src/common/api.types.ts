@@ -424,6 +424,12 @@ export interface MissionResultResponse extends GptReport {
   durationSeconds: number;
   topicId?: string;
   missionTitleTh?: string;
+  /** False when the AI report has not been made yet (GET /result). */
+  reportReady?: boolean;
+  /** The learner's own sentence that met a goal, for the keepsake photo. */
+  saidEn?: string;
+  goalsDone?: number;
+  goalsTotal?: number;
   overallScore?: number;
   scoreLabel?: string;
   starRating?: number;

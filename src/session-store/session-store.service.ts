@@ -60,6 +60,8 @@ export interface ChatTurn {
   praiseAudioUrl?: string | null;
   /** Raw learner utterance before Thai Mix (user turns only). */
   originalTextEn?: string | null;
+  /** This learner turn met a goal of the conversation. */
+  metGoal?: boolean;
   /**
    * What the app actually showed after this tutor turn (ai turns only).
    * Replayed to the model so it does not learn from a made-up value.
@@ -175,6 +177,8 @@ export interface SessionData {
   scenarioRewards?: SessionRewardSummary;
   /** Cached Mission-style result so re-opening the screen skips the AI call. */
   scenarioReport?: MissionResultResponse;
+  /** The result without the AI report, once it is settled and saved. */
+  settledResult?: MissionResultResponse;
   /** First name for 1:1 tutor address (training sessions). */
   learnerFirstName?: string;
   freeTalk?: FreeTalkSessionState;
