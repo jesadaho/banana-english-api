@@ -112,7 +112,7 @@ export function loadNameLineParts(): { parts: Map<string, Float32Array>; version
   );
   // New recordings or pauses make new files instead of replaying the old ones.
   const version = createHash('sha256')
-    .update('mp3')
+    .update('mp3, any nickname')
     .update(raw)
     .update(JSON.stringify(NAME_LINES))
     .digest('hex')

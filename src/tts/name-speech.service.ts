@@ -118,7 +118,7 @@ export class NameSpeechService {
     const { version } = loadNameLineParts();
     const row = await this.prisma.spokenName.findUnique({ where: { name } });
     if (row) {
-      const current = row.status === 'not_a_name' || row.version === version;
+      const current = row.version === version;
       const retry =
         row.status === 'failed' && Date.now() - row.updatedAt.getTime() > RETRY_FAILED_MS;
       if (current && !retry) return { row };
