@@ -512,7 +512,7 @@ export const FOUNDATION_BOARDS: Record<
     },
     2: {
       textEn:
-        'หรือจะพูดแบบสั้นๆ ว่า I\'m {name}. ทีนี้ลองใช้จริงครับ ช่วยบอกครูหน่อยว่าคุณชื่ออะไร?',
+        'เก่งมากครับ! หรือจะพูดแบบสั้นๆ ว่า I\'m {name}. ทีนี้ลองใช้จริงครับ ช่วยบอกครูหน่อยว่าคุณชื่ออะไร?',
       withPraise: false,
       stem: '',
       expectedSpeech: "I'm {name}.",

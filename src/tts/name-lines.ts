@@ -17,6 +17,7 @@ export const NAME_LINE_PARTS: Record<string, { text: string; cut?: string }> = {
   im: { text: "I'm", cut: "I'm Pim." },
   means: { text: 'แปลว่า ฉันชื่อ' },
   repeat: { text: 'ทีนี้ลองพูดตามผมดูนะครับ พร้อมแล้วเริ่มเลย' },
+  greatShort: { text: 'เก่งมากครับ! หรือจะพูดแบบสั้นๆ ว่า' },
   short: { text: 'หรือจะพูดแบบสั้นๆ ว่า' },
   forReal: { text: 'ทีนี้ลองใช้จริงครับ ช่วยบอกครูหน่อยว่าคุณชื่ออะไร?' },
   almost: { text: 'เกือบถูกแล้วครับ! พูดว่า' },
@@ -45,6 +46,10 @@ export const NAME_LINES: Array<{ text: string; steps: NameLineStep[] }> = [
       'myNameIs', 30, NAME_STEP, 400, 'means', 50, NAME_STEP, 450,
       'repeat', 350, 'myNameIs', 30, NAME_STEP,
     ],
+  },
+  {
+    text: "เก่งมากครับ! หรือจะพูดแบบสั้นๆ ว่า I'm {name}. ทีนี้ลองใช้จริงครับ ช่วยบอกครูหน่อยว่าคุณชื่ออะไร?",
+    steps: ['greatShort', ...SHORT_FORM.slice(1)],
   },
   {
     text: "หรือจะพูดแบบสั้นๆ ว่า I'm {name}. ทีนี้ลองใช้จริงครับ ช่วยบอกครูหน่อยว่าคุณชื่ออะไร?",
