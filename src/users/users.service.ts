@@ -14,6 +14,7 @@ import { getUserLocalTime, isSameDateKey } from '../common/timezone.util';
 import {
   placementRetestStatus,
 } from '../placement/placement.access';
+import { NameSpeechService } from '../tts/name-speech.service';
 import { FirebaseAdminService } from '../firebase/firebase-admin.service';
 import { FcmService } from '../notifications/fcm.service';
 import { signupBananaBonusPayload } from '../notifications/notification-templates';
@@ -246,6 +247,7 @@ export class UsersService {
     private readonly config: ConfigService,
     private readonly firebaseAdmin: FirebaseAdminService,
     @Optional() private readonly fcm?: FcmService,
+    @Optional() private readonly nameSpeech?: NameSpeechService,
   ) {}
 
   async upsertProfile(user: User, dto: UpsertUserDto): Promise<UserProfileResponse> {
@@ -275,6 +277,7 @@ export class UsersService {
       });
 
       if (dto.displayName?.trim()) {
+        this.nameSpeech?.prepareAhead(dto.displayName);
         await this.prisma.emojiSpeakEndlessWeeklyScore.updateMany({
           where: { userId: user.id },
           data: { displayName: dto.displayName.trim() },
@@ -365,6 +368,7 @@ export class UsersService {
   ): Promise<UserProfileResponse> {
     if (dto.displayName) {
       const trimmed = dto.displayName.trim();
+      this.nameSpeech?.prepareAhead(trimmed);
       await this.prisma.user.update({
         where: { id: user.id },
         data: { displayName: trimmed },
@@ -858,6 +862,7 @@ export class UsersService {
       throw new BadRequestException('displayName must be at most 16 characters');
     }
     // Intro path already sanitizes; still reject empty after trim.
+    this.nameSpeech?.prepareAhead(trimmed);
     await this.prisma.user.update({
       where: { id: userId },
       data: { displayName: trimmed },

@@ -897,7 +897,7 @@ describe('Foundation — introductions prod chat (Tim / Tami screenshot)', () =>
     assert.equal(exchanges.at(-1)?.isLessonComplete, true);
     assert.match(exchanges.at(-1)?.aiTextEn ?? '', /สุดยอด/);
 
-    assert.match(exchanges[0].aiTextEn, /แปลว่า.*ฉันชื่อ Tim/);
+    assert.match(exchanges[0].aiTextEn, /แบบสั้นๆ ว่า I'm Tim\./);
     assert.match(exchanges[1].aiTextEn, /Nice to meet you/);
     assert.match(exchanges[2].aiTextEn, /Nice to meet you too/);
     assert.equal(exchanges[3].assessmentTier, 'correct');

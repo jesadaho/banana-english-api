@@ -407,7 +407,7 @@ export const FOUNDATION_BOARDS: Record<
   greetings: {
     1: {
       textEn:
-        'สวัสดีครับ {name}! วันนี้เรามาเรียนการทักทายกันครับ — Hello, Hi และทักทายตามเวลาในวัน 😊 เริ่มจากคำแรก: Hello! ลองพูดตามครับ',
+        'สวัสดีครับ! วันนี้เรามาเรียนการทักทายกันครับ — Hello, Hi และทักทายตามเวลาในวัน 😊 เริ่มจากคำแรก: Hello! ลองพูดตามครับ',
       withPraise: false,
       stem: '',
       expectedSpeech: 'Hello',
@@ -504,7 +504,7 @@ export const FOUNDATION_BOARDS: Record<
   introductions: {
     1: {
       textEn:
-        'สวัสดีครับ {name}! วันนี้เราจะฝึกแนะนำตัวครับ 📝 My name is {name}. แปลว่า “ฉันชื่อ {name}” และพูดแบบสั้นว่า I\'m {name}. ได้ ใช้สองแบบนี้เพื่อบอกชื่อของเรา ลองพูดตามว่า “My name is {name}.” ครับ',
+        'สวัสดีครับ คุณ {name} วันนี้เราจะมาฝึกแนะนำตัวเป็นภาษาอังกฤษกันครับ 📝 My name is {name}. แปลว่า “ฉันชื่อ {name}” ทีนี้ลองพูดตามผมดูนะครับ พร้อมแล้วเริ่มเลย “My name is {name}.”',
       withPraise: false,
       stem: '',
       expectedSpeech: 'My name is {name}.',
@@ -512,7 +512,7 @@ export const FOUNDATION_BOARDS: Record<
     },
     2: {
       textEn:
-        'My name is {name}. แปลว่า “ฉันชื่อ {name}” และแบบสั้นคือ I\'m {name}. ทีนี้ลองใช้แบบสั้นในสถานการณ์จริงครับ ช่วยบอกครูหน่อยว่าคุณชื่ออะไร?',
+        'หรือจะพูดแบบสั้นๆ ว่า I\'m {name}. ทีนี้ลองใช้จริงครับ ช่วยบอกครูหน่อยว่าคุณชื่ออะไร?',
       withPraise: false,
       stem: '',
       expectedSpeech: "I'm {name}.",

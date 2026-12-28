@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { EconomyModule } from '../economy/economy.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { SubscriptionsModule } from '../subscriptions/subscriptions.module';
+import { NameSpeechModule } from '../tts/name-speech.module';
 import { ActivityService } from './activity.service';
 import { AnonymousUserGuard } from './anonymous-user.guard';
 import { StaleGuestCleanupService } from './stale-guest-cleanup.service';
@@ -14,7 +15,7 @@ import { GemShopService } from './gem-shop.service';
 import { UsersService } from './users.service';
 
 @Module({
-  imports: [EconomyModule, NotificationsModule, SubscriptionsModule],
+  imports: [NameSpeechModule, EconomyModule, NotificationsModule, SubscriptionsModule],
   controllers: [UsersController, PaywallController, NotifyAskController],
   providers: [
     UsersService,
