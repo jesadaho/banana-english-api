@@ -50,7 +50,10 @@ function setup(read: (name: string) => Promise<string | null>, voiceStatus = 200
   );
   const fileOf = (url: string | null) =>
     files.get(decodeURIComponent(/\/o\/([^?]+)/.exec(url ?? '')?.[1] ?? ''));
-  return { service, rows, files, calls, fileOf };
+  const settled = async (name: string) => {
+    while (!rows.has(name)) await new Promise((next) => setImmediate(next));
+  };
+  return { service, rows, files, calls, fileOf, settled };
 }
 
 test('reads and records a name once, then every line is ready', async () => {
@@ -60,6 +63,7 @@ test('reads and records a name once, then every line is ready', async () => {
     t.service.urlFor(shown('Pim', 2), 'Pim'),
   ]);
   assert.ok(t.fileOf(a) && t.fileOf(b) && a !== b);
+  await t.settled('pim');
   assert.equal(t.files.size, NAME_LINES.length);
   await t.service.urlFor(shown('PIM'), 'PIM');
   assert.deepEqual(t.calls, { read: 1, voice: 3 });
@@ -82,7 +86,9 @@ test('a learner without a name hears the line without one, and no AI is asked', 
 test('a refused name falls back, and is not paid for again right away', async () => {
   const t = setup(async () => 'พิม', 400);
   assert.match((await t.service.urlFor(shown('Pim'), 'Pim')) ?? '', /plain/);
+  await t.settled('pim');
   assert.equal(t.rows.get('pim').status, 'failed');
+  await t.settled('');
   const paid = t.calls.voice;
   await t.service.urlFor(shown('Pim'), 'Pim');
   assert.equal(t.calls.voice, paid);
@@ -94,4 +100,14 @@ test('leaves every other line alone', async () => {
   assert.equal(t.calls.read, 0);
   assert.equal(spokenNameKey('  Nong Fah'), 'nong');
   assert.equal(spokenNameKey(null), '');
+});
+
+test('the opening can play before the other lines are done', async () => {
+  const t = setup(async () => 'พิม');
+  const url = await t.service.urlFor(shown('Pim', 0), 'Pim');
+  assert.ok(t.fileOf(url));
+  assert.ok(t.files.size < NAME_LINES.length);
+  await t.settled('pim');
+  assert.equal(t.files.size, NAME_LINES.length);
+  assert.equal(await t.service.urlFor(shown('Pim', 0), 'Pim'), url);
 });

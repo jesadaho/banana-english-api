@@ -44,6 +44,10 @@ type SpokenName = {
   updatedAt: Date;
 };
 
+type Deferred<T> = { promise: Promise<T>; resolve: (value: T) => void };
+/** A name being made. Each line can be played before the others are done. */
+type NameJob = { lines: Deferred<string | null>[]; done: Promise<void> };
+
 /** First word of what the learner typed: the part Teacher B says. */
 export function spokenNameKey(displayName: string | null | undefined): string {
   return (displayName ?? '').normalize('NFC').trim().split(/\s+/)[0]!.toLowerCase();
@@ -57,7 +61,7 @@ export function spokenNameKey(displayName: string | null | undefined): string {
 @Injectable()
 export class NameSpeechService {
   private readonly logger = new Logger(NameSpeechService.name);
-  private readonly running = new Map<string, Promise<SpokenName>>();
+  private readonly running = new Map<string, NameJob>();
 
   constructor(
     private readonly prisma: PrismaService,
@@ -70,7 +74,7 @@ export class NameSpeechService {
   prepareAhead(displayName: string | null | undefined): void {
     const name = spokenNameKey(displayName);
     if (!name || !this.cloudTts.isConfigured()) return;
-    void this.prepared(name).catch((error) => this.warn(error));
+    void this.find(name).catch((error) => this.warn(error));
   }
 
   /**
@@ -88,35 +92,53 @@ export class NameSpeechService {
     if (!line || !name || !bucket || !this.cloudTts.isConfigured()) return null;
     const index = NAME_LINES.indexOf(line);
     try {
-      const named = NO_NAME.has(name) ? null : await within(this.prepared(name), WAIT_MS);
-      const ready =
-        named?.status === 'ready' ? named : await within(this.prepared(''), WAIT_MS);
-      if (ready?.status !== 'ready') return null;
-      return ttsClipPublicUrl(bucket, linePath(ready.version, ready.say, index));
+      const path =
+        (NO_NAME.has(name) ? null : await within(this.linePathFor(name, index), WAIT_MS)) ??
+        (await within(this.linePathFor('', index), WAIT_MS));
+      return path && ttsClipPublicUrl(bucket, path);
     } catch (error) {
       this.warn(error);
       return null;
     }
   }
 
-  private async prepared(name: string): Promise<SpokenName> {
+  /** Where a finished line is, as soon as that line is. Null when the name cannot be said. */
+  private async linePathFor(name: string, index: number): Promise<string | null> {
+    const found = await this.find(name);
+    if ('job' in found) {
+      return found.job.lines[index].promise;
+    }
+    return found.row.status === 'ready'
+      ? linePath(found.row.version, found.row.say, index)
+      : null;
+  }
+
+  /** What is kept for a name, or the work that is making it. */
+  private async find(name: string): Promise<{ row: SpokenName } | { job: NameJob }> {
     const { version } = loadNameLineParts();
-    const kept = await this.prisma.spokenName.findUnique({ where: { name } });
-    if (kept) {
-      const current = kept.status === 'not_a_name' || kept.version === version;
+    const row = await this.prisma.spokenName.findUnique({ where: { name } });
+    if (row) {
+      const current = row.status === 'not_a_name' || row.version === version;
       const retry =
-        kept.status === 'failed' && Date.now() - kept.updatedAt.getTime() > RETRY_FAILED_MS;
-      if (current && !retry) return kept;
+        row.status === 'failed' && Date.now() - row.updatedAt.getTime() > RETRY_FAILED_MS;
+      if (current && !retry) return { row };
     }
     let job = this.running.get(name);
     if (!job) {
-      job = this.make(name, kept).finally(() => this.running.delete(name));
+      const lines = NAME_LINES.map(() => deferred<string | null>());
+      job = { lines, done: this.make(name, row, lines) };
       this.running.set(name, job);
+      void job.done
+        .catch((error) => this.warn(error))
+        .finally(() => {
+          for (const line of lines) line.resolve(null);
+          this.running.delete(name);
+        });
     }
-    return job;
+    return { job };
   }
 
-  private async make(name: string, kept: SpokenName | null): Promise<SpokenName> {
+  private async make(name: string, kept: SpokenName | null, lines: NameJob['lines']) {
     const { version } = loadNameLineParts();
     let say = kept?.say ?? '';
     let status = 'ready';
@@ -127,7 +149,7 @@ export class NameSpeechService {
           (name.length <= MAX_NAME_LENGTH && (await this.chat.readSpokenName(name))) || '';
       }
       if (name && !say) status = 'not_a_name';
-      else await this.joinLines(version, say);
+      else await this.joinLines(version, say, lines);
     } catch (cause) {
       status = 'failed';
       error = String(cause instanceof Error ? cause.message : cause).slice(0, 180);
@@ -135,36 +157,49 @@ export class NameSpeechService {
       this.logger.warn(`Spoken name failed: ${error}`);
     }
     const data = { say, status, version, error };
-    return this.prisma.spokenName.upsert({
+    await this.prisma.spokenName.upsert({
       where: { name },
       create: { name, ...data },
       update: data,
     });
   }
 
-  /** Every line with this name in it, uploaded together. */
-  private async joinLines(version: string, say: string): Promise<void> {
+  /** The opening comes first: a lesson may be waiting for it on its loading page. */
+  private async joinLines(
+    version: string,
+    say: string,
+    lines: NameJob['lines'],
+  ): Promise<void> {
     const { parts } = loadNameLineParts();
+    const started = Date.now();
     const clip = say ? await this.recordName(say) : null;
-    await Promise.all(
-      NAME_LINES.map(async (line, index) => {
-        const steps = clip ? line.steps : stepsWithoutName(line.steps);
-        const audio = joinClips(
-          steps.map((step) => {
-            if (typeof step === 'number') return step;
-            const part = step === NAME_STEP ? clip : parts.get(step);
-            if (!part) throw new Error(`missing recording: ${step}`);
-            return part;
-          }),
-        );
-        const uploaded = await this.firebase.uploadPublicFile(
-          linePath(version, say, index),
-          await pcmToMp3(floatsToPcm(audio), NAME_AUDIO_RATE),
-          'audio/mpeg',
-        );
-        if (!uploaded) throw new Error('upload failed');
-      }),
-    );
+    const recorded = Date.now();
+    const uploads: Promise<boolean>[] = [];
+    for (const [index, line] of NAME_LINES.entries()) {
+      const steps = clip ? line.steps : stepsWithoutName(line.steps);
+      const audio = joinClips(
+        steps.map((step) => {
+          if (typeof step === 'number') return step;
+          const part = step === NAME_STEP ? clip : parts.get(step);
+          if (!part) throw new Error(`missing recording: ${step}`);
+          return part;
+        }),
+      );
+      const path = linePath(version, say, index);
+      const mp3 = await pcmToMp3(floatsToPcm(audio), NAME_AUDIO_RATE);
+      uploads.push(
+        this.firebase.uploadPublicFile(path, mp3, 'audio/mpeg').then((uploaded) => {
+          lines[index].resolve(uploaded ? path : null);
+          if (index === 0) {
+            this.logger.log(
+              `Spoken name: voice ${recorded - started} ms, opening ${Date.now() - recorded} ms`,
+            );
+          }
+          return Boolean(uploaded);
+        }),
+      );
+    }
+    if ((await Promise.all(uploads)).includes(false)) throw new Error('upload failed');
   }
 
   private async recordName(say: string): Promise<Float32Array> {
@@ -205,6 +240,14 @@ export class NameSpeechService {
 function linePath(version: string, say: string, index: number): string {
   const who = say ? createHash('sha256').update(say).digest('hex').slice(0, 24) : 'plain';
   return `tts/names/v2/${version}/${who}/${index}.mp3`;
+}
+
+function deferred<T>(): Deferred<T> {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((done) => {
+    resolve = done;
+  });
+  return { promise, resolve };
 }
 
 /** Null when it takes too long. The work itself carries on. */
