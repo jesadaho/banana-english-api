@@ -33,7 +33,7 @@ export function ttsClipKey(voice: string, prompt: string, text: string): string 
 }
 
 export function ttsClipObjectPath(textKey: string): string {
-  return `tts/live/v2/${textKey}.mp3`;
+  return `tts/live/v1/${textKey}.wav`;
 }
 
 export function ttsClipPublicUrl(bucket: string, objectPath: string): string {
@@ -224,4 +224,9 @@ export function cacheableClipText(
 ): string | null {
   if (!voice?.voice || !voice.prompt) return null;
   return cacheableLiveLine(text, excludeName);
+}
+
+/** The same clip as MP3, for apps that take it. */
+export function ttsClipMp3Path(textKey: string): string {
+  return `tts/live/v2/${textKey}.mp3`;
 }

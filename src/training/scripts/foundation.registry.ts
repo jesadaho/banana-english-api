@@ -1,3 +1,4 @@
+import { nameVoiceForThisApp } from '../../common/request-app';
 import {
   createFoundationLessonDef,
   FOUNDATION_LESSON_IDS,
@@ -23,8 +24,11 @@ function foundationCompletionShared(thai: string): string {
 const OPENING_TEXTS: Record<(typeof FOUNDATION_LESSON_IDS)[number], string> = {
   greetings:
     'สวัสดีครับ! วันนี้เรามาเรียนการทักทายกันครับ — Hello, Hi และทักทายตามเวลาในวัน 😊 เริ่มจากคำแรก: Hello! ลองพูดตามครับ',
-  introductions:
-    'สวัสดีครับ คุณ {name} วันนี้เราจะมาฝึกแนะนำตัวเป็นภาษาอังกฤษกันครับ 📝 My name is {name}. แปลว่า “ฉันชื่อ {name}” ทีนี้ลองพูดตามผมดูนะครับ พร้อมแล้วเริ่มเลย “My name is {name}.”',
+  get introductions() {
+    return nameVoiceForThisApp()
+      ? 'สวัสดีครับ คุณ {name} วันนี้เราจะมาฝึกแนะนำตัวเป็นภาษาอังกฤษกันครับ 📝 My name is {name}. แปลว่า “ฉันชื่อ {name}” ทีนี้ลองพูดตามผมดูนะครับ พร้อมแล้วเริ่มเลย “My name is {name}.”'
+      : 'สวัสดีครับ {name}! วันนี้เราจะฝึกแนะนำตัวครับ 📝 My name is {name}. แปลว่า “ฉันชื่อ {name}” และพูดแบบสั้นว่า I\'m {name}. ได้ ใช้สองแบบนี้เพื่อบอกชื่อของเรา ลองพูดตามว่า “My name is {name}.” ครับ';
+  },
   yes_no_maybe:
     'วันนี้เราจะฝึกตอบ Yes, No และ Maybe ครับ ✅ ถ้ามีคนถาม Do you like coffee? แปลว่า “คุณชอบกาแฟไหม” และเราชอบ ให้ตอบ Yes, I do. แปลว่า “ใช่ ฉันชอบ” ลองพูดตามว่า “Yes, I do.” ครับ',
   polite_expressions:
@@ -171,7 +175,9 @@ function buildFoundationDef(
     lessonId,
     maxStep: FOUNDATION_MAX_STEPS[lessonId],
     boards: FOUNDATION_BOARDS[lessonId],
-    openingText: OPENING_TEXTS[lessonId],
+    get openingText() {
+      return OPENING_TEXTS[lessonId];
+    },
     completionText: COMPLETION_TEXTS[lessonId],
     completionTtsText: COMPLETION_TTS_TEXTS[lessonId],
     ttsInstruction:

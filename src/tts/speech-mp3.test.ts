@@ -1,3 +1,4 @@
+import { runWithAppVersion } from '../common/request-app';
 import assert from 'node:assert/strict';
 import test, { afterEach } from 'node:test';
 import { pcmToWav } from '../gemini/pcm-to-wav.util';
@@ -40,50 +41,65 @@ test('the app reads the right length from the file', async () => {
   assert.throws(() => wavToMp3(Buffer.from('mp3 already')), /not a WAV/);
 });
 
-test('an old WAV clip is converted once, then the MP3 is kept', async () => {
-  const row: any = { textKey: 'k', status: 'ready', audioUrl: 'https://x/old.wav?alt=media' };
-  let downloads = 0;
-  globalThis.fetch = (async () => {
-    downloads++;
+const WAV_CLIP = 'https://x/tts%2Flive%2Fv1%2Fk.wav?alt=media';
+
+function clips(made = false) {
+  const calls: string[] = [];
+  const uploads = new Map<string, Buffer>();
+  globalThis.fetch = (async (url: string, init?: RequestInit) => {
+    calls.push(`${init?.method ?? 'GET'} ${/\.mp3/.test(url) ? 'mp3' : 'wav'}`);
+    if (init?.method === 'HEAD') return new Response(null, { status: made ? 200 : 404 });
     return new Response(new Uint8Array(pcmToWav(speech(1))));
   }) as typeof fetch;
-  const uploads: Buffer[] = [];
   const service = new TtsClipCacheService(
     {
       ttsClip: {
-        findUnique: async () => ({ ...row }),
-        update: async ({ data }: any) => Object.assign(row, data),
+        findUnique: async () => ({ textKey: 'k', status: 'ready', audioUrl: WAV_CLIP }),
+        update: async () => assert.fail('the saved clip must not change'),
       },
     } as any,
     {} as any,
     {
+      getStorageBucket: () => 'b',
       uploadPublicFile: async (path: string, body: Buffer) => {
-        uploads.push(body);
+        uploads.set(path, body);
         return { bucket: 'b', path };
       },
     } as any,
   );
-  const urls = await Promise.all([
-    service.readyUrlFor('Nice to meet you.', TEACHER_B_CLIP),
-    service.urlFor('Nice to meet you.', TEACHER_B_CLIP),
-  ]);
-  assert.match(urls[0]!, /\.mp3/);
-  assert.equal(urls[0], urls[1]);
-  assert.equal(await service.urlFor('Nice to meet you.', TEACHER_B_CLIP), urls[0]);
-  assert.equal(downloads, 1);
-  assert.ok(Math.abs(secondsInApp(uploads[0]) - 1) < 0.15);
+  const url = () => service.urlFor('Nice to meet you.', TEACHER_B_CLIP);
+  const ready = () => service.readyUrlFor('Nice to meet you.', TEACHER_B_CLIP);
+  return { calls, uploads, url, ready };
+}
+
+test('older apps, and requests without a version, keep the saved clip', async () => {
+  for (const version of [undefined, '1.0.365+365', '1.0.392+392', 'junk']) {
+    const t = clips();
+    assert.equal(await runWithAppVersion(version, t.url), WAV_CLIP);
+    assert.equal(await runWithAppVersion(version, t.ready), WAV_CLIP);
+    assert.deepEqual(t.calls, []);
+    assert.equal(t.uploads.size, 0);
+  }
+});
+
+test('newer apps get the clip as MP3, made once', async () => {
+  const t = clips();
+  const [a, b] = await runWithAppVersion('1.0.393+393', () => Promise.all([t.ready(), t.url()]));
+  assert.match(a!, /v2%2F.*\.mp3/);
+  assert.equal(a, b);
+  assert.deepEqual(t.calls, ['HEAD mp3', 'GET wav']);
+  assert.ok(Math.abs(secondsInApp([...t.uploads.values()][0]) - 1) < 0.15);
+  assert.equal(await runWithAppVersion(undefined, t.url), WAV_CLIP);
+});
+
+test('an MP3 made before a restart is used again', async () => {
+  const t = clips(true);
+  assert.match((await runWithAppVersion('1.0.394+394', t.url))!, /\.mp3/);
+  assert.deepEqual(t.calls, ['HEAD mp3']);
 });
 
 test('a clip that cannot be converted is spoken live instead', async () => {
+  const t = clips();
   globalThis.fetch = (async () => new Response('', { status: 404 })) as typeof fetch;
-  const service = new TtsClipCacheService(
-    {
-      ttsClip: {
-        findUnique: async () => ({ textKey: 'k', status: 'ready', audioUrl: 'https://x/a.wav' }),
-      },
-    } as any,
-    {} as any,
-    {} as any,
-  );
-  assert.equal(await service.urlFor('Nice to meet you.', TEACHER_B_CLIP), null);
+  assert.equal(await runWithAppVersion('1.0.393', t.url), null);
 });

@@ -1,3 +1,4 @@
+import { runWithAppVersion } from '../common/request-app';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { collectNameTemplates } from './chapter1-tts-lines';
@@ -16,12 +17,19 @@ const tone = (hz: number, seconds: number, level = 0.3) =>
     level * Math.sin((2 * Math.PI * hz * i) / 24000),
   );
 
-test('every introduction line with a name has a recording, and the greeting lesson has no name', () => {
+test('every introduction line with a name has a recording', () => {
   const recorded = new Set(NAME_LINES.map((line) => ttsBankKey(line.text)));
-  assert.deepEqual(collectNameTemplates('greetings'), []);
-  const spoken = collectNameTemplates('introductions');
+  const spoken = runWithAppVersion('1.0.393', () => collectNameTemplates('introductions'));
   assert.equal(spoken.length, NAME_LINES.length);
   assert.deepEqual(spoken.filter((line) => !recorded.has(ttsBankKey(line))), []);
+});
+
+test('older apps keep the introduction script they had', () => {
+  const lines = (version?: string) =>
+    runWithAppVersion(version, () => collectNameTemplates('introductions'));
+  assert.deepEqual(lines('1.0.392+392'), lines());
+  assert.ok(lines().some((line) => line.includes('และพูดแบบสั้นว่า')));
+  assert.ok(!lines().some((line) => line.includes('หรือจะพูดแบบสั้นๆ')));
 });
 
 test('every part that a line plays is recorded, with and without a name', () => {

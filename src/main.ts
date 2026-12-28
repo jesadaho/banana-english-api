@@ -3,9 +3,12 @@ import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { AppModule } from './app.module';
+import { requestAppMiddleware } from './common/request-app';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { rawBody: true });
+
+  app.use(requestAppMiddleware);
 
   const config = app.get(ConfigService);
   const corsOrigins = config.get<string>('CORS_ORIGINS', '');

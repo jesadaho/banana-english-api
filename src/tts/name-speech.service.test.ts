@@ -1,3 +1,4 @@
+import { runWithAppVersion } from '../common/request-app';
 import assert from 'node:assert/strict';
 import test, { afterEach } from 'node:test';
 import { NAME_LINES, NAME_STEP } from './name-lines';
@@ -9,6 +10,9 @@ afterEach(() => {
 });
 
 const shown = (who: string, index = 1) => NAME_LINES[index].text.replaceAll(NAME_STEP, () => who);
+
+const testInNewApp = (name: string, work: () => Promise<void>) =>
+  test(name, () => runWithAppVersion('1.0.393+393', work));
 
 function setup(read: (name: string) => Promise<string | null>, voiceStatus = 200) {
   const rows = new Map<string, any>();
@@ -56,7 +60,7 @@ function setup(read: (name: string) => Promise<string | null>, voiceStatus = 200
   return { service, rows, files, calls, fileOf, settled };
 }
 
-test('reads and records a name once, then every line is ready', async () => {
+testInNewApp('reads and records a name once, then every line is ready', async () => {
   const t = setup(async () => 'พิม');
   const [a, b] = await Promise.all([
     t.service.urlFor(shown('Pim'), 'Pim'),
@@ -69,7 +73,7 @@ test('reads and records a name once, then every line is ready', async () => {
   assert.deepEqual(t.calls, { read: 1, voice: 3 });
 });
 
-test('something that is not a name plays the line without it', async () => {
+testInNewApp('something that is not a name plays the line without it', async () => {
   const t = setup(async () => null);
   const url = await t.service.urlFor(shown('xx99'), 'xx99');
   assert.match(url ?? '', /plain/);
@@ -77,13 +81,13 @@ test('something that is not a name plays the line without it', async () => {
   assert.equal(t.calls.voice, 0);
 });
 
-test('a learner without a name hears the line without one, and no AI is asked', async () => {
+testInNewApp('a learner without a name hears the line without one, and no AI is asked', async () => {
   const t = setup(async () => 'เพื่อน');
   assert.match((await t.service.urlFor(shown('เพื่อน'), 'เพื่อน')) ?? '', /plain/);
   assert.deepEqual(t.calls, { read: 0, voice: 0 });
 });
 
-test('a refused name falls back, and is not paid for again right away', async () => {
+testInNewApp('a refused name falls back, and is not paid for again right away', async () => {
   const t = setup(async () => 'พิม', 400);
   assert.match((await t.service.urlFor(shown('Pim'), 'Pim')) ?? '', /plain/);
   await t.settled('pim');
@@ -94,7 +98,7 @@ test('a refused name falls back, and is not paid for again right away', async ()
   assert.equal(t.calls.voice, paid);
 });
 
-test('leaves every other line alone', async () => {
+testInNewApp('leaves every other line alone', async () => {
   const t = setup(async () => 'พิม');
   assert.equal(await t.service.urlFor('Nice to meet you.', 'Pim'), null);
   assert.equal(t.calls.read, 0);
@@ -102,7 +106,7 @@ test('leaves every other line alone', async () => {
   assert.equal(spokenNameKey(null), '');
 });
 
-test('the opening can play before the other lines are done', async () => {
+testInNewApp('the opening can play before the other lines are done', async () => {
   const t = setup(async () => 'พิม');
   const url = await t.service.urlFor(shown('Pim', 0), 'Pim');
   assert.ok(t.fileOf(url));
@@ -110,4 +114,16 @@ test('the opening can play before the other lines are done', async () => {
   await t.settled('pim');
   assert.equal(t.files.size, NAME_LINES.length);
   assert.equal(await t.service.urlFor(shown('Pim', 0), 'Pim'), url);
+});
+
+test('older apps never start a recording or get a name file', async () => {
+  const t = setup(async () => 'พิม');
+  t.service.prepareAhead('Pim');
+  assert.equal(await t.service.urlFor(shown('Pim', 0), 'Pim'), null);
+  await runWithAppVersion('1.0.392+392', async () => {
+    t.service.prepareAhead('Pim');
+    assert.equal(await t.service.urlFor(shown('Pim', 0), 'Pim'), null);
+  });
+  assert.deepEqual(t.calls, { read: 0, voice: 0 });
+  assert.equal(t.rows.size + t.files.size, 0);
 });

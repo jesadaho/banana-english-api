@@ -1,3 +1,4 @@
+import { nameVoiceForThisApp } from '../common/request-app';
 import { Injectable, Logger } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import { FirebaseAdminService } from '../firebase/firebase-admin.service';
@@ -33,6 +34,9 @@ const MAX_NAME_LENGTH = 24;
  * prepared ahead. Making one takes about three seconds.
  */
 const WAIT_MS = 15_000;
+/** Later lines come mid-lesson, so they give up sooner. */
+const TURN_WAIT_MS = 4_000;
+const PLAIN_WAIT_MS = 3_000;
 const RETRY_FAILED_MS = 60 * 60 * 1000;
 /** What lessons call a learner who never gave a name. Not worth saying aloud. */
 const NO_NAME = new Set([learnerNameFallback('thai'), learnerNameFallback('english')]);
@@ -73,7 +77,7 @@ export class NameSpeechService {
   /** Starts on a name as soon as it is typed, so the first lesson does not wait. */
   prepareAhead(displayName: string | null | undefined): void {
     const name = spokenNameKey(displayName);
-    if (!name || !this.cloudTts.isConfigured()) return;
+    if (!nameVoiceForThisApp() || !name || !this.cloudTts.isConfigured()) return;
     void this.find(name).catch((error) => this.warn(error));
   }
 
@@ -86,6 +90,7 @@ export class NameSpeechService {
     spoken: string | null | undefined,
     firstName: string | null | undefined,
   ): Promise<string | null> {
+    if (!nameVoiceForThisApp()) return null;
     const line = nameLineFor(spoken, firstName);
     const name = spokenNameKey(firstName);
     const bucket = this.firebase.getStorageBucket();
@@ -93,8 +98,8 @@ export class NameSpeechService {
     const index = NAME_LINES.indexOf(line);
     try {
       const path =
-        (NO_NAME.has(name) ? null : await within(this.linePathFor(name, index), WAIT_MS)) ??
-        (await within(this.linePathFor('', index), WAIT_MS));
+        (NO_NAME.has(name) ? null : await within(this.linePathFor(name, index), index === 0 ? WAIT_MS : TURN_WAIT_MS)) ??
+        (await within(this.linePathFor('', index), PLAIN_WAIT_MS));
       return path && ttsClipPublicUrl(bucket, path);
     } catch (error) {
       this.warn(error);
