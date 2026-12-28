@@ -45,6 +45,11 @@ type StoredReportJson = {
   missionTitleTh?: string;
   topicId?: string;
   checkpointSummary?: Record<string, boolean>;
+  /** Score and rewards are settled; the AI report is made when asked for. */
+  reportPending?: boolean;
+  /** Saved by GET /result, also for a conversation that earned no rewards. */
+  settled?: boolean;
+  saidEn?: string;
   speakingMetrics?: unknown;
   speakingSkills?: {
     pronunciation: number;

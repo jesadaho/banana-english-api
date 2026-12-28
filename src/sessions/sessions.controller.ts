@@ -11,6 +11,13 @@ import {
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
+import {
+  goalCounts,
+  learnerTurnCount,
+  markGoalMet,
+  OnceAtATime,
+  sentenceForPhoto,
+} from './session-result';
 import { SessionPersistenceInterceptor } from '../session-store/session-persistence.interceptor';
 import { randomUUID } from 'crypto';
 import {
@@ -905,6 +912,7 @@ export class SessionsController {
         state,
       ).catch((err) => console.error('Failed to save scenario scene progress', err));
     }
+    markGoalMet(data.turns, data.session.checkpointStates, state.checkpoints);
     data.session.checkpointStates = { ...state.checkpoints };
     data.session.currentTurn = state.attemptCount;
     data.session.isComplete = reply.isTaskComplete;
@@ -3578,6 +3586,11 @@ export class SessionsController {
 
       const isTaskComplete = finalized.isTaskComplete;
 
+      markGoalMet(
+        data.turns,
+        data.session.checkpointStates,
+        finalized.checkpoints,
+      );
       this.sessionStore.updateSimulationState(sessionId, {
         currentTurn: nextTurn,
         checkpointStates: finalized.checkpoints,
@@ -4167,8 +4180,13 @@ export class SessionsController {
     const chatDebug = isChatDebugRequest(req);
     const data = this.sessionStore.get(sessionId);
 
-    if (!data) {
-      return this.getStoredReport(req.user.id, sessionId);
+    if (!data || data.settledResult) {
+      try {
+        return await this.reportOnRequest(req.user.id, sessionId);
+      } catch (err) {
+        if (err instanceof NotFoundException) throw err;
+        throwAiServiceBadGateway(err, chatDebug);
+      }
     }
 
     try {
@@ -4492,6 +4510,216 @@ export class SessionsController {
     return result;
   }
 
+  /**
+   * The result page: score, goals, rewards and the learner's own sentence.
+   * Never calls the AI, so it is there as soon as the talk ends. The report is
+   * made by GET /report, only when the learner opens it.
+   */
+  @Get(':sessionId/result')
+  async getResult(
+    @Req() req: AuthedRequest,
+    @Param('sessionId') sessionId: string,
+  ): Promise<MissionResultResponse> {
+    const data = this.sessionStore.get(sessionId);
+    if (!data) return this.getStoredReport(req.user.id, sessionId);
+    if (data.settledResult) return data.settledResult;
+    const settles =
+      (data.session.sessionType === 'simulation' && data.simulationConfig) ||
+      (data.session.sessionType === 'interactive_scenario' &&
+        data.scenarioConfig &&
+        !data.placementRuntime);
+    if (!settles) {
+      throw new BadRequestException('This session has no separate result');
+    }
+    return this.settling.run(sessionId, () =>
+      this.settleResult(req.user.id, sessionId, data),
+    );
+  }
+
+  private readonly settling = new OnceAtATime<MissionResultResponse>();
+  private readonly reporting = new OnceAtATime<MissionResultResponse>();
+
+  private async settleResult(
+    userId: string,
+    sessionId: string,
+    data: SessionData,
+  ): Promise<MissionResultResponse> {
+    const userSession = await this.prisma.userSession.findUnique({
+      where: { id: sessionId },
+    });
+    if (!userSession || userSession.userId !== userId) {
+      throw new NotFoundException('Session not found');
+    }
+
+    const ended = data.endedAt ?? new Date();
+    const elapsed = Math.max(
+      0,
+      Math.floor(
+        (ended.getTime() - new Date(data.session.startedAt).getTime()) / 1000,
+      ),
+    );
+    const mission = data.simulationConfig;
+    const scenario = data.scenarioConfig;
+    const checkpoints =
+      data.scenarioRuntime?.checkpoints ?? data.session.checkpointStates ?? {};
+    const goals = goalCounts(checkpoints);
+    const topicId = mission?.simulationId ?? scenario!.id;
+    const missionTitleTh = mission?.missionTitleTh ?? scenario!.titleTh;
+    const durationSeconds = Math.min(
+      elapsed,
+      mission ? mission.estimatedMinutes * 60 : 60 * 60,
+    );
+    const overallScore = mission
+      ? goals.goalsTotal > 0
+        ? Math.round((goals.goalsDone / goals.goalsTotal) * 100)
+        : 0
+      : scenarioScore(scenario!, {
+          checkpoints,
+          goalOutcomes: data.scenarioRuntime?.goalOutcomes ?? {},
+        });
+    const tier = getMissionReward(overallScore);
+
+    let rewards = data.scenarioRewards;
+    if (mission && !userSession.rewardsApplied) {
+      rewards = await this.economy.applyMissionRewards({
+        userId,
+        sessionId,
+        overallScore,
+        isDailyMission: userSession.isDailyMission,
+      });
+    } else if (mission) {
+      const user = await this.prisma.user.findUniqueOrThrow({
+        where: { id: userId },
+      });
+      rewards = {
+        xpEarned: userSession.xpEarned ?? tier.xp,
+        seedsEarned: userSession.seedsEarned ?? tier.seeds,
+        ratingLabel: userSession.scoreLabel ?? tier.ratingLabel,
+        streakDays: user.streakDays,
+        previousStreakDays: user.streakDays,
+        balances: this.economy.toBalances(user),
+        isDailyMission: userSession.isDailyMission,
+      };
+    }
+
+    const turns = mergeTurnsWithFeedback(data.turns, undefined);
+    const saidEn = sentenceForPhoto(data.turns);
+    const completedAt = userSession.completedAt ?? ended;
+    // Without pronunciationIssues: an empty list would earn the badge for
+    // clear pronunciation before anything was checked.
+    let saved = false;
+    try {
+      await this.prisma.userSession.update({
+        where: { id: sessionId },
+        data: {
+          ...(mission ? { completedAt } : {}),
+          overallScore,
+          scoreLabel: tier.ratingLabel,
+          xpEarned: rewards?.xpEarned ?? (mission ? tier.xp : 0),
+          seedsEarned: rewards?.seedsEarned ?? (mission ? tier.seeds : 0),
+          durationSeconds,
+          learnerTurnCount: learnerTurnCount(turns),
+          hintsUsed: data.hintsUsed,
+          thaiMixUsed: data.thaiMixUsed,
+          reportJson: JSON.parse(
+            JSON.stringify({
+              settled: true,
+              reportPending: true,
+              missionTitleTh,
+              topicId,
+              checkpointSummary: checkpoints,
+              turns,
+              saidEn,
+              speakingMetrics: data.speakingMetrics,
+            }),
+          ) as Prisma.InputJsonValue,
+        },
+      });
+      saved = true;
+    } catch (err) {
+      // The learner still sees the result; /report then works from memory.
+      console.error('Failed to save conversation result', err);
+    }
+    const unlocked = await this.achievements.syncForUserSafe(userId);
+    const series = mission ? getSeriesForSimulation(topicId) : undefined;
+
+    const result: MissionResultResponse = {
+      sessionId,
+      feedbackEn: '',
+      feedbackTh: '',
+      bestSentenceEn: '',
+      bestSentenceNoteTh: '',
+      grammarTip: '',
+      grammarTipTh: '',
+      pronunciationIssues: [],
+      vocab: [],
+      reportReady: false,
+      saidEn,
+      ...goals,
+      durationSeconds,
+      topicId,
+      missionTitleTh,
+      overallScore,
+      scoreLabel: tier.ratingLabel,
+      starRating: getStarRating(overallScore),
+      goldBananasEarned: rewards?.xpEarned ?? (mission ? tier.xp : 0),
+      checkpointSummary: checkpoints,
+      rewards,
+      newAchievements: unlocked?.newlyUnlocked ?? [],
+      simulationId: topicId,
+      seriesId: series?.seriesId,
+      seriesTitleEn: series?.titleEn,
+      seriesTitleTh: series?.titleTh,
+      completedAt: completedAt.toISOString(),
+      turns,
+    };
+    if (saved) data.settledResult = result;
+    return result;
+  }
+
+  /** The saved report; makes it first (one AI call) when it is still pending. */
+  private reportOnRequest(
+    userId: string,
+    sessionId: string,
+  ): Promise<MissionResultResponse> {
+    return this.reporting.run(`${userId}:${sessionId}`, async () => {
+      const row = await this.prisma.userSession.findUnique({
+        where: { id: sessionId },
+      });
+      const stored = this.activity.parseStoredReport(row?.reportJson ?? null);
+      if (!row || row.userId !== userId || !stored.reportPending) {
+        return this.getStoredReport(userId, sessionId);
+      }
+      const turns = (stored.turns ?? []) as StoredChatTurn[];
+      const report = await this.chat.generateReport(
+        turns,
+        row.durationSeconds ?? 0,
+      );
+      const { reportPending: _, ...rest } = stored;
+      await this.prisma.userSession.update({
+        where: { id: sessionId },
+        data: {
+          reportJson: JSON.parse(
+            JSON.stringify({
+              ...rest,
+              feedbackEn: report.feedbackEn,
+              feedbackTh: report.feedbackTh,
+              bestSentenceEn: report.bestSentenceEn,
+              bestSentenceNoteTh: report.bestSentenceNoteTh,
+              grammarTip: report.grammarTip,
+              grammarTipTh: report.grammarTipTh,
+              pronunciationIssues: report.pronunciationIssues,
+              vocab: report.vocab,
+              turns: mergeTurnsWithFeedback(turns, report.turnFeedback),
+            }),
+          ) as Prisma.InputJsonValue,
+        },
+      });
+      await this.achievements.syncForUserSafe(userId);
+      return this.getStoredReport(userId, sessionId);
+    });
+  }
+
   private async getStoredReport(
     userId: string,
     sessionId: string,
@@ -4503,13 +4731,15 @@ export class SessionsController {
     if (
       !userSession ||
       userSession.userId !== userId ||
-      !userSession.rewardsApplied ||
       !userSession.reportJson
     ) {
       throw new NotFoundException('Session not found');
     }
 
     const stored = this.activity.parseStoredReport(userSession.reportJson);
+    if (!userSession.rewardsApplied && !stored.settled) {
+      throw new NotFoundException('Session not found');
+    }
     const simulationId =
       userSession.simulationId ?? stored.topicId ?? undefined;
     const series = simulationId
@@ -4551,6 +4781,9 @@ export class SessionsController {
       starRating: getStarRating(overallScore),
       goldBananasEarned: xpEarned,
       checkpointSummary: stored.checkpointSummary,
+      ...goalCounts(stored.checkpointSummary),
+      saidEn: stored.saidEn ?? '',
+      reportReady: !stored.reportPending,
       rewards: {
         xpEarned,
         seedsEarned,
