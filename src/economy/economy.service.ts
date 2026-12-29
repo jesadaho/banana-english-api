@@ -382,7 +382,7 @@ export class EconomyService {
 
   /**
    * Credit 1 saved banana after a finished rewarded ad.
-   * Arm B only. Production allows 3 per learner-local day; staging does not cap.
+   * Arm B only. Production allows 2 per learner-local day; staging does not cap.
    * Saved bananas may exceed the free cap.
    */
   async claimRewardedAd(userId: string, now = new Date()): Promise<User> {

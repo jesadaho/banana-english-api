@@ -56,7 +56,7 @@ export class UsersController {
     return this.users.syncProfile(req.user, clientInfoFrom(req.headers));
   }
 
-  /** Credit 1 banana after the app finishes a rewarded ad. Arm B, 3 per local day. */
+  /** Credit 1 banana after the app finishes a rewarded ad. Arm B, 2 per local day. */
   @Post('me/rewarded-ad')
   async claimRewardedAd(@Req() req: AuthedRequest) {
     return this.users.claimRewardedAd(req.user);

@@ -4,7 +4,7 @@ import type { ClientInfo } from '../common/client-info';
 /**
  * A/B test: rewarded ads for bananas.
  *   A = free cap 5, no ads (control)
- *   B = free cap 3, watch a rewarded ad for 1 banana, at most 3 per local day
+ *   B = free cap 3, watch a rewarded ad for 1 banana, at most 2 per local day
  * New free users on mobile build 370+ from the start time are split A 20% / B 80% by a stable hash of their id.
  * Users who already have a stored arm keep it.
  * The arm is stored the first time it matters and does not change later.
@@ -22,7 +22,7 @@ export const ENV_ADS_BANANA_AB_START = 'ADS_BANANA_AB_START';
 export const DEFAULT_ADS_BANANA_AB_START = '2026-12-23T04:55:36Z';
 export const ADS_BANANA_ARM_B_CAP = 3;
 export const REWARDED_AD_BANANAS = 1;
-export const REWARDED_AD_DAILY_LIMIT = 3;
+export const REWARDED_AD_DAILY_LIMIT = 2;
 /** Staging test builds can keep watching. High enough that the card stays up. */
 export const REWARDED_AD_STAGING_DAILY_LIMIT = 10_000;
 export const REWARDED_AD_SOURCE = 'rewarded_ad';

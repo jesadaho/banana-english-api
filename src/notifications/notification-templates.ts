@@ -38,7 +38,7 @@ const ROUTE_HOME = { route: '/' };
 
 /** One is picked at random per send. */
 export const BANANA_FULL_VARIANTS: PushTemplate[] = [
-  { title: '🍌 กล้วยครบ 5 ลูกแล้ว!', body: 'มาฝึกพูดต่อกันนะ', data: { route: '/train' } },
+  { title: '🍌 กล้วยครบแล้ว!', body: 'มาฝึกพูดต่อกันนะ', data: { route: '/train' } },
   { title: '🍌 กล้วยเต็มแล้ว!', body: 'พักไถฟีด แล้วมาสปีคสักบทปะ 👀', data: { route: '/train' } },
   { title: '🍌 กล้วยเต็มแล้ว!', body: 'ครูบีพร้อมแล้ว ขาดแค่เธอ 🎤', data: { route: '/train' } },
 ];

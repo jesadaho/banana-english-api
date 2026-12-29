@@ -63,10 +63,10 @@ describe('ads banana A/B', () => {
     assert.equal(hashAdsBananaArm('user-0'), hashAdsBananaArm('user-0'));
   });
 
-  it('allows three rewarded bananas per local day for arm B only', () => {
-    assert.equal(rewardedAdsRemaining('B', false, '2026-12-21', 0, '2026-12-21'), 3);
-    assert.equal(rewardedAdsRemaining('B', false, '2026-12-21', 3, '2026-12-21'), 0);
-    assert.equal(rewardedAdsRemaining('B', false, '2026-12-20', 2, '2026-12-21'), 3);
+  it('allows two rewarded bananas per local day for arm B only', () => {
+    assert.equal(rewardedAdsRemaining('B', false, '2026-12-21', 0, '2026-12-21'), 2);
+    assert.equal(rewardedAdsRemaining('B', false, '2026-12-21', 2, '2026-12-21'), 0);
+    assert.equal(rewardedAdsRemaining('B', false, '2026-12-20', 2, '2026-12-21'), 2);
     assert.equal(rewardedAdsRemaining('A', false, null, 0, '2026-12-21'), 0);
     assert.equal(rewardedAdsRemaining('B', true, null, 0, '2026-12-21'), 0);
   });
@@ -99,7 +99,7 @@ describe('ads banana A/B', () => {
     const staging = {
       RAILWAY_PUBLIC_DOMAIN: 'banana-english-api-staging.up.railway.app',
     };
-    assert.equal(rewardedAdDailyLimit(production), 3);
+    assert.equal(rewardedAdDailyLimit(production), 2);
     assert.equal(rewardedAdDailyLimit(staging), REWARDED_AD_STAGING_DAILY_LIMIT);
     assert.equal(
       rewardedAdsRemaining(
