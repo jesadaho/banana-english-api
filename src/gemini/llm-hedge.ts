@@ -17,6 +17,96 @@ export async function fallbackTogetherThenGemini<T>(
   }
 }
 
+type Settled<T> = { ok: true; value: T } | { ok: false; error: unknown };
+
+function settle<T>(promise: Promise<T>): Promise<Settled<T>> {
+  return promise.then(
+    (value) => ({ ok: true as const, value }),
+    (error: unknown) => ({ ok: false as const, error }),
+  );
+}
+
+/**
+ * Start the primary call first. If it is still pending at delayMs, start the
+ * secondary call without cancelling the primary. The first valid result wins.
+ * An early primary failure starts the secondary immediately.
+ */
+export async function hedgeAfterDelay<T>(input: {
+  delayMs: number;
+  primary: (signal: AbortSignal) => Promise<T>;
+  secondary: (signal: AbortSignal) => Promise<T>;
+  signal?: AbortSignal;
+  onDelay?: () => void;
+  onWinner?: (winner: 'primary' | 'secondary', elapsedMs: number) => void;
+}): Promise<T> {
+  const started = performance.now();
+  const elapsed = () => Math.round(performance.now() - started);
+  const primaryCtl = new AbortController();
+  const secondaryCtl = new AbortController();
+  const abortBoth = () => {
+    primaryCtl.abort();
+    secondaryCtl.abort();
+  };
+  if (input.signal) {
+    if (input.signal.aborted) abortBoth();
+    else input.signal.addEventListener('abort', abortBoth, { once: true });
+  }
+
+  const primary = settle(input.primary(primaryCtl.signal));
+  let delayTimer: ReturnType<typeof setTimeout> | undefined;
+  const delayed = new Promise<'delay'>((resolve) => {
+    delayTimer = setTimeout(() => resolve('delay'), input.delayMs);
+  });
+
+  try {
+    const first = await Promise.race([
+      primary.then((result) => ({ kind: 'primary' as const, result })),
+      delayed.then(() => ({ kind: 'delay' as const })),
+    ]);
+
+    if (first.kind === 'primary' && first.result.ok) {
+      input.onWinner?.('primary', elapsed());
+      return first.result.value;
+    }
+
+    if (first.kind === 'primary') {
+      const secondary = await input.secondary(secondaryCtl.signal);
+      input.onWinner?.('secondary', elapsed());
+      return secondary;
+    }
+
+    input.onDelay?.();
+    const secondary = settle(input.secondary(secondaryCtl.signal));
+    const winner = await firstValid([
+      primary.then((result) => ({ side: 'primary' as const, result })),
+      secondary.then((result) => ({ side: 'secondary' as const, result })),
+    ]);
+    if (winner.side === 'primary') secondaryCtl.abort();
+    else primaryCtl.abort();
+    input.onWinner?.(winner.side, elapsed());
+    return winner.value;
+  } finally {
+    if (delayTimer) clearTimeout(delayTimer);
+    input.signal?.removeEventListener('abort', abortBoth);
+  }
+}
+
+async function firstValid<T>(
+  racers: Array<Promise<{ side: 'primary' | 'secondary'; result: Settled<T> }>>,
+): Promise<{ side: 'primary' | 'secondary'; value: T }> {
+  const pending = new Set(racers);
+  const errors: unknown[] = [];
+  while (pending.size) {
+    const next = await Promise.race(
+      [...pending].map((promise) => promise.then((value) => ({ promise, value }))),
+    );
+    pending.delete(next.promise);
+    if (next.value.result.ok) return { side: next.value.side, value: next.value.result.value };
+    errors.push(next.value.result.error);
+  }
+  throw new AggregateError(errors, 'Hedge racers failed');
+}
+
 /** Race valid results. A failed provider never wins the race. */
 export async function runLlmHedge<T>(
   calls: Partial<Record<HedgeProvider, (signal: AbortSignal) => Promise<T>>>,

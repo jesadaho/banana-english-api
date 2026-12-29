@@ -1,6 +1,51 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fallbackTogetherThenGemini, runLlmHedge, type HedgeEvent } from './llm-hedge';
+import { fallbackTogetherThenGemini, hedgeAfterDelay, runLlmHedge, type HedgeEvent } from './llm-hedge';
+
+test('primary win before the delay never starts the secondary', async () => {
+  let secondaryCalls = 0;
+  const result = await hedgeAfterDelay({
+    delayMs: 40,
+    primary: async () => 'thaillm',
+    secondary: async () => {
+      secondaryCalls += 1;
+      return 'together';
+    },
+  });
+  assert.equal(result, 'thaillm');
+  assert.equal(secondaryCalls, 0);
+});
+
+test('a slow primary starts the secondary and the first valid reply wins', async () => {
+  let primaryAborted = false;
+  const winners: string[] = [];
+  const result = await hedgeAfterDelay({
+    delayMs: 20,
+    primary: (signal) => new Promise<string>((resolve, reject) => {
+      const timer = setTimeout(() => resolve('thaillm'), 80);
+      signal.addEventListener('abort', () => {
+        primaryAborted = true;
+        clearTimeout(timer);
+        reject(new Error('aborted'));
+      }, { once: true });
+    }),
+    secondary: async () => 'together',
+    onWinner: (winner) => winners.push(winner),
+  });
+  assert.equal(result, 'together');
+  assert.deepEqual(winners, ['secondary']);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(primaryAborted, true);
+});
+
+test('primary can still win after the secondary has started', async () => {
+  const result = await hedgeAfterDelay({
+    delayMs: 15,
+    primary: () => new Promise<string>((resolve) => setTimeout(() => resolve('thaillm'), 35)),
+    secondary: () => new Promise<string>((resolve) => setTimeout(() => resolve('together'), 80)),
+  });
+  assert.equal(result, 'thaillm');
+});
 
 test('Together answers first and Gemini stays unused', async () => {
   let geminiCalls = 0;
