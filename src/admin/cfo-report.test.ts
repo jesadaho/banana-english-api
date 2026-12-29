@@ -127,6 +127,7 @@ function fixture(overrides: Partial<CfoReportInput> = {}): CfoReportInput {
     freshness: {
       accounts: { asOf: NOW.toISOString(), source: 'database' },
       facebookAds: { asOf: NOW.toISOString(), note: null },
+      admobRevenue: { asOf: null, note: 'AdMob is not connected' },
       geminiBill: { asOf: NOW.toISOString(), available: true, note: null },
       ga: { asOf: NOW.toISOString(), available: true, note: null },
     },
@@ -235,13 +236,34 @@ describe('CFO report N/A cases', () => {
     const report = assembleCfoReport(fixture());
     assert.deepEqual(report.kpis.inAppAdRevenueThb.current, {
       status: 'na',
-      reason: 'in_app_ads_are_bananas',
+      reason: 'admob_earnings_unavailable',
     });
     assert.equal(report.segments.source[0]?.roas.reason, 'unattributed');
     assert.equal(report.segments.unavailable.campaign.reason, 'not_in_system');
     assert.equal(report.apiCost.unavailable.tts.reason, 'tts_cost_unavailable');
     assert.equal(report.funnel.gaFirstOpen.users.status, 'ok');
     assert.match(report.funnel.gaFirstOpen.note, /Do not add/);
+  });
+
+  it('shows stored AdMob earnings without adding them to store revenue or operating profit', () => {
+    const base = fixture();
+    const report = assembleCfoReport(
+      fixture({
+        current: slice({ adRevenueThb: 75 }),
+        previous: slice({ revenueThb: 800, storeListPriceThb: 800, installs: 8, adRevenueThb: 20 }),
+        months: base.months.map((row) =>
+          row.month === '2026-12' ? { ...row, adRevenueThb: 75 } : { ...row, adRevenueThb: 20 },
+        ),
+      }),
+    );
+    assert.deepEqual(report.kpis.inAppAdRevenueThb.current, { status: 'ok', value: 75 });
+    assert.deepEqual(report.kpis.inAppAdRevenueThb.previous, { status: 'ok', value: 20 });
+    assert.deepEqual(report.kpis.revenueThb.current, { status: 'ok', value: 1000 });
+    assert.deepEqual(report.scorecard.find((row) => row.month === '2026-12')?.adRevenueThb, {
+      status: 'ok',
+      value: 75,
+    });
+    assert.deepEqual(report.kpis.operatingProfitThb.current, assembleCfoReport(base).kpis.operatingProfitThb.current);
   });
 
   it('returns N/A for D1 when no signup is old enough, and for a zero installs conversion base', () => {

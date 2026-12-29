@@ -74,6 +74,8 @@ export type CfoMonthFacts = {
   otherAdsThb: number | null;
   apiCostThb: number | null;
   liveTalkSessions: number;
+  /** AdMob estimated earnings in baht. Null when no stored pull covers the month. */
+  adRevenueThb?: number | null;
 };
 
 export type CfoSliceFacts = {
@@ -88,6 +90,8 @@ export type CfoSliceFacts = {
   otherAdsThb: number | null;
   apiCostThb: number | null;
   liveTalkSessions: number;
+  /** AdMob estimated earnings in baht. Null when no stored pull covers the window. */
+  adRevenueThb?: number | null;
 };
 
 export type CfoLlmUsageFacts = {
@@ -101,6 +105,7 @@ export type CfoLlmUsageFacts = {
 export type CfoFreshness = {
   accounts: { asOf: string; source: 'database' };
   facebookAds: { asOf: string | null; note: string | null };
+  admobRevenue: { asOf: string | null; note: string | null };
   geminiBill: { asOf: string | null; available: boolean; note: string | null };
   ga: { asOf: string | null; available: boolean; note: string | null };
 };
@@ -121,6 +126,12 @@ export type CfoReportInput = {
   llmUsage: CfoLlmUsageFacts | null;
   freshness: CfoFreshness;
 };
+
+function adRevenueFigure(value: number | null | undefined): CfoValue {
+  if (value == null) return { status: 'na', reason: 'admob_earnings_unavailable' };
+  if (!Number.isFinite(value) || value < 0) return { status: 'na', reason: 'invalid_input' };
+  return cfoOk(Math.round(value));
+}
 
 function asFigure(value: CfoValue): CfoFigure {
   if (value.status === 'ok') return value;
@@ -425,6 +436,10 @@ function scorecardRow(facts: CfoMonthFacts, previousRevenue: number | null, usdT
     fixedCostThb: fixed,
     liveTalkThb: liveTalk,
     operatingProfitThb: operating,
+    adRevenueThb:
+      facts.adRevenueThb == null
+        ? { status: 'na' as const, reason: 'admob_earnings_unavailable' }
+        : cfoOk(Math.round(facts.adRevenueThb)),
     revenueChange: momRevenueChange(facts.revenueThb, previousRevenue),
     revenueTargetThb: momRevenueTargetThb(previousRevenue),
   };
@@ -538,7 +553,8 @@ export function assembleCfoReport(input: CfoReportInput) {
         'DAU, WAU, and MAU come from UserActiveDay, which stores UTC calendar days. Bangkok remapping is not possible from the stored date alone.',
       revenue:
         'List price of store memberships, banana packs, and paid presale. Sandbox purchases and admin grants are excluded.',
-      inAppAds: 'Rewarded ads grant bananas, not cash. In-app ad revenue is N/A.',
+      inAppAds:
+        'AdMob estimated earnings when a stored pull is available. Rewarded ads also grant bananas. Missing AdMob data stays N/A.',
     },
     kpis: {
       installs: compared(
@@ -660,10 +676,10 @@ export function assembleCfoReport(input: CfoReportInput) {
         unknown: currentMoney.adsParts.unknown,
       },
       inAppAdRevenueThb: compared(
-        { status: 'na', reason: 'in_app_ads_are_bananas' },
-        { status: 'na', reason: 'in_app_ads_are_bananas' },
+        adRevenueFigure(input.current.adRevenueThb),
+        adRevenueFigure(input.previous.adRevenueThb),
         'thb',
-        'Rewarded ads grant bananas, not cash.',
+        'AdMob estimated earnings in baht. Store fee does not apply. Operating profit still uses store revenue only.',
       ),
       monthEndRevenueForecastThb: compared(
         forecast,

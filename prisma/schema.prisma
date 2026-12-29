@@ -1460,3 +1460,11 @@ model MarketingSpendDay {
 
   @@id([day, channel])
 }
+
+/// Daily AdMob estimated earnings stored for Accounting. Days follow the AdMob report timezone.
+model AdRevenueDay {
+  day            String   @id
+  earningsSatang Int
+  impressions    Int?
+  updatedAt      DateTime @updatedAt
+}

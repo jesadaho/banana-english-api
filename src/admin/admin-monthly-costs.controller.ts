@@ -6,10 +6,13 @@ import { BillingExportService } from './admin-llm-cost.controller';
 import { matchLiveTalkPay, type PayBooking, type PayRoom } from '../live-talk/live-talk-pay';
 import { FacebookAdSpendService } from './facebook-ad-spend.service';
 import { FACEBOOK_PULL_FAILED_NOTE } from './facebook-ad-spend';
+import { AdMobAdRevenueService } from './admob-ad-revenue.service';
+import { ADMOB_PULL_FAILED_NOTE } from './admob-ad-revenue';
 import {
   buildMonthlyCosts,
   currentUsdThb,
   tokenQueryStart,
+  type AdRevenueMonth,
   type AdsMonth,
   type RevenueMonth,
 } from './monthly-costs';
@@ -21,9 +24,10 @@ export class AdminMonthlyCostController {
     private readonly prisma: PrismaService,
     private readonly billing: BillingExportService,
     private readonly facebookSpend: FacebookAdSpendService,
+    private readonly admobRevenue: AdMobAdRevenueService,
   ) {}
 
-  /** Railway, Live Talk, Gemini token spend, and Facebook ads by Bangkok month. */
+  /** Railway, Live Talk, Gemini token spend, Facebook ads, and AdMob earnings by month. */
   @Get('monthly-costs')
   async monthlyCosts() {
     const pay = matchLiveTalkPay(...(await this.liveTalkPayInputs()));
@@ -57,12 +61,23 @@ export class AdminMonthlyCostController {
       ads = null;
       adsNote = FACEBOOK_PULL_FAILED_NOTE;
     }
+    let adRevenue: AdRevenueMonth[] | null = null;
+    let adRevenueNote: string | null = ADMOB_PULL_FAILED_NOTE;
+    try {
+      const pulled = await this.admobRevenue.monthlyRevenue(now, fx.rate);
+      adRevenue = pulled.months;
+      adRevenueNote = pulled.note;
+    } catch {
+      adRevenue = null;
+      adRevenueNote = ADMOB_PULL_FAILED_NOTE;
+    }
     return {
-      ...buildMonthlyCosts(sessions, now, tokens, revenue, tokenCurrency, fx.rate, ads),
+      ...buildMonthlyCosts(sessions, now, tokens, revenue, tokenCurrency, fx.rate, ads, adRevenue),
       usdThbSource: fx.source,
       tokenCurrency,
       tokenNote,
       adsNote,
+      adRevenueNote,
       hostLives,
       hostLiveSessions,
     };

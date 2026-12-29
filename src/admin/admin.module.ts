@@ -37,6 +37,7 @@ import { AdminCohortsController } from './admin-cohorts.controller';
 import { AdminLlmCostController, BillingExportService } from './admin-llm-cost.controller';
 import { AdminMonthlyCostController } from './admin-monthly-costs.controller';
 import { FacebookAdSpendService } from './facebook-ad-spend.service';
+import { AdMobAdRevenueService } from './admob-ad-revenue.service';
 import { AdminMetricsService } from './admin-metrics.service';
 import { AdminReferralsController } from './admin-referrals.controller';
 import { AdminSubscriptionsController } from './admin-subscriptions.controller';
@@ -91,6 +92,7 @@ import { AdminEventsController } from './admin-events.controller';
     GaErrorsService,
     BillingExportService,
     FacebookAdSpendService,
+    AdMobAdRevenueService,
   ],
 })
 export class AdminModule {}

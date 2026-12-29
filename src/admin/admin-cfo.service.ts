@@ -7,6 +7,7 @@ import { BillingExportService } from './admin-llm-cost.controller';
 import { GaErrorsService } from './admin-ga-errors.controller';
 import { bangkokDayKey, FACEBOOK_SPEND_CHANNEL } from './facebook-ad-spend';
 import { FacebookAdSpendService } from './facebook-ad-spend.service';
+import { AdMobAdRevenueService } from './admob-ad-revenue.service';
 import {
   bangkokDayEnd,
   bangkokDayStart,
@@ -54,6 +55,7 @@ export class AdminCfoService {
     private readonly prisma: PrismaService,
     private readonly billing: BillingExportService,
     private readonly facebookSpend: FacebookAdSpendService,
+    private readonly admobRevenue: AdMobAdRevenueService,
     private readonly ga: GaErrorsService,
     private readonly llmUsage: LlmUsageService,
   ) {}
@@ -71,13 +73,14 @@ export class AdminCfoService {
     const fx = await currentUsdThb();
 
     const facebook = await this.readFacebook(now, fx.rate);
+    const admob = await this.readAdMob(now, fx.rate);
     const gemini = await this.readGemini(now);
     const spendDays = await this.loadSpendDays(period);
     const liveTalkSessions = await this.paidLiveTalkSessions();
 
     const [current, previous, thisMonthRevenueThb, previousMonthRevenueThb, months, cohort] =
       await Promise.all([
-        this.sliceFacts(period.from, period.to, period.fromAt, period.toAt, today, spendDays, facebook.available, gemini, fx.rate, liveTalkSessions),
+        this.sliceFacts(period.from, period.to, period.fromAt, period.toAt, today, spendDays, facebook.available, gemini, fx.rate, liveTalkSessions, now),
         this.sliceFacts(
           period.compareFrom,
           period.compareTo,
@@ -89,6 +92,7 @@ export class AdminCfoService {
           gemini,
           fx.rate,
           liveTalkSessions,
+          now,
         ),
         this.revenueBetween(
           bangkokDayStart(bangkokMonthStartDay(bangkokMonthKey(now))),
@@ -119,6 +123,7 @@ export class AdminCfoService {
       freshness: {
         accounts: { asOf: now.toISOString(), source: 'database' },
         facebookAds: { asOf: facebook.asOf, note: facebook.note },
+        admobRevenue: { asOf: admob.asOf, note: admob.note },
         geminiBill: {
           asOf: gemini.months ? now.toISOString() : null,
           available: gemini.months != null,
@@ -144,6 +149,7 @@ export class AdminCfoService {
     gemini: { months: { month: string; netUsd: number }[] | null; currency: string | null },
     usdThb: number,
     liveTalk: { at: string; paid: boolean }[],
+    now: Date,
   ): Promise<CfoSliceFacts> {
     const [installs, activated, revenue, dau, wau, mau] = await Promise.all([
       this.prisma.user.count({ where: { createdAt: { gte: fromAt, lte: toAt } } }),
@@ -169,6 +175,7 @@ export class AdminCfoService {
       otherAdsThb: ads.otherAdsThb,
       apiCostThb: api.status === 'ok' ? api.value : null,
       liveTalkSessions: liveTalk.filter((row) => row.paid && row.at >= from && row.at <= to).length,
+      adRevenueThb: await this.admobRevenue.revenueForDays(from, to, now, usdThb),
     };
   }
 
@@ -268,6 +275,7 @@ export class AdminCfoService {
         otherAdsThb: ads.otherAdsThb,
         apiCostThb: api.status === 'ok' ? api.value : null,
         liveTalkSessions: liveTalk.filter((row) => row.paid && row.month === month).length,
+        adRevenueThb: await this.admobRevenue.revenueForDays(from, to, now, usdThb),
       });
     }
     return months;
@@ -462,6 +470,18 @@ export class AdminCfoService {
       paid: row.paid,
       month: row.month,
     }));
+  }
+
+  private async readAdMob(now: Date, usdThb: number) {
+    try {
+      await this.admobRevenue.monthlyRevenue(now, usdThb);
+      return await this.admobRevenue.freshness();
+    } catch (error) {
+      return {
+        asOf: null,
+        note: error instanceof Error ? error.message : 'admob_earnings_unread',
+      };
+    }
   }
 
   private async readFacebook(now: Date, usdThb: number) {

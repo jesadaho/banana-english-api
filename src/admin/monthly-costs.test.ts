@@ -21,6 +21,7 @@ describe('monthly operating costs', () => {
         liveTalkThb: 0,
         tokenUsd: null,
         adsThb: null,
+        adRevenueThb: null,
         netThb: null,
       },
     ]);
@@ -125,7 +126,29 @@ describe('monthly operating costs', () => {
     );
     const overhead = 20 * USD_THB_FALLBACK + 70 * USD_THB_FALLBACK;
     assert.equal(report.months[0]?.adsThb, null);
+    assert.equal(report.months[0]?.adRevenueThb, null);
     assert.equal(report.months[0]?.netThb, Math.round(1000 - overhead - 200 - 200));
+  });
+
+  it('attaches AdMob earnings without adding months or changing net profit', () => {
+    const report = buildMonthlyCosts(
+      [{ month: '2026-12', sessions: 1 }],
+      dec,
+      [{ month: '2026-12', netUsd: 200 }],
+      [{ month: '2026-12', revenueThb: 1000, storeThb: 800 }],
+      'THB',
+      USD_THB_FALLBACK,
+      null,
+      [
+        { month: '2026-11', adRevenueThb: 40 },
+        { month: '2026-12', adRevenueThb: 90 },
+      ],
+    );
+    const overhead = 20 * USD_THB_FALLBACK + 70 * USD_THB_FALLBACK;
+    assert.deepEqual(
+      report.months.map((row) => [row.month, row.adRevenueThb, row.revenueThb, row.netThb]),
+      [['2026-12', 90, 1000, Math.round(1000 - 120 - overhead - 200 - 200)]],
+    );
   });
 
   it('attaches Facebook ad spend without adding months or changing net profit', () => {
