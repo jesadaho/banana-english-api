@@ -18,6 +18,8 @@ import {
   assembleCfoReport,
   geminiBillForWindow,
   proratedFixedCostThb,
+  roundThb2,
+  type CfoCohortUser,
   type CfoReportInput,
 } from './cfo-report';
 import { USD_THB_FALLBACK } from './monthly-costs';
@@ -291,5 +293,219 @@ describe('CFO report N/A cases', () => {
       reason: 'channel_spend_or_installs_incomplete',
     });
     assert.equal(facebook?.roas.status, 'na');
+  });
+});
+
+function cohortUser(overrides: Partial<CfoCohortUser> & Pick<CfoCohortUser, 'id'>): CfoCohortUser {
+  return {
+    ageDays: 10,
+    openedApp: true,
+    onboarded: true,
+    firstLesson: true,
+    paid: false,
+    revenueThb: 0,
+    activeDays: [0],
+    source: 'facebook',
+    acquisitionDetail: 'ad',
+    gender: 'female',
+    age: '25_34',
+    platform: 'ios',
+    ...overrides,
+  };
+}
+
+describe('CFO funnel retention windows', () => {
+  it('divides D1 and D7 by people whose cohort day reached that window, not by the previous step', () => {
+    const report = assembleCfoReport(
+      fixture({
+        cohort: [
+          cohortUser({ id: 'd1-d7', activeDays: [0, 1, 7], firstLesson: true, paid: true }),
+          cohortUser({ id: 'no-return', activeDays: [0], firstLesson: true }),
+          cohortUser({
+            id: 'skipped-lesson',
+            openedApp: true,
+            onboarded: false,
+            firstLesson: false,
+            activeDays: [0],
+          }),
+        ],
+      }),
+    );
+    const firstLesson = report.funnel.steps.find((step) => step.key === 'first_lesson');
+    const d1 = report.funnel.steps.find((step) => step.key === 'd1');
+    const d7 = report.funnel.steps.find((step) => step.key === 'd7');
+    assert.equal(firstLesson?.count.status, 'ok');
+    assert.equal(firstLesson?.count.status === 'ok' ? firstLesson.count.value : null, 2);
+    assert.deepEqual(d1?.count, { status: 'ok', value: 1 });
+    assert.equal(report.funnel.d1Eligible, 3);
+    assert.deepEqual(d1?.conversion, { status: 'ok', value: 1 / 3 });
+    assert.notEqual(d1?.conversion.status === 'ok' ? d1.conversion.value : null, 1 / 2);
+    assert.deepEqual(d7?.count, { status: 'ok', value: 1 });
+    assert.equal(report.funnel.d7Eligible, 3);
+    assert.deepEqual(d7?.conversion, { status: 'ok', value: 1 / 3 });
+    assert.equal(d1?.rateBasis, 'eligible_cohort_window');
+    assert.equal(d7?.rateBasis, 'eligible_cohort_window');
+  });
+
+  it('counts a payer who did not pass D7, and does not divide paid by D7', () => {
+    const report = assembleCfoReport(
+      fixture({
+        cohort: [
+          cohortUser({ id: 'paid-no-d7', paid: true, activeDays: [0], revenueThb: 299 }),
+          cohortUser({ id: 'd7-unpaid', paid: false, activeDays: [0, 7] }),
+          cohortUser({ id: 'fresh', ageDays: 0, paid: false, activeDays: [0], firstLesson: false }),
+        ],
+      }),
+    );
+    const d7 = report.funnel.steps.find((step) => step.key === 'd7');
+    const paid = report.funnel.steps.find((step) => step.key === 'paid');
+    assert.deepEqual(d7?.count, { status: 'ok', value: 1 });
+    assert.equal(report.funnel.d7Eligible, 2);
+    assert.deepEqual(paid?.count, { status: 'ok', value: 1 });
+    assert.deepEqual(paid?.conversion, { status: 'ok', value: 1 / 3 });
+    assert.notEqual(paid?.conversion.status === 'ok' ? paid.conversion.value : null, 1 / 1);
+    assert.equal(paid?.rateBasis, 'cohort');
+  });
+
+  it('keeps an incomplete D1 window honest: rate among eligible people, and the window stays labeled', () => {
+    const report = assembleCfoReport(
+      fixture({
+        cohort: [
+          cohortUser({ id: 'old-return', ageDays: 10, activeDays: [0, 1] }),
+          cohortUser({ id: 'old-miss', ageDays: 10, activeDays: [0] }),
+          cohortUser({ id: 'too-new', ageDays: 0, activeDays: [0], firstLesson: false }),
+        ],
+      }),
+    );
+    const d1 = report.funnel.steps.find((step) => step.key === 'd1');
+    assert.equal(report.funnel.d1WindowIncomplete, true);
+    assert.equal(report.funnel.d1Eligible, 2);
+    assert.deepEqual(d1?.count, { status: 'ok', value: 1 });
+    assert.deepEqual(d1?.conversion, { status: 'ok', value: 1 / 2 });
+    assert.equal(d1?.windowIncomplete, true);
+    const d7 = report.funnel.steps.find((step) => step.key === 'd7');
+    assert.equal(report.funnel.d7WindowIncomplete, true);
+    assert.deepEqual(d7?.conversion, { status: 'ok', value: 0 / 2 });
+  });
+});
+
+describe('CFO CPI and CAC', () => {
+  it('rounds CPI and CAC to two decimal places', () => {
+    const input = fixture();
+    const spendDays = input.period.days.map((day) => ({
+      day,
+      channel: 'facebook',
+      spendSatang: 350,
+      installs: 1,
+    }));
+    const report = assembleCfoReport(fixture({ spendDays }));
+    const facebook = report.segments.source.find((row) => row.value === 'facebook');
+    const spend = Math.round((350 * input.period.days.length) / 100);
+    const installs = input.period.days.length;
+    assert.equal(facebook?.cpiThb.status, 'ok');
+    assert.equal(
+      facebook?.cpiThb.status === 'ok' ? facebook.cpiThb.value : null,
+      roundThb2(spend / installs),
+    );
+    assert.equal(facebook?.cacThb.status, 'ok');
+    assert.equal(
+      facebook?.cacThb.status === 'ok' ? facebook.cacThb.value : null,
+      roundThb2(spend / 1),
+    );
+    assert.equal(String(facebook?.cpiThb.status === 'ok' ? facebook.cpiThb.value : '').includes('.'), true);
+  });
+
+  it('divides CAC by paid-attributed payers only, not organic payers in the same survey group', () => {
+    const input = fixture({
+      cohort: [
+        cohortUser({
+          id: 'paid-ad',
+          paid: true,
+          acquisitionDetail: 'ad',
+          revenueThb: 299,
+        }),
+        cohortUser({
+          id: 'paid-organic',
+          paid: true,
+          acquisitionDetail: 'organic',
+          revenueThb: 199,
+        }),
+      ],
+    });
+    const report = assembleCfoReport(input);
+    const facebook = report.segments.source.find((row) => row.value === 'facebook');
+    const spend = Math.round((1000 * input.period.days.length) / 100);
+    assert.equal(facebook?.payers, 2);
+    assert.equal(facebook?.paidAttributedPayers, 1);
+    assert.deepEqual(facebook?.cacThb, { status: 'ok', value: roundThb2(spend / 1) });
+    assert.notEqual(
+      facebook?.cacThb.status === 'ok' ? facebook.cacThb.value : null,
+      roundThb2(spend / 2),
+    );
+    assert.deepEqual(facebook?.roas, { status: 'na', reason: 'unattributed' });
+  });
+
+  it('returns CAC N/A when the paid versus organic split is not available', () => {
+    const report = assembleCfoReport(
+      fixture({
+        cohort: [
+          cohortUser({
+            id: 'unknown-payer',
+            paid: true,
+            acquisitionDetail: '(none)',
+            revenueThb: 299,
+          }),
+        ],
+      }),
+    );
+    const facebook = report.segments.source.find((row) => row.value === 'facebook');
+    assert.deepEqual(facebook?.cacThb, {
+      status: 'na',
+      reason: 'paid_organic_split_unavailable',
+    });
+    assert.equal(facebook?.roas.status, 'na');
+    assert.equal(facebook?.roas.reason, 'unattributed');
+  });
+});
+
+describe('CFO incomplete profit lines', () => {
+  it('shows Gemini, Together, Groq, and rewarded-ad revenue as separate lines', () => {
+    const report = assembleCfoReport(fixture());
+    assert.deepEqual(report.kpis.geminiCostThb.current, { status: 'ok', value: 100 });
+    assert.deepEqual(report.kpis.togetherCostThb.current, {
+      status: 'na',
+      reason: 'together_bill_unavailable',
+    });
+    assert.deepEqual(report.kpis.groqCostThb.current, {
+      status: 'na',
+      reason: 'groq_bill_unavailable',
+    });
+    assert.deepEqual(report.kpis.inAppAdRevenueThb.current, {
+      status: 'na',
+      reason: 'in_app_ads_are_bananas',
+    });
+    assert.deepEqual(report.apiCost.togetherBillThb, {
+      status: 'na',
+      reason: 'together_bill_unavailable',
+    });
+    assert.deepEqual(report.apiCost.groqBillThb, {
+      status: 'na',
+      reason: 'groq_bill_unavailable',
+    });
+    assert.equal(report.scorecard[1]?.togetherCostThb.status, 'na');
+    assert.equal(report.scorecard[1]?.groqCostThb.status, 'na');
+    assert.equal(report.scorecard[1]?.rewardedAdRevenueThb.reason, 'in_app_ads_are_bananas');
+  });
+
+  it('labels the existing profit incomplete and does not invent Together, Groq, or rewarded-ad cash', () => {
+    const report = assembleCfoReport(fixture());
+    assert.equal(report.kpis.operatingProfitThb.label, 'profit_incomplete');
+    assert.match(report.kpis.operatingProfitThb.definition, /Incomplete operating profit/);
+    assert.equal(report.profit.incomplete, true);
+    assert.equal(report.profit.reason, 'not_every_cost_is_included');
+    assert.equal(report.kpis.togetherCostThb.current.status, 'na');
+    assert.equal(report.kpis.groqCostThb.current.status, 'na');
+    assert.notEqual(report.kpis.inAppAdRevenueThb.current.status, 'ok');
+    assert.equal(report.kpis.operatingProfitThb.current.status, 'ok');
   });
 });

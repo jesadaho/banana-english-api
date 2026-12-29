@@ -168,6 +168,8 @@ export class AdminCfoService {
       facebookAdsThb: ads.facebookAdsThb,
       otherAdsThb: ads.otherAdsThb,
       apiCostThb: api.status === 'ok' ? api.value : null,
+      togetherCostThb: null,
+      groqCostThb: null,
       liveTalkSessions: liveTalk.filter((row) => row.paid && row.at >= from && row.at <= to).length,
     };
   }
@@ -267,6 +269,8 @@ export class AdminCfoService {
         facebookAdsThb: ads.facebookAdsThb,
         otherAdsThb: ads.otherAdsThb,
         apiCostThb: api.status === 'ok' ? api.value : null,
+        togetherCostThb: null,
+        groqCostThb: null,
         liveTalkSessions: liveTalk.filter((row) => row.paid && row.month === month).length,
       });
     }

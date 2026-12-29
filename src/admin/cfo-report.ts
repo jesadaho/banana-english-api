@@ -72,6 +72,8 @@ export type CfoMonthFacts = {
   facebookAdsThb: number | null;
   otherAdsThb: number | null;
   apiCostThb: number | null;
+  togetherCostThb?: number | null;
+  groqCostThb?: number | null;
   liveTalkSessions: number;
 };
 
@@ -86,6 +88,8 @@ export type CfoSliceFacts = {
   facebookAdsThb: number | null;
   otherAdsThb: number | null;
   apiCostThb: number | null;
+  togetherCostThb?: number | null;
+  groqCostThb?: number | null;
   liveTalkSessions: number;
 };
 
@@ -149,6 +153,20 @@ function compared(
 function ratio(numerator: number, denominator: number): CfoValue {
   if (denominator === 0) return { status: 'na', reason: 'zero_denominator' };
   return cfoOk(numerator / denominator);
+}
+
+/** CPI and CAC keep satang-level baht, two decimal places. */
+export function roundThb2(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
+function providerBillThb(
+  value: number | null | undefined,
+  unreadReason: string,
+): CfoValue {
+  if (value == null) return { status: 'na', reason: unreadReason };
+  if (!Number.isFinite(value) || value < 0) return { status: 'na', reason: 'invalid_input' };
+  return cfoOk(Math.round(value));
 }
 
 /** Full monthly Railway + Dev AI, prorated by Bangkok days in the window. */
@@ -216,12 +234,34 @@ function moneyKpis(slice: CfoSliceFacts, from: string, to: string, usdThb: numbe
   const ads = adsCostThb(slice.facebookAdsThb, slice.otherAdsThb);
   const api =
     slice.apiCostThb == null ? cfoNa('missing_api_cost') : cfoOk(Math.round(slice.apiCostThb));
+  const together = providerBillThb(slice.togetherCostThb, 'together_bill_unavailable');
+  const groq = providerBillThb(slice.groqCostThb, 'groq_bill_unavailable');
   const contribution = contributionThb(net, slice.apiCostThb, ads);
   const fixed = proratedFixedCostThb(from, to, usdThb);
   const liveTalk = liveTalkCostThb(slice.liveTalkSessions);
   const operating = operatingProfitThb(contribution, asFigure(fixed), liveTalk);
   const margin = profitMargin(operating, slice.revenueThb);
-  return { storeFee, revenue, net, ads, api, contribution, fixed, liveTalk, operating, margin };
+  return {
+    storeFee,
+    revenue,
+    net,
+    ads,
+    api,
+    together,
+    groq,
+    contribution,
+    fixed,
+    liveTalk,
+    operating,
+    margin,
+  };
+}
+
+function funnelCostPerPerson(count: CfoValue, ads: CfoValue): CfoValue {
+  if (ads.status === 'na') return ads;
+  if (count.status === 'na') return count;
+  if (count.value === 0) return { status: 'na', reason: 'zero_denominator' };
+  return cfoOk(Math.round(ads.value / count.value));
 }
 
 function funnelStep(
@@ -230,6 +270,7 @@ function funnelStep(
   count: CfoValue,
   previousCount: CfoValue,
   ads: CfoValue,
+  rateBasis: string,
 ) {
   const conversion =
     count.status === 'na' || previousCount.status === 'na'
@@ -238,15 +279,42 @@ function funnelStep(
         : previousCount
       : ratio(count.value, previousCount.value);
   const dropOff = conversion.status === 'na' ? conversion : cfoOk(1 - conversion.value);
-  const costPerPersonThb =
-    ads.status === 'na'
-      ? ads
-      : count.status === 'na'
-        ? count
-        : count.value === 0
-          ? { status: 'na' as const, reason: 'zero_denominator' }
-          : cfoOk(Math.round(ads.value / count.value));
-  return { key, label, count, conversion, dropOff, costPerPersonThb };
+  return {
+    key,
+    label,
+    count,
+    conversion,
+    dropOff,
+    costPerPersonThb: funnelCostPerPerson(count, ads),
+    rateBasis,
+  };
+}
+
+/**
+ * D1/D7 are retention among people whose Bangkok cohort day has reached that
+ * window. They are not conversion from the previous funnel step, and payment
+ * does not require passing D7.
+ */
+function funnelRetentionStep(
+  key: string,
+  label: string,
+  window: { count: CfoValue; eligible: number; incomplete: boolean },
+  ads: CfoValue,
+) {
+  const conversion =
+    window.count.status === 'na' ? window.count : ratio(window.count.value, window.eligible);
+  const dropOff = conversion.status === 'na' ? conversion : cfoOk(1 - conversion.value);
+  return {
+    key,
+    label,
+    count: window.count,
+    conversion,
+    dropOff,
+    costPerPersonThb: funnelCostPerPerson(window.count, ads),
+    rateBasis: 'eligible_cohort_window',
+    eligible: window.eligible,
+    windowIncomplete: window.incomplete,
+  };
 }
 
 function retained(
@@ -339,15 +407,22 @@ function segmentRows(
         : { status: 'na', reason: 'spend_not_joined_to_segment' };
       const cpi: CfoValue =
         channel && channel.installs > 0
-          ? cfoOk(channel.spendThb / channel.installs)
+          ? cfoOk(roundThb2(channel.spendThb / channel.installs))
           : { status: 'na', reason: 'channel_spend_or_installs_incomplete' };
-      const cac: CfoValue =
-        channel && payers > 0
-          ? cfoOk(channel.spendThb / payers)
-          : {
-              status: 'na',
-              reason: channel ? 'zero_denominator' : 'channel_spend_or_installs_incomplete',
-            };
+      const paidSplitAvailable = users.some((user) => {
+        const split = paidOrganic(user.acquisitionDetail);
+        return split === 'paid' || split === 'organic';
+      });
+      const paidAttributedPayers = users.filter(
+        (user) => user.paid && paidOrganic(user.acquisitionDetail) === 'paid',
+      ).length;
+      const cac: CfoValue = !channel
+        ? { status: 'na', reason: 'channel_spend_or_installs_incomplete' }
+        : !paidSplitAvailable
+          ? { status: 'na', reason: 'paid_organic_split_unavailable' }
+          : paidAttributedPayers === 0
+            ? { status: 'na', reason: 'zero_denominator' }
+            : cfoOk(roundThb2(channel.spendThb / paidAttributedPayers));
       return {
         value,
         users: users.length,
@@ -363,12 +438,13 @@ function segmentRows(
         d7WindowIncomplete: d7.incomplete,
         spendThb: spend,
         spendLabel: selfReportedSpend ? 'self-reported' : undefined,
+        paidAttributedPayers,
         cpiThb: selfReportedSpend
           ? cpi
           : { status: 'na' as const, reason: 'channel_spend_or_installs_incomplete' },
         cacThb: selfReportedSpend
           ? cac
-          : { status: 'na' as const, reason: 'channel_spend_or_installs_incomplete' },
+          : { status: 'na' as const, reason: 'spend_not_joined_to_segment' },
         roas: { status: 'na' as const, reason: 'unattributed' },
       };
     })
@@ -392,9 +468,15 @@ function scorecardRow(facts: CfoMonthFacts, previousRevenue: number | null, usdT
     adsThb: ads,
     apiCostThb:
       facts.apiCostThb == null ? cfoNa('missing_api_cost') : cfoOk(Math.round(facts.apiCostThb)),
+    geminiCostThb:
+      facts.apiCostThb == null ? cfoNa('missing_api_cost') : cfoOk(Math.round(facts.apiCostThb)),
+    togetherCostThb: providerBillThb(facts.togetherCostThb, 'together_bill_unavailable'),
+    groqCostThb: providerBillThb(facts.groqCostThb, 'groq_bill_unavailable'),
+    rewardedAdRevenueThb: { status: 'na' as const, reason: 'in_app_ads_are_bananas' },
     fixedCostThb: fixed,
     liveTalkThb: liveTalk,
     operatingProfitThb: operating,
+    operatingProfitIncomplete: true,
     revenueChange: momRevenueChange(facts.revenueThb, previousRevenue),
     revenueTargetThb: momRevenueTargetThb(previousRevenue),
   };
@@ -427,22 +509,23 @@ export function assembleCfoReport(input: CfoReportInput) {
   const paid = input.cohort.filter((user) => user.paid).length;
   const start = cfoOk(input.cohort.length);
   const funnel = [
-    funnelStep('accounts', 'New database accounts', start, start, ads),
-    funnelStep('opened_app', 'Opened the app', cfoOk(opened), start, ads),
-    funnelStep('onboarded', 'Finished onboarding', cfoOk(onboarded), cfoOk(opened), ads),
-    funnelStep('first_lesson', 'First lesson', cfoOk(firstLesson), cfoOk(onboarded), ads),
-    funnelStep('d1', 'Returned on D1', d1.count, cfoOk(firstLesson), ads),
-    funnelStep('d7', 'Returned on D7', d7.count, d1.count, ads),
-    funnelStep('paid', 'Paid', cfoOk(paid), d7.count, ads),
+    funnelStep('accounts', 'New database accounts', start, start, ads, 'cohort'),
+    funnelStep('opened_app', 'Opened the app', cfoOk(opened), start, ads, 'previous_step'),
+    funnelStep('onboarded', 'Finished onboarding', cfoOk(onboarded), cfoOk(opened), ads, 'previous_step'),
+    funnelStep('first_lesson', 'First lesson', cfoOk(firstLesson), cfoOk(onboarded), ads, 'previous_step'),
+    funnelRetentionStep('d1', 'Returned on D1', d1, ads),
+    funnelRetentionStep('d7', 'Returned on D7', d7, ads),
+    funnelStep('paid', 'Paid', cfoOk(paid), start, ads, 'cohort'),
   ];
 
   let biggestDrop: { from: string; to: string; dropOff: number } | null = null;
-  for (let i = 1; i < funnel.length; i += 1) {
-    const step = funnel[i]!;
+  const sequential = funnel.filter((step) => step.rateBasis === 'previous_step' || step.key === 'accounts');
+  for (let i = 1; i < sequential.length; i += 1) {
+    const step = sequential[i]!;
     if (step.dropOff.status !== 'ok') continue;
     if (!biggestDrop || step.dropOff.value > biggestDrop.dropOff) {
       biggestDrop = {
-        from: funnel[i - 1]!.key,
+        from: sequential[i - 1]!.key,
         to: step.key,
         dropOff: step.dropOff.value,
       };
@@ -507,6 +590,12 @@ export function assembleCfoReport(input: CfoReportInput) {
       revenue:
         'List price of store memberships, banana packs, and paid presale. Sandbox purchases and admin grants are excluded.',
       inAppAds: 'Rewarded ads grant bananas, not cash. In-app ad revenue is N/A.',
+      funnelRates:
+        'D1 and D7 divide by people whose Bangkok cohort day has reached that window, not by the previous funnel step. Paid conversion is among the signup cohort. Payment does not require passing D7. Incomplete windows stay labeled.',
+      cpiCac:
+        'CPI and CAC are shown to two decimal places. CAC divides ad spend by paid-attributed payers only. Survey-source math is not ROAS.',
+      profit:
+        'The profit figure is incomplete. Together, Groq, TTS, STT, and other unread costs are not included, and rewarded-ad cash is not invented.',
     },
     kpis: {
       installs: compared(
@@ -573,6 +662,24 @@ export function assembleCfoReport(input: CfoReportInput) {
         'thb',
         'Gemini bill when it can be read. A missing bill stays empty, not zero.',
       ),
+      geminiCostThb: compared(
+        currentMoney.api,
+        previousMoney.api,
+        'thb',
+        'Gemini bill when it can be read. Shown separately from Together and Groq.',
+      ),
+      togetherCostThb: compared(
+        currentMoney.together,
+        previousMoney.together,
+        'thb',
+        'Together bill. N/A when the bill cannot be read. Not estimated from call counts.',
+      ),
+      groqCostThb: compared(
+        currentMoney.groq,
+        previousMoney.groq,
+        'thb',
+        'Groq bill. N/A when the bill cannot be read. Not estimated from call counts.',
+      ),
       fixedCostThb: compared(
         currentMoney.fixed,
         previousMoney.fixed,
@@ -589,25 +696,27 @@ export function assembleCfoReport(input: CfoReportInput) {
         currentMoney.contribution,
         previousMoney.contribution,
         'thb',
-        'Net revenue minus Gemini bill minus ad cost.',
+        'Net revenue minus Gemini bill minus ad cost. Together and Groq bills are not included.',
       ),
       operatingProfitThb: compared(
         currentMoney.operating,
         previousMoney.operating,
         'thb',
-        'Contribution minus fixed cost minus Live Talk.',
+        'Incomplete operating profit: contribution minus fixed cost minus Live Talk. Together, Groq, TTS, STT, and other unread costs are not included.',
+        'profit_incomplete',
       ),
       profitMargin: compared(
         currentMoney.margin,
         previousMoney.margin,
         'ratio',
-        'Operating profit divided by list-price revenue.',
+        'Incomplete operating profit divided by list-price revenue. Not full real margin.',
+        'profit_incomplete',
       ),
       inAppAdRevenueThb: compared(
         { status: 'na', reason: 'in_app_ads_are_bananas' },
         { status: 'na', reason: 'in_app_ads_are_bananas' },
         'thb',
-        'Rewarded ads grant bananas, not cash.',
+        'Rewarded-ad revenue. Rewarded ads grant bananas, not cash, so this stays N/A.',
       ),
       monthEndRevenueForecastThb: compared(
         forecast,
@@ -633,8 +742,8 @@ export function assembleCfoReport(input: CfoReportInput) {
     funnel: {
       cohort: 'Accounts created in the selected Bangkok window',
       window: {
-        d1: 'learning activity on Bangkok signup day + 1, counted after that day is over',
-        d7: 'learning activity on Bangkok signup day + 7, counted after that day is over',
+        d1: 'learning activity on Bangkok signup day + 1, counted after that day is over. Rate = returned / people whose cohort day has reached D1.',
+        d7: 'learning activity on Bangkok signup day + 7, counted after that day is over. Rate = returned / people whose cohort day has reached D7. Payment does not require D7.',
       },
       d1Eligible: d1.eligible,
       d1WindowIncomplete: d1.incomplete,
@@ -678,8 +787,16 @@ export function assembleCfoReport(input: CfoReportInput) {
         placement: { status: 'na', reason: 'not_in_system' },
       },
     },
+    profit: {
+      incomplete: true,
+      reason: 'not_every_cost_is_included',
+      included: ['store_fee', 'gemini_bill', 'ads', 'fixed_cost', 'live_talk'],
+      excluded: ['together_bill', 'groq_bill', 'tts', 'stt', 'rewarded_ad_cash'],
+    },
     apiCost: {
       geminiBillThb: currentMoney.api,
+      togetherBillThb: currentMoney.together,
+      groqBillThb: currentMoney.groq,
       llmUsage: input.llmUsage ?? { status: 'na', reason: 'llm_usage_unavailable' },
       unavailable: {
         tts: { status: 'na', reason: 'tts_cost_unavailable' },
