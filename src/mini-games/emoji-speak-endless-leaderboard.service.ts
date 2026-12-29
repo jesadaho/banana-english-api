@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { User } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { effectiveSubscriptionTier } from '../subscriptions/subscription.constants';
 
 export type EndlessLeaderboardEntry = {
   rank: number;
@@ -8,7 +9,22 @@ export type EndlessLeaderboardEntry = {
   score: number;
   avatarId: string | null;
   isYou?: boolean;
+  /** Owner's live membership → Pro / Pro Max avatar frame on the board. */
+  subscriptionTier?: string;
 };
+
+/** Effective tier for a leaderboard row (expired → FREE). */
+export function leaderboardTier(
+  user:
+    | { subscriptionTier?: string | null; subscriptionExpiresAt?: Date | null }
+    | null
+    | undefined,
+): string {
+  return effectiveSubscriptionTier({
+    subscriptionTier: user?.subscriptionTier ?? 'FREE',
+    subscriptionExpiresAt: user?.subscriptionExpiresAt ?? null,
+  });
+}
 
 /**
  * All-time Endless board for now (few players).
@@ -90,7 +106,7 @@ export class EmojiSpeakEndlessLeaderboardService {
       where: { weekKey },
       orderBy: [{ bestScore: 'desc' }, { updatedAt: 'asc' }],
       take: EmojiSpeakEndlessLeaderboardService.LEADERBOARD_TOP_SIZE,
-      include: { user: { select: { displayName: true } } },
+      include: { user: { select: { displayName: true, subscriptionTier: true, subscriptionExpiresAt: true } } },
     });
 
     const top: EndlessLeaderboardEntry[] = topRows.map((row, i) => ({
@@ -101,12 +117,13 @@ export class EmojiSpeakEndlessLeaderboardService {
         'Player',
       score: row.bestScore,
       avatarId: row.avatarId,
+      subscriptionTier: leaderboardTier(row.user),
       isYou: row.userId === user.id,
     }));
 
     const mine = await this.prisma.emojiSpeakEndlessWeeklyScore.findUnique({
       where: { userId_weekKey: { userId: user.id, weekKey } },
-      include: { user: { select: { displayName: true } } },
+      include: { user: { select: { displayName: true, subscriptionTier: true, subscriptionExpiresAt: true } } },
     });
 
     let me: EndlessLeaderboardEntry | null = null;
@@ -132,6 +149,7 @@ export class EmojiSpeakEndlessLeaderboardService {
           'You',
         score: mine.bestScore,
         avatarId: mine.avatarId,
+        subscriptionTier: leaderboardTier(mine.user),
         isYou: true,
       };
     }

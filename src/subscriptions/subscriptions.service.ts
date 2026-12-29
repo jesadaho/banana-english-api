@@ -4,28 +4,42 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
-import { SubscriptionTier, User } from '@prisma/client';
+import { Prisma, SubscriptionTier, User } from '@prisma/client';
 import { FirebaseAdminService } from '../firebase/firebase-admin.service';
+import { placementRetestStatus } from '../placement/placement.access';
 import { PrismaService } from '../prisma/prisma.service';
 import { BeamClient } from './beam.client';
+import { placementBandFromResult } from '../placement/placement-band';
 import {
   addYears,
   beamSignatureMatches,
   effectiveSubscriptionTier,
+  FOUNDER_PRESALE_CLOSES_AT,
   FOUNDER_PRESALE_HELD_SEATS,
   FOUNDER_PRESALE_OPENS_AT,
   FOUNDER_PRESALE_PRICE_THB,
   FOUNDER_PRESALE_SEATS,
   FOUNDER_PRESALE_YEARS,
-  presaleIsSoldOut,
+  presaleChargeAmountOk,
+  presaleIsClosed,
   presaleSeatsRemaining,
   PRESALE_QR_TTL_MS,
   SubscriptionTierName,
 } from './subscription.constants';
+import {
+  EARLY_BIRD_PRODUCT_ID,
+  earlyBirdReserveSource,
+  mergeStorePeriod,
+  subscriptionProduct,
+} from './subscription-products';
 
 const PAID = 'paid';
 const PENDING = 'pending_payment';
 const EXPIRED = 'expired';
+
+function publicPlacementBand(value: unknown): string | null {
+  return placementBandFromResult(value);
+}
 
 @Injectable()
 export class SubscriptionsService {
@@ -71,6 +85,111 @@ export class SubscriptionsService {
     });
   }
 
+  /**
+   * Apply one store subscription period (purchase or renewal) from RevenueCat.
+   * Idempotent per store transaction; never shortens or downgrades an active plan.
+   */
+  async applyStorePeriod(params: {
+    userId: string;
+    productId: string;
+    storeTransactionId: string;
+    expiresAt: Date;
+    purchasedAt?: Date | null;
+    platform?: string | null;
+    isSandbox?: boolean | null;
+  }): Promise<{ applied: boolean; user: User | null }> {
+    const product = subscriptionProduct(params.productId);
+    const txId = params.storeTransactionId.trim();
+    if (!product || !txId) return { applied: false, user: null };
+    if (params.expiresAt.getTime() <= Date.now()) return { applied: false, user: null };
+
+    return this.prisma.$transaction(async (tx) => {
+      const user = await tx.user.findUnique({ where: { id: params.userId } });
+      if (!user) return { applied: false, user: null };
+      const existing = await tx.subscriptionGrant.findUnique({
+        where: { storeTransactionId: txId },
+      });
+      if (existing) {
+        if (existing.userId !== user.id || existing.expiresAt >= params.expiresAt) {
+          return { applied: false, user };
+        }
+        await tx.subscriptionGrant.update({
+          where: { id: existing.id },
+          data: { expiresAt: params.expiresAt },
+        });
+      } else {
+        await tx.subscriptionGrant.create({
+          data: {
+            userId: user.id,
+            tier: product.tier as SubscriptionTier,
+            startsAt: params.purchasedAt ?? new Date(),
+            expiresAt: params.expiresAt,
+            source: 'revenuecat',
+            priceThb: product.priceThb,
+            productId: product.productId,
+            storeTransactionId: txId,
+            platform: params.platform?.trim() || null,
+            isSandbox: params.isSandbox ?? null,
+            note: params.isSandbox ? 'sandbox' : null,
+          },
+        });
+      }
+      const merged = mergeStorePeriod({
+        currentTier: effectiveSubscriptionTier(user),
+        currentExpiresAt: user.subscriptionExpiresAt,
+        newTier: product.tier,
+        newExpiresAt: params.expiresAt,
+      });
+      if (!merged.changed) return { applied: true, user };
+      const updated = await tx.user.update({
+        where: { id: user.id },
+        data: {
+          subscriptionTier: merged.tier as SubscriptionTier,
+          subscriptionExpiresAt: merged.expiresAt,
+        },
+      });
+      return { applied: true, user: updated };
+    });
+  }
+
+  /**
+   * Store refund / early expiry: pull the plan back to [expiresAt] only when
+   * the current expiry came from this store transaction.
+   */
+  async expireStorePeriod(params: {
+    userId: string;
+    storeTransactionId: string;
+    expiresAt: Date;
+  }): Promise<void> {
+    const grant = await this.prisma.subscriptionGrant.findUnique({
+      where: { storeTransactionId: params.storeTransactionId.trim() },
+    });
+    if (!grant || grant.userId !== params.userId) return;
+    if (params.expiresAt >= grant.expiresAt) return;
+    await this.prisma.subscriptionGrant.update({
+      where: { id: grant.id },
+      data: { expiresAt: params.expiresAt },
+    });
+    const user = await this.prisma.user.findUnique({ where: { id: params.userId } });
+    if (!user?.subscriptionExpiresAt) return;
+    if (user.subscriptionExpiresAt.getTime() !== grant.expiresAt.getTime()) return;
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: { subscriptionExpiresAt: params.expiresAt },
+    });
+  }
+
+  /** Idempotent: the first reservation time and source are kept. */
+  async reserveEarlyBird(user: User, sourceRaw?: string): Promise<User> {
+    if (user.earlyBirdReservedAt) return user;
+    const source = earlyBirdReserveSource(sourceRaw);
+    await this.prisma.user.updateMany({
+      where: { id: user.id, earlyBirdReservedAt: null },
+      data: { earlyBirdReservedAt: new Date(), earlyBirdReserveSource: source },
+    });
+    return this.prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+  }
+
   async revoke(userId: string): Promise<User> {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new NotFoundException('User not found');
@@ -88,6 +207,13 @@ export class SubscriptionsService {
       subscriptionTier: { not: SubscriptionTier.FREE },
       subscriptionExpiresAt: { gt: now },
     };
+    const [earlyBirdReserved, earlyBirdGrants] = await Promise.all([
+      this.prisma.user.count({ where: { earlyBirdReservedAt: { not: null } } }),
+      this.prisma.subscriptionGrant.findMany({
+        where: { productId: EARLY_BIRD_PRODUCT_ID, isSandbox: { not: true } },
+        select: { userId: true, priceThb: true },
+      }),
+    ]);
     const [pro, proMax, expiringSoon, paidOrders, grants, orders] = await Promise.all([
       this.prisma.user.count({
         where: { ...activeWhere, subscriptionTier: SubscriptionTier.PRO },
@@ -108,12 +234,34 @@ export class SubscriptionsService {
       this.prisma.subscriptionGrant.findMany({
         orderBy: { createdAt: 'desc' },
         take: 50,
-        include: { user: { select: { id: true, displayName: true, email: true } } },
+        include: {
+          user: {
+            select: {
+              id: true,
+              displayName: true,
+              email: true,
+              placementResult: true,
+              surveyGender: true,
+              surveyAgeRange: true,
+            },
+          },
+        },
       }),
       this.prisma.presaleOrder.findMany({
         orderBy: { createdAt: 'desc' },
         take: 80,
-        include: { user: { select: { id: true, displayName: true, email: true } } },
+        include: {
+          user: {
+            select: {
+              id: true,
+              displayName: true,
+              email: true,
+              placementResult: true,
+              surveyGender: true,
+              surveyAgeRange: true,
+            },
+          },
+        },
       }),
     ]);
     const presaleRevenueThb = paidOrders.reduce((sum, row) => sum + row.priceThb, 0);
@@ -127,18 +275,26 @@ export class SubscriptionsService {
         seatsRemaining: presaleSeatsRemaining(paidOrders.length),
         seatCap: FOUNDER_PRESALE_SEATS,
         seatsHeld: FOUNDER_PRESALE_HELD_SEATS,
+        earlyBirdReserved,
+        earlyBirdBuyers: new Set(earlyBirdGrants.map((row) => row.userId)).size,
+        earlyBirdRevenueThb: earlyBirdGrants.reduce((sum, row) => sum + (row.priceThb ?? 0), 0),
       },
       grants: grants.map((row) => ({
         id: row.id,
         userId: row.userId,
         displayName: row.user.displayName,
         email: row.user.email,
+        placementResult: publicPlacementBand(row.user.placementResult),
+        gender: row.user.surveyGender,
+        ageRange: row.user.surveyAgeRange,
         tier: row.tier,
         startsAt: row.startsAt.toISOString(),
         expiresAt: row.expiresAt.toISOString(),
         source: row.source,
         note: row.note,
         priceThb: row.priceThb,
+        productId: row.productId,
+        platform: row.platform,
         createdAt: row.createdAt.toISOString(),
       })),
       orders: orders.map((row) => ({
@@ -147,6 +303,9 @@ export class SubscriptionsService {
         firebaseUid: row.firebaseUid,
         displayName: row.user?.displayName ?? null,
         email: row.email ?? row.user?.email ?? null,
+        placementResult: publicPlacementBand(row.user?.placementResult),
+        gender: row.user?.surveyGender ?? null,
+        ageRange: row.user?.surveyAgeRange ?? null,
         tier: row.tier,
         priceThb: row.priceThb,
         status: row.status,
@@ -183,6 +342,10 @@ export class SubscriptionsService {
         bananaBalance: true,
         subscriptionTier: true,
         subscriptionExpiresAt: true,
+        placementResult: true,
+        surveyGender: true,
+        surveyAgeRange: true,
+        communityAdmin: true,
       },
     });
     return { users: users.map((user) => this.adminUserSummary(user)) };
@@ -204,6 +367,14 @@ export class SubscriptionsService {
         subscriptionExpiresAt: true,
         createdAt: true,
         lastAppOpenDate: true,
+        timezone: true,
+        lastPlacementTestAt: true,
+        placementResult: true,
+        placementEntryPathId: true,
+        placementEntryNodeId: true,
+        surveyGender: true,
+        surveyAgeRange: true,
+        communityAdmin: true,
       },
     });
     if (!user) throw new NotFoundException('User not found');
@@ -220,6 +391,7 @@ export class SubscriptionsService {
         xpBalance: user.xpBalance,
         createdAt: user.createdAt.toISOString(),
         lastAppOpenDate: user.lastAppOpenDate?.toISOString() ?? null,
+        ...this.adminPlacementSummary(user),
       },
       grants: grants.map((row) => ({
         id: row.id,
@@ -234,6 +406,46 @@ export class SubscriptionsService {
     };
   }
 
+  /** Clears the Level Test cooldown and previous result so the learner can sit it again. */
+  async resetPlacementForAdmin(userId: string) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new NotFoundException('User not found');
+    const updated = await this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        lastPlacementTestAt: null,
+        placementResult: Prisma.DbNull,
+        placementEntryPathId: null,
+        placementEntryNodeId: null,
+      } as Prisma.UserUpdateInput,
+    });
+    return {
+      user: {
+        ...this.adminUserSummary(updated),
+        ...this.adminPlacementSummary(updated),
+      },
+    };
+  }
+
+  private adminPlacementSummary(user: {
+    timezone: string;
+    lastPlacementTestAt?: Date | null;
+    placementResult?: unknown;
+    placementEntryPathId?: string | null;
+    placementEntryNodeId?: string | null;
+  }) {
+    const retest = placementRetestStatus(user);
+    return {
+      placementResult: publicPlacementBand(user.placementResult),
+      placementEntryPathId: user.placementEntryPathId ?? null,
+      placementEntryNodeId: user.placementEntryNodeId ?? null,
+      lastPlacementTestAt: user.lastPlacementTestAt?.toISOString() ?? null,
+      placementRetestAvailable: retest.available,
+      placementRetestDaysRemaining: retest.daysRemaining,
+      placementRetestNextDateKey: retest.nextAvailableDateKey,
+    };
+  }
+
   private adminUserSummary(user: {
     id: string;
     displayName: string | null;
@@ -242,6 +454,10 @@ export class SubscriptionsService {
     bananaBalance: number;
     subscriptionTier: string;
     subscriptionExpiresAt: Date | null;
+    placementResult?: unknown;
+    surveyGender?: string | null;
+    surveyAgeRange?: string | null;
+    communityAdmin?: boolean;
   }) {
     const now = new Date();
     const paid = user.subscriptionTier === 'PRO' || user.subscriptionTier === 'PRO_MAX';
@@ -255,6 +471,10 @@ export class SubscriptionsService {
       subscriptionTier: user.subscriptionTier,
       subscriptionExpiresAt: user.subscriptionExpiresAt?.toISOString() ?? null,
       subscriptionStatus: active ? 'active' : paid ? 'expired' : 'free',
+      placementResult: publicPlacementBand(user.placementResult),
+      gender: user.surveyGender ?? null,
+      ageRange: user.surveyAgeRange ?? null,
+      communityAdmin: user.communityAdmin === true,
     };
   }
 
@@ -268,6 +488,7 @@ export class SubscriptionsService {
       held: FOUNDER_PRESALE_HELD_SEATS,
       priceThb: FOUNDER_PRESALE_PRICE_THB,
       opensAt: FOUNDER_PRESALE_OPENS_AT.toISOString(),
+      closesAt: FOUNDER_PRESALE_CLOSES_AT.toISOString(),
     };
   }
 
@@ -332,9 +553,8 @@ export class SubscriptionsService {
       return this.orderPayload(reusable);
     }
 
-    const sold = await this.prisma.presaleOrder.count({ where: { status: PAID } });
-    if (presaleIsSoldOut(sold)) {
-      throw new BadRequestException({ code: 'SOLD_OUT', message: 'สิทธิ์ Founder ครบ 30 ที่แล้ว' });
+    if (presaleIsClosed()) {
+      throw new BadRequestException({ code: 'SALE_CLOSED', message: 'ปิดรับแล้ว' });
     }
 
     const order = await this.prisma.presaleOrder.create({
@@ -399,8 +619,7 @@ export class SubscriptionsService {
       return { ok: true, ignored: true };
     }
     const amount = payload.amount ?? 0;
-    const expectedSatang = FOUNDER_PRESALE_PRICE_THB * 100;
-    if (amount !== expectedSatang && amount !== FOUNDER_PRESALE_PRICE_THB) {
+    if (!presaleChargeAmountOk(amount)) {
       return { ok: true, ignored: true };
     }
     await this.markOrderPaid(payload.referenceId, payload.chargeId);
@@ -478,8 +697,7 @@ export class SubscriptionsService {
     const charge = await this.beam.getCharge(order.beamChargeId).catch(() => null);
     if (!charge || charge.status !== 'SUCCEEDED') return null;
     if (charge.referenceId !== order.id) return null;
-    const expectedSatang = FOUNDER_PRESALE_PRICE_THB * 100;
-    if (charge.amount !== expectedSatang && charge.amount !== FOUNDER_PRESALE_PRICE_THB) {
+    if (!presaleChargeAmountOk(charge.amount)) {
       return null;
     }
     await this.markOrderPaid(order.id, order.beamChargeId);
@@ -557,6 +775,14 @@ export class SubscriptionsService {
       throw new UnauthorizedException('Invalid Firebase token');
     }
   }
+}
+
+export function earlyBirdPayload(user: User): {
+  reserved: boolean;
+  reservedAt: string | null;
+} {
+  const reservedAt = user.earlyBirdReservedAt ?? null;
+  return { reserved: reservedAt != null, reservedAt: reservedAt?.toISOString() ?? null };
 }
 
 export function subscriptionPayload(user: User, now = new Date()): {

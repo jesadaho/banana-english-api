@@ -1,0 +1,86 @@
+--- a/src/interactive-scenario/interactive-scenario.types.ts
++++ b/src/interactive-scenario/interactive-scenario.types.ts
+@@ -118,6 +118,11 @@
+    * (goal stays unchecked). 1 = assessment (no retry).
+    */
+   maxAttemptsPerBeat?: number;
++  /**
++   * Wrong attempt from which a beat's `retryGuided` scaffold (stem + word
++   * card) is shown with the re-ask. Default 2.
++   */
++  guidedFromAttempt?: number;
+   /** Soft ceiling for abandon analytics only — not required for pass. */
+   softAttemptCeiling?: number;
+ }
+--- a/src/interactive-scenario/interactive-scenario.runtime.ts
++++ b/src/interactive-scenario/interactive-scenario.runtime.ts
+@@ -655,6 +655,7 @@
+   const transcript = params.transcript.trim();
+   const beat = currentScenarioBeat(scenario, state);
+   const maxAttempts = scenario.maxAttemptsPerBeat ?? DEFAULT_MAX_ATTEMPTS;
++  const guidedFrom = scenario.guidedFromAttempt ?? 2;
+ 
+   if (state.finished) {
+     return {
+@@ -731,8 +732,8 @@
+         expectsUserSpeech: true,
+         assessmentTier: 'incorrect',
+         visual: visualForBeat(scenario, beat),
+-        emojiChoice: attempts >= 2 ? null : (beat.emojiChoice ?? null),
+-        guidedSpeaking: attempts >= 2 ? (beat.retryGuided ?? null) : null,
++        emojiChoice: attempts >= guidedFrom ? null : (beat.emojiChoice ?? null),
++        guidedSpeaking: attempts >= guidedFrom ? (beat.retryGuided ?? null) : null,
+         ...sttFields(beat, state.slots),
+       };
+       return { state, reply };
+--- a/src/interactive-scenario/interactive-scenario.data.ts
++++ b/src/interactive-scenario/interactive-scenario.data.ts
+@@ -756,7 +756,10 @@
+   titleTh: 'คุยเล่นกับ Teacher Minnie',
+   bananaCost: 5,
+   estimatedMinutes: 6,
+-  maxAttemptsPerBeat: 1,
++  // Mid-boss review, not the final test: one more try with the word card
++  // (retryGuided) after a miss, then reveal and move on.
++  maxAttemptsPerBeat: 2,
++  guidedFromAttempt: 1,
+   softAttemptCeiling: 20,
+   scenes: [
+     {
+--- a/src/interactive-scenario/interactive-scenario.runtime.test.ts
++++ b/src/interactive-scenario/interactive-scenario.runtime.test.ts
+@@ -334,7 +334,9 @@
+   it('is a 10-beat Teacher Minnie mid-boss using chapter picture cards', () => {
+     assert.equal(M.teacher, 'minnie');
+     assert.equal(M.ttsVoiceProfile, 'teacher_minnie');
+-    assert.equal(M.maxAttemptsPerBeat, 1);
++    assert.equal(M.maxAttemptsPerBeat, 2);
++    assert.equal(M.guidedFromAttempt, 1);
++    assert.ok(M.beats.every((b) => b.retryGuided), 'every beat has a word card');
+     assert.equal(M.beats.length, 10);
+     assert.equal(M.goals.length, 10);
+     assert.equal(M.beats[0]!.ungraded, undefined);
+@@ -352,6 +354,23 @@
+     ]);
+   });
+ 
++  it('a miss re-asks with the word card, a 2nd miss reveals and moves on', () => {
++    const toPens = MINNIE_HAPPY.slice(0, 6);
++    const first = runMinnie([...toPens, 'This is pen.']);
++    assert.equal(first.reply.expectsUserSpeech, true);
++    assert.equal(first.reply.assessmentTier, 'incorrect');
++    assert.equal(first.reply.guidedSpeaking?.label, 'pens');
++    assert.match(first.reply.aiResponse, /They are…/);
++    assert.equal(first.state.checkpoints.these_pens, false);
++
++    const retryOk = runMinnie([...toPens, 'This is pen.', "They're pens."]);
++    assert.equal(retryOk.state.checkpoints.these_pens, true);
++
++    const second = runMinnie([...toPens, 'This is pen.', 'Pen.']);
++    assert.equal(second.state.checkpoints.these_pens, false);
++    assert.match(second.reply.aiResponse, /^You can say: They're pens\. Next!/);
++  });
++
+   it('happy path: 10 answers, spells the captured name, Minnie answers hers', () => {
+     const { state, reply, replies } = runMinnie(MINNIE_HAPPY);
+     assert.equal(reply.isTaskComplete, true);

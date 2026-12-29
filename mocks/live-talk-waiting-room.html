@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Talk — waiting room mock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --yellow: #FFD93D; --level-yellow: #FFF6DA; --cream: #FFFCF8; --charcoal: #2E2E2E;
+    --text2: #4A4A4A; --muted: #8A8A8A; --line: #ECE6DA; --ink: #17385E;
+    --purple: #6A52BF; --card-start: #7660C9; --card-end: #5E48B3;
+    --bg: #0D1017; --seat: #202530; --seat-border: #303642; --panel: #171B25;
+    --panel-border: #2C3440; --controls-border: #303744; --subtitle: #AAB2C0;
+    --live: #FF9990; --wait: #FFD27A; --listener-title: #D9DEEA;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: #E9E5DC; font-family: 'Noto Sans Thai', 'Nunito', -apple-system, 'Helvetica Neue', Thonburi, sans-serif;
+         display: flex; flex-direction: column; align-items: center; padding: 24px 12px 40px; color: var(--charcoal); }
+  .toolbar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; justify-content: center; }
+  .toolbar button { font: inherit; font-size: 13px; padding: 6px 14px; border-radius: 999px; border: 1px solid #CFC8B8; background: #fff; cursor: pointer; }
+  .toolbar button.on { background: var(--charcoal); color: #fff; border-color: var(--charcoal); }
+  .phone { width: 390px; height: 844px; border-radius: 48px; background: #000; padding: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+  .screen { width: 100%; height: 100%; border-radius: 38px; overflow: hidden; position: relative; }
+  .view { position: absolute; inset: 0; display: none; flex-direction: column; overflow: hidden; }
+  .view.on { display: flex; }
+  .status { height: 50px; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 30px 6px; font: 600 15px Nunito, -apple-system, 'Helvetica Neue', Thonburi, sans-serif; }
+  .latin { font-family: 'Nunito', 'Noto Sans Thai', -apple-system, 'Helvetica Neue', sans-serif; }
+  .new { font-size: 10px; background: var(--yellow); color: #5A4300; border-radius: 6px; padding: 1px 6px; margin-left: 6px; font-weight: 700; vertical-align: 2px; }
+  button { font-family: inherit; cursor: pointer; }
+  .icon { width: 1em; height: 1em; display: inline-block; vertical-align: -0.15em; }
+
+  /* rooms list */
+  .list { background: var(--cream); }
+  .list .scroll { flex: 1; overflow-y: auto; padding: 4px 18px 100px; }
+  .h1 { font: 800 24px Nunito, -apple-system, 'Helvetica Neue', Thonburi, sans-serif; margin: 6px 0 2px; }
+  .sub { font-size: 13px; color: var(--muted); margin: 0 0 14px; }
+  .card { border-radius: 19px; color: #fff; overflow: hidden; margin-bottom: 12px; cursor: pointer;
+          background: linear-gradient(135deg, var(--card-end) 0%, var(--card-start) 55%, #9479DA 100%); }
+  .card .top { padding: 15px 17px 13px; }
+  .card .row { display: flex; align-items: center; gap: 6px; }
+  .tag { font: 800 10px Nunito, -apple-system, 'Helvetica Neue', Thonburi, sans-serif; border-radius: 7px; padding: 2px 7px; letter-spacing: .3px; }
+  .card .title { font: 800 17px Nunito, -apple-system, 'Helvetica Neue', Thonburi, sans-serif; margin: 6px 0 3px; }
+  .card .desc { font-size: 12px; color: #EEE8FF; margin: 0 0 11px; }
+  .stats { display: flex; align-items: center; gap: 7px; font: 600 13px Nunito, -apple-system, 'Helvetica Neue', Thonburi, sans-serif; }
+  .stack { display: flex; }
+  .stack span { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--card-start); background: #F1EDFB; color: var(--purple); font: 800 9px Nunito, -apple-system, 'Helvetica Neue', Thonburi, sans-serif; display: flex; align-items: center; justify-content: center; margin-left: -6px; }
+  .stack span:first-child { margin-left: 0; }
+  .host-strip { background: rgba(36,17,80,.14); padding: 9px 17px; font-size: 12px; display: flex; align-items: center; gap: 8px; }
+  .host-label { font: 800 9px Nunito, -apple-system, 'Helvetica Neue', Thonburi, sans-serif; background: rgba(255,255,255,.2); border-radius: 6px; padding: 1px 6px; color: #F1EAFF; }
+  .bell { margin-left: auto; font: 700 11px 'Noto Sans Thai', Thonburi, -apple-system, sans-serif; border: none; border-radius: 999px; padding: 4px 10px; background: #fff; color: var(--purple); }
+  .bell.on { background: rgba(255,255,255,.22); color: #fff; }
+  .fab { position: absolute; left: 18px; right: 18px; bottom: 28px; height: 52px; border-radius: 16px; border: none;
+         background: var(--yellow); font: 700 16px 'Noto Sans Thai', Thonburi, -apple-system, sans-serif; color: var(--charcoal); box-shadow: 0 6px 18px rgba(255,200,23,.35); }
+
+  /* create */
+  .create { background: var(--cream); }
+  .appbar { display: flex; align-items: center; gap: 10px; padding: 6px 14px 4px; font: 800 18px 'Noto Sans Thai', Thonburi, -apple-system, sans-serif; }
+  .appbar button { border: none; background: none; font-size: 22px; padding: 4px; color: var(--charcoal); }
+  .form { flex: 1; overflow-y: auto; padding: 8px 20px 20px; }
+  .label { font-size: 14px; font-weight: 700; color: var(--ink); margin: 14px 0 6px; }
+  .field { background: #fff; border: 1px solid var(--line); border-radius: 13px; padding: 12px 14px; font: 14px 'Noto Sans Thai', Thonburi, -apple-system, sans-serif; width: 100%; color: var(--charcoal); outline: none; }
+  .field:focus { border: 1.6px solid var(--yellow); }
+  textarea.field { resize: none; height: 72px; }
+  .chips { display: flex; gap: 8px; }
+  .chip { flex: 1; height: 44px; border-radius: 13px; border: 1px solid var(--line); background: #fff; color: var(--text2); font-size: 14px; font-weight: 500; }
+  .chip.on { background: var(--level-yellow); border: 1.4px solid var(--yellow); color: var(--charcoal); font-weight: 700; }
+  .times { display: flex; gap: 8px; overflow-x: auto; margin-top: 8px; padding-bottom: 2px; }
+  .times .chip { flex: 0 0 74px; height: 38px; font: 700 14px Nunito, -apple-system, 'Helvetica Neue', Thonburi, sans-serif; }
+  .hint { font-size: 12px; color: var(--muted); margin: 6px 2px 0; }
+  .stepper { display: flex; align-items: center; justify-content: space-between; background: #fff; border: 1px solid var(--line); border-radius: 13px; padding: 6px 8px; }
+  .stepper button { width: 38px; height: 38px; border-radius: 11px; border: 1px solid var(--line); background: #fff; font-size: 20px; color: var(--charcoal); }
+  .stepper .val { font: 800 20px Nunito, -apple-system, 'Helvetica Neue', Thonburi, sans-serif; }
+  .switch-row { display: flex; align-items: center; justify-content: space-between; background: #fff; border: 1px solid var(--line); border-radius: 13px; padding: 10px 14px; font-size: 14px; color: var(--text2); }
+  .switch { width: 46px; height: 28px; border-radius: 14px; border: none; background: #D6D1C6; position: relative; padding: 0; transition: background .2s; }
+  .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: left .2s; }
+  .switch.on { background: var(--yellow); }
+  .switch.on::after { left: 21px; }
+  .tracks { display: flex; gap: 8px; margin-top: 8px; }
+  .tracks .chip { height: 36px; font-size: 13px; }
+  .info { background: #fff; border: 1px solid var(--line); border-radius: 13px; padding: 10px 12px; margin-top: 14px; font-size: 13px; color: var(--text2); line-height: 1.7; }
+  .bottom { padding: 8px 20px 30px; }
+  .primary { width: 100%; height: 52px; border-radius: 16px; border: none; background: var(--yellow); font: 700 16px 'Noto Sans Thai', Thonburi, -apple-system, sans-serif; color: var(--charcoal); }
+
+  /* room */
+  .room { background: var(--bg); color: #fff; }
+  .room .status { color: #fff; }
+  .rhead { display: flex; align-items: flex-start; padding: 4px 15px 14px 6px; }
+  .rhead .back { border: none; background: none; color: #fff; font-size: 28px; padding: 4px 6px; }
+  .rtag { font: 800 10px Nunito, -apple-system, 'Helvetica Neue', Thonburi, sans-serif; letter-spacing: .4px; display: flex; align-items: center; gap: 6px; }
+  .rtitle { font: 700 17px Nunito, -apple-system, 'Helvetica Neue', Thonburi, sans-serif; margin: 4px 0 6px; }
+  .rsub { font: 12px Nunito, -apple-system, 'Helvetica Neue', Thonburi, sans-serif; color: var(--subtitle); display: flex; align-items: center; gap: 4px; }
+  .lobby { margin: 0 14px 12px; background: var(--panel); border: 1px solid var(--panel-border); border-radius: 18px; padding: 16px; text-align: center; }
+  .lobby .lab { font-size: 12px; color: var(--subtitle); margin: 0; }
+  .lobby .cd { font: 900 46px Nunito, -apple-system, 'Helvetica Neue', Thonburi, sans-serif; margin: 2px 0 10px; font-variant-numeric: tabular-nums; letter-spacing: 1px; }
+  .music { display: inline-flex; align-items: center; gap: 8px; background: var(--seat); border-radius: 999px; padding: 6px 14px; font-size: 12px; color: var(--listener-title); }
+  .bars { display: flex; gap: 3px; align-items: flex-end; height: 14px; }
+  .bars i { width: 3px; background: var(--wait); border-radius: 2px; animation: eq 900ms ease-in-out infinite; }
+  .bars.off i { animation: none; height: 3px !important; background: #5B6474; }
+  .bars.white i { background: #fff; }
+  @keyframes eq { 0%,100% { height: 4px; } 50% { height: 14px; } }
+  .tip { margin-top: 12px; font-size: 12px; color: var(--subtitle); }
+  .tip b { color: #fff; font-weight: 500; }
+  .stage { flex: 1; overflow-y: auto; padding: 4px 14px 14px; }
+  .seats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .seat { height: 120px; border-radius: 16px; background: var(--seat); border: 1px solid var(--seat-border); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; position: relative; }
+  .seat.empty { background: transparent; border: 1.5px dashed #3A4250; color: #5B6474; font-size: 12px; }
+  .seat.speaking { background: linear-gradient(0deg, #319851, #286C42 40%, #253D30 75%, var(--seat)); border-color: #467453; }
+  .seat .av { width: 52px; height: 52px; border-radius: 50%; background: #E4E5EB; color: #202530; display: flex; align-items: center; justify-content: center; font: 800 16px Nunito, -apple-system, 'Helvetica Neue', Thonburi, sans-serif; }
+  .seat .nm { font: 700 12px Nunito, -apple-system, 'Helvetica Neue', Thonburi, sans-serif; color: #fff; }
+  .seat .st { font-size: 10px; color: #BAC3D1; }
+  .badge-host { position: absolute; top: 8px; left: 8px; font: 800 9px Nunito, -apple-system, 'Helvetica Neue', Thonburi, sans-serif; background: #203858; color: #BBD9FF; border-radius: 6px; padding: 1px 6px; }
+  .panel { margin: 0 10px 26px; background: var(--panel); border: 1px solid var(--panel-border); border-radius: 20px; padding: 10px 8px 6px; }
+  .listeners { display: flex; align-items: center; gap: 8px; padding: 0 6px 9px; font-size: 12px; color: var(--listener-title); }
+  .listeners .stack span { border-color: var(--panel); background: #2A303C; color: #B5BDCB; }
+  .controls { display: flex; justify-content: space-evenly; border-top: 1px solid var(--controls-border); padding-top: 8px; }
+  .ctl { display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: none; color: #B5BDCB; font-size: 11px; min-width: 62px; }
+  .ctl .ic { font-size: 22px; color: #fff; line-height: 1; }
+  .ctl.go .ic, .ctl.go span { color: var(--wait); }
+  .toast { position: absolute; left: 50%; bottom: 150px; transform: translateX(-50%); background: rgba(23,27,37,.96); border: 1px solid var(--panel-border); color: #fff; font-size: 13px; padding: 8px 14px; border-radius: 12px; opacity: 0; transition: opacity .25s; pointer-events: none; white-space: nowrap; }
+  .toast.on { opacity: 1; }
+  .note { max-width: 390px; font-size: 12px; color: #6B6457; margin-top: 14px; line-height: 1.6; text-align: center; }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button data-go="list" class="on">หน้ารวม Live</button>
+  <button data-go="create">สร้าง Live</button>
+  <button data-go="room">ห้องรอ</button>
+  <button id="asGuest">ดูแบบผู้เข้าร่วม</button>
+</div>
+
+<div class="phone"><div class="screen">
+
+  <!-- 1. rooms list -->
+  <section class="view list on" id="v-list">
+    <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+    <div class="scroll">
+      <div class="h1" style="color:var(--purple)">Live Talk</div>
+      <p class="sub">ฝึกพูดกับคนจริง แบบสดๆ</p>
+
+      <div class="card" id="myCard" data-go="room">
+        <div class="top">
+          <div class="row"><span class="tag" id="myTag" style="background:var(--wait);color:#3D2A00">เริ่มใน 5:00</span><span style="flex:1"></span><span style="color:#E9E1FF">›</span></div>
+          <div class="title" id="myTitle">คุยเรื่องวันหยุด</div>
+          <p class="desc" id="myDesc">ห้องรอเปิดแล้ว เข้าไปรอก่อนได้</p>
+          <div class="stats"><div class="stack" id="myStack"></div><span id="mySeats">3/6</span><span style="flex:1"></span>🎧 <span>4/50</span></div>
+        </div>
+        <div class="host-strip"><div class="stack"><span style="border:none">คุ</span></div>คุณ<span class="host-label">HOST</span></div>
+      </div>
+
+      <div class="card">
+        <div class="top">
+          <div class="row"><span class="tag" style="background:rgba(255,255,255,.22)">📅 วันนี้ 20:00</span><button class="bell" id="bell">🔔 เตือนฉัน</button></div>
+          <div class="title">Job interview practice</div>
+          <p class="desc" style="margin:0" id="bellDesc">ห้องรอเปิด 19:50 · 12 คนกดเตือนแล้ว</p>
+        </div>
+        <div class="host-strip"><div class="stack"><span style="border:none">Pa</span></div>Palm<span class="host-label">HOST</span></div>
+      </div>
+
+      <div class="card">
+        <div class="top">
+          <div class="row"><div class="bars white"><i></i><i style="animation-delay:.2s"></i><i style="animation-delay:.4s"></i></div><span class="tag" style="padding-left:0">LIVE</span></div>
+          <div class="title">Small talk A2</div>
+          <div class="stats"><div class="stack"><span>Ja</span><span>Ki</span><span>Oa</span></div>8/8 <span style="font:500 10px 'Noto Sans Thai', Thonburi, -apple-system, sans-serif;color:#FFF0C7">เต็ม</span><span style="flex:1"></span>🎧 21/50</div>
+        </div>
+        <div class="host-strip"><div class="stack"><span style="border:none">Ja</span></div>Jane<span class="host-label">HOST</span></div>
+      </div>
+    </div>
+    <button class="fab" data-go="create">＋ สร้าง Live</button>
+  </section>
+
+  <!-- 2. create -->
+  <section class="view create" id="v-create">
+    <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+    <div class="appbar"><button data-go="list" aria-label="กลับ">←</button>สร้าง Live</div>
+    <div class="form">
+      <div class="label" style="margin-top:4px">หัวข้อ Live</div>
+      <input class="field" id="fTitle" value="คุยเรื่องวันหยุด" maxlength="50">
+      <div class="label">ระดับที่เหมาะสม</div>
+      <div class="chips" data-group="level"><button class="chip on">ทุกคน</button><button class="chip">A1 ขึ้นไป</button><button class="chip">A2 ขึ้นไป</button></div>
+      <div class="label">คำอธิบาย (ไม่บังคับ)</div>
+      <textarea class="field" placeholder="ชวนคุยเรื่องอะไร">เล่าแผนเที่ยวปีใหม่กัน ใช้ประโยคง่ายๆ</textarea>
+
+      <div class="label">เริ่มเมื่อไหร่<span class="new">ใหม่</span></div>
+      <div class="chips" id="mode"><button class="chip on" data-v="now">ตอนนี้</button><button class="chip" data-v="time">ตั้งเวลา</button></div>
+      <div id="timeBox" style="display:none">
+        <div class="times" id="times"></div>
+        <p class="hint">ห้องรอเปิดเองก่อนเวลาเริ่ม · คนที่กดเตือนจะได้ push ตอนห้องรอเปิด</p>
+      </div>
+
+      <div class="label">เปิดห้องรอก่อนเริ่ม<span class="new">ใหม่</span></div>
+      <div class="chips" id="wait"><button class="chip" data-v="0">ไม่รอ</button><button class="chip on" data-v="5">5 นาที</button><button class="chip" data-v="10">10 นาที</button></div>
+      <p class="hint" id="waitHint">เปิดห้องรอ 5 นาที แล้วเริ่ม Live อัตโนมัติ (Host กดเริ่มก่อนได้)</p>
+
+      <div class="label">คนพูดสูงสุด (รวม Host)<span class="new">ใหม่</span></div>
+      <div class="stepper"><button id="minus" aria-label="ลด">−</button><span>🎤 <span class="val" id="maxVal">6</span> คน</span><button id="plus" aria-label="เพิ่ม">＋</button></div>
+      <p class="hint">2–8 คน · คนที่เหลือเข้าฟังได้ สูงสุด 50 คน</p>
+
+      <div class="label">เพลงระหว่างรอ<span class="new">ใหม่</span></div>
+      <div class="switch-row"><span>🎵 เปิดเพลงเบาๆ ในห้องรอ</span><button class="switch on" id="musicSw" aria-label="เพลงรอ"></button></div>
+      <div class="tracks chips" id="tracks"><button class="chip" data-v="lofi">Lo-fi</button><button class="chip" data-v="piano">Piano</button><button class="chip on" data-v="cafe">Café</button></div>
+    </div>
+    <div class="bottom"><button class="primary" id="createBtn">เปิดห้องรอ</button></div>
+  </section>
+
+  <!-- 3. room / waiting room -->
+  <section class="view room" id="v-room">
+    <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+    <div class="rhead">
+      <button class="back" data-go="list" aria-label="ออก">‹</button>
+      <div style="flex:1;padding-top:8px">
+        <div class="rtag" id="rTag" style="color:var(--wait)"><span id="rTagIcon">⏳</span><span id="rTagText">WAITING ROOM</span></div>
+        <div class="rtitle" id="rTitle">คุยเรื่องวันหยุด</div>
+        <div class="rsub">🎤 <span id="rSeats">3/6</span> · 🎧 <span id="rListen">4/50</span></div>
+      </div>
+      <button style="margin-top:12px;border:1px solid #303744;background:none;color:#fff;border-radius:9px;font:800 11px Nunito, -apple-system, 'Helvetica Neue', Thonburi, sans-serif;padding:4px 8px">CC</button>
+    </div>
+
+    <div class="lobby" id="lobby">
+      <p class="lab" id="cdLab">เริ่ม Live อัตโนมัติใน</p>
+      <div class="cd" id="cd">5:00</div>
+      <div class="music"><div class="bars" id="bars"><i></i><i style="animation-delay:.15s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.45s"></i></div><span id="musicLab">Lo-fi เบาๆ</span></div>
+      <div class="tip">ระหว่างรอ ลองเตรียม: <b id="tipText">“What are your plans for New Year?”</b></div>
+    </div>
+
+    <div class="stage"><div class="seats" id="seats"></div></div>
+
+    <div class="panel">
+      <div class="listeners"><div class="stack"><span>Ar</span><span>Mo</span><span>Ice</span><span>+1</span></div>ผู้ฟัง <span id="listenCount">4</span> คน</div>
+      <div class="controls" id="controls"></div>
+    </div>
+    <div class="toast" id="toast"></div>
+  </section>
+
+</div></div>
+
+<p class="note">Mock อ้างอิงสี/ฟอนต์จาก live_talk_create_screen.dart, live_talk_room_screen.dart, live_talk_cards.dart · กด "＋ สร้าง Live" → ตั้งค่า → เปิดห้องรอ · เพลงรอเป็นเสียงสังเคราะห์ในเบราว์เซอร์ (กดในหน้าก่อนจึงจะมีเสียง)</p>
+
+<script>
+const S = { view: 'list', mode: 'now', time: '20:00', wait: 5, max: 6, music: true, track: 'cafe',
+            muted: false, left: 300, phase: 'waiting', joined: 3, listeners: 4, guest: false, bell: false, title: 'คุยเรื่องวันหยุด' };
+const NAMES = ['คุณ', 'Mew', 'Ton', 'Bee', 'Pim', 'Nok', 'Fah', 'Jay'];
+const TIPS = ['“What are your plans for New Year?”', '“I’m going to visit my family.”', '“How about you?”', '“That sounds fun!”'];
+const TRACK_LABEL = { lofi: 'Lo-fi เบาๆ', piano: 'Piano เบาๆ', cafe: 'Café เบาๆ' };
+const $ = (id) => document.getElementById(id);
+const fmt = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+
+function go(v) {
+  S.view = v;
+  document.querySelectorAll('.view').forEach((el) => el.classList.toggle('on', el.id === 'v-' + v));
+  document.querySelectorAll('.toolbar [data-go]').forEach((b) => b.classList.toggle('on', b.dataset.go === v));
+  render();
+}
+document.querySelectorAll('[data-go]').forEach((el) => el.addEventListener('click', (e) => { e.stopPropagation(); go(el.dataset.go); }));
+
+function group(id, key, num) {
+  document.querySelectorAll('#' + id + ' .chip').forEach((b) => b.onclick = () => {
+    document.querySelectorAll('#' + id + ' .chip').forEach((x) => x.classList.remove('on'));
+    b.classList.add('on');
+    S[key] = num ? +b.dataset.v : b.dataset.v;
+    render();
+  });
+}
+document.querySelectorAll('[data-group] .chip').forEach((b) => b.onclick = () => {
+  b.parentElement.querySelectorAll('.chip').forEach((x) => x.classList.remove('on')); b.classList.add('on');
+});
+const times = ['18:00', '19:00', '20:00', '21:00', '22:00'];
+$('times').innerHTML = times.map((t) => `<button class="chip${t === S.time ? ' on' : ''}" data-v="${t}">${t}</button>`).join('');
+group('mode', 'mode'); group('wait', 'wait', true); group('times', 'time'); group('tracks', 'track');
+$('minus').onclick = () => { S.max = Math.max(2, S.max - 1); render(); };
+$('plus').onclick = () => { S.max = Math.min(8, S.max + 1); render(); };
+$('musicSw').onclick = () => { S.music = !S.music; render(); };
+$('bell').onclick = (e) => { e.stopPropagation(); S.bell = !S.bell; render(); };
+$('asGuest').onclick = () => { S.guest = !S.guest; $('asGuest').classList.toggle('on', S.guest); if (S.view !== 'room') go('room'); else render(); };
+
+$('createBtn').onclick = () => {
+  S.title = $('fTitle').value.trim() || 'Live ของฉัน';
+  S.joined = 1; S.listeners = 0;
+  S.phase = (S.mode === 'now' && S.wait === 0) ? 'live' : 'waiting';
+  S.left = S.mode === 'now' ? S.wait * 60 : 10 * 60;
+  S.muted = false;
+  go('room');
+  toast(S.phase === 'live' ? 'เริ่ม Live แล้ว' : S.mode === 'time' ? 'ตั้งเวลาแล้ว · ห้องรอเปิดอยู่' : 'เปิดห้องรอแล้ว · ชวนเพื่อนเข้ามาได้เลย');
+};
+
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2200); }
+
+function controls() {
+  const items = [['🚪', 'ออก', 'leave']];
+  if (S.phase === 'waiting') {
+    items.push([S.muted ? '🔇' : '🎵', S.muted ? 'เปิดเพลง' : 'ปิดเพลง', 'mute']);
+    items.push(['👋', 'รีแอค', 'react']);
+    if (S.guest) items.push(['🎤', 'ขอพูด', 'speak']);
+    else { items.push(['➕', 'ชวนเพื่อน', 'invite']); items.push(['▶︎', 'เริ่มเลย', 'start', 'go']); }
+  } else {
+    items.push(['🔊', 'ปิดเสียงห้อง', 'room']); items.push(['😊', 'รีแอค', 'react']); items.push(['🎙️', 'ไมค์เปิด', 'mic']);
+  }
+  $('controls').innerHTML = items.map(([ic, lb, act, cls]) => `<button class="ctl ${cls || ''}" data-act="${act}"><span class="ic">${ic}</span><span>${lb}</span></button>`).join('');
+  $('controls').querySelectorAll('.ctl').forEach((b) => b.onclick = () => act(b.dataset.act));
+}
+function act(a) {
+  if (a === 'leave') go('list');
+  if (a === 'mute') { S.muted = !S.muted; render(); toast(S.muted ? 'ปิดเพลงเฉพาะเครื่องคุณ' : 'เปิดเพลงแล้ว'); }
+  if (a === 'start') { S.phase = 'live'; render(); toast('เริ่ม Live แล้ว · เพลงหยุดอัตโนมัติ'); }
+  if (a === 'invite') toast('คัดลอกลิงก์ชวนเพื่อนแล้ว');
+  if (a === 'speak') toast('ส่งคำขอพูดให้ Host แล้ว');
+  if (a === 'react') toast('👏');
+}
+
+function render() {
+  $('timeBox').style.display = S.mode === 'time' ? 'block' : 'none';
+  $('maxVal').textContent = S.max;
+  $('musicSw').classList.toggle('on', S.music);
+  $('tracks').style.opacity = S.music ? 1 : .4;
+  $('waitHint').textContent = S.wait === 0
+    ? (S.mode === 'now' ? 'เริ่ม Live ทันที ไม่มีห้องรอ' : 'ห้องเริ่มตรงเวลา ไม่มีห้องรอ')
+    : (S.mode === 'now' ? `เปิดห้องรอ ${S.wait} นาที แล้วเริ่ม Live อัตโนมัติ (Host กดเริ่มก่อนได้)` : `ห้องรอเปิด ${S.wait} นาทีก่อน ${S.time}`);
+  $('createBtn').textContent = S.mode === 'time' ? `ตั้งเวลา Live ${S.time}` : (S.wait ? 'เปิดห้องรอ' : 'เริ่ม Live');
+
+  const waiting = S.phase === 'waiting';
+  $('rTagText').textContent = waiting ? 'WAITING ROOM' : 'LIVE TALK';
+  $('rTagIcon').textContent = waiting ? '⏳' : '〰';
+  $('rTag').style.color = waiting ? 'var(--wait)' : 'var(--live)';
+  $('rTitle').textContent = $('myTitle').textContent = S.title;
+  $('rSeats').textContent = $('mySeats').textContent = `${S.joined}/${S.max}`;
+  $('rListen').textContent = `${S.listeners}/50`; $('listenCount').textContent = S.listeners;
+  $('lobby').style.display = waiting ? 'block' : 'none';
+  $('cdLab').textContent = S.mode === 'time' ? `เริ่ม ${S.time} · อีก` : 'เริ่ม Live อัตโนมัติใน';
+  $('cd').textContent = fmt(S.left);
+  const playing = waiting && S.music && !S.muted;
+  $('bars').classList.toggle('off', !playing);
+  $('musicLab').textContent = !S.music ? 'ไม่มีเพลงรอ' : S.muted ? 'ปิดเพลงอยู่ (เฉพาะคุณ)' : TRACK_LABEL[S.track];
+  $('tipText').textContent = TIPS[Math.floor(S.left / 20) % TIPS.length];
+
+  let h = '';
+  for (let i = 0; i < S.max; i++) {
+    if (i < S.joined) {
+      const speaking = !waiting && i === (Math.floor(Date.now() / 1500) % S.joined);
+      h += `<div class="seat${speaking ? ' speaking' : ''}">${i === 0 ? '<span class="badge-host">HOST</span>' : ''}<div class="av">${NAMES[i].slice(0, 2)}</div><div class="nm">${i === 0 ? (S.guest ? 'Palm' : 'คุณ') : NAMES[i]}</div><div class="st">${waiting ? 'รออยู่' : speaking ? 'กำลังพูด' : '🔇 ปิดไมค์'}</div></div>`;
+    } else {
+      h += `<div class="seat empty"><span style="font-size:22px">＋</span>${waiting ? 'ที่ว่าง' : 'ว่าง'}</div>`;
+    }
+  }
+  $('seats').innerHTML = h;
+  controls();
+
+  $('myTag').textContent = waiting ? 'เริ่มใน ' + fmt(S.left) : 'LIVE';
+  $('myTag').style.background = waiting ? 'var(--wait)' : 'var(--live)';
+  $('myDesc').textContent = waiting ? 'ห้องรอเปิดแล้ว เข้าไปรอก่อนได้' : 'กำลังคุยอยู่ · เข้าไปฟังหรือขอพูดได้';
+  $('myStack').innerHTML = NAMES.slice(0, Math.min(3, S.joined)).map((n) => `<span>${n.slice(0, 2)}</span>`).join('');
+  $('bell').textContent = S.bell ? '✓ เตือนแล้ว' : '🔔 เตือนฉัน';
+  $('bell').classList.toggle('on', S.bell);
+  $('bellDesc').textContent = `ห้องรอเปิด 19:50 · ${S.bell ? 13 : 12} คนกดเตือนแล้ว`;
+  music();
+}
+
+setInterval(() => {
+  if (S.phase === 'waiting') {
+    if (S.left > 0) {
+      S.left--;
+      if (S.left % 17 === 0 && S.joined < S.max) S.joined++;
+      if (S.left % 11 === 0 && S.listeners < 50) S.listeners++;
+    } else if (S.mode === 'now') { S.phase = 'live'; toast('ครบเวลา · เริ่ม Live อัตโนมัติ'); }
+  }
+  render();
+}, 1000);
+
+/* soft waiting music: a slow chord pad made in the browser (no audio files) */
+let ctx, master, padTimer;
+const CHORDS = {
+  lofi:  [[220, 277.2, 329.6, 415.3], [185, 233.1, 277.2, 349.2], [196, 246.9, 293.7, 370], [164.8, 207.7, 246.9, 311.1]],
+  piano: [[261.6, 329.6, 392, 493.9], [220, 261.6, 329.6, 392], [174.6, 220, 261.6, 329.6], [196, 246.9, 293.7, 349.2]],
+  cafe:  [[293.7, 370, 440, 554.4], [246.9, 311.1, 370, 466.2], [261.6, 329.6, 392, 493.9], [220, 277.2, 329.6, 415.3]],
+};
+const cafeAudio = new Audio('audio/live_talk_lobby_cafe.m4a');
+cafeAudio.loop = true; cafeAudio.volume = 0.7;
+function music() {
+  const want = S.view === 'room' && S.phase === 'waiting' && S.music && !S.muted;
+  if (want && S.track === 'cafe') { cafeAudio.play().catch(() => {}); } else { cafeAudio.pause(); }
+  if (S.track === 'cafe') { if (master) master.gain.setTargetAtTime(0, ctx.currentTime, 0.2); clearInterval(padTimer); padTimer = null; return; }
+  if (!want) { if (master) master.gain.setTargetAtTime(0, ctx.currentTime, 0.4); clearInterval(padTimer); padTimer = null; return; }
+  if (!ctx) { try { ctx = new AudioContext(); master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination); } catch { return; } }
+  if (ctx.state === 'suspended') ctx.resume();
+  master.gain.setTargetAtTime(0.12, ctx.currentTime, 0.6);
+  if (padTimer) return;
+  let step = 0;
+  const play = () => {
+    const chord = CHORDS[S.track][step++ % 4];
+    chord.forEach((f, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = S.track === 'piano' ? 'triangle' : 'sine';
+      o.frequency.value = f;
+      const t = ctx.currentTime + i * (S.track === 'piano' ? 0.18 : 0.04);
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.18, t + (S.track === 'piano' ? 0.02 : 0.8));
+      g.gain.exponentialRampToValueAtTime(0.001, t + 3.6);
+      o.connect(g); g.connect(master); o.start(t); o.stop(t + 3.8);
+    });
+  };
+  play(); padTimer = setInterval(play, 3200);
+}
+document.addEventListener('click', () => { if (ctx && ctx.state === 'suspended') ctx.resume(); music(); });
+
+render();
+</script>
+</body>
+</html>

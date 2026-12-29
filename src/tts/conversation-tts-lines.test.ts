@@ -14,6 +14,9 @@ describe('conversation TTS bank lines', () => {
     assert.ok(lines.includes('Hi! Is this your student card?'));
     assert.ok(lines.includes('See you tomorrow!'));
     assert.ok(lines.includes("Hi! I'm Max. Nice to meet you."));
+    assert.ok(lines.includes('Thailand! Do you like English?'));
+    assert.ok(lines.includes('Is this your phone?'));
+    assert.ok(lines.includes('Okay. Do you have my book?'));
     assert.equal(lines.some((line) => line.startsWith('You are ')), false);
     assert.equal(lines.some((line) => line.includes('<')), false);
     assert.equal(isCacheableConversationLine('confirm'), false);

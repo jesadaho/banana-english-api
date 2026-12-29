@@ -14,12 +14,24 @@ import {
   placementRetestStatus,
 } from '../placement/placement.access';
 import { FirebaseAdminService } from '../firebase/firebase-admin.service';
-import { subscriptionPayload } from '../subscriptions/subscriptions.service';
+import {
+  earlyBirdPayload,
+  subscriptionPayload,
+} from '../subscriptions/subscriptions.service';
+import {
+  canCreateLiveTalkRoom,
+  hostLevelOf,
+  type HostLevel,
+} from '../live-talk/live-talk.rules';
+import { liveTalkJoinRequiresPro } from '../live-talk/live-talk-join-access';
 import { PrismaService } from '../prisma/prisma.service';
 import {
-  avatarSeedCost,
+  avatarMembership,
   avatarMinPerfectStars,
+  avatarSeedCost,
+  canUseMemberAvatar,
   FREE_AVATAR_IDS,
+  isGrantOnlyAvatar,
   isKnownAvatarId,
 } from './avatar-catalog';
 import {
@@ -29,6 +41,21 @@ import {
   EnglishLevelSurveyDto,
   UpsertUserDto,
 } from './dto/users.dto';
+import { parsePerfectStarKeys, perfectStarKey } from './perfect-stars';
+import {
+  normalizePlacementResultPayload,
+  placementBandFromResult,
+} from '../placement/placement-band';
+import type { ClientInfo } from '../common/client-info';
+import {
+  PlacementRank,
+  placementRankFor,
+  placementRankScore,
+  placementRankScoreFromResult,
+  showsPlacementRank,
+} from './placement-rank';
+
+const PLACEMENT_RANK_CACHE_MS = 10 * 60 * 1000;
 
 export type SelfReportedEnglishLevel =
   | 'beginner'
@@ -97,6 +124,7 @@ export interface UserProfileResponse {
   /** Selected avatar; null when the user never picked one on the server. */
   avatarId: string | null;
   lessonTeachingLanguage: 'thai' | 'english';
+  contentLocale: 'th' | 'en';
   email?: string | null;
   isGuest?: boolean;
   linkedProviders?: ('google' | 'apple')[];
@@ -140,6 +168,19 @@ export interface UserProfileResponse {
     tier: 'FREE' | 'PRO' | 'PRO_MAX';
     expiresAt: string | null;
   };
+  /** Pro Max Early Bird reservation (final presale). */
+  earlyBird: {
+    reserved: boolean;
+    reservedAt: string | null;
+  };
+  /** Can create Live Talk rooms. */
+  communityAdmin: boolean;
+  /** True for community admins, and for everyone on staging. */
+  liveTalkCanCreate: boolean;
+  /** Free accounts must upgrade before entering Live Talk. */
+  liveTalkJoinRequiresPro: boolean;
+  /** Live Talk host level: none | trainee | host | official. */
+  liveTalkHostLevel: HostLevel;
 }
 
 export interface DebugRefillBananasByNameResponse {
@@ -167,6 +208,7 @@ export class UsersService {
       dto.timezone ||
       dto.fcmToken ||
       dto.lessonTeachingLanguage ||
+      dto.contentLocale ||
       dto.reminderSlot ||
       dto.placementEntryNodeId ||
       dto.placementEntryPathId
@@ -177,6 +219,7 @@ export class UsersService {
           displayName: dto.displayName ?? undefined,
           timezone: dto.timezone ?? undefined,
           lessonTeachingLanguage: dto.lessonTeachingLanguage ?? undefined,
+          contentLocale: dto.contentLocale ?? undefined,
           reminderSlot: dto.reminderSlot ?? undefined,
           placementEntryPathId: dto.placementEntryPathId ?? undefined,
           placementEntryNodeId: dto.placementEntryNodeId ?? undefined,
@@ -213,11 +256,21 @@ export class UsersService {
     return this.getProfile(updated);
   }
 
-  async syncProfile(user: User): Promise<UserProfileResponse> {
+  async syncProfile(
+    user: User,
+    client: ClientInfo = {},
+  ): Promise<UserProfileResponse> {
     const local = getUserLocalTime(user.timezone);
     let updated = await this.prisma.user.update({
       where: { id: user.id },
       data: {
+        ...(client.platform ? { appPlatform: client.platform } : {}),
+        ...(client.version
+          ? {
+              appVersion: client.version,
+              ...(user.firstAppVersion ? {} : { firstAppVersion: client.version }),
+            }
+          : {}),
         lastAppOpenDate: new Date(
           Date.UTC(
             Number(local.dateKey.slice(0, 4)),
@@ -450,6 +503,95 @@ export class UsersService {
     return this.getProfile(updated);
   }
 
+  /** Clears the 30-day Level Test cooldown so a paid retest can start again. */
+  async resetPlacementRetestDebug(user: User): Promise<UserProfileResponse> {
+    if (!this.isDebugEndpointsEnabled()) {
+      throw new ForbiddenException('Debug endpoints are disabled');
+    }
+
+    const updated = await this.prisma.user.update({
+      where: { id: user.id },
+      data: { lastPlacementTestAt: null } as Prisma.UserUpdateInput,
+    });
+
+    return this.getProfile(updated);
+  }
+
+  async listPerfectStars(userId: string): Promise<{ count: number; keys: string[] }> {
+    const rows = await this.prisma.userPerfectStar.findMany({
+      where: { userId },
+      select: { game: true, poolId: true },
+      orderBy: { createdAt: 'asc' },
+    });
+    return { count: rows.length, keys: rows.map(perfectStarKey) };
+  }
+
+  async addPerfectStars(
+    userId: string,
+    rawKeys: unknown,
+  ): Promise<{ count: number; keys: string[] }> {
+    const stars = parsePerfectStarKeys(rawKeys);
+    if (stars.length > 0) {
+      await this.prisma.userPerfectStar.createMany({
+        data: stars.map((s) => ({ userId, game: s.game, poolId: s.poolId })),
+        skipDuplicates: true,
+      });
+    }
+    return this.listPerfectStars(userId);
+  }
+
+  async getPlacementRank(user: User): Promise<{ rank: PlacementRank | null }> {
+    const placementResult = (user as User & { placementResult?: unknown })
+      .placementResult;
+    if (!showsPlacementRank(placementBandFromResult(placementResult))) {
+      return { rank: null };
+    }
+    const myScore = placementRankScoreFromResult(placementResult);
+    if (myScore === null) return { rank: null };
+    const scores = await this.placementRankScores();
+    return { rank: placementRankFor(scores, myScore) };
+  }
+
+  private placementScoresCache: { at: number; scores: number[] } | null = null;
+
+  private async placementRankScores(): Promise<number[]> {
+    const cached = this.placementScoresCache;
+    if (cached && Date.now() - cached.at < PLACEMENT_RANK_CACHE_MS) {
+      return cached.scores;
+    }
+    const rows = await this.prisma.$queryRaw<
+      Array<{ band: string | null; points: number | null }>
+    >`
+      SELECT
+        CASE
+          WHEN "placementResult"->>'publicResult' = 'Seed+'
+            AND COALESCE(
+              substring("placementResult"->>'questionVersion' from '^placement-q-v([0-9]+)')::int,
+              0
+            ) < 3
+          THEN 'Seed++'
+          ELSE "placementResult"->>'publicResult'
+        END AS band,
+        COALESCE((
+          SELECT SUM((q->>'score')::int)
+          FROM jsonb_array_elements(
+            CASE WHEN jsonb_typeof("placementResult"->'questionResults') = 'array'
+              THEN "placementResult"->'questionResults'
+              ELSE '[]'::jsonb END
+          ) AS q
+          WHERE q->>'score' IN ('0', '1', '2')
+        ), 0)::int AS points
+      FROM "User"
+      WHERE "placementResult" IS NOT NULL
+        AND jsonb_typeof("placementResult") = 'object'
+    `;
+    const scores = rows
+      .map((r) => placementRankScore(r.band?.trim() || null, Number(r.points ?? 0)))
+      .sort((a, b) => a - b);
+    this.placementScoresCache = { at: Date.now(), scores };
+    return scores;
+  }
+
   async unlockAvatar(
     user: User,
     avatarId: string,
@@ -459,6 +601,11 @@ export class UsersService {
     if (!isKnownAvatarId(id)) {
       throw new BadRequestException('Unknown avatar');
     }
+    if (isGrantOnlyAvatar(id)) {
+      throw new BadRequestException('Avatar is grant-only');
+    }
+
+    if (avatarMembership(id)) return this.selectAvatar(user, id);
 
     const cost = avatarSeedCost(id);
     const minPerfectStars = avatarMinPerfectStars(id);
@@ -499,8 +646,15 @@ export class UsersService {
       return this.getProfile(updated);
     }
 
-    if (minPerfectStars > 0 && perfectMinigameStars < minPerfectStars) {
-      throw new BadRequestException('Not enough Perfect Stars');
+    if (minPerfectStars > 0) {
+      const stored = await this.prisma.userPerfectStar.count({
+        where: { userId: user.id },
+      });
+      // Apps before Perfect Star sync only report a local count.
+      const stars = stored > 0 ? stored : perfectMinigameStars;
+      if (stars < minPerfectStars) {
+        throw new BadRequestException('Not enough Perfect Stars');
+      }
     }
 
     const updated = await this.prisma.$transaction(async (tx) => {
@@ -544,7 +698,11 @@ export class UsersService {
     if (!isKnownAvatarId(id)) {
       throw new BadRequestException('Unknown avatar');
     }
-    const unlocked =
+    const membership = avatarMembership(id);
+    if (!canUseMemberAvatar(id, subscriptionPayload(user).tier)) {
+      throw new BadRequestException('Subscription required for avatar');
+    }
+    const unlocked = !!membership ||
       (FREE_AVATAR_IDS as readonly string[]).includes(id) ||
       user.unlockedAvatarIds.includes(id);
     if (!unlocked) {
@@ -601,6 +759,9 @@ export class UsersService {
   async updateDisplayName(userId: string, displayName: string) {
     const trimmed = displayName.trim();
     if (!trimmed) return;
+    if (trimmed.length > 16) {
+      throw new BadRequestException('displayName must be at most 16 characters');
+    }
     // Intro path already sanitizes; still reject empty after trim.
     await this.prisma.user.update({
       where: { id: userId },
@@ -669,6 +830,15 @@ export class UsersService {
       rawAge && SURVEY_AGE_RANGES.has(rawAge as SurveyAgeRange) ? rawAge : null;
     const placementUser = user as User & { lastPlacementTestAt?: Date | null };
     const retest = placementRetestStatus(placementUser);
+    const hostUser = user as User & {
+      communityAdmin?: boolean;
+      hostLevel?: string | null;
+    };
+    const liveTalkProRequired = liveTalkJoinRequiresPro(user);
+    const liveTalkCanCreate = !liveTalkProRequired &&
+      (hostUser.communityAdmin === true ||
+        canCreateLiveTalkRoom({ hostLevel: hostUser.hostLevel }));
+    const liveTalkHostLevel = hostLevelOf(hostUser);
     return {
       anonymousId: user.anonymousId,
       displayName: user.displayName ?? 'เพื่อน',
@@ -685,6 +855,10 @@ export class UsersService {
       unlockedAvatarIds,
       avatarId: user.avatarId?.trim() || null,
       lessonTeachingLanguage,
+      contentLocale:
+        (user as User & { contentLocale?: string }).contentLocale === 'en'
+          ? 'en'
+          : 'th',
       selfReportedEnglishLevel,
       acquisitionSource,
       surveyGender,
@@ -696,7 +870,9 @@ export class UsersService {
           ? user.reminderSlot
           : null,
       placementResult:
-        (user as User & { placementResult?: unknown }).placementResult ?? null,
+        normalizePlacementResultPayload(
+          (user as User & { placementResult?: unknown }).placementResult ?? null,
+        ),
       placementEntryPathId:
         (user as User & { placementEntryPathId?: string | null })
           .placementEntryPathId ?? null,
@@ -715,6 +891,11 @@ export class UsersService {
       bananaTicket: this.economy.ticketRules(user),
       nextBananaRefillAt: this.economy.nextBananaRefillAt(user)?.toISOString() ?? null,
       subscription: subscriptionPayload(user),
+      earlyBird: earlyBirdPayload(user),
+      communityAdmin: liveTalkCanCreate,
+      liveTalkCanCreate,
+      liveTalkJoinRequiresPro: liveTalkProRequired,
+      liveTalkHostLevel,
     };
   }
 }

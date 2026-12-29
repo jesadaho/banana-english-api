@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word Cards mock</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Prompt:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#1E3A5F; --muted:#8A8A8A; --border:#EEEEEE; --banana:#FFD93D;
+    --green:#3FA34D; --green-ok:#43A047; --red:#E53935;
+    /* phase looks (like New Words: teach = tinted, recall = cream) */
+    --preview-bg:#EEF8E6; --preview-chip:#D6F0C9; --preview-progress:#4CBF4F; --preview-track:#D7EBCF;
+    --guess-bg:#FFFCF8; --guess-chip:#FFF3C4; --guess-progress:#FFD93D; --guess-track:#E8E0D4;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#2b2b2b;font-family:Prompt,sans-serif;display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px}
+  .controls{color:#ddd;font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:720px}
+  .controls button{background:#444;color:#fff;border:0;border-radius:8px;padding:6px 10px;font-family:inherit;cursor:pointer}
+  .controls button.on{background:var(--banana);color:#2E2E2E}
+  .phone{width:360px;height:740px;border-radius:28px;overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.5);background:var(--preview-bg);transition:background .45s,width .2s,height .2s}
+  .phone.small{width:320px;height:568px}
+  .phone.guess{background:var(--guess-bg)}
+  .screen{flex:1;display:none;flex-direction:column;min-height:0}
+  .screen.active{display:flex}
+  .latin{font-family:Nunito,sans-serif}
+
+  /* header: back + "3 / 7" + segmented bar (New Words _PlayHeader) */
+  .header{display:flex;align-items:center;padding:10px 16px 6px}
+  .header .side{width:72px;display:flex;align-items:center}
+  .header .back{background:none;border:0;color:var(--navy);font-size:24px;cursor:pointer;padding:4px}
+  .header .mid{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .header .step{font-family:Nunito;font-weight:800;font-size:16px;color:var(--navy)}
+  .bar{display:flex;gap:3px;width:148px}
+  .bar i{flex:1;height:6px;border-radius:4px;background:var(--preview-track)}
+  .bar i.on{background:var(--preview-progress)}
+  .phone.guess .bar i{background:var(--guess-track)} .phone.guess .bar i.on{background:var(--guess-progress)}
+  .hearts{color:var(--red);font-size:18px;letter-spacing:1px;justify-content:flex-end}
+  .chip{align-self:center;display:inline-flex;gap:6px;align-items:center;padding:6px 10px;border-radius:20px;background:var(--preview-chip);font-family:Nunito;font-weight:800;font-size:12px;color:var(--navy)}
+  .phone.guess .chip{background:var(--guess-chip)}
+
+  /* preview cards */
+  .area{flex:1;min-height:0;display:flex;flex-direction:column;padding:16px 24px 0;overflow:auto}
+  .lead{font-weight:800;font-size:15px;color:var(--navy);text-align:center}
+  .lead small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
+  .grid{flex:1;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:10px;padding:14px 0}
+  .wcard{background:#fff;border-radius:18px;box-shadow:0 6px 16px rgba(46,46,46,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;cursor:pointer;border:2px solid transparent;transition:border-color .2s,transform .2s}
+  .wcard .e{line-height:1}
+  .wcard .w{font-family:Nunito;font-weight:800;color:var(--navy);margin-top:8px;white-space:nowrap}
+  .wcard .rule{width:28px;height:3px;border-radius:2px;background:var(--banana);margin:6px 0}
+  .wcard .th{color:var(--muted);font-size:13px;white-space:nowrap}
+  .wcard.speaking{border-color:var(--preview-progress);transform:translateY(-3px)}
+
+  /* guess prompt card (New Words _PromptCard) */
+  .pcard{background:#fff;border-radius:22px;box-shadow:0 6px 16px rgba(46,46,46,.08);padding:14px 12px 16px 16px;display:flex;flex-direction:column;height:320px;margin-top:4px}
+  .phone.small .pcard{height:270px}
+  .pcard .top{display:flex;justify-content:space-between;align-items:flex-start;min-height:44px}
+  .pcard .t{font-weight:800;font-size:15px;color:var(--navy)}
+  .pcard .s{font-weight:500;font-size:12px;color:var(--muted)}
+  .pcard .spk{width:44px;height:44px;border:0;background:none;font-size:22px;cursor:pointer;color:var(--navy);visibility:hidden}
+  .pcard .spk.show{visibility:visible}
+  .pcard .body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .emo{position:relative;width:84px;height:84px;display:grid;place-items:center;font-size:66px;line-height:1}
+  .badge{position:absolute;right:0;bottom:2px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;color:#fff;font-size:13px;display:grid;place-items:center;font-weight:800}
+  .pcard .thq{margin-top:10px;font-weight:800;font-size:28px;line-height:1.25;color:var(--navy);text-align:center}
+  .phone.small .pcard .thq{font-size:24px}
+  .pcard .yrule{width:48px;height:3px;border-radius:2px;background:var(--banana);margin:14px 0 12px}
+  .pcard .ans{font-family:Nunito;font-weight:800;font-size:22px;color:var(--muted);letter-spacing:.5px}
+  .pcard .ans.idle{font-family:Prompt;font-size:14px}
+  .pcard .ans.ok{color:var(--green-ok)} .pcard .ans.bad{color:var(--red)}
+  .pcard .th{margin-top:6px;font-size:15px;font-weight:600;color:var(--muted)}
+  .pcard .hint{margin-top:16px;font-weight:700;font-size:18px;color:var(--navy);font-family:Nunito;letter-spacing:2px}
+  .heard{align-self:center;margin-top:14px;display:inline-flex;gap:6px;align-items:center;padding:8px 14px;border-radius:20px;font-family:Nunito;font-weight:600;font-size:14px}
+  .heard.ok{background:rgba(67,160,71,.12);color:var(--green-ok)} .heard.bad{background:rgba(229,57,53,.12);color:var(--red)}
+
+  /* bottom */
+  .bottom{padding:12px 24px 24px;display:flex;flex-direction:column;align-items:center;gap:10px}
+  .primary{width:100%;height:54px;border:0;border-radius:18px;background:var(--green);color:#fff;font-family:Prompt;font-weight:800;font-size:17px;cursor:pointer;box-shadow:0 4px 0 #2E7D3A}
+  .primary:active{transform:translateY(2px);box-shadow:0 2px 0 #2E7D3A}
+  .mic{width:84px;height:84px;border-radius:50%;border:0;background:var(--banana);font-size:34px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.15);display:grid;place-items:center}
+  .mic.listening{background:#FF7043;animation:pulse 1s infinite}
+  .mic:disabled{opacity:.5;cursor:default}
+  .spin{width:28px;height:28px;border:3px solid #fff;border-top-color:transparent;border-radius:50%;animation:rot .8s linear infinite}
+  @keyframes rot{to{transform:rotate(360deg)}}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,112,67,.5)}100%{box-shadow:0 0 0 18px rgba(255,112,67,0)}}
+  .micnote{font-size:13px;color:var(--muted);min-height:18px;text-align:center}
+  .sim{display:flex;gap:6px;font-size:12px;color:#aaa;align-items:center}
+  .sim button{font-family:Prompt;font-size:12px;border-radius:10px;border:1px dashed #bbb;background:#fff;padding:4px 8px;cursor:pointer}
+  .sim button.sel{border-style:solid;border-color:var(--navy)}
+  .flipin{animation:flipin .35s}
+  @keyframes flipin{0%{transform:rotateY(90deg);opacity:.3}100%{transform:rotateY(0);opacity:1}}
+
+  /* hub */
+  .hub{padding:20px 24px;overflow:auto}
+  .hub .hero{background:#fff;border-radius:22px;box-shadow:0 6px 16px rgba(46,46,46,.08);padding:20px;text-align:center}
+  .hub h1{font-family:Nunito;font-size:28px;margin:6px 0 0;color:var(--navy)}
+  .hub .sub{color:var(--muted);font-size:14px}
+  .stepi{display:flex;gap:10px;margin:12px 0 0;font-size:14px;line-height:1.45;color:var(--navy);text-align:left}
+  .stepi b{flex:0 0 24px;height:24px;border-radius:50%;background:var(--preview-chip);display:grid;place-items:center;font-family:Nunito;font-size:13px}
+  .mode{width:100%;border:0;border-radius:18px;padding:12px;margin-top:12px;font-family:Prompt;cursor:pointer;text-align:center}
+  .mode .t{font-size:17px;font-weight:800}.mode .s{font-size:12px;opacity:.85}
+  .mode.green{background:var(--green);color:#fff;box-shadow:0 4px 0 #2E7D3A}
+  .mode.white{background:#fff;color:var(--navy);border:1.5px solid var(--border)}
+
+
+  /* intro v2: hero + packs */
+  .hubv2{overflow:auto;padding:0 16px 24px}
+  .hero2{position:relative;border-radius:24px;padding:18px 18px 16px;color:#fff;overflow:hidden;
+    background:radial-gradient(circle at 85% 15%,rgba(255,255,255,.25) 0 18%,transparent 19%),linear-gradient(135deg,#6BCB5B 0%,#3FA34D 55%,#2E8B3E 100%);box-shadow:0 8px 20px rgba(46,139,62,.35)}
+  .hero2 .tag{display:inline-block;font-family:Nunito;font-weight:800;font-size:11px;background:rgba(255,255,255,.22);padding:4px 8px;border-radius:10px;letter-spacing:.5px}
+  .hero2 h2{font-family:Nunito;font-size:30px;margin:8px 0 4px;line-height:1;max-width:58%}
+  .hero2 p{margin:0;font-size:13px;opacity:.92;max-width:55%;line-height:1.4}
+  .fan{position:absolute;right:10px;top:18px;width:130px;height:110px;transform:scale(.9);transform-origin:top right}
+  .fan .fc{position:absolute;width:62px;height:84px;border-radius:12px;background:#fff;display:grid;place-items:center;font-size:30px;box-shadow:0 6px 14px rgba(0,0,0,.18);border:2px solid #FFE38A}
+  .fan .fc:nth-child(1){left:8px;top:16px;transform:rotate(-14deg)}
+  .fan .fc:nth-child(2){left:36px;top:4px;transform:rotate(0deg);z-index:2}
+  .fan .fc:nth-child(3){left:64px;top:16px;transform:rotate(14deg)}
+  .fan .fc.back{background:linear-gradient(135deg,#7FD86B,#2E8B3E);color:#fff;font-family:Nunito;font-weight:800}
+  .endless{margin-top:16px;display:flex;align-items:center;gap:10px;background:#fff;color:var(--navy);border-radius:16px;padding:10px 12px;cursor:pointer;border:0;width:100%;font-family:Prompt;text-align:left;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+  .endless .ic{width:36px;height:36px;border-radius:12px;background:var(--banana);display:grid;place-items:center;font-size:18px}
+  .endless .tt{font-weight:800;font-size:15px}.endless .ss{font-size:12px;color:var(--muted)}
+  .endless .go{margin-left:auto;font-size:20px;color:var(--green)}
+  .how{display:flex;justify-content:space-between;gap:6px;margin:16px 2px 4px}
+  .how div{flex:1;background:#fff;border-radius:14px;padding:8px 4px;text-align:center;font-size:12px;color:var(--navy);box-shadow:0 2px 6px rgba(0,0,0,.05)}
+  .how b{display:block;font-size:20px;line-height:1.3}
+  .howarrow{align-self:center;color:#B9D9AE;font-size:14px;flex:0 0 auto!important;background:none!important;box-shadow:none!important;padding:0!important}
+  .sect{display:flex;align-items:baseline;justify-content:space-between;margin:18px 2px 8px}
+  .sect h3{margin:0;font-size:16px;color:var(--navy)}
+  .sect span{font-size:12px;color:var(--muted)}
+  .packs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .pack{background:#fff;border-radius:18px;padding:12px;box-shadow:0 4px 12px rgba(46,46,46,.07);cursor:pointer;position:relative;border:0;text-align:left;font-family:Prompt;transition:transform .15s}
+  .pack:active{transform:scale(.97)}
+  .pack .em{display:flex;margin-bottom:8px}
+  .pack .em span{width:34px;height:34px;border-radius:50%;background:var(--preview-bg);display:grid;place-items:center;font-size:18px;border:2px solid #fff;margin-right:-8px}
+  .pack .pt{font-weight:800;font-size:14px;color:var(--navy);line-height:1.25}
+  .pack .pe{font-family:Nunito;font-size:11px;color:var(--muted)}
+  .pack .meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:11px;color:var(--muted)}
+  .pack .st{font-family:Nunito;font-weight:800;font-size:11px;padding:2px 7px;border-radius:8px}
+  .pack .st.new{background:var(--preview-chip);color:#2E7D3A}
+  .pack .st.done{background:#E8F5E9;color:var(--green-ok)}
+  .phone.small .hero2 h2{font-size:25px}.phone.small .fan{transform:scale(.72)}
+
+
+  /* leaderboard */
+  .trophy{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--border);border-radius:18px;padding:4px 9px;cursor:pointer;box-shadow:0 2px 8px rgba(46,46,46,.05);font-size:16px}
+  .trophy b{font-family:Nunito;font-weight:800;font-size:14px;color:#2E2E2E}
+  .scrim{position:absolute;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:5}
+  .scrim.on{opacity:1;pointer-events:auto}
+  .sheet{position:absolute;left:0;right:0;bottom:0;max-height:80%;background:var(--guess-bg);border-radius:24px 24px 0 0;transform:translateY(100%);transition:transform .25s;z-index:6;display:flex;flex-direction:column}
+  .sheet.on{transform:none}
+  .grab{width:40px;height:4px;border-radius:2px;background:var(--border);margin:10px auto 0}
+  .sh-head{display:flex;gap:8px;align-items:center;padding:14px 20px 6px}
+  .sh-t{font-weight:800;font-size:17px;color:var(--navy)}.sh-s{font-size:12px;color:var(--muted)}
+  .sh-list{overflow:auto;padding:6px 16px 18px}
+  .brow{display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:8px 10px;margin-bottom:6px}
+  .brow.you{background:var(--preview-chip)}
+  .brow .rk{width:32px;text-align:center;font-family:Nunito;font-weight:800;color:var(--muted)}
+  .brow .av{width:32px;height:32px;border-radius:50%;background:var(--preview-bg);display:grid;place-items:center;font-size:18px}
+  .brow .nm{flex:1;font-weight:700;color:var(--navy);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brow .sc{font-weight:800;color:#2E7D3A;font-size:14px}
+  .brow{background:var(--guess-bg)!important;border:0}
+  .brow.you{background:rgba(255,217,61,.22)!important}
+  .coin{width:31px;height:31px;border-radius:50%;border:1.4px solid;display:grid;place-items:center;font-family:Nunito;font-weight:800;font-size:13px;box-shadow:0 1.5px 3px rgba(0,0,0,.15),inset 0 3px 4px rgba(255,255,255,.45);flex:0 0 31px}
+  .rkc{width:31px;height:31px;border-radius:50%;background:rgba(138,138,138,.15);display:grid;place-items:center;font-family:Nunito;font-weight:700;font-size:12px;color:var(--muted);flex:0 0 31px}
+  .yb{background:var(--green);color:#fff;font-family:Nunito;font-weight:700;font-size:9px;border-radius:6px;padding:2px 6px;margin-right:6px;vertical-align:1px}
+  .brow .nm{font-size:13px;color:#5D4037}.brow .sc{color:#5D4037;font-family:Nunito;font-size:13px;font-weight:700}
+  .sh-list{background:#fff;margin:4px 16px 16px;border-radius:20px;border:1px solid var(--border);padding:12px 12px 6px}
+  .wtile{width:64px;padding:10px 6px 8px;background:#F7F7F9;border:1px solid var(--border);border-radius:14px;text-align:center;cursor:pointer}
+  .wtile .we{font-size:26px;line-height:1.1}.wtile .ww{font-family:Nunito;font-weight:700;font-size:11px;color:#2E2E2E;margin-top:4px;word-break:break-word}
+  .wtile .wt{font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wtile .wi{font-size:13px;margin-top:4px}
+  .rankpill{display:none;margin:0 auto 14px;background:#fff;border-radius:20px;padding:8px 14px;font-weight:800;color:var(--navy);width:max-content}
+
+  .pack.played{box-shadow:0 4px 12px rgba(46,46,46,.07),inset 0 0 0 1.5px #C8E6C9}
+  .pack.perfect{box-shadow:0 4px 12px rgba(46,46,46,.07),inset 0 0 0 2px #FFD54F;background:linear-gradient(180deg,#FFFDF3,#fff)}
+  .pack .st.gold{background:#FFF3C4;color:#9A6B00}
+  .pack .crown{position:absolute;top:8px;right:10px;font-size:18px}
+  .pbar{height:5px;border-radius:3px;background:#EEF3EA;margin-top:8px;overflow:hidden}
+  .pbar i{display:block;height:100%;border-radius:3px;background:var(--preview-progress)}
+  .pack.perfect .pbar i{background:#FFC52F}
+
+  /* result */
+  .result{padding:20px 24px;overflow:auto;text-align:center}
+  .result .score{font-family:Nunito;font-size:54px;font-weight:800;color:var(--navy)}
+  .result .rs{color:var(--muted);margin-bottom:16px}
+  .rchips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0 20px}
+  .rchip{border-radius:14px;padding:6px 10px;font-size:14px;display:flex;gap:6px;align-items:center;cursor:pointer;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+  .rchip .th{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="controls">
+  <span>จอ:</span>
+  <button id="sz360" class="on">360×740</button>
+  <button id="sz320">320×568 (Android เล็ก)</button>
+  <button id="demoPlayed" onclick="packBest={emoji_speak_first_contact:'7/7',emoji_speak_people_around_you:'5/7',emoji_speak_numbers_daily_utility:'3/6',emoji_speak_ee_about_me_animals:'6/6'};best=13;show('hub')">ดูตัวอย่าง: เล่นแล้ว</button>
+  <span>· ไมค์จำลอง: เลือก "พูดถูก/พูดผิด" แล้วกดค้างที่ไมค์แล้วปล่อย</span>
+</div>
+
+<div class="phone" id="phone">
+  <!-- HUB -->
+  <div class="screen active" id="hub">
+    <div class="header"><div class="side"><button class="back">←</button></div><div class="mid"><div class="step">Games</div></div><div class="side" style="justify-content:flex-end"><button class="trophy" id="rankBtn" onclick="openBoard()" title="อันดับ Endless"><span id="rankIc">🏆</span><b id="rankTx"></b></button></div></div>
+    <div class="hubv2">
+      <div class="hero2">
+        <span class="tag">NEW · ง่ายมาก</span>
+        <h2>Word Cards</h2>
+        <p>จำการ์ด แล้วพูดคำของใบที่ถูกเลือก</p>
+        <div class="fan"><div class="fc">🐶</div><div class="fc back">?</div><div class="fc">🍎</div></div>
+        <button class="endless" onclick="start('endless')">
+          <span class="ic">♾️</span>
+          <span><div class="tt">Endless · ทุกหมวด</div><div class="ss" id="bestLabel"></div></span>
+          <span class="go">▶</span>
+        </button>
+      </div>
+      <div id="packList"></div>
+    </div>
+  </div>
+
+  <!-- PLAY -->
+  <div class="screen" id="play">
+    <div class="header">
+      <div class="side"><button class="back" onclick="show('hub')">←</button></div>
+      <div class="mid"><div class="step" id="stepTxt"></div><div class="bar" id="bar"></div></div>
+      <div class="side hearts" id="hearts"></div>
+    </div>
+    <span class="chip" id="chipTxt">🃏 WORD CARDS</span>
+    <div class="area" id="area"></div>
+    <div class="bottom" id="bottom"></div>
+  </div>
+
+  <!-- LEADERBOARD SHEET -->
+  <div class="scrim" id="scrim" onclick="closeBoard()"></div>
+  <div class="sheet" id="sheet">
+    <div class="grab"></div>
+    <div class="sh-head"><span style="font-size:24px">🏆</span><div><div class="sh-t">อันดับ Endless สัปดาห์นี้</div><div class="sh-s" id="resetTxt"></div></div></div>
+    <div class="sh-list" id="boardList"></div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="screen" id="result">
+    <div class="result">
+      <div style="font-size:56px" id="resEmoji">🎉</div>
+      <div class="score" id="resScore"></div>
+      <div class="rs" id="resSub"></div>
+      <div class="rankpill" id="rankPill"></div>
+      <div style="font-weight:800;color:var(--navy)">คำของคุณ</div>
+      <div class="rchips" id="resChips"></div>
+      <button class="primary" onclick="start(mode)">เล่นอีกครั้ง</button>
+      <button class="mode white" onclick="show('hub')"><div class="t">ต่อไป</div></button>
+    </div>
+  </div>
+</div>
+
+<script>
+const PACKS=[{"id": "emoji_speak_first_contact", "en": "First Contact", "th": "First Contact", "items": [["👤", "Name", "ชื่อ"], ["🧑", "Person", "คน"], ["🤝", "Friend", "เพื่อน"], ["🌍", "Country", "ประเทศ"], ["🏙️", "City", "เมือง"], ["🏠", "Home", "บ้าน"], ["💼", "Job", "งาน"], ["🏫", "School", "โรงเรียน"], ["🏠", "Live", "อาศัยอยู่"], ["💼", "Work", "ทำงาน"], ["🤝", "Meet", "พบ / พบกัน"], ["😊", "Nice", "ดี / น่ารัก"], ["👍", "Good", "ดี"], ["👋", "Hello", "สวัสดี"], ["🙏", "Thank you", "ขอบคุณ"]], "group": "พื้นฐาน"}, {"id": "emoji_speak_people_around_you", "en": "People Around You", "th": "คนรอบตัว", "items": [["👨", "Father", "พ่อ"], ["👩", "Mother", "แม่"], ["👦", "Brother", "พี่/น้องชาย"], ["👧", "Sister", "พี่/น้องสาว"], ["👨‍👩‍👧", "Family", "ครอบครัว"], ["🧑", "Friend", "เพื่อน"], ["👨", "Man", "ผู้ชาย"], ["👩", "Woman", "ผู้หญิง"], ["👦", "Boy", "เด็กชาย"], ["👧", "Girl", "เด็กหญิง"], ["🎒", "Bag", "กระเป๋า"], ["📚", "Book", "หนังสือ"], ["📱", "Phone", "โทรศัพท์"]], "group": "พื้นฐาน"}, {"id": "emoji_speak_numbers_daily_utility", "en": "Numbers", "th": "ตัวเลข", "items": [["0️⃣", "Zero", "ศูนย์"], ["1️⃣", "One", "หนึ่ง"], ["2️⃣", "Two", "สอง"], ["3️⃣", "Three", "สาม"], ["5️⃣", "Five", "ห้า"], ["🔟", "Ten", "สิบ"], ["2️⃣0️⃣", "Twenty", "ยี่สิบ"], ["💯", "One hundred", "หนึ่งร้อย"], ["🕛", "Noon", "เที่ยงวัน"], ["🌙🕛", "Midnight", "เที่ยงคืน"], ["💵", "Dollar", "ดอลลาร์"], ["💰", "Money", "เงิน"], ["🏷️", "Price", "ราคา"], ["🛍️", "Cheap", "ถูก"], ["💎", "Expensive", "แพง"]], "group": "พื้นฐาน"}, {"id": "emoji_speak_expressing_yourself", "en": "Express Yourself", "th": "แสดงความรู้สึก", "items": [["☕", "Coffee", "กาแฟ"], ["🍕", "Pizza", "พิซซ่า"], ["🍵", "Tea", "ชา"], ["💧", "Water", "น้ำ"], ["🐶", "Dog", "สุนัข"], ["🚗", "Car", "รถยนต์"], ["🚕", "Taxi", "แท็กซี่"], ["🆘", "Help", "ความช่วยเหลือ"], ["🚻", "Bathroom", "ห้องน้ำ"], ["👤", "Meeting", "การประชุม"], ["❤️", "Like", "ชอบ"], ["🙋", "Want", "อยากได้"], ["⭐", "Need", "ต้องการ"], ["🏊", "Swim", "ว่ายน้ำ"], ["👨‍🍳", "Cook", "ทำอาหาร"], ["🚗💨", "Drive", "ขับรถ"]], "group": "พื้นฐาน"}, {"id": "emoji_speak_ee_about_me_daily_routine", "en": "Daily Routine", "th": "กิจวัตรประจำวัน", "items": [["⏰", "Wake up", "ตื่นนอน"], ["😴", "Sleep", "นอน"], ["☕", "Coffee", "กาแฟ"], ["🌅", "Morning", "เช้า"], ["🌙", "Night", "กลางคืน"], ["🚿", "Shower", "อาบน้ำ"], ["🦷", "Brush", "แปรง (ฟัน)"]], "group": "เกี่ยวกับฉัน"}, {"id": "emoji_speak_ee_about_me_food", "en": "Food & Drinks", "th": "อาหารและเครื่องดื่ม", "items": [["🍎", "Apple", "แอปเปิล"], ["🍌", "Banana", "กล้วย"], ["🍕", "Pizza", "พิซซ่า"], ["🥛", "Milk", "นม"], ["🍞", "Bread", "ขนมปัง"], ["🍳", "Egg", "ไข่"], ["🍔", "Burger", "เบอร์เกอร์"], ["🍟", "Fries", "มันฝรั่งทอด"]], "group": "เกี่ยวกับฉัน"}, {"id": "emoji_speak_ee_about_me_home", "en": "Home", "th": "บ้าน", "items": [["🛏️", "Bed", "เตียง"], ["🛋️", "Sofa", "โซฟา"], ["🚪", "Door", "ประตู"], ["🪟", "Window", "หน้าต่าง"], ["💡", "Lamp", "โคมไฟ"], ["🪑", "Chair", "เก้าอี้"], ["🚿", "Shower", "ฝักบัว"], ["🛁", "Bathtub", "อ่างอาบน้ำ"]], "group": "เกี่ยวกับฉัน"}, {"id": "emoji_speak_ee_about_me_jobs", "en": "Jobs", "th": "อาชีพ", "items": [["👨‍⚕️", "Doctor", "หมอ"], ["👩‍🏫", "Teacher", "ครู"], ["👨‍🍳", "Chef", "เชฟ"], ["👮", "Police", "ตำรวจ"], ["👨‍🌾", "Farmer", "เกษตรกร"], ["🚗", "Driver", "คนขับ"], ["👷", "Engineer", "วิศวกร"], ["🎨", "Designer", "นักออกแบบ"]], "group": "เกี่ยวกับฉัน"}, {"id": "emoji_speak_ee_about_me_activities", "en": "Activities", "th": "กิจกรรม", "items": [["⚽", "Soccer", "ฟุตบอล"], ["📖", "Read", "อ่าน"], ["🎨", "Draw", "วาดรูป"], ["🎧", "Music", "เพลง"], ["🏃", "Run", "วิ่ง"], ["🏊", "Swim", "ว่ายน้ำ"], ["🚴", "Bicycle", "จักรยาน"], ["💃", "Dance", "เต้น"]], "group": "เกี่ยวกับฉัน"}, {"id": "emoji_speak_ee_about_me_animals", "en": "Animals", "th": "สัตว์", "items": [["🐶", "Dog", "หมา"], ["🐱", "Cat", "แมว"], ["🐘", "Elephant", "ช้าง"], ["🐰", "Rabbit", "กระต่าย"], ["🦁", "Lion", "สิงโต"], ["🐵", "Monkey", "ลิง"], ["🐼", "Panda", "แพนด้า"], ["🦒", "Giraffe", "ยีราฟ"]], "group": "เกี่ยวกับฉัน"}, {"id": "emoji_speak_ee_about_me_personality", "en": "Personality", "th": "บุคลิกภาพ", "items": [["😂", "Funny", "ตลก"], ["🙂", "Kind", "ใจดี"], ["😊", "Friendly", "เป็นมิตร"], ["😵", "Busy", "ยุ่ง"], ["🤓", "Smart", "ฉลาด"], ["😄", "Happy", "มีความสุข"], ["😳", "Shy", "ขี้อาย"], ["❤️", "Helpful", "ชอบช่วยเหลือ"]], "group": "เกี่ยวกับฉัน"}, {"id": "emoji_speak_ee_everyday_life_clothes", "en": "Clothes", "th": "เสื้อผ้า", "items": [["👕", "Shirt", "เสื้อเชิ้ต"], ["👖", "Pants", "กางเกง"], ["👗", "Dress", "เดรส"], ["👟", "Shoes", "รองเท้า"], ["🧢", "Cap", "หมวก"], ["🧥", "Jacket", "แจ็กเก็ต"], ["🧦", "Socks", "ถุงเท้า"], ["👔", "Tie", "เนคไท"], ["🩳", "Shorts", "กางเกงขาสั้น"], ["🧤", "Gloves", "ถุงมือ"], ["🥾", "Boots", "รองเท้าบูท"], ["🧣", "Scarf", "ผ้าพันคอ"]], "group": "ชีวิตประจำวัน"}, {"id": "emoji_speak_ee_everyday_life_menu", "en": "Menu", "th": "เมนู", "items": [["🥗", "Salad", "สลัด"], ["🍜", "Noodles", "บะหมี่ / ก๋วยเตี๋ยว"], ["🍛", "Curry", "แกง"], ["🍣", "Sushi", "ซูชิ"], ["🍗", "Chicken", "ไก่"], ["🥩", "Steak", "สเต๊ก"], ["🍚", "Rice", "ข้าว"], ["🍰", "Cake", "เค้ก"], ["🥪", "Sandwich", "แซนด์วิช"], ["🍝", "Pasta", "พาสต้า"]], "group": "ชีวิตประจำวัน"}, {"id": "emoji_speak_ee_everyday_life_coffee", "en": "Coffee", "th": "กาแฟ", "items": [["☕", "Coffee", "กาแฟ"], ["🥛", "Milk", "นม"], ["🍵", "Tea", "ชา"], ["🧊", "Ice", "น้ำแข็ง"], ["🍯", "Honey", "น้ำผึ้ง"], ["🍬", "Sugar", "น้ำตาล"], ["🥤", "Straw", "หลอด"], ["🧋", "Bubble", "ชานมไข่มุก"], ["🫘", "Beans", "เมล็ดกาแฟ"], ["🥄", "Spoon", "ช้อน"], ["🥤", "Cup", "แก้ว"], ["💵", "Bill", "บิล / ใบเสร็จ"]], "group": "ชีวิตประจำวัน"}, {"id": "emoji_speak_ee_everyday_life_places", "en": "Places", "th": "สถานที่", "items": [["🏫", "School", "โรงเรียน"], ["🏥", "Hospital", "โรงพยาบาล"], ["🏦", "Bank", "ธนาคาร"], ["🏪", "Store", "ร้านค้า"], ["🍽️", "Restaurant", "ร้านอาหาร"], ["🏨", "Hotel", "โรงแรม"], ["☕", "Cafe", "คาเฟ่"], ["🎬", "Cinema", "โรงหนัง"], ["🌳", "Park", "สวนสาธารณะ"], ["🛒", "Market", "ตลาด"], ["✈️", "Airport", "สนามบิน"], ["🚉", "Station", "สถานี"]], "group": "ชีวิตประจำวัน"}, {"id": "emoji_speak_ee_everyday_life_vehicles", "en": "Vehicles", "th": "ยานพาหนะ", "items": [["🚗", "Car", "รถเก๋ง"], ["🚌", "Bus", "รถเมล์"], ["🚕", "Taxi", "แท็กซี่"], ["🚆", "Train", "รถไฟ"], ["✈️", "Airplane", "เครื่องบิน"], ["🚲", "Bicycle", "จักรยาน"], ["🏍️", "Motorcycle", "มอเตอร์ไซค์"], ["🚤", "Boat", "เรือ"], ["🚢", "Ship", "เรือใหญ่"], ["🚁", "Helicopter", "เฮลิคอปเตอร์"], ["🚐", "Van", "รถตู้"], ["🚚", "Truck", "รถบรรทุก"]], "group": "ชีวิตประจำวัน"}, {"id": "emoji_speak_ee_everyday_life_countries", "en": "Countries", "th": "ประเทศ", "items": [["🇹🇭", "Thailand", "ประเทศไทย"], ["🇺🇸", "United States", "สหรัฐอเมริกา"], ["🇬🇧", "United Kingdom", "สหราชอาณาจักร"], ["🇯🇵", "Japan", "ญี่ปุ่น"], ["🇨🇳", "China", "จีน"], ["🇰🇷", "South Korea", "เกาหลีใต้"], ["🇸🇬", "Singapore", "สิงคโปร์"], ["🇫🇷", "France", "ฝรั่งเศส"], ["🇩🇪", "Germany", "เยอรมนี"], ["🇦🇺", "Australia", "ออสเตรเลีย"], ["🇮🇳", "India", "อินเดีย"], ["🇨🇦", "Canada", "แคนาดา"]], "group": "ชีวิตประจำวัน"}, {"id": "emoji_speak_ee_stories_1", "en": "Story 1", "th": "เรื่องที่ 1", "items": [["🥾", "hike", "เดินป่า"], ["⛺", "camp", "ตั้งแคมป์"], ["🧗", "climb", "ปีน"], ["🤿", "dive", "ดำน้ำ"], ["🏄", "surf", "เล่นเซิร์ฟ"], ["💦", "waterfall", "น้ำตก"], ["🏔️", "mountain", "ภูเขา"], ["🏝️", "island", "เกาะ"]], "group": "เรื่องราว"}, {"id": "emoji_speak_ee_stories_2", "en": "Story 2", "th": "เรื่องที่ 2", "items": [["🎂", "birthday", "วันเกิด"], ["🎉", "party", "งานปาร์ตี้"], ["🍰", "cake", "เค้ก"], ["🎁", "gift", "ของขวัญ"], ["🕯️", "candle", "เทียน"], ["🎈", "balloon", "ลูกโป่ง"], ["💌", "invite", "เชิญ"], ["🥳", "celebrate", "ฉลอง"], ["😲", "surprise", "เซอร์ไพรส์"], ["🃏", "card", "การ์ด"], ["⭐", "wish", "อธิษฐาน"], ["👤", "guest", "แขก"], ["🎀", "decorate", "ตกแต่ง"], ["🎆", "fireworks", "ดอกไม้ไฟ"], ["🎊", "confetti", "กระดาษโปรย"]], "group": "เรื่องราว"}, {"id": "emoji_speak_ee_stories_3", "en": "Story 3", "th": "เรื่องที่ 3", "items": [["😫", "tired", "เหนื่อย"], ["🤒", "sick", "ป่วย"], ["⏰", "late", "สาย"], ["🗺️", "lost", "หลงทาง"], ["🔧", "broken", "พัง / เสีย"], ["😟", "worried", "กังวล"], ["😠", "angry", "โกรธ"], ["😞", "upset", "ไม่พอใจ / เศร้า"], ["😰", "nervous", "ประหม่า"], ["😨", "scared", "กลัว"], ["😢", "miss", "คิดถึง / พลาด"], ["🤔", "forget", "ลืม"], ["🤕", "fall", "ล้ม"], ["🩹", "hurt", "เจ็บ"], ["🚧", "stuck", "ติด / ไปไม่ได้"]], "group": "เรื่องราว"}];
+const DECK=[["🍎","apple","แอปเปิล"],["🍌","banana","กล้วย"],["🐱","cat","แมว"],["🐶","dog","สุนัข"],["🐟","fish","ปลา"],["🐘","elephant","ช้าง"],["📖","book","หนังสือ"],["🎒","bag","กระเป๋า"],["✏️","pencil","ดินสอ"],["📱","phone","โทรศัพท์"],["🔑","key","กุญแจ"],["⌚","watch","นาฬิกาข้อมือ"],["☕","coffee","กาแฟ"],["💧","water","น้ำ"],["🍕","pizza","พิซซ่า"],["🥚","egg","ไข่"],["🚗","car","รถยนต์"],["🚌","bus","รถบัส"],["🏠","house","บ้าน"],["🌳","tree","ต้นไม้"],["☀️","sun","ดวงอาทิตย์"],["🌙","moon","ดวงจันทร์"],["⚽","ball","ลูกบอล"],["👶","baby","ทารก"],["👩‍🏫","teacher","ครู"],["👨‍⚕️","doctor","หมอ"],["❤️","heart","หัวใจ"]];
+const HARD=[["🦒","giraffe","ยีราฟ"],["🦓","zebra","ม้าลาย"],["🦘","kangaroo","จิงโจ้"],["🦉","owl","นกฮูก"],["🦀","crab","ปู"],["🥑","avocado","อะโวคาโด"],["🥦","broccoli","บร็อกโคลี"],["🌽","corn","ข้าวโพด"]];
+const ALL=(()=>{const m=new Map();PACKS.forEach(p=>p.items.forEach(i=>{const k=i[1].toLowerCase();if(!m.has(k))m.set(k,i)}));return [...m.values()]})();
+let pack=null,packBest={};
+let mode='classic',turns=6,turnIdx=0,score=0,lives=3,tries=0,phase='preview',cards=[],target=0,results=[],recent=new Set(),simCorrect=true,best=0,speakToken=0,heard=null,heardOk=false;
+const $=id=>document.getElementById(id);
+function renderPacks(){const groups=[...new Set(PACKS.map(p=>p.group))];$('packList').innerHTML=groups.map(g=>{const ps=PACKS.filter(p=>p.group===g);return `<div class="sect"><h3>${g}</h3><span>${ps.length} หมวด</span></div><div class="packs">${ps.map(p=>{const b=packBest[p.id];let st='<span class="st new">ใหม่</span>',bar='',cls='';if(b){const [c,t]=b.split('/').map(Number);const perfect=c===t;cls=perfect?' perfect':' played';st=perfect?`<span class="st gold">⭐ ${b}</span>`:`<span class="st done">✓ ${b}</span>`;bar=`<div class="pbar"><i style="width:${Math.round(c/t*100)}%"></i></div>`}return `<button class="pack${cls}" onclick="start('classic','${p.id}')">${b&&b.split('/')[0]===b.split('/')[1]?'<span class="crown">👑</span>':''}<div class="em">${p.items.slice(0,3).map(i=>`<span>${i[0]}</span>`).join('')}</div><div class="pt">${p.th}</div><div class="pe">${p.en}</div><div class="meta"><span>${p.items.length} คำ</span>${st}</div>${bar}</button>`}).join('')}</div>`}).join('')}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));$('phone').classList.toggle('guess',id==='play'&&phase!=='preview');if(id!=='play')$('phone').classList.remove('guess');if(id==='hub'){speechSynthesis.cancel();renderPacks();updateRankPill();$('bestLabel').textContent=best?`สถิติดีสุด ${best} คำ`:''}}
+$('sz360').onclick=()=>{$('phone').classList.remove('small');$('sz360').classList.add('on');$('sz320').classList.remove('on');render()};
+$('sz320').onclick=()=>{$('phone').classList.add('small');$('sz320').classList.add('on');$('sz360').classList.remove('on');render()};
+function speak(t){return new Promise(res=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.9;u.onend=res;u.onerror=res;speechSynthesis.speak(u);setTimeout(res,2500)}catch(e){res()}})}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const cardCount=()=>mode==='classic'?(turnIdx<3?3:turnIdx<5?4:5):(score<4?3:score<10?4:score<18?5:6);
+const hint=w=>w.split('').map((c,i)=>i===0||i===w.length-1?c:'_').join(' ');
+function start(m,pid){mode=m;if(pid)pack=PACKS.find(p=>p.id===pid);if(m==='endless')pack=null;turns=6+Math.floor(Math.random()*2);turnIdx=0;score=0;lives=3;results=[];recent.clear();phase='preview';show('play');deal()}
+function deal(){const pool=shuffle(mode==='classic'&&pack?[...pack.items]:[...ALL,...(score>=10?HARD:[])]);const seenE=new Set();cards=pool.filter(c=>!seenE.has(c[0])&&seenE.add(c[0])).slice(0,cardCount());let cand=cards.map((c,i)=>i).filter(i=>!recent.has(cards[i][1]));if(!cand.length){recent.clear();cand=cards.map((c,i)=>i)}target=cand[Math.floor(Math.random()*cand.length)];recent.add(cards[target][1]);phase='preview';tries=0;heard=null;$('phone').classList.remove('guess');render();readAloud()}
+async function readAloud(){const tok=++speakToken;for(let i=0;i<cards.length;i++){if(tok!==speakToken||phase!=='preview')return;mark(i);await speak(cards[i][1]);await new Promise(r=>setTimeout(r,250))}mark(-1)}
+function mark(i){document.querySelectorAll('.wcard').forEach((el,j)=>el.classList.toggle('speaking',j===i))}
+
+function render(){
+  if(!$('play').classList.contains('active'))return;
+  // header
+  if(mode==='classic'){$('stepTxt').textContent=`${turnIdx+1} / ${turns}`;$('bar').innerHTML=Array.from({length:turns},(_,i)=>`<i class="${i<=turnIdx?'on':''}"></i>`).join('');$('bar').style.display='flex'}
+  else{$('stepTxt').textContent=`คะแนน ${score}`;$('bar').style.display='none'}
+  $('hearts').textContent=mode==='endless'?'♥'.repeat(lives)+'♡'.repeat(3-lives):'';
+  $('chipTxt').textContent=pack?`🃏 ${pack.en.toUpperCase()}`:'♾️ ENDLESS';
+  const area=$('area'),b=$('bottom');
+  if(phase==='preview'){
+    const gw=area.clientWidth-48||300,n=cards.length,perRow=Math.min(n,3),w=Math.max(80,Math.min(130,(gw-10*(perRow-1))/perRow));
+    area.innerHTML=`<div class="lead">จำการ์ด ${n} ใบนี้<small>แตะการ์ดเพื่อฟังซ้ำ</small></div><div class="grid">${cards.map((c,i)=>`<div class="wcard" style="width:${w}px;height:${w*1.35}px" onclick="speakToken++;speak('${c[1]}')"><div class="e" style="font-size:${w*.36}px">${c[0]}</div><div class="w" style="font-size:${w>110?18:16}px">${c[1]}</div><div class="rule"></div><div class="th">${c[2]}</div></div>`).join('')}</div>`;
+    b.innerHTML=`<button class="primary" onclick="toGuess()">จำได้แล้ว พร้อม!</button>`;
+    return;
+  }
+  const c=cards[target],done=phase==='success'||phase==='reveal';
+  const badge=phase==='success'?`<span class="badge" style="background:var(--green-ok)">✓</span>`:phase==='reveal'?`<span class="badge" style="background:var(--red)">✕</span>`:'';
+  area.innerHTML=`<div class="pcard flipin"><div class="top"><div><div class="t">🃏 จำได้ไหม?</div></div><button class="spk ${done?'show':''}" onclick="speak('${c[1]}')">🔊</button></div>
+    <div class="body"><div class="emo">${c[0]}${badge}</div><div class="thq">${c[2]}</div><div class="yrule"></div>
+    ${done?`<div class="ans ${phase==='success'?'ok':'bad'}">${c[1].toUpperCase()}</div>`:`<div class="ans idle">พูดเป็นภาษาอังกฤษ</div>${tries>0?`<div class="hint">💡 ${hint(c[1])}</div>`:''}`}
+    </div></div>${heard?`<span class="heard ${heardOk?'ok':'bad'}">🎤 ${heard} ${heardOk?'✓':'✕'}</span>`:''}`;
+  const micOn=phase==='guess'||phase==='listening';
+  const note={guess:tries>0?'เกือบแล้ว! ลองอีกครั้ง':'กดค้างแล้วพูด',listening:'Listening...',evaluating:'กำลังฟัง...',success:'ถูกต้อง!',reveal:'ไม่เป็นไร จำคำนี้ไว้นะ'}[phase]||'';
+  b.innerHTML=`${phase==='evaluating'?`<div class="mic" style="cursor:default"><div class="spin"></div></div>`:`<button class="mic ${phase==='listening'?'listening':''}" id="mic" ${micOn?'':'disabled'}>🎤</button>`}
+    <div class="micnote">${note}</div>
+    <div class="sim">จำลองเสียง: <button class="${simCorrect?'sel':''}" onclick="simCorrect=true;render()">พูดถูก</button><button class="${simCorrect?'':'sel'}" onclick="simCorrect=false;render()">พูดผิด</button></div>`;
+  const mic=$('mic');if(!mic)return;
+  const down=e=>{e.preventDefault();if(phase!=='guess')return;phase='listening';render()};
+  const up=e=>{e.preventDefault();if(phase!=='listening')return;phase='evaluating';render();setTimeout(evaluate,600)};
+  mic.onmousedown=down;mic.ontouchstart=down;mic.onmouseup=up;mic.onmouseleave=up;mic.ontouchend=up;
+}
+function toGuess(){speakToken++;speechSynthesis.cancel();phase='guess';tries=0;heard=null;$('phone').classList.add('guess');render()}
+function evaluate(){const c=cards[target];tries++;
+  if(simCorrect){heard=c[1];heardOk=true;results.push({c,ok:true});score++;phase='success';render();speak(c[1]);setTimeout(next,1400);return}
+  const other=cards.find((x,i)=>i!==target);heard=other?other[1]:'...';heardOk=false;
+  if(tries<2){phase='guess';render();return}
+  results.push({c,ok:false});if(mode==='endless')lives--;phase='reveal';render();speak(c[1]);setTimeout(next,2000)}
+function next(){const over=mode==='endless'?lives<=0:turnIdx+1>=turns;if(over){finish();return}turnIdx++;deal()}
+function finish(){const correct=results.filter(r=>r.ok).length;if(pack&&mode==='classic'){packBest[pack.id]=`${correct}/${results.length}`}const nb=mode==='endless'&&correct>best;if(nb)best=correct;
+  $('resEmoji').textContent=mode==='classic'&&correct===results.length?'🏆':'🎉';
+  $('resScore').textContent=mode==='endless'?correct:`${correct} / ${results.length}`;
+  $('rankPill').style.display=mode==='endless'&&correct>0?'block':'none';if(mode==='endless'&&correct>0){$('rankPill').textContent=`🏆 อันดับ ${myRank()} ของสัปดาห์นี้`}
+  $('resSub').textContent=mode==='endless'?(nb?`สถิติใหม่! พูดถูก ${correct} คำ`:`พูดถูก ${correct} คำ`):(correct===results.length?'พูดได้ทุกคำเลย!':`พูดได้ ${correct} จาก ${results.length} คำ`);
+  $('resChips').innerHTML=results.map(r=>`<div class="wtile" onclick="speak('${r.c[1]}')"><div class="we">${r.c[0]}</div><div class="ww">${r.c[1]}</div><div class="wt">${r.c[2]}</div><div class="wi">${r.ok?'<span style="color:#66BB6A">✔</span>':'💡'}</div></div>`).join('');
+  phase='preview';show('result')}
+
+const BOARD=[["Ploy","🐱",31],["Mild","🦊",27],["Ton","🐼",24],["Bee","🐝",22],["Earth","🐶",19],["Fah","🐰",17],["Nok","🦉",15],["Pim","🐨",14],["Jay","🐯",12],["Mook","🐧",11],["Arm","🐻",10],["Kwan","🐹",9]];
+function boardRows(){const rows=BOARD.map(r=>({n:r[0],a:r[1],s:r[2]}));if(best>0)rows.push({n:'Gyoto',a:'🙂',s:best,you:true});rows.sort((x,y)=>y.s-x.s);return rows}
+function myRank(){return boardRows().findIndex(r=>r.you)+1}
+function openBoard(){const rows=boardRows();const top=rows.slice(0,20);const medal=['🥇','🥈','🥉'];
+  const coin=i=>{const c=[['#FFD83D','#FFB800','#E0A000','#5C3A00'],['#E5EDF1','#AEBCC4','#8FA0AA','#3A454C'],['#F0A24B','#C96B20','#A85A18','#4A2A0A']][i];return `<div class="coin" style="background:linear-gradient(${c[0]},${c[1]});border-color:${c[2]};color:${c[3]}">${i+1}</div>`};
+  const row=(r,i)=>`<div class="brow ${r.you?'you':''}">${i<3?coin(i):`<div class="rkc">${i+1}</div>`}<div class="av">${r.a}</div><div class="nm">${r.you?'<span class="yb">YOU</span>':''}${r.n}</div><div class="sc">${r.s}</div></div>`;
+  let html=top.map(row).join('');
+  if(!rows.some(r=>r.you)) html+='<div style="text-align:center;color:var(--muted);font-size:13px;padding:10px 0">เล่น Endless เพื่อติดอันดับ</div>';
+  $('boardList').innerHTML=html;$('resetTxt').textContent='รีเซ็ตใน 3 วัน 12 ชม.';
+  $('scrim').classList.add('on');$('sheet').classList.add('on')}
+function updateRankPill(){const r=best>0?myRank():0;$('rankIc').textContent=['🏆','🥇','🥈','🥉'][r<=3?r:0];$('rankTx').textContent=r?'#'+r:'';$('rankTx').style.display=r?'inline':'none'}
+function closeBoard(){$('scrim').classList.remove('on');$('sheet').classList.remove('on')}
+window.addEventListener('resize',render);
+renderPacks();updateRankPill();
+</script>
+</body>
+</html>

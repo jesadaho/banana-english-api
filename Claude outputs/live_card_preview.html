@@ -1,0 +1,18 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Live Card Preview</title><style>
+body{margin:0;background:#fffcf8;font-family:"IBM Plex Sans Thai",system-ui;padding:24px}
+.sec{display:flex;align-items:center;max-width:360px;margin:0 auto 10px;font:800 18px system-ui;color:#6a52bf}.sec span{margin-left:auto;font:700 13px system-ui}.sec b{margin-left:16px;font:700 13px system-ui}
+.card{position:relative;max-width:360px;margin:0 auto 12px;border-radius:18px;overflow:hidden;color:#fff;background:linear-gradient(135deg,#5e48b3 0%,#7660c9 55%,#9479da 100%)}
+.card svg.sheen{position:absolute;inset:0;width:100%;height:100%}
+.in{position:relative;padding:14px 12px 14px 16px}.t{display:flex;align-items:center;gap:8px;font:800 16px system-ui}.t .sp{flex:1}
+.h{display:flex;gap:7px;align-items:center;font-size:13px;color:#e8e0ff;margin-top:4px}.hl{font:700 9px system-ui;background:#ffffff22;padding:2px 6px;border-radius:6px}
+.s{display:flex;align-items:center;gap:6px;margin-top:12px;font:600 12px system-ui}.div{width:1px;height:14px;background:#ffffff55;margin:0 6px}
+.wave{display:inline-flex;align-items:flex-end;gap:1.8px;height:12px}.wave i{width:2.4px;border-radius:2px;background:#fff;animation:w 1.1s ease-in-out infinite}.wave i:nth-child(2){animation-delay:-.6s}.wave i:nth-child(3){animation-delay:-.22s}.wave i:nth-child(4){animation-delay:-.82s}@keyframes w{0%,100%{height:30%}50%{height:100%}}
+</style></head><body>
+<div class="sec">Live Talk<span>Create</span><b style="display:inline-flex;align-items:center">See all<svg width="18" height="18" viewBox="0 0 24 24" style="margin-left:0"><path d="M9.5 6.5l5.5 5.5-5.5 5.5" fill="none" stroke="#6a52bf" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></b></div>
+<div id="c"></div>
+<script>
+const sheen=`<svg class="sheen" viewBox="0 0 100 100" preserveAspectRatio="none"><defs><linearGradient id="r" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".14"/></linearGradient><linearGradient id="l1" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".33"/></linearGradient><linearGradient id="l2" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".24"/></linearGradient></defs>
+<path d="M30 100 C55 92 78 72 100 38 L100 62 C84 86 66 98 52 100Z" fill="url(#r)"/><path d="M42 102 C62 90 82 70 102 46" stroke="url(#l1)" stroke-width="1.4" fill="none" vector-effect="non-scaling-stroke"/><path d="M58 104 C74 94 88 82 102 66" stroke="url(#l2)" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/></svg>`;
+const card=(t,h,s,l)=>`<div class="card">${sheen}<div class="in"><div class="t"><span class="wave"><i></i><i></i><i></i><i></i></span>${t}<span class="sp"></span>›</div><div class="h">${h}<span class="hl">HOST</span></div><div class="s">👤 ${s}/10 Speakers<span class="div"></span>🎧 ${l} Listeners</div></div></div>`;
+document.getElementById('c').innerHTML=card('Student Talk','Kyoto',1,0)+card('Weekend plans','Bogy',6,24);
+</script></body></html>

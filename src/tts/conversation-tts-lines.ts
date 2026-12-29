@@ -5,6 +5,8 @@ import {
   type SimulationConfig,
 } from '../simulations/simulations.data';
 import { ttsBankKey } from './tts-bank';
+import { conversationVoiceFor } from './conversation-voices';
+import liveExtraLines from './live-tts-extra-lines.json';
 
 const DOUBLE_QUOTE_RE = /"((?:\\.|[^"\\])*)"/g;
 
@@ -14,6 +16,31 @@ const FIXED_CLOSES = [
   'Nice talking to you! See you around the park!',
   'Thanks for practicing. You can try again anytime.',
   'Thanks for practising. You can try again anytime.',
+];
+
+/**
+ * Reactions Gemini puts before a scripted line. Banked per character so a
+ * reply like "That is cool! Do you like English?" plays as two clips.
+ */
+const SHORT_REACTIONS = [
+  'Awesome!',
+  'Cool!',
+  'Great!',
+  'Me too!',
+  'Nice!',
+  'Nice to meet you!',
+  'Nice to meet you.',
+  'Nice to meet you too!',
+  'Nice to meet you too.',
+  'Oh, nice!',
+  'That is cool!',
+  'That is great!',
+  'That is nice!',
+  "That's cool!",
+  "That's great!",
+  "That's nice!",
+  'Very nice!',
+  'Wow!',
 ];
 
 function singleQuoted(text: string): string[] {
@@ -90,6 +117,17 @@ function linesFromSimulations(
   };
   if (includeFixedCloses) {
     for (const close of FIXED_CLOSES) add(close);
+    for (const reaction of SHORT_REACTIONS) add(reaction);
+    // Shared live replies from the admin export. Identity lines stay
+    // per-speaker so Max never records Emma's or Mali's opening.
+    for (const line of liveExtraLines.conversation) add(line);
+    for (const sim of sims) {
+      const speaker = conversationVoiceFor(sim.simulationId)?.speaker;
+      const own = speaker
+        ? (liveExtraLines.conversationBySpeaker as Record<string, string[]>)[speaker]
+        : undefined;
+      if (own) for (const line of own) add(line);
+    }
   }
   for (const sim of sims) {
     add(sim.completionReplyEn);

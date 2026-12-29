@@ -46,6 +46,8 @@ describe('greetings PoolGate flow', () => {
     const opening = def!.buildOpening('Nana');
     assert.equal(opening.expectedSpeech, 'Hello');
     assert.equal(opening.isLessonComplete, false);
+    assert.equal(opening.textEn.includes('Nana'), false);
+    assert.equal(opening.textEn.includes('{name}'), false);
   });
 
   it('recognition step 3 rejects Hello when Hi expected', () => {

@@ -1,0 +1,539 @@
+--- a/src/referrals/referrals.constants.ts
++++ b/src/referrals/referrals.constants.ts
+@@ -8,9 +8,33 @@
+ /** Invite V2 — friend gets a store coupon; referrer gets Pro days after purchase. */
+ export const REFERRAL_PROGRAM_BANANA_V1 = 'banana_v1';
+ export const REFERRAL_PROGRAM_INVITE_V2 = 'invite_v2';
++/** Invite V3: same purchase flow as V2 + step-1 bananas, gems for paid referrers, no coupon UI. */
++export const REFERRAL_PROGRAM_INVITE_V3 = 'invite_v3';
++/** Programs that pay the referrer on the invitee's purchase. */
++export const PURCHASE_REFERRAL_PROGRAMS = [
++  REFERRAL_PROGRAM_INVITE_V2,
++  REFERRAL_PROGRAM_INVITE_V3,
++] as const;
++export function isPurchaseReferralProgram(program: string | null | undefined): boolean {
++  return (PURCHASE_REFERRAL_PROGRAMS as readonly string[]).includes(program ?? '');
++}
+ export const INVITEE_COUPON_PERCENT = 10;
+ export const COUPON_TTL_DAYS = 30;
+ export const REFERRER_PRO_DAYS = 30;
++/**
++ * Invite V2 step 1: invitee finished [REFERRAL_REQUIRED_NODES] map nodes →
++ * referrer bananas (monthly cap below). The invitee's bananas land at claim.
++ */
++export const INVITE_STEP1_REFERRER_BANANAS = 20;
++export const INVITE_STEP1_INVITEE_BANANAS = 20;
++export const INVITE_V2_REFERRER_MONTHLY_CAP_BANANAS = 60;
++/**
++ * Invite V2 step 2 when the referrer already has an active plan: gems instead
++ * of Pro days (extra days on a store subscription would be wasted, and a tier
++ * change would fight store renewals).
++ */
++export const INVITE_PAID_REFERRER_GEMS = 1000;
++export const INVITE_PAID_REWARD_SOURCE = 'referral_paid_reward';
+ /** RevenueCat offering id with store promo offers (~10% off first period). */
+ export const RC_OFFERING_INVITE = 'invite_10';
+ export const REFERRAL_INVITE_V2_GRANT_SOURCE = 'referral_invite_v2';
+--- a/src/referrals/referrals.service.ts
++++ b/src/referrals/referrals.service.ts
+@@ -15,6 +15,11 @@
+   couponExpiresAt,
+   COUPON_TTL_DAYS,
+   generateReferralCode,
++  INVITE_PAID_REFERRER_GEMS,
++  INVITE_PAID_REWARD_SOURCE,
++  INVITE_STEP1_INVITEE_BANANAS,
++  INVITE_STEP1_REFERRER_BANANAS,
++  INVITE_V2_REFERRER_MONTHLY_CAP_BANANAS,
+   INVITEE_BONUS_BANANAS,
+   INVITEE_COUPON_PERCENT,
+   normalizeReferralCode,
+@@ -23,6 +28,9 @@
+   REFERRAL_LINK_BASE,
+   REFERRAL_PROGRAM_BANANA_V1,
+   REFERRAL_PROGRAM_INVITE_V2,
++  REFERRAL_PROGRAM_INVITE_V3,
++  PURCHASE_REFERRAL_PROGRAMS,
++  isPurchaseReferralProgram,
+   REFERRAL_REQUIRED_NODES,
+   REFERRAL_SOURCES,
+   type ReferralSource,
+@@ -216,8 +224,11 @@
+       where: { inviteeId },
+     });
+     if (!referral || referral.status !== 'pending') return;
+-    // Invite V2 rewards on purchase, not node progress.
+-    if (referral.program === REFERRAL_PROGRAM_INVITE_V2) return;
++    // Invite V2: step 1 bananas here; step 2 (Pro days / gems) on purchase.
++    if (isPurchaseReferralProgram(referral.program)) {
++      await this.qualifyInviteV2(referral.id, referral.referrerId, inviteeId);
++      return;
++    }
+ 
+     const done = (await this.completedNodeCounts([inviteeId])).get(inviteeId) ?? 0;
+     if (done < REFERRAL_REQUIRED_NODES) return;
+@@ -256,6 +267,89 @@
+     }
+   }
+ 
++  /**
++   * Invite V2 step 1: once per referral, when the invitee has finished enough
++   * map nodes. Sets [qualifiedAt]; [status] stays `pending` until purchase.
++   */
++  private async qualifyInviteV2(
++    referralId: string,
++    referrerId: string,
++    inviteeId: string,
++  ): Promise<void> {
++    const current = await this.prisma.referral.findUnique({
++      where: { id: referralId },
++      select: { qualifiedAt: true },
++    });
++    if (!current || current.qualifiedAt) return;
++    const done = (await this.completedNodeCounts([inviteeId])).get(inviteeId) ?? 0;
++    if (done < REFERRAL_REQUIRED_NODES) return;
++
++    const outcome = await this.prisma.$transaction(async (tx) => {
++      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${referrerId}))`;
++      const claimed = await tx.referral.updateMany({
++        where: { id: referralId, qualifiedAt: null },
++        data: { qualifiedAt: new Date() },
++      });
++      if (claimed.count === 0) return 'skipped';
++      const earned = await this.monthEarned(tx, referrerId, bangkokMonthStart());
++      if (earned + INVITE_STEP1_REFERRER_BANANAS > INVITE_V2_REFERRER_MONTHLY_CAP_BANANAS) {
++        return 'capped';
++      }
++      await tx.economyTransaction.create({
++        data: {
++          userId: referrerId,
++          currency: Currency.BANANA,
++          amount: INVITE_STEP1_REFERRER_BANANAS,
++          source: 'referral_reward',
++          referenceId: `referral:${referralId}`,
++        },
++      });
++      await tx.user.update({
++        where: { id: referrerId },
++        data: { bananaBalance: { increment: INVITE_STEP1_REFERRER_BANANAS } },
++      });
++      return 'rewarded';
++    });
++
++    if (outcome === 'rewarded') {
++      await this.pushInviteStep1(referrerId, inviteeId, referralId);
++    }
++  }
++
++  private async pushInviteStep1(referrerId: string, inviteeId: string, referralId: string) {
++    try {
++      const [referrer, invitee] = await Promise.all([
++        this.prisma.user.findUnique({
++          where: { id: referrerId },
++          include: { fcmTokens: true },
++        }),
++        this.prisma.user.findUnique({
++          where: { id: inviteeId },
++          select: { displayName: true },
++        }),
++      ]);
++      if (!referrer) return;
++      const name = invitee?.displayName?.trim() || 'เพื่อนของคุณ';
++      const invalid = await this.fcm.sendAndPersist({
++        userId: referrerId,
++        tokens: referrer.fcmTokens.map((t) => t.token),
++        payload: {
++          type: 'referral_reward',
++          title: 'Banana English',
++          body: `${name} เริ่มเรียนแล้ว! รับกล้วย ${INVITE_STEP1_REFERRER_BANANAS} ลูก · ถ้า${name}สมัครสมาชิก คุณได้รางวัลอีก`,
++          data: { type: 'referral_reward', referralId, route: '/invite' },
++        },
++      });
++      if (invalid.length) {
++        await this.prisma.userFcmToken.deleteMany({
++          where: { token: { in: invalid } },
++        });
++      }
++    } catch (error) {
++      this.logger.warn(`Invite step 1 push failed: ${String(error)}`);
++    }
++  }
++
+   private async pushReward(referrerId: string, inviteeId: string, referralId: string) {
+     try {
+       const [referrer, invitee] = await Promise.all([
+@@ -313,16 +407,13 @@
+    */
+   async adminReport(
+     range: { from: Date; to: Date },
+-    program: string = REFERRAL_PROGRAM_INVITE_V2,
++    program: string = REFERRAL_PROGRAM_INVITE_V3,
+   ) {
+-    const prog =
+-      program === REFERRAL_PROGRAM_BANANA_V1
+-        ? REFERRAL_PROGRAM_BANANA_V1
+-        : REFERRAL_PROGRAM_INVITE_V2;
+-    if (prog === REFERRAL_PROGRAM_INVITE_V2) {
+-      return this.adminReportInviteV2(range);
+-    }
+-    return this.adminReportBananaV1(range);
++    if (program === REFERRAL_PROGRAM_BANANA_V1) return this.adminReportBananaV1(range);
++    return this.adminReportInviteV2(
++      range,
++      program === REFERRAL_PROGRAM_INVITE_V2 ? REFERRAL_PROGRAM_INVITE_V2 : REFERRAL_PROGRAM_INVITE_V3,
++    );
+   }
+ 
+   /** Legacy banana invite: claim → 3 nodes → bananas. */
+@@ -435,9 +526,11 @@
+   }
+ 
+   /** Invite V2: claim → 10% coupon → purchase → Pro 30d for referrer. */
+-  private async adminReportInviteV2(range: { from: Date; to: Date }) {
++  private async adminReportInviteV2(
++    range: { from: Date; to: Date },
++    program: string = REFERRAL_PROGRAM_INVITE_V3,
++  ) {
+     const inRange = { gte: range.from, lte: range.to };
+-    const program = REFERRAL_PROGRAM_INVITE_V2;
+     const now = new Date();
+     const [cohort, qualified, purchasedInRange, codesIssued, allTime, couponRows] =
+       await Promise.all([
+@@ -524,7 +617,7 @@
+     }
+ 
+     return {
+-      program: REFERRAL_PROGRAM_INVITE_V2,
++      program,
+       kpis: {
+         claims: cohort.length,
+         activeReferrers: referrerMap.size,
+@@ -697,7 +790,7 @@
+     const now = new Date();
+     const [sent, referredBy, me] = await Promise.all([
+       this.prisma.referral.findMany({
+-        where: { referrerId: userId, program: REFERRAL_PROGRAM_INVITE_V2 },
++        where: { referrerId: userId, program: { in: [...PURCHASE_REFERRAL_PROGRAMS] } },
+         orderBy: { createdAt: 'desc' },
+         take: FRIEND_LIST_LIMIT,
+         include: {
+@@ -727,25 +820,58 @@
+       displayName: r.invitee.displayName,
+       avatarId: r.invitee.avatarId,
+       status: r.status,
++      /** Step 1 done: finished the required map nodes. */
++      started: !!r.qualifiedAt,
++      startedAt: r.qualifiedAt?.toISOString() ?? null,
+       purchased: !!r.inviteePurchasedAt,
+       purchasedAt: r.inviteePurchasedAt?.toISOString() ?? null,
+-      rewardedAt: r.qualifiedAt?.toISOString() ?? null,
++      rewardedAt:
++        r.status === 'rewarded'
++          ? (r.inviteePurchasedAt ?? r.qualifiedAt)?.toISOString() ?? null
++          : null,
+     }));
+ 
++    const gemRewards = new Set(
++      (
++        await this.prisma.economyTransaction.findMany({
++          where: {
++            userId,
++            source: INVITE_PAID_REWARD_SOURCE,
++            referenceId: { in: sent.map((r) => `referral:${r.id}`) },
++          },
++          select: { referenceId: true },
++        })
++      ).map((t) => t.referenceId),
++    );
+     const unseenRewards = sent
+       .filter((r) => r.status === 'rewarded' && !r.rewardSeenAt)
+-      .map((r) => ({
+-        referralId: r.id,
+-        displayName: r.invitee.displayName,
+-        avatarId: r.invitee.avatarId,
+-        proDays: REFERRER_PRO_DAYS,
+-      }));
++      .map((r) => {
++        const gems = gemRewards.has(`referral:${r.id}`);
++        return {
++          referralId: r.id,
++          displayName: r.invitee.displayName,
++          avatarId: r.invitee.avatarId,
++          kind: gems ? 'gems' : 'pro_days',
++          proDays: gems ? 0 : REFERRER_PRO_DAYS,
++          gems: gems ? INVITE_PAID_REFERRER_GEMS : 0,
++        };
++      });
+ 
+     return {
+-      program: REFERRAL_PROGRAM_INVITE_V2,
++      program: REFERRAL_PROGRAM_INVITE_V3,
+       code,
+       link: `${REFERRAL_LINK_BASE}${code}`,
+       referrerRewardDays: REFERRER_PRO_DAYS,
++      /** Step 2 for this referrer now: Pro days if free, gems if already on a plan. */
++      referrerRewardKind: activePaid ? 'gems' : 'pro_days',
++      referrerRewardGems: INVITE_PAID_REFERRER_GEMS,
++      step1: {
++        requiredNodes: REFERRAL_REQUIRED_NODES,
++        referrerBananas: INVITE_STEP1_REFERRER_BANANAS,
++        inviteeBananas: INVITE_STEP1_INVITEE_BANANAS,
++        monthlyCapBananas: INVITE_V2_REFERRER_MONTHLY_CAP_BANANAS,
++      },
++      // Coupon fields stay for older app builds (new builds hide the coupon).
+       inviteeCouponPercent: INVITEE_COUPON_PERCENT,
+       couponTtlDays: COUPON_TTL_DAYS,
+       offeringId: RC_OFFERING_INVITE,
+@@ -786,19 +912,37 @@
+ 
+     try {
+       const expires = couponExpiresAt(now);
+-      const referral = await this.prisma.referral.create({
+-        data: {
+-          referrerId: referrer.id,
+-          inviteeId: userId,
+-          code,
+-          source,
+-          program: REFERRAL_PROGRAM_INVITE_V2,
+-          couponExpiresAt: expires,
+-        },
++      const { referral, updated } = await this.prisma.$transaction(async (tx) => {
++        const referral = await tx.referral.create({
++          data: {
++            referrerId: referrer.id,
++            inviteeId: userId,
++            code,
++            source,
++            program: REFERRAL_PROGRAM_INVITE_V3,
++            couponExpiresAt: expires,
++          },
++        });
++        await tx.economyTransaction.create({
++          data: {
++            userId,
++            currency: Currency.BANANA,
++            amount: INVITE_STEP1_INVITEE_BANANAS,
++            source: 'referral_invitee_bonus',
++            referenceId: `referral:${referral.id}`,
++          },
++        });
++        const updated = await tx.user.update({
++          where: { id: userId },
++          data: { bananaBalance: { increment: INVITE_STEP1_INVITEE_BANANAS } },
++        });
++        return { referral, updated };
+       });
+       return {
+         ok: true,
+-        program: REFERRAL_PROGRAM_INVITE_V2,
++        bonus: INVITE_STEP1_INVITEE_BANANAS,
++        balances: this.economy.toBalances(updated),
++        program: REFERRAL_PROGRAM_INVITE_V3,
+         couponPercent: INVITEE_COUPON_PERCENT,
+         couponExpiresAt: expires.toISOString(),
+         offeringId: RC_OFFERING_INVITE,
+@@ -819,7 +963,7 @@
+     const result = await this.prisma.referral.updateMany({
+       where: {
+         referrerId: userId,
+-        program: REFERRAL_PROGRAM_INVITE_V2,
++        program: { in: [...PURCHASE_REFERRAL_PROGRAMS] },
+         status: 'rewarded',
+         rewardSeenAt: null,
+         ...(referralIds?.length ? { id: { in: referralIds } } : {}),
+@@ -837,14 +981,14 @@
+     const referral = await this.prisma.referral.findUnique({
+       where: { inviteeId },
+     });
+-    if (!referral || referral.program !== REFERRAL_PROGRAM_INVITE_V2) return;
+-    if (referral.referrerGrantId) return;
++    if (!referral || !isPurchaseReferralProgram(referral.program)) return;
++    if (referral.referrerGrantId || referral.status !== 'pending') return;
+ 
+     const now = new Date();
+     await this.prisma.$transaction(async (tx) => {
+       const locked = await tx.referral.findUnique({ where: { id: referral.id } });
+-      if (!locked || locked.referrerGrantId) return;
+-      if (locked.program !== REFERRAL_PROGRAM_INVITE_V2) return;
++      if (!locked || locked.referrerGrantId || locked.status !== 'pending') return;
++      if (!isPurchaseReferralProgram(locked.program)) return;
+ 
+       await tx.referral.update({
+         where: { id: locked.id },
+@@ -861,14 +1005,30 @@
+         effectiveSubscriptionTier(referrer) !== 'FREE' &&
+         !!referrer.subscriptionExpiresAt &&
+         referrer.subscriptionExpiresAt.getTime() > now.getTime();
+-      const base = active && referrer.subscriptionExpiresAt
+-        ? referrer.subscriptionExpiresAt
+-        : now;
++      if (active) {
++        // Already on a plan: gems, never extra days or a tier change.
++        await tx.economyTransaction.create({
++          data: {
++            userId: referrer.id,
++            currency: Currency.BANANA_SEED,
++            amount: INVITE_PAID_REFERRER_GEMS,
++            source: INVITE_PAID_REWARD_SOURCE,
++            referenceId: `referral:${locked.id}`,
++          },
++        });
++        await tx.user.update({
++          where: { id: referrer.id },
++          data: { bananaSeedBalance: { increment: INVITE_PAID_REFERRER_GEMS } },
++        });
++        await tx.referral.update({
++          where: { id: locked.id },
++          data: { status: 'rewarded', qualifiedAt: locked.qualifiedAt ?? now },
++        });
++        return;
++      }
++      const base = now;
+       const expiresAt = addProDays(base, REFERRER_PRO_DAYS);
+-      const tier =
+-        active && referrer.subscriptionTier === SubscriptionTier.PRO_MAX
+-          ? SubscriptionTier.PRO_MAX
+-          : SubscriptionTier.PRO;
++      const tier = SubscriptionTier.PRO;
+ 
+       const grant = await tx.subscriptionGrant.create({
+         data: {
+@@ -893,7 +1053,7 @@
+         where: { id: locked.id },
+         data: {
+           status: 'rewarded',
+-          qualifiedAt: now,
++          qualifiedAt: locked.qualifiedAt ?? now,
+           referrerGrantId: grant.id,
+         },
+       });
+@@ -904,7 +1064,10 @@
+       select: { status: true, referrerId: true },
+     });
+     if (refreshed?.status === 'rewarded') {
+-      await this.pushInviteV2Reward(refreshed.referrerId, inviteeId, referral.id);
++      const gems = await this.prisma.economyTransaction.count({
++        where: { source: INVITE_PAID_REWARD_SOURCE, referenceId: `referral:${referral.id}` },
++      });
++      await this.pushInviteV2Reward(refreshed.referrerId, inviteeId, referral.id, gems > 0);
+     }
+   }
+ 
+@@ -916,11 +1079,9 @@
+     const referral = await this.prisma.referral.findUnique({
+       where: { inviteeId },
+     });
+-    if (
+-      !referral ||
+-      referral.program !== REFERRAL_PROGRAM_INVITE_V2 ||
+-      !referral.referrerGrantId
+-    ) {
++    if (!referral || !isPurchaseReferralProgram(referral.program)) return;
++    if (!referral.referrerGrantId) {
++      if (referral.status === 'rewarded') await this.clawbackInviteGems(referral.id, referral.referrerId);
+       return;
+     }
+ 
+@@ -966,6 +1127,40 @@
+     });
+   }
+ 
++  /** Refund of the invitee's plan: take back the gem reward (never below 0). */
++  private async clawbackInviteGems(referralId: string, referrerId: string): Promise<void> {
++    await this.prisma.$transaction(async (tx) => {
++      const paid = await tx.economyTransaction.findFirst({
++        where: { userId: referrerId, source: INVITE_PAID_REWARD_SOURCE, referenceId: `referral:${referralId}` },
++      });
++      if (!paid) return;
++      const claimed = await tx.referral.updateMany({
++        where: { id: referralId, status: 'rewarded' },
++        data: { status: 'capped' },
++      });
++      if (claimed.count === 0) return;
++      const user = await tx.user.findUnique({
++        where: { id: referrerId },
++        select: { bananaSeedBalance: true },
++      });
++      const take = Math.min(paid.amount, Math.max(0, user?.bananaSeedBalance ?? 0));
++      if (take <= 0) return;
++      await tx.economyTransaction.create({
++        data: {
++          userId: referrerId,
++          currency: Currency.BANANA_SEED,
++          amount: -take,
++          source: `${INVITE_PAID_REWARD_SOURCE}_clawback`,
++          referenceId: `referral:${referralId}`,
++        },
++      });
++      await tx.user.update({
++        where: { id: referrerId },
++        data: { bananaSeedBalance: { decrement: take } },
++      });
++    });
++  }
++
+   private couponPayload(
+     referral: {
+       program: string;
+@@ -974,7 +1169,7 @@
+     } | null,
+     now: Date,
+   ) {
+-    if (!referral || referral.program !== REFERRAL_PROGRAM_INVITE_V2) {
++    if (!referral || !isPurchaseReferralProgram(referral.program)) {
+       return {
+         active: false,
+         percent: INVITEE_COUPON_PERCENT,
+@@ -999,6 +1194,7 @@
+     referrerId: string,
+     inviteeId: string,
+     referralId: string,
++    gems = false,
+   ) {
+     try {
+       const [referrer, invitee] = await Promise.all([
+@@ -1019,7 +1215,9 @@
+         payload: {
+           type: 'referral_reward',
+           title: 'Banana English',
+-          body: `${name} ซื้อสมาชิกแล้ว! คุณได้ Pro ฟรี ${REFERRER_PRO_DAYS} วัน`,
++          body: gems
++            ? `${name} สมัครสมาชิกแล้ว! คุณได้ ${INVITE_PAID_REFERRER_GEMS.toLocaleString('en-US')} Gems`
++            : `${name} สมัครสมาชิกแล้ว! คุณได้ Pro ฟรี ${REFERRER_PRO_DAYS} วัน`,
+           data: { type: 'referral_reward', referralId, route: '/invite' },
+         },
+       });
+--- a/src/admin/admin-referrals.controller.ts
++++ b/src/admin/admin-referrals.controller.ts
+@@ -8,6 +8,7 @@
+ import {
+   REFERRAL_PROGRAM_BANANA_V1,
+   REFERRAL_PROGRAM_INVITE_V2,
++  REFERRAL_PROGRAM_INVITE_V3,
+ } from '../referrals/referrals.constants';
+ import { ReferralsService } from '../referrals/referrals.service';
+ import { AdminAuthGuard } from './admin-auth.guard';
+@@ -18,7 +19,7 @@
+ export class AdminReferralsController {
+   constructor(private readonly referrals: ReferralsService) {}
+ 
+-  /** Default program is Invite V2 (`invite_v2`). Pass `program=banana_v1` for the old banana rewards. */
++  /** Default program is Invite V3 (`invite_v3`). Pass `program=invite_v2` or `banana_v1` for older cohorts. */
+   @Get('referrals')
+   report(
+     @Query('from') from?: string,
+@@ -31,10 +32,11 @@
+     } catch (e) {
+       throw new BadRequestException(e instanceof Error ? e.message : 'Invalid range');
+     }
++    const raw = (program ?? '').trim();
+     const prog =
+-      (program ?? '').trim() === REFERRAL_PROGRAM_BANANA_V1
+-        ? REFERRAL_PROGRAM_BANANA_V1
+-        : REFERRAL_PROGRAM_INVITE_V2;
++      raw === REFERRAL_PROGRAM_BANANA_V1 || raw === REFERRAL_PROGRAM_INVITE_V2
++        ? raw
++        : REFERRAL_PROGRAM_INVITE_V3;
+     return this.referrals.adminReport(range, prog);
+   }
+ }

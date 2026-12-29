@@ -46,4 +46,21 @@ describe('chapter 2 TTS bank lines', () => {
       assert.equal(lineContainsLearnerName(line, FOUNDATION_PROBE_LEARNER), false);
     }
   });
+
+  it('collects A2 section 3 (chapters 17–24) lesson lines', async () => {
+    assert.equal(adventureA2LessonIds(17, 24).length, 17);
+    const lines = await collectAdventureA2BankLines(17, 24);
+    assert.ok(lines.length > 400);
+    assert.ok(lines.some((line) => /have to/i.test(line)));
+    assert.ok(lines.some((line) => /passport/i.test(line)));
+    assert.equal(lines.some((line) => line.includes('GEMINI_SHOULD_NOT_APPEAR')), false);
+  });
+
+  it('collects A2 section 4 (chapters 25–32) lesson lines', async () => {
+    assert.equal(adventureA2LessonIds(25, 32).length, 15);
+    const lines = await collectAdventureA2BankLines(25, 32);
+    assert.ok(lines.length > 300);
+    assert.ok(lines.some((line) => /Where did you stay/i.test(line)));
+    assert.equal(lines.some((line) => line.includes('GEMINI_SHOULD_NOT_APPEAR')), false);
+  });
 });

@@ -38,6 +38,10 @@ model User {
   reminderSlot            String?
   /** Last daily-practice template ids (avoid repeats within 7 sends). */
   dailyPracticeTemplateIds String[] @default([])
+  /** Last weekly-report template ids (avoid repeats across pieces). */
+  weeklyReportTemplateIds String[] @default([])
+  /** App content language: "th" | "en". Synced from the client locale. */
+  contentLocale           String    @default("th")
 
   bananaBalance           Int       @default(0)
   /** Daily free pool (capped). Spends this before accumulated bananas. */
@@ -72,6 +76,12 @@ model User {
   lastDailyBananaDate     DateTime? @db.Date
   lastBananaRefillAt      DateTime?
   lastAppOpenDate         DateTime? @db.Date
+  /** Client at the last app open (X-App-Platform / X-App-Version): ios, android, web. */
+  appPlatform             String?
+  /** e.g. "1.0.21+45" at the last app open. */
+  appVersion              String?
+  /** App version when this user was first seen — cohort / drop-off analysis. */
+  firstAppVersion         String?
   dailyMissionUsedDate    DateTime? @db.Date
 
   /** Top Free Talk memories from the latest session (max 5, overwritten each end). */
@@ -114,12 +124,24 @@ model User {
   /** Primary email from linked auth provider(s). */
   email                   String?
 
+  /** Can create Live Talk rooms (toggled from web admin). */
+  communityAdmin          Boolean   @default(false)
+  /** Live Talk host level: none | trainee | host | official. */
+  hostLevel               String    @default("none")
+  hostLevelAt             DateTime?
+  /** First time the user accepted the Live Talk host rules (Trainee onboarding). */
+  hostRulesAcceptedAt     DateTime?
+
   /** Invite-a-friend code (`BANANA-XXXX`), minted on first use. */
   referralCode            String?   @unique
 
   /** Active plan. Ignored once [subscriptionExpiresAt] is in the past. */
   subscriptionTier        SubscriptionTier @default(FREE)
   subscriptionExpiresAt   DateTime?
+  /** Pro Max Early Bird reservation (final presale). Null = not reserved. */
+  earlyBirdReservedAt     DateTime?
+  /** "offer_day_1" | "offer_day_3" | ... | "settings" */
+  earlyBirdReserveSource  String?
 
   fcmTokens               UserFcmToken[]
   referralsSent             Referral[] @relation("ReferralReferrer")
@@ -127,12 +149,14 @@ model User {
   authProviders           UserAuthProvider[]
   transactions            EconomyTransaction[]
   sessions                UserSession[]
+  yearRecapSnapshots      YearRecapSnapshot[]
   lessonRatings           LessonRating[]
   notificationLogs        NotificationLog[]
   userNotifications       UserNotification[]
   achievements            UserAchievement[]
   outfits                 UserOutfit[]
   emojiSpeakEndlessWeeklyScores EmojiSpeakEndlessWeeklyScore[]
+  wordCardsEndlessScores        WordCardsEndlessScore[]
   explainItTopicScores      ExplainItTopicScore[]
   purchaseRecords           PurchaseRecord[]
   purchaseAttempts          PurchaseAttempt[]
@@ -140,18 +164,67 @@ model User {
   foundationChapterSkips    FoundationChapterSkip[]
   foundationSkipQuizAttempts FoundationSkipQuizAttempt[]
   miniGameScoreAttempts     MiniGameScoreAttempt[]
+  perfectStars              UserPerfectStar[]
   scenarioProgress          InteractiveScenarioProgress[]
   spokenDays                UserSpokenDay[]
   activeDays                UserActiveDay[]
   bugReports                BugReport[]
   subscriptionGrants      SubscriptionGrant[]
   presaleOrders           PresaleOrder[]
+  hostedLiveTalkRooms     LiveTalkRoom[]
+  liveTalkParticipations  LiveTalkParticipant[]
+  liveTalkRatings         LiveTalkRating[]
+  hostLevelEvents         HostLevelEvent[]      @relation("HostLevelSubject")
+  hostLevelActions        HostLevelEvent[]      @relation("HostLevelActor")
+  liveTalkInvitesSent     LiveTalkInvite[]      @relation("LiveTalkInviter")
+  liveTalkInvitesReceived LiveTalkInvite[]      @relation("LiveTalkInvitee")
+  liveTalkSessions        LiveTalkSession[]     @relation("LiveTalkSessionHost")
+  liveTalkInterests       LiveTalkSessionInterest[]
+  clipProgress            ClipProgress[]
+  clipUnlocks             ClipUnlock[]
+  clipSessions            ClipSession[]
+  weeklyReportSnapshots   WeeklyReportSnapshot[]
+  answerModeDays          AnswerModeDaily[]
 
   createdAt               DateTime  @default(now())
   updatedAt               DateTime  @updatedAt
 
   @@index([lastStudiedLessonId, lastStudiedAt])
   @@index([lastActivityKind, lastActivityId, lastActivityAt])
+  @@index([earlyBirdReservedAt])
+  @@index([lastAppOpenDate])
+}
+
+/** Frozen annual recap for one learner / Bangkok calendar year. */
+model YearRecapSnapshot {
+  userId     String
+  year       Int
+  cutoffAt   DateTime
+  payload    Json
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, year])
+  @@index([year])
+}
+
+/** Frozen Sunday-evening weekly report for one learner / ISO week. */
+model WeeklyReportSnapshot {
+  id         String   @id @default(uuid())
+  userId     String
+  weekKey    String
+  segment    String
+  templateId String
+  locale     String
+  title      String
+  body       String
+  payload    Json
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, weekKey])
+  @@index([createdAt])
 }
 
 /** Invite-a-friend link between a referrer and the friend who used their code. */
@@ -162,17 +235,26 @@ model Referral {
   code         String
   /** "play_referrer" | "clipboard" | "link" | "manual" */
   source       String
+  /** "banana_v1" (bananas) | "invite_v2" (coupon + Pro days) */
+  program      String    @default("banana_v1")
   /** "pending" | "rewarded" | "capped" */
   status       String    @default("pending")
   qualifiedAt  DateTime?
   /** Referrer saw the reward sheet. */
   rewardSeenAt DateTime?
+  /** invite_v2: invitee coupon window */
+  couponExpiresAt    DateTime?
+  couponUsedAt       DateTime?
+  inviteePurchasedAt DateTime?
+  /** SubscriptionGrant.id granted to the referrer (invite_v2). */
+  referrerGrantId    String?
   createdAt    DateTime  @default(now())
 
   referrer User @relation("ReferralReferrer", fields: [referrerId], references: [id], onDelete: Cascade)
   invitee  User @relation("ReferralInvitee", fields: [inviteeId], references: [id], onDelete: Cascade)
 
   @@index([referrerId, qualifiedAt])
+  @@index([program, status])
 }
 
 /** One grant or renewal of Pro / Pro Max. History is kept after revoke. */
@@ -182,15 +264,23 @@ model SubscriptionGrant {
   tier      SubscriptionTier
   startsAt  DateTime
   expiresAt DateTime
-  /** "founder_presale" | "admin" */
+  /** "founder_presale" | "admin" | "revenuecat" */
   source    String
   note      String?
   priceThb  Int?
+  /** Store subscription product (RevenueCat grants only). */
+  productId          String?
+  /** One row per store transaction (initial purchase or renewal). */
+  storeTransactionId String?  @unique
+  /** "ios" | "android" */
+  platform           String?
+  isSandbox          Boolean?
   createdAt DateTime         @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
+  @@index([productId, createdAt])
 }
 
 /** Founder presale checkout. Quota counts rows with status "paid". */
@@ -381,6 +471,23 @@ model EmojiSpeakEndlessWeeklyScore {
   @@index([weekKey, bestScore])
 }
 
+/** Word Cards Endless best per user per week (`weekKey` = ISO week in Bangkok, e.g. `2026-W44`). */
+model WordCardsEndlessScore {
+  id          String   @id @default(uuid())
+  userId      String
+  weekKey     String
+  bestScore   Int
+  displayName String?
+  avatarId    String?
+  updatedAt   DateTime @updatedAt
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, weekKey])
+  @@index([weekKey, bestScore])
+}
+
 /** Personal best per Explain It topic (all-time Top 10). */
 model ExplainItTopicScore {
   id          String   @id @default(uuid())
@@ -480,6 +587,19 @@ model MiniGameScoreAttempt {
   @@index([gameId, createdAt])
   @@index([kind, createdAt])
   @@index([userId, gameId, createdAt])
+}
+
+/** One Perfect Star per mini-game pool/topic cleared with every answer right. */
+model UserPerfectStar {
+  userId    String
+  /** emoji_speak | word_choice | speak_challenge | story_builder | whats_happen | say_it | describe_it | explain_it | listen_up */
+  game      String
+  poolId    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, game, poolId])
 }
 
 /** Scene-level checkpoint progress so a multi-scene scenario can be resumed. */
@@ -657,4 +777,327 @@ model TtsLiveLine {
   @@index([hitCount])
   @@index([lastSeenAt])
   @@index([source, hitCount])
+}
+
+/// In-progress chat/lesson session state (SessionData JSON) so a deploy or
+/// restart does not drop learners mid-lesson. The API keeps a memory cache
+/// and writes through after each request; rows expire after 24h.
+model LiveSession {
+  id        String   @id
+  data      Json
+  updatedAt DateTime @updatedAt
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}
+
+/// Live Talk voice room (not [LiveSession] chat JSON).
+model LiveTalkRoom {
+  id              String    @id @default(uuid())
+  title           String
+  description     String    @default("")
+  /** a1 | a2 | listen_all */
+  minSpeakLevel   String
+  hostUserId      String
+  livekitRoomName String    @unique
+  /** live | ended */
+  status          String    @default("live")
+  createdAt       DateTime  @default(now())
+  endedAt         DateTime?
+  speakerCap      Int       @default(8)
+  waitingUntil    DateTime?
+
+  host         User                   @relation(fields: [hostUserId], references: [id], onDelete: Cascade)
+  participants LiveTalkParticipant[]
+  ratings      LiveTalkRating[]
+  invites      LiveTalkInvite[]
+
+  @@index([status, createdAt])
+}
+
+model LiveTalkParticipant {
+  id          String    @id @default(uuid())
+  roomId      String
+  userId      String
+  /** host | cohost | speaker | listener */
+  role        String
+  /** When this person became co-host in this room (practice minutes count from here). */
+  cohostSince DateTime?
+  joinedAt    DateTime  @default(now())
+  leftAt      DateTime?
+  /** Host force-muted this mic; they cannot unmute until the host lifts it. */
+  mutedByHost Boolean   @default(false)
+  /** Set when the host kicks them; they cannot rejoin this room. */
+  kickedAt    DateTime?
+
+  room LiveTalkRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([roomId, leftAt])
+  @@index([userId, leftAt])
+}
+
+/** Audit log: every host-level change, who made it and why (also feeds certificates). */
+model HostLevelEvent {
+  id          String   @id @default(uuid())
+  userId      String
+  fromLevel   String
+  toLevel     String
+  actorUserId String?
+  /** scout_accepted | promoted_auto | manual | paused | demoted */
+  reason      String
+  note        String?
+  roomId      String?
+  createdAt   DateTime @default(now())
+
+  user  User  @relation("HostLevelSubject", fields: [userId], references: [id], onDelete: Cascade)
+  actor User? @relation("HostLevelActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+}
+
+/** In-room invite: become a Host Trainee (scout) or a co-host of this room. */
+model LiveTalkInvite {
+  id          String    @id @default(uuid())
+  /** trainee | cohost */
+  kind        String
+  roomId      String
+  inviterId   String
+  inviteeId   String
+  /** pending | accepted | declined | expired */
+  status      String    @default("pending")
+  expiresAt   DateTime
+  respondedAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  room    LiveTalkRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  inviter User         @relation("LiveTalkInviter", fields: [inviterId], references: [id], onDelete: Cascade)
+  invitee User         @relation("LiveTalkInvitee", fields: [inviteeId], references: [id], onDelete: Cascade)
+
+  @@index([inviteeId, status])
+  @@index([roomId, status])
+}
+
+/** Official Host's booked Live Talk time (host web /host). Times are UTC. */
+model LiveTalkSession {
+  id          String   @id @default(uuid())
+  hostUserId  String
+  title       String
+  description String   @default("")
+  startsAt    DateTime
+  durationMin Int      @default(60)
+  /** scheduled | cancelled */
+  status      String   @default("scheduled")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  host      User                     @relation("LiveTalkSessionHost", fields: [hostUserId], references: [id], onDelete: Cascade)
+  interests LiveTalkSessionInterest[]
+
+  @@index([status, startsAt])
+  @@index([hostUserId, startsAt])
+}
+
+/// "สนใจ" on an upcoming Live Talk session: avatars on the card + a push
+/// 10 minutes before it starts (remindedAt set once sent).
+model LiveTalkSessionInterest {
+  sessionId  String
+  userId     String
+  createdAt  DateTime  @default(now())
+  remindedAt DateTime?
+
+  session LiveTalkSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  user    User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([sessionId, userId])
+  @@index([userId])
+}
+
+/** Leave-sheet thumbs for Live Talk room quality (MVP). */
+model LiveTalkRating {
+  id              String   @id @default(uuid())
+  userId          String
+  roomId          String
+  /** up | down */
+  rating          String
+  /** Optional note — used when the learner taps 👎. */
+  feedback        String?
+  listenedSeconds Int?
+  createdAt       DateTime @default(now())
+
+  user User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  room LiveTalkRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, roomId])
+  @@index([userId, createdAt])
+  @@index([roomId, rating, createdAt])
+  @@index([rating, createdAt])
+}
+
+/** Video clip (YouTube embed) for the Clips tab: watch, dictation, shadowing. */
+model Clip {
+  id           String   @id @default(uuid())
+  /** youtube = embed `youtubeId` · video = play `videoUrl` (e.g. VOA mp4) */
+  source       String   @default("youtube")
+  youtubeId    String   @default("")
+  videoUrl     String   @default("")
+  /** Page the clip was imported from (dedupe + credit link). */
+  sourceUrl    String   @default("")
+  /** Shown under the clip, e.g. "Voice of America (VOA Learning English)". */
+  credit       String   @default("")
+  title        String
+  titleTh      String   @default("")
+  /** A1 | A2 | B1 | B2 */
+  level        String   @default("A2")
+  /** Section on the Clips tab, e.g. daily | movies | stories */
+  category     String   @default("daily")
+  durationSec  Int      @default(0)
+  thumbnailUrl String   @default("")
+  /** draft | published */
+  status       String   @default("draft")
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  sentences ClipSentence[]
+  progress  ClipProgress[]
+  unlocks   ClipUnlock[]
+  sessions  ClipSession[]
+
+  @@index([status, category, sortOrder])
+  @@index([sourceUrl])
+}
+
+/** One timed line of a clip (times in ms on the YouTube video). */
+model ClipSentence {
+  id      String @id @default(uuid())
+  clipId  String
+  idx     Int
+  startMs Int
+  endMs   Int
+  text    String
+  textTh  String @default("")
+  /** Dictation: word indexes to hide + sound-alike distractors (JSON). */
+  dictation Json?
+  /** Word spans highlighted in Watch mode. */
+  highlights Json?
+
+  clip   Clip            @relation(fields: [clipId], references: [id], onDelete: Cascade)
+  glosses ClipWordGloss[]
+
+  @@unique([clipId, idx])
+}
+
+/**
+ * Tap-a-word meaning in a clip line (AI, Thai, in context). Made the first
+ * time anyone taps that word in that line, then shared by everyone.
+ */
+model ClipWordGloss {
+  id         String   @id @default(uuid())
+  sentenceId String
+  wordIdx    Int
+  /** The word as it was in the line when glossed (regenerate if edited). */
+  word       String
+  lemma      String   @default("")
+  pos        String   @default("")
+  th         String
+  note       String   @default("")
+  example    String   @default("")
+  exampleTh  String   @default("")
+  ipa        String   @default("")
+  createdAt  DateTime @default(now())
+
+  sentence ClipSentence @relation(fields: [sentenceId], references: [id], onDelete: Cascade)
+
+  @@unique([sentenceId, wordIdx])
+}
+
+/** Per user × clip × mode (dictation | shadowing | watch). */
+/**
+ * Clips practice unlock (Dictation · Shadowing · word meanings together).
+ * kind free = one of the user's free clips (never expires); banana = paid
+ * 2 bananas, valid for that clip for the rest of the day (Bangkok time).
+ */
+model ClipUnlock {
+  id        String   @id @default(uuid())
+  userId    String
+  clipId    String
+  /** free | banana */
+  kind      String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clip Clip @relation(fields: [clipId], references: [id], onDelete: Cascade)
+
+  @@index([userId, clipId])
+  @@index([userId, kind])
+}
+
+/** One mode opened on a clip page (watch | dictation | shadowing) — admin session counts. */
+model ClipSession {
+  id        String   @id @default(uuid())
+  userId    String
+  clipId    String
+  mode      String
+  /** Played to the end (watch: past the last line; practice: summary reached). */
+  completedAt DateTime?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clip Clip @relation(fields: [clipId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt, mode])
+  @@index([clipId, mode, createdAt])
+  @@index([userId, createdAt])
+}
+
+model ClipProgress {
+  id           String    @id @default(uuid())
+  userId       String
+  clipId       String
+  mode         String
+  /** Highest sentence index reached (resume point). */
+  lastIdx      Int       @default(0)
+  doneCount    Int       @default(0)
+  correctCount Int       @default(0)
+  scoreSum     Int       @default(0)
+  completedAt  DateTime?
+  updatedAt    DateTime  @updatedAt
+  createdAt    DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clip Clip @relation(fields: [clipId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, clipId, mode])
+  @@index([userId, updatedAt])
+}
+
+
+/// Tap Mode analytics: answers per UTC day, node kind and input mode
+/// (`speak` vs `tap`), one row per learner. Admin Retention → "Speak vs Tap".
+model AnswerModeDaily {
+  day     DateTime @db.Date
+  userId  String
+  /// lesson | say_it | new_words | word_cards | see_and_say
+  kind    String
+  /// speak | tap
+  mode    String
+  count   Int      @default(0)
+  correct Int      @default(0)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([day, userId, kind, mode])
+  @@index([day, kind, mode])
+}
+
+/// Manually imported daily advertising totals. Installs are platform-reported.
+model MarketingSpendDay {
+  day      String
+  channel  String
+  spendSatang Int
+  installs Int?
+  updatedAt DateTime @updatedAt
+
+  @@id([day, channel])
 }

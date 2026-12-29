@@ -8,8 +8,10 @@ import {
   FOUNDATION_V7_COURSE,
   FOUNDATION_V7_PATH_ID,
   foundationV7NodeTypeCounts,
+  learnCourseById,
   learnCourseForChapter,
   type FoundationV7Capability,
+  type FoundationV7Node,
   type LearnCourse,
 } from './foundation-v7-path.data';
 import { toFoundationV7ClientChapters, toFoundationV7ClientFinale } from './foundation-v7-path.view';
@@ -20,6 +22,11 @@ import {
   FOUNDATION_V7_SIMULATION_MIGRATION,
   migrateFoundationV7NodeId,
 } from './foundation-v7-ch14-16-migration';
+import { foundationV7LessonLegacyIds } from '../lessons/foundation-v7-lesson-id-aliases';
+import { listenDrillNodesForChapter } from './listen-drill.data';
+import { wordCardsNodeForChapter } from './word-cards.data';
+import { inOnAtNodeForChapter } from './in-on-at.path';
+import { OBJECT_PRONOUN_NODES } from './object-pronouns.path';
 import {
   dealSkipQuizPhrases,
   isSkipQuizPassed,
@@ -55,6 +62,10 @@ import {
   type FoundationV6NodeDef,
   type FoundationV6NodeType,
 } from './foundation-v6-path.data';
+import {
+  completedOnLocalDay,
+  resolveUserTimezone,
+} from '../common/timezone.util';
 
 export type FoundationV2PathView = {
   pathId: string;
@@ -65,6 +76,7 @@ export type FoundationV2PathView = {
     currentNodeId: string | null;
     completedCount: number;
     totalCount: number;
+    replayFreeNodeIds: string[];
   };
 };
 
@@ -76,7 +88,10 @@ export type FoundationClientNodeType =
   | 'info_task'
   | 'interactive_scenario'
   | 'listen_up'
-  | 'explain_it';
+  | 'explain_it'
+  | 'word_cards'
+  | 'listen_drill'
+  | 'in_on_at';
 
 export type FoundationV5ClientNode = {
   id: string;
@@ -86,6 +101,8 @@ export type FoundationV5ClientNode = {
   type: FoundationClientNodeType;
   nodeType?: string;
   countsTowardProgress: boolean;
+  /** Extra practice (e.g. Word Cards review): never blocks or counts. */
+  optional?: boolean;
   comingSoon: boolean;
   estimatedMinutes: number;
   unlockAfterNodeIds: string[];
@@ -182,6 +199,118 @@ function isLessonLikeType(type: FoundationClientNodeType): boolean {
   return type === 'lesson' || type === 'pronunciation';
 }
 
+function miniGameCandidateIds(node: {
+  id: string;
+  topicId?: string;
+  poolId?: string;
+  scenarioId?: string;
+}): string[] {
+  return [
+    node.id,
+    node.topicId,
+    node.poolId,
+    node.scenarioId,
+    node.topicId ? `say_it:${node.topicId}` : null,
+    node.poolId ? `emoji_speak:${node.poolId}` : null,
+    node.poolId ? `new_words:${node.poolId}` : null,
+    node.poolId ? `describe_it:${node.poolId}` : null,
+    node.poolId ? `info_task:${node.poolId}` : null,
+    node.poolId ? `listen_up:${node.poolId}` : null,
+    node.poolId ? `story_bites:${node.poolId}` : null,
+    node.poolId ? `explain_it:${node.poolId}` : null,
+    node.poolId ? `word_cards:${node.poolId}` : null,
+    node.poolId ? `listen_drill:${node.poolId}` : null,
+    node.topicId ? `in_on_at:${node.topicId}` : null,
+    node.scenarioId ? `interactive_scenario:${node.scenarioId}` : null,
+  ].filter((value): value is string => !!value);
+}
+
+/** Lesson / simulation / scenario / mini-game keys that mark progress on one course. */
+function collectCourseProgressKeys(course: LearnCourse): {
+  sessionContentIds: string[];
+  miniGameReferenceIds: string[];
+  scenarioIds: string[];
+} {
+  const sessionContentIds = new Set<string>();
+  const miniIds = new Set<string>();
+  const scenarioIds = new Set<string>();
+
+  const addMini = (id: string) => {
+    miniIds.add(id);
+    miniIds.add(`mini_game:${id}`);
+    const canonical = canonicalFoundationV7RewardId(id);
+    if (canonical) {
+      miniIds.add(canonical);
+      miniIds.add(`mini_game:${canonical}`);
+    }
+  };
+
+  const addNode = (node: FoundationV7Node) => {
+    const ref = node.contentRef;
+    sessionContentIds.add(node.id);
+    if (ref.lessonId) {
+      sessionContentIds.add(ref.lessonId);
+      for (const legacy of foundationV7LessonLegacyIds(ref.lessonId)) {
+        sessionContentIds.add(legacy);
+      }
+    }
+    if (ref.simulationId) sessionContentIds.add(ref.simulationId);
+    for (const legacy of node.legacySimulationIds ?? []) {
+      sessionContentIds.add(legacy);
+    }
+    if (ref.scenarioId) {
+      scenarioIds.add(ref.scenarioId);
+      // Interactive-scenario sessions store the scenario id in simulationId.
+      sessionContentIds.add(ref.scenarioId);
+    }
+    for (const id of miniGameCandidateIds({
+      id: node.id,
+      topicId: ref.topicId,
+      poolId: ref.poolId,
+      scenarioId: ref.scenarioId,
+    })) {
+      addMini(id);
+    }
+  };
+
+  for (const node of course.nodes) addNode(node);
+
+  if (course.pathId === FOUNDATION_V7_PATH_ID) {
+    for (const node of OBJECT_PRONOUN_NODES) addNode(node);
+    for (const chapter of course.catalog.chapters) {
+      for (const { node } of listenDrillNodesForChapter(chapter)) addNode(node);
+      const wordCards = wordCardsNodeForChapter(chapter);
+      if (wordCards) addNode(wordCards);
+      const inOnAt = inOnAtNodeForChapter(chapter);
+      if (inOnAt) addNode(inOnAt);
+    }
+    for (const [legacy, next] of Object.entries(FOUNDATION_V7_NODE_MIGRATION)) {
+      if (!next) continue;
+      sessionContentIds.add(legacy);
+      addMini(legacy);
+      addMini(`say_it:${legacy}`);
+      addMini(`new_words:${legacy}`);
+      addMini(`emoji_speak:${legacy}`);
+      addMini(`info_task:${legacy}`);
+    }
+    for (const simulationId of Object.keys(FOUNDATION_V7_SIMULATION_MIGRATION)) {
+      sessionContentIds.add(simulationId);
+    }
+  }
+
+  return {
+    sessionContentIds: [...sessionContentIds],
+    miniGameReferenceIds: [...miniIds].filter((id) => id.startsWith('mini_game:')),
+    scenarioIds: [...scenarioIds],
+  };
+}
+
+function legacyIdsForNode(nodeId: string): string[] {
+  return Object.entries(FOUNDATION_V7_NODE_MIGRATION)
+    .filter(([, next]) => next === nodeId)
+    .map(([legacy]) => legacy);
+}
+
 function shippedContentForMappedType(
   titleEn: string,
   type: FoundationClientNodeType,
@@ -192,7 +321,10 @@ function shippedContentForMappedType(
     type === 'info_task' ||
     type === 'interactive_scenario' ||
     type === 'listen_up' ||
-    type === 'explain_it'
+    type === 'explain_it' ||
+    type === 'word_cards' ||
+    type === 'listen_drill' ||
+    type === 'in_on_at'
   ) {
     return undefined;
   }
@@ -375,6 +507,7 @@ export class LearnPathService {
     const placement = await this.prisma.user?.findUnique?.({
       where: { id: userId },
       select: {
+        timezone: true,
         placementEntryPathId: true,
         placementEntryNodeId: true,
       } as Prisma.UserSelect,
@@ -394,7 +527,24 @@ export class LearnPathService {
       ...skippedNodeIds,
       ...placementUnlockedNodeIds,
     ]);
+    // Optional nodes (Word Cards review) don't change the progress bar.
+    const progressNodeIds = new Set(
+      playable.filter((node) => node.countsTowardProgress).map((node) => node.id),
+    );
     const metadata = course.catalog.metadata;
+    const replayFreeNodeIds = await this.resolveReplayFreeNodeIds(
+      userId,
+      playable,
+      completed,
+      resolveUserTimezone(
+        (placement as { timezone?: string | null } | null)?.timezone,
+      ),
+    );
+    const lastCompletedNodeId = await this.resolveLastCompletedNodeId(
+      userId,
+      playable,
+      completed,
+    );
     return {
       pathId: course.pathId, version: metadata.version,
       sourceVersion: metadata.sourceVersion, releaseStatus: metadata.releaseStatus,
@@ -405,9 +555,15 @@ export class LearnPathService {
         completedNodeIds: [...completed],
         skippedNodeIds: [...skippedNodeIds],
         placementUnlockedNodeIds,
+        replayFreeNodeIds,
         currentNodeId: this.resolveCurrentNodeId(nodes, satisfied),
-        completedCount: new Set([...completed, ...skippedNodeIds]).size,
-        totalCount: playable.length,
+        // Node finished most recently (any device). The app resumes right
+        // after it, so an earlier-played Final Interview can't hijack resume.
+        lastCompletedNodeId,
+        completedCount: [...new Set([...completed, ...skippedNodeIds])].filter((id) =>
+          progressNodeIds.has(id),
+        ).length,
+        totalCount: progressNodeIds.size,
       },
       summary: {
         chapterCount: chapters.length, nodeCount: nodes.length, nodeTypeCounts: foundationV7NodeTypeCounts(course),
@@ -651,6 +807,12 @@ export class LearnPathService {
     const completed = await this.resolveCompletedV5NodeIds(userId, nodes);
     const completedCore = [...completed];
     const currentNodeId = this.resolveCurrentNodeId(nodes, completed);
+    const replayFreeNodeIds = await this.resolveReplayFreeNodeIds(
+      userId,
+      nodes,
+      completed,
+      await this.userTimezone(userId),
+    );
 
     return {
       pathId: FOUNDATION_V5_PATH_ID,
@@ -660,6 +822,7 @@ export class LearnPathService {
       chapters,
       progress: {
         completedNodeIds: completedCore,
+        replayFreeNodeIds,
         currentNodeId,
         completedCount: completedCore.length,
         totalCount: nodes.filter((node) => !node.comingSoon).length,
@@ -681,6 +844,12 @@ export class LearnPathService {
     const nodes = chapters.flatMap((chapter) => chapter.items);
     const completed = await this.resolveCompletedV5NodeIds(userId, nodes);
     const currentNodeId = this.resolveCurrentNodeId(nodes, completed);
+    const replayFreeNodeIds = await this.resolveReplayFreeNodeIds(
+      userId,
+      nodes,
+      completed,
+      await this.userTimezone(userId),
+    );
 
     return {
       pathId: FOUNDATION_V6_PATH_ID,
@@ -690,6 +859,7 @@ export class LearnPathService {
       chapters,
       progress: {
         completedNodeIds: [...completed],
+        replayFreeNodeIds,
         currentNodeId,
         completedCount: completed.size,
         totalCount: nodes.filter((node) => !node.comingSoon).length,
@@ -720,6 +890,7 @@ export class LearnPathService {
       chapters: FOUNDATION_V2_CHAPTERS,
       progress: {
         completedNodeIds: [...completed],
+        replayFreeNodeIds: [],
         currentNodeId,
         completedCount: completedCore.length,
         totalCount: foundationV2CoreTotal(),
@@ -810,22 +981,7 @@ export class LearnPathService {
         }
         continue;
       }
-      const candidates = [
-        node.id,
-        node.topicId,
-        node.poolId,
-        node.scenarioId,
-        node.topicId ? `say_it:${node.topicId}` : null,
-        node.poolId ? `emoji_speak:${node.poolId}` : null,
-        node.poolId ? `new_words:${node.poolId}` : null,
-        node.poolId ? `describe_it:${node.poolId}` : null,
-        node.poolId ? `info_task:${node.poolId}` : null,
-        node.poolId ? `listen_up:${node.poolId}` : null,
-        node.poolId ? `story_bites:${node.poolId}` : null,
-        node.poolId ? `explain_it:${node.poolId}` : null,
-        node.scenarioId ? `interactive_scenario:${node.scenarioId}` : null,
-      ].filter((value): value is string => !!value);
-      if (candidates.some((id) => completedMiniGameIds.has(id))) {
+      if (miniGameCandidateIds(node).some((id) => completedMiniGameIds.has(id))) {
         completed.add(node.id);
       }
     }
@@ -873,6 +1029,284 @@ export class LearnPathService {
       const migrated = migrateFoundationV7NodeId(id);
       if (migrated && playableIds.has(migrated)) completed.add(migrated);
     }
+  }
+
+  /**
+   * Settings → Reset course: wipe learn-path progress so the map starts over.
+   * Keeps bananas, subscription, streak, outfits, and placement band.
+   * With `pathId` (foundation_v7 / adventure_a2 or slug): only that course.
+   * Without `pathId`: wipe every catalog course (legacy clients).
+   */
+  async resetCourse(
+    userId: string,
+    pathIdOrSlug?: string,
+  ): Promise<{ ok: true; pathId: string | 'all' }> {
+    const course = pathIdOrSlug?.trim()
+      ? learnCourseById(pathIdOrSlug.trim())
+      : undefined;
+    if (pathIdOrSlug?.trim() && !course) {
+      throw new BadRequestException(
+        'Unknown course. Use foundation-v7 or adventure-a2.',
+      );
+    }
+
+    if (!course) {
+      await this.prisma.$transaction(async (tx) => {
+        await tx.userSession.deleteMany({ where: { userId } });
+        await tx.foundationChapterSkip.deleteMany({ where: { userId } });
+        await tx.foundationSkipQuizAttempt.deleteMany({ where: { userId } });
+        await tx.economyTransaction.deleteMany({
+          where: {
+            userId,
+            source: 'mini_game_reward',
+            referenceId: { startsWith: 'mini_game:' },
+          },
+        });
+        await tx.interactiveScenarioProgress.deleteMany({ where: { userId } });
+        await tx.user.update({
+          where: { id: userId },
+          data: {
+            placementEntryPathId: null,
+            placementEntryNodeId: null,
+          } as Prisma.UserUpdateInput,
+        });
+      });
+      return { ok: true, pathId: 'all' };
+    }
+
+    const keys = collectCourseProgressKeys(course);
+    await this.prisma.$transaction(async (tx) => {
+      if (keys.sessionContentIds.length > 0) {
+        await tx.userSession.deleteMany({
+          where: {
+            userId,
+            OR: [
+              { lessonId: { in: keys.sessionContentIds } },
+              { simulationId: { in: keys.sessionContentIds } },
+            ],
+          },
+        });
+      }
+      await tx.foundationChapterSkip.deleteMany({
+        where: { userId, pathId: course.pathId },
+      });
+      await tx.foundationSkipQuizAttempt.deleteMany({
+        where: { userId, pathId: course.pathId },
+      });
+      if (keys.miniGameReferenceIds.length > 0) {
+        await tx.economyTransaction.deleteMany({
+          where: {
+            userId,
+            source: 'mini_game_reward',
+            referenceId: { in: keys.miniGameReferenceIds },
+          },
+        });
+      }
+      if (keys.scenarioIds.length > 0) {
+        await tx.interactiveScenarioProgress.deleteMany({
+          where: { userId, scenarioId: { in: keys.scenarioIds } },
+        });
+      }
+      const user = await tx.user.findUnique({
+        where: { id: userId },
+        select: { placementEntryPathId: true },
+      });
+      if (user?.placementEntryPathId === course.pathId) {
+        await tx.user.update({
+          where: { id: userId },
+          data: {
+            placementEntryPathId: null,
+            placementEntryNodeId: null,
+          } as Prisma.UserUpdateInput,
+        });
+      }
+    });
+    return { ok: true, pathId: course.pathId };
+  }
+
+  private async userTimezone(userId: string): Promise<string> {
+    const row = await this.prisma.user?.findUnique?.({
+      where: { id: userId },
+      select: { timezone: true },
+    });
+    return resolveUserTimezone(
+      (row as { timezone?: string | null } | null)?.timezone,
+    );
+  }
+
+  /**
+   * The completed node on this path the learner finished most recently
+   * (lesson session, mini-game reward or simulation). Null when unknown.
+   */
+  private async resolveLastCompletedNodeId(
+    userId: string,
+    nodes: FoundationV5ClientNode[],
+    completed: Set<string>,
+  ): Promise<string | null> {
+    const completedNodes = nodes.filter((node) => completed.has(node.id));
+    if (completedNodes.length === 0) return null;
+    try {
+      const [lessonRows, miniRows, simulationRows] = await Promise.all([
+        this.prisma.userSession.findMany({
+          where: {
+            userId,
+            sessionType: 'training',
+            lessonId: { not: null },
+            rewardsApplied: true,
+          },
+          select: { lessonId: true, completedAt: true, createdAt: true },
+          orderBy: { createdAt: 'desc' },
+          take: 50,
+        }),
+        this.prisma.economyTransaction.findMany({
+          where: {
+            userId,
+            source: 'mini_game_reward',
+            currency: Currency.XP,
+            referenceId: { startsWith: 'mini_game:' },
+          },
+          select: { referenceId: true, createdAt: true },
+          orderBy: { createdAt: 'desc' },
+          take: 50,
+        }),
+        this.prisma.userSession.findMany({
+          where: {
+            userId,
+            sessionType: 'simulation',
+            simulationId: { not: null },
+            rewardsApplied: true,
+          },
+          select: { simulationId: true, completedAt: true, createdAt: true },
+          orderBy: { createdAt: 'desc' },
+          take: 50,
+        }),
+      ]);
+
+      // Content id → path node id (only nodes already completed).
+      const nodeByContent = new Map<string, string>();
+      const add = (contentId: string | null | undefined, nodeId: string) => {
+        if (contentId && !nodeByContent.has(contentId)) {
+          nodeByContent.set(contentId, nodeId);
+        }
+      };
+      for (const node of completedNodes) {
+        add(node.id, node.id);
+        add(node.lessonId, node.id);
+        for (const id of node.legacyLessonIds ?? []) add(id, node.id);
+        add(node.simulationId, node.id);
+        for (const id of node.legacySimulationIds ?? []) add(id, node.id);
+        for (const id of miniGameCandidateIds(node)) add(id, node.id);
+        for (const id of legacyIdsForNode(node.id)) add(id, node.id);
+      }
+
+      const events: { contentId: string; at: Date }[] = [];
+      for (const row of lessonRows) {
+        if (row.lessonId) {
+          events.push({
+            contentId: row.lessonId,
+            at: row.completedAt ?? row.createdAt,
+          });
+        }
+      }
+      for (const row of miniRows) {
+        const ref = row.referenceId;
+        if (!ref?.startsWith('mini_game:')) continue;
+        const id = ref.slice('mini_game:'.length);
+        events.push({ contentId: id, at: row.createdAt });
+        const canonical = canonicalFoundationV7RewardId(id);
+        if (canonical) events.push({ contentId: canonical, at: row.createdAt });
+      }
+      for (const row of simulationRows) {
+        if (row.simulationId) {
+          events.push({
+            contentId: row.simulationId,
+            at: row.completedAt ?? row.createdAt,
+          });
+        }
+      }
+      events.sort((a, b) => b.at.getTime() - a.at.getTime());
+      for (const event of events) {
+        const nodeId = nodeByContent.get(event.contentId);
+        if (nodeId) return nodeId;
+      }
+      return null;
+    } catch {
+      // Resume hint only — never fail the path payload over it.
+      return null;
+    }
+  }
+
+  /** Nodes finished on the learner's local calendar day — UI can waive banana cost. */
+  private async resolveReplayFreeNodeIds(
+    userId: string,
+    nodes: FoundationV5ClientNode[],
+    completed: Set<string>,
+    timezone: string,
+    now = new Date(),
+  ): Promise<string[]> {
+    const completedNodes = nodes.filter((node) => completed.has(node.id));
+    if (completedNodes.length === 0) return [];
+
+    const [lessonRows, miniRows] = await Promise.all([
+      this.prisma.userSession.findMany({
+        where: {
+          userId,
+          sessionType: 'training',
+          lessonId: { not: null },
+          rewardsApplied: true,
+        },
+        select: { lessonId: true, completedAt: true, createdAt: true },
+      }),
+      this.prisma.economyTransaction.findMany({
+        where: {
+          userId,
+          source: 'mini_game_reward',
+          currency: Currency.XP,
+          referenceId: { startsWith: 'mini_game:' },
+        },
+        select: { referenceId: true, createdAt: true },
+      }),
+    ]);
+
+    const lessonToday = new Set<string>();
+    for (const row of lessonRows) {
+      if (!row.lessonId) continue;
+      if (completedOnLocalDay(row.completedAt ?? row.createdAt, timezone, now)) {
+        lessonToday.add(row.lessonId);
+      }
+    }
+
+    const miniToday = new Set<string>();
+    for (const row of miniRows) {
+      const ref = row.referenceId;
+      if (!ref?.startsWith('mini_game:')) continue;
+      if (!completedOnLocalDay(row.createdAt, timezone, now)) continue;
+      const id = ref.slice('mini_game:'.length);
+      miniToday.add(id);
+      const canonical = canonicalFoundationV7RewardId(id);
+      if (canonical) miniToday.add(canonical);
+    }
+
+    const free: string[] = [];
+    for (const node of completedNodes) {
+      if (isLessonLikeType(node.type)) {
+        const ids = [
+          node.id,
+          node.lessonId,
+          ...(node.legacyLessonIds ?? []),
+          ...legacyIdsForNode(node.id),
+        ].filter((id): id is string => !!id);
+        if (ids.some((id) => lessonToday.has(id))) free.push(node.id);
+        continue;
+      }
+      if (node.simulationId) continue;
+      const candidates = [
+        ...miniGameCandidateIds(node),
+        ...legacyIdsForNode(node.id),
+      ];
+      if (candidates.some((id) => miniToday.has(id))) free.push(node.id);
+    }
+    return free;
   }
 
   private async getCompletedSimulationIds(
@@ -938,7 +1372,11 @@ export class LearnPathService {
     return false;
   }
 
-  /** First incomplete core node whose unlock prerequisites are satisfied. */
+  /**
+   * Next stage to resume: first unlocked incomplete core node *after* the
+   * furthest finished one. Walking from chapter 1 would send a Section 2
+   * learner back to a leftover Section 1 node.
+   */
   private resolveCurrentNodeId(
     nodes: Array<{
       id: string;
@@ -949,15 +1387,28 @@ export class LearnPathService {
     completed: Set<string>,
   ): string | null {
     const byId = new Map(nodes.map((n) => [n.id, n]));
-    for (const node of nodes) {
-      if (!node.countsTowardProgress) continue;
-      if (completed.has(node.id)) continue;
-      if (node.comingSoon) continue;
-      const unlocked = node.unlockAfterNodeIds.every((id) =>
-        this.isPrerequisiteSatisfied(id, byId, completed),
-      );
-      if (unlocked) return node.id;
+    const core = nodes.filter((node) => node.countsTowardProgress);
+    let lastDoneIndex = -1;
+    for (let i = 0; i < core.length; i++) {
+      if (completed.has(core[i].id)) lastDoneIndex = i;
     }
-    return null;
+    const pickFrom = (start: number): string | null => {
+      for (let i = start; i < core.length; i++) {
+        const node = core[i];
+        if (completed.has(node.id)) continue;
+        if (node.comingSoon) continue;
+        const unlocked = node.unlockAfterNodeIds.every((id) =>
+          this.isPrerequisiteSatisfied(id, byId, completed),
+        );
+        if (unlocked) return node.id;
+      }
+      return null;
+    };
+    const forward = pickFrom(lastDoneIndex + 1);
+    if (forward) return forward;
+    // Don't rewind to leftover earlier chapters once the learner has
+    // progressed. A finished path has no current node.
+    if (lastDoneIndex >= 0) return null;
+    return pickFrom(0);
   }
 }

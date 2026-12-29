@@ -1,0 +1,247 @@
+--- a/src/admin/admin-cohorts.controller.ts
++++ b/src/admin/admin-cohorts.controller.ts
+@@ -10,6 +10,10 @@
+   paid: boolean;
+   s0: number;
+   mission0: boolean;
++  acts0: number;
++  acts7: number;
++  spent0: number;
++  bal0: number;
+   placement: string | null;
+   self_level: string | null;
+   age: string | null;
+@@ -36,12 +40,14 @@
+   'day0Mission',
+ ] as const;
+ 
+-const day0Bucket = (n: number) => (n <= 0 ? '0' : n === 1 ? '1' : n <= 3 ? '2–3' : '4+');
++const day0Bucket = (n: number) => (n <= 0 ? '0' : n <= 2 ? '1–2' : n <= 5 ? '3–5' : '6+');
+ 
+ /**
+  * Admin → Cohorts. New users who finished onboarding in [from, to] (Bangkok signup day):
+  * D1/D2/D3/D7 retention, drop-off after D1 and D3–D7 comeback per segment, paid vs free.
+- * Active = any UserSession on that Bangkok calendar day; a day counts once it is over.
++ * Active = any learning activity on that Bangkok calendar day: lesson/conversation (UserSession),
++ * path mini-game, clip, event attempt or Live Talk join;
++ * a day counts once it is over.
+  */
+ @Controller('admin/metrics')
+ @UseGuards(AdminAuthGuard)
+@@ -68,7 +74,7 @@
+ 
+     const sql = await this.prisma.$queryRaw<SqlRow[]>`
+       WITH c AS (
+-        SELECT u.id, u."createdAt", (u."createdAt" AT TIME ZONE 'Asia/Bangkok')::date AS d0,
++        SELECT u.id, u."createdAt", ((u."createdAt" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Bangkok')::date AS d0,
+                u."placementResult"->>'publicResult' AS placement,
+                u."selfReportedEnglishLevel" AS self_level,
+                u."surveyAgeRange" AS age, u."surveyGender" AS gender,
+@@ -77,33 +83,68 @@
+                u."reminderSlot" AS reminder, u."lessonTeachingLanguage" AS teaching
+         FROM "User" u
+         WHERE u."onboardingCompleted"
+-          AND (u."createdAt" AT TIME ZONE 'Asia/Bangkok')::date BETWEEN ${fromDay}::date AND ${toDay}::date
++          AND ((u."createdAt" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Bangkok')::date BETWEEN ${fromDay}::date AND ${toDay}::date
++      ),
++      ev AS (
++        SELECT s."userId", s."createdAt", s."isDailyMission" AS mission FROM "UserSession" s
++        WHERE s."userId" IN (SELECT id FROM c)
++        UNION ALL
++        -- Path mini-games (new_words, emoji_speak, say_it…) do not create a UserSession.
++        SELECT g."userId", g."createdAt", false FROM "MiniGameScoreAttempt" g
++        WHERE g."userId" IN (SELECT id FROM c)
++        UNION ALL
++        SELECT k."userId", k."createdAt", false FROM "ClipSession" k
++        WHERE k."userId" IN (SELECT id FROM c)
++        UNION ALL
++        SELECT v."userId", v."createdAt", false FROM "EventScoreAttempt" v
++        WHERE v."userId" IN (SELECT id FROM c)
++        UNION ALL
++        SELECT l."userId", l."joinedAt", false FROM "LiveTalkParticipant" l
++        WHERE l."userId" IN (SELECT id FROM c)
+       ),
+       act AS (
+-        SELECT s."userId",
+-               (s."createdAt" AT TIME ZONE 'Asia/Bangkok')::date - c.d0 AS dn,
++        SELECT e."userId",
++               ((e."createdAt" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Bangkok')::date - c.d0 AS dn,
+                count(*)::int AS n,
+-               bool_or(s."isDailyMission") AS mission
+-        FROM "UserSession" s JOIN c ON c.id = s."userId"
+-        WHERE s."createdAt" >= c."createdAt" - interval '1 day'
+-          AND s."createdAt" < c."createdAt" + interval '9 days'
++               bool_or(e.mission) AS mission
++        FROM ev e JOIN c ON c.id = e."userId"
++        WHERE e."createdAt" >= c."createdAt" - interval '1 day'
++          AND e."createdAt" < c."createdAt" + interval '9 days'
+         GROUP BY 1, 2
+       )
++      bn AS (
++        SELECT t."userId",
++               coalesce(-sum(t.amount) FILTER (WHERE t.amount < 0
++                 AND ((t."createdAt" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Bangkok')::date = c.d0), 0)::int AS spent0,
++               coalesce(sum(t.amount) FILTER (WHERE
++                 ((t."createdAt" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Bangkok')::date <= c.d0), 0)::int AS bal0
++        FROM "EconomyTransaction" t JOIN c ON c.id = t."userId"
++        WHERE t.currency = 'BANANA'
++        GROUP BY 1
++      )
+       SELECT ((now() AT TIME ZONE 'Asia/Bangkok')::date - c.d0)::int AS age_days,
+         (SELECT array_agg(a.dn ORDER BY a.dn) FROM act a WHERE a."userId" = c.id AND a.dn BETWEEN 0 AND 7) AS active_days,
+         coalesce((SELECT a.n FROM act a WHERE a."userId" = c.id AND a.dn = 0), 0)::int AS s0,
++        coalesce((SELECT a.n FROM act a WHERE a."userId" = c.id AND a.dn = 0), 0)::int AS acts0,
++        coalesce((SELECT sum(a.n) FROM act a WHERE a."userId" = c.id AND a.dn BETWEEN 0 AND 7), 0)::int AS acts7,
+         coalesce((SELECT a.mission FROM act a WHERE a."userId" = c.id AND a.dn = 0), false) AS mission0,
++        coalesce(bn.spent0, 0) AS spent0,
++        coalesce(bn.bal0, 0) AS bal0,
+         EXISTS (SELECT 1 FROM "SubscriptionGrant" g WHERE g."userId" = c.id
+                 AND g.source IN ('revenuecat', 'founder_presale')
+                 AND coalesce(g."isSandbox", false) = false) AS paid,
+         c.placement, c.self_level, c.age, c.gender, c.source, c.platform,
+         c.signed_in, c.reminder, c.teaching
+-      FROM c`;
++      FROM c LEFT JOIN bn ON bn."userId" = c.id`;
+ 
+     const all: CohortUserRow[] = sql.map((r) => ({
+       ageDays: Number(r.age_days),
+       activeDays: (r.active_days ?? []).map(Number),
+       paid: !!r.paid,
++      activities0: Number(r.acts0),
++      activities7: Number(r.acts7),
++      bananasSpent0: Number(r.spent0),
++      outOfBananas0: Number(r.bal0) <= 0,
+       dims: {
+         tier: r.paid ? 'paid' : 'free',
+         placement: r.placement ?? 'no test',
+@@ -130,9 +171,13 @@
+       paidVsFree: segmentStats(all, ['tier'], 1).tier,
+       segments: segmentStats(rows, DIMENSIONS.filter((d) => d !== 'tier'), minN),
+       definitions: {
+-        dN: 'active on signup day + N (Bangkok), of users whose day N is over',
++        dN: 'any learning activity (lesson, mini-game, clip, event, Live Talk) on signup day + N (Bangkok), of users whose day N is over',
+         dropAfterD1: 'active on D1 but not on D2 or D3, of D1 returners',
+         comeback: 'not active on D1 or D2 but active on any of D3–D7, of users away on D1+D2',
++        acts0: 'average learning activities (lesson, mini-game, clip, event, Live Talk) on signup day',
++        acts7: 'average learning activities on days 0–7, of users whose day 7 is over',
++        bananas0: 'average bananas spent on signup day (Bangkok)',
++        outOfBananas0: 'banana balance ≤ 0 at the end of signup day',
+       },
+     };
+   }
+--- a/src/admin/cohort-segments.ts
++++ b/src/admin/cohort-segments.ts
+@@ -8,6 +8,13 @@
+   /** Days after signup with a learning session (0 = signup day). */
+   activeDays: number[];
+   paid: boolean;
++  /** Learning activities on signup day / days 0–7 (optional). */
++  activities0?: number;
++  activities7?: number;
++  /** Bananas spent on signup day (optional). */
++  bananasSpent0?: number;
++  /** Banana balance at the end of signup day ≤ 0 (optional). */
++  outOfBananas0?: boolean;
+   dims: Record<string, string>;
+ };
+ 
+@@ -23,11 +30,26 @@
+   dropAfterD1: number | null;
+   /** Gone on D1 and D2, back on any day 3–7. */
+   comeback: number | null;
++  /** Average learning activities on signup day. */
++  acts0: number | null;
++  /** Average learning activities on days 0–7 (users whose day 7 is over). */
++  acts7: number | null;
++  /** Average bananas spent on signup day. */
++  bananas0: number | null;
++  /** Ended signup day with 0 bananas (%). */
++  outOfBananas0: number | null;
+ };
+ 
+ type Acc = {
+   n: number;
+   paid: number;
++  an: number;
++  aSum0: number;
++  an7: number;
++  aSum7: number;
++  bn: number;
++  bSum: number;
++  bOut: number;
+   m: Record<'d1' | 'd2' | 'd3' | 'd7' | 'drop' | 'come', number>;
+   x: Record<'d1' | 'd2' | 'd3' | 'd7' | 'drop' | 'come', number>;
+ };
+@@ -35,6 +57,13 @@
+ const empty = (): Acc => ({
+   n: 0,
+   paid: 0,
++  an: 0,
++  aSum0: 0,
++  an7: 0,
++  aSum7: 0,
++  bn: 0,
++  bSum: 0,
++  bOut: 0,
+   m: { d1: 0, d2: 0, d3: 0, d7: 0, drop: 0, come: 0 },
+   x: { d1: 0, d2: 0, d3: 0, d7: 0, drop: 0, come: 0 },
+ });
+@@ -47,6 +76,19 @@
+   const done = (d: number) => row.ageDays >= d + 1;
+   acc.n++;
+   if (row.paid) acc.paid++;
++  if (row.activities0 != null) {
++    acc.an++;
++    acc.aSum0 += row.activities0;
++  }
++  if (row.activities7 != null && done(7)) {
++    acc.an7++;
++    acc.aSum7 += row.activities7;
++  }
++  if (row.bananasSpent0 != null) {
++    acc.bn++;
++    acc.bSum += row.bananasSpent0;
++    if (row.outOfBananas0) acc.bOut++;
++  }
+   for (const [k, d] of [['d1', 1], ['d2', 2], ['d3', 3], ['d7', 7]] as const) {
+     if (!done(d)) continue;
+     acc.m[k]++;
+@@ -73,6 +115,10 @@
+     d7: pct(acc.x.d7, acc.m.d7),
+     dropAfterD1: pct(acc.x.drop, acc.m.drop),
+     comeback: pct(acc.x.come, acc.m.come),
++    acts0: acc.an > 0 ? Math.round((acc.aSum0 / acc.an) * 10) / 10 : null,
++    acts7: acc.an7 > 0 ? Math.round((acc.aSum7 / acc.an7) * 10) / 10 : null,
++    bananas0: acc.bn > 0 ? Math.round((acc.bSum / acc.bn) * 10) / 10 : null,
++    outOfBananas0: pct(acc.bOut, acc.bn),
+   };
+ }
+ 
+--- a/src/admin/cohort-segments.test.ts
++++ b/src/admin/cohort-segments.test.ts
+@@ -32,6 +32,25 @@
+     assert.equal(s.d2, null);
+   });
+ 
++  it('bananas spent and out of bananas on signup day', () => {
++    const s = overallStats([
++      { ...row([0]), bananasSpent0: 5, outOfBananas0: true },
++      { ...row([0]), bananasSpent0: 2, outOfBananas0: false },
++    ]);
++    assert.equal(s.bananas0, 3.5);
++    assert.equal(s.outOfBananas0, 50);
++    assert.equal(overallStats([row([0])]).bananas0, null);
++  });
++
++  it('average activities on day 0 and days 0–7', () => {
++    const s = overallStats([
++      { ...row([0], 10), activities0: 4, activities7: 10 },
++      { ...row([0], 3), activities0: 2, activities7: 2 },
++    ]);
++    assert.equal(s.acts0, 3);
++    assert.equal(s.acts7, 10); // 2nd user's day 7 is not over
++  });
++
+   it('groups by value and hides small groups', () => {
+     const rows = [...Array(20)].map(() => row([0, 1], 10, false, 'big')).concat([row([0], 10, false, 'small')]);
+     const seg = segmentStats(rows, ['g'], 15);

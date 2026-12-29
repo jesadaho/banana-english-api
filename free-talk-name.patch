@@ -1,0 +1,44 @@
+--- a/src/topics/topics.data.ts
++++ b/src/topics/topics.data.ts
+@@ -108,7 +108,7 @@
+     '- Statements / teasing / praise / soft recast beats: do NOT Thai-echo the whole line; keep those light.\n' +
+     '- Very short questions ("Really?", "Oh?") need no Thai echo.\n' +
+     '- Soft recast: medium = recast + speak-after-me; high tip may be Thai (1 short sentence). Model phrase to repeat stays clear English; Thai-echo the follow-up question.\n' +
+-    '- Example textEn: "สวัสดีครับ Jesada! กินข้าวหรือยังครับ? Did you eat yet?"\n' +
++    '- Example textEn: "สวัสดีครับ {name}! กินข้าวหรือยังครับ? Did you eat yet?"\n' +
+     '- textTh: Thai-only subtitle of the same meaning (ครับ voice).\n' +
+     '- Wrong: English-only textEn + Thai translation in textTh.',
+   balanced:
+@@ -121,7 +121,7 @@
+     '  Bad: Thai-only question ("เมื่อวานทำอะไรครับ?") with no English question.\n' +
+     '  Very short reactions ("Really?", "Oh?") need no echo.\n' +
+     '- Statements / teasing / praise: do NOT bilingual-echo the whole line.\n' +
+-    '- Example textEn: "โอ้ Jesada มาแล้ว เป็นไงบ้างครับ? How are you?"\n' +
++    '- Example textEn: "โอ้ {name} มาแล้ว เป็นไงบ้างครับ? How are you?"\n' +
+     '- textTh: Thai-only subtitle of the same meaning (ครับ voice).\n' +
+     '- Wrong: English-only textEn + Thai translation in textTh (that is English Only style).',
+   englishOnly:
+@@ -131,6 +131,15 @@
+     '- Suitable for confident learners — still warm, never exam-like.',
+ };
+ 
++/**
++ * Examples above use {name}: a placeholder, never a real person. Without this
++ * the model copied the example name ("Jesada") as the learner's name.
++ */
++export const FREE_TALK_NAME_RULE =
++  'Learner name: {name} in examples is a placeholder, never a real name. ' +
++  "Call the learner only by the name given for this session (or one they said in this chat). " +
++  'If no name is known, use no name (or เพื่อน) — never invent one or reuse a name from an example.';
++
+ export const FREE_TALK_PHASE_GUIDE = `Conversation phases (advance naturally, do not announce phase names to the learner):
+ 1) greeting — vary the opener every time (never the same fixed script). Warm hello by name + one natural follow-up. Feel human, not a menu. Do not explain Free Talk (they already chose it).
+ 2) ice_breaker — easy small talk to lower anxiety.
+@@ -697,6 +706,7 @@
+     FREE_TALK_PERSONA,
+     `Topic context: ${TOPIC_CONTEXT.free_talk}`,
+     levelGuide,
++    FREE_TALK_NAME_RULE,
+     FREE_TALK_PHASE_GUIDE,
+     FREE_TALK_DAMAGE_GUIDE,
+     memories,

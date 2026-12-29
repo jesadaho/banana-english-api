@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>Live Purple Compare</title><style>
+*{box-sizing:border-box}body{margin:0;background:#fffcf8;font-family:"IBM Plex Sans Thai",system-ui;padding:24px 16px;color:#2e2e2e}
+.row{display:flex;gap:20px;justify-content:center;flex-wrap:wrap}.col{width:300px}.cap{font:700 13px system-ui;text-align:center;margin-bottom:4px}.hex{font:500 11px monospace;color:#888;text-align:center;margin-bottom:10px}
+.sec{display:flex;align-items:center;gap:7px;margin-bottom:8px;font:800 17px system-ui}.link{margin-left:auto;font:700 13px system-ui}
+.card{border-radius:17px;padding:12px 15px;color:#fff;margin-bottom:10px}.t{display:flex;justify-content:space-between;font:800 14px system-ui}.h{font-size:12px;margin-top:3px;opacity:.9}
+.s{display:flex;align-items:center;gap:8px;margin-top:10px;font:600 13px system-ui}.st{display:flex}.st i{width:24px;height:24px;border-radius:50%;background:#f1edfb;margin-left:-8px;display:grid;place-items:center;font-size:13px;font-style:normal}.st i:first-child{margin-left:0}
+.free{background:#fff6df;border-radius:17px;padding:13px;margin-bottom:14px;font:700 14px system-ui;color:#17385e}
+</style></head><body><div class="row" id="r"></div><script>
+const v=[['ปัจจุบัน','#7B5AE8','#6A45D4','#7B5AE8'],['ลดความสดลง (แนะนำ)','#7660C9','#5E48B3','#6A52BF'],['เข้มขึ้น ดูหรู','#5E4AA8','#4A3790','#5E4AA8']];
+document.getElementById('r').innerHTML=v.map(([n,a,b,t])=>`<div class="col"><div class="cap">${n}</div><div class="hex">${a} → ${b}</div><div class="free">Free Talk</div><div class="sec" style="color:${t}">▮▮▮ Live Talk<span class="link">＋ สร้าง &nbsp; ดูทั้งหมด ›</span></div>${['English after class','Weekend plans'].map(x=>`<div class="card" style="background:linear-gradient(120deg,${a},${b})"><div class="t">${x}<span>›</span></div><div class="h">May · HOST</div><div class="s"><span class="st"><i>👩🏻</i><i>👨🏻</i><i>👩🏾</i></span>6/10<span style="flex:1"></span>🎧 24</div></div>`).join('')}</div>`).join('');
+</script></body></html>

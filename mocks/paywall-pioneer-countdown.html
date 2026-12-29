@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paywall — Pioneer countdown mock</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #17181C; --surface: #202126; --line: #38383E; --text: #F5F5F7; --muted: #AAA9AF; --sub: #B1B2BA;
+    --pro: #71ADFF; --pro-grad: linear-gradient(90deg, #6386FF, #64BAFF, #80F0EC);
+    --max: #F5CA62; --max-grad: linear-gradient(90deg, #FFB84D, #FFDC63, #FFF09B);
+    --invite: #9AD9FF; --product: #8BCFFF; --subblue: #B8C5D9; --monthblue: #D4EFFF; --yearblue: #DBE6F7;
+    --pioneer: #FFD83D; --urgent: #FF8A7A;
+    --font: 'Noto Sans Thai', Thonburi, -apple-system, 'Helvetica Neue', sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #E9E5DC; font-family: var(--font); color: #2E2E2E; padding: 20px 12px 40px; display: flex; flex-direction: column; align-items: center; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: center; margin-bottom: 18px; max-width: 900px; font-size: 13px; }
+  .toolbar .grp { display: flex; gap: 4px; align-items: center; }
+  .toolbar .grp > span { color: #6B6457; margin-right: 2px; }
+  .toolbar button { font: inherit; font-size: 12px; padding: 5px 11px; border-radius: 999px; border: 1px solid #CFC8B8; background: #fff; cursor: pointer; }
+  .toolbar button.on { background: #2E2E2E; color: #fff; border-color: #2E2E2E; }
+  .toolbar input { width: 64px; font: inherit; font-size: 12px; padding: 4px 8px; border-radius: 8px; border: 1px solid #CFC8B8; }
+  .phones { display: flex; gap: 28px; flex-wrap: wrap; justify-content: center; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .col > p { margin: 0; font-size: 13px; color: #6B6457; }
+  .phone { width: 390px; height: 844px; border-radius: 48px; background: #000; padding: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+  .screen { width: 100%; height: 100%; border-radius: 38px; overflow: hidden; position: relative; background: var(--bg); color: var(--text); display: flex; flex-direction: column; }
+  .status { height: 48px; flex: 0 0 48px; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 30px 6px; font: 600 15px -apple-system, sans-serif; }
+  .scroll { flex: 1; overflow-y: auto; scrollbar-width: none; }
+  .scroll::-webkit-scrollbar { display: none; }
+  .close { font-size: 24px; line-height: 1; color: #D7E6FF; width: 36px; text-align: center; }
+
+  /* countdown pieces */
+  .cd-strip { margin: 0 20px 14px; border-radius: 14px; padding: 10px 12px; display: flex; align-items: center; gap: 10px;
+              background: rgba(255,216,61,.10); border: 1px solid rgba(255,216,61,.35); }
+  .cd-strip.urgent { background: rgba(255,138,122,.12); border-color: rgba(255,138,122,.45); }
+  .cd-strip .ic { font-size: 20px; }
+  .cd-strip .txt { flex: 1; min-width: 0; }
+  .cd-strip .t1 { font-size: 12px; font-weight: 700; color: var(--pioneer); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cd-strip.urgent .t1 { color: var(--urgent); }
+  .cd-strip .t2 { font-size: 10px; color: var(--sub); margin-top: 1px; }
+  .clock { display: flex; gap: 4px; }
+  .clock div { background: rgba(0,0,0,.35); border-radius: 7px; min-width: 30px; padding: 3px 4px 2px; text-align: center; }
+  .clock b { display: block; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; color: #fff; }
+  .clock i { display: block; font-style: normal; font-size: 8px; color: var(--muted); }
+  .cd-inline { font-size: 10px; font-weight: 700; color: var(--pioneer); font-variant-numeric: tabular-nums; }
+  .cd-inline.urgent { color: var(--urgent); }
+  .cd-cta { text-align: center; font-size: 11px; color: var(--sub); margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+  .cd-cta b { color: var(--pioneer); font-weight: 700; }
+  .cd-cta.urgent b { color: var(--urgent); }
+  .hidden { display: none !important; }
+
+  /* screen 1: Pro launch offer */
+  .offer { background: radial-gradient(120% 60% at 50% 0%, #1E3A66 0%, #14223A 42%, var(--bg) 75%); }
+  .offer .top { height: 36px; display: flex; align-items: center; padding: 0 12px; }
+  .offer .top span { flex: 1; text-align: center; font-size: 12px; font-weight: 600; color: #D7E6FF; margin-right: 36px; }
+  .cardimg { height: 190px; margin: 4px 40px 6px; border-radius: 20px; background: linear-gradient(135deg, #2D63D9, #4BA3FF 55%, #8EE7F0); position: relative; box-shadow: 0 10px 22px rgba(49,145,255,.28); display: flex; align-items: flex-end; padding: 16px; }
+  .cardimg b { font-size: 22px; color: #fff; letter-spacing: .5px; }
+  .cardimg em { position: absolute; top: 14px; right: 16px; font-style: normal; font-size: 11px; color: rgba(255,255,255,.85); }
+  .center { text-align: center; padding: 0 20px; }
+  .eyebrow { font-size: 10px; font-weight: 700; color: var(--invite); letter-spacing: 1.2px; margin-top: 4px; }
+  .h1 { font-size: 22px; font-weight: 700; margin: 6px 0 0; color: #F7F9FF; }
+  .h2 { font-size: 27px; font-weight: 700; color: var(--product); margin: 0; }
+  .lead { font-size: 12px; color: var(--subblue); margin: 8px 0; }
+  .was { font-size: 11px; color: #AAB3C3; }
+  .was s { text-decoration-thickness: 1.5px; }
+  .price { font-size: 50px; font-weight: 700; color: var(--product); line-height: 1.15; }
+  .price small { font-size: 15px; font-weight: 400; color: var(--yearblue); }
+  .perm { font-size: 13px; font-weight: 700; color: var(--monthblue); }
+  .after { display: inline-block; margin-top: 8px; font-size: 11px; color: var(--sub); background: rgba(255,255,255,.06); border-radius: 999px; padding: 4px 10px; }
+  .after b { color: var(--text); font-weight: 600; }
+  .feats { margin: 16px 20px 0; border-top: 1px solid rgba(255,255,255,.09); padding-top: 12px; }
+  .feats h3 { font-size: 15px; margin: 0 0 8px; }
+  .feat { display: flex; gap: 10px; padding: 6px 0; font-size: 13px; }
+  .feat span:first-child { color: var(--product); }
+  .feat small { display: block; font-size: 11px; color: var(--muted); }
+  .footer { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 20px 30px; background: linear-gradient(180deg, rgba(23,24,28,0) 0%, var(--bg) 22%); }
+  .btn { width: 100%; height: 52px; border: none; border-radius: 16px; font: 700 15px var(--font); color: #101318; cursor: pointer; }
+  .btn.pro { background: var(--pro-grad); }
+  .btn.max { background: var(--max-grad); }
+  .legal { font-size: 9px; color: #A0A1AB; text-align: center; margin-top: 8px; line-height: 1.5; }
+
+  /* screen 2: plans */
+  .hero { height: 170px; margin: 0 0 4px; display: flex; align-items: center; justify-content: center; }
+  .hero div { width: 210px; height: 128px; border-radius: 18px; display: flex; align-items: flex-end; padding: 14px; font-size: 18px; font-weight: 700; color: #101318; }
+  .headline { text-align: center; font-size: 16px; font-weight: 700; line-height: 1.45; margin: 6px 0 12px; }
+  .tabs { margin: 0 20px 14px; background: var(--surface); border-radius: 14px; padding: 4px; display: flex; }
+  .tabs button { flex: 1; height: 38px; border: none; border-radius: 11px; background: none; color: var(--muted); font: 700 14px var(--font); cursor: pointer; }
+  .tabs button.on { background: #2C2D33; color: var(--text); }
+  .opt { margin: 0 20px 8px; border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 10px; border: 1px solid #383940; background: var(--surface); cursor: pointer; }
+  .opt.sel { border: 1.5px solid var(--accent); background: var(--tint); }
+  .radio { width: 18px; height: 18px; border-radius: 50%; border: 1px solid #73747C; flex: 0 0 18px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #15171B; }
+  .opt.sel .radio { border: none; background: var(--grad); }
+  .opt .mid { flex: 1; min-width: 0; }
+  .tagrow { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .otag { font-size: 9px; font-weight: 700; color: var(--pioneer); background: rgba(255,216,61,.18); border-radius: 6px; padding: 2px 6px; }
+  .lbl { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 4px; }
+  .best { font-size: 8px; font-weight: 700; color: #15171B; background: var(--grad); border-radius: 10px; padding: 3px 5px; }
+  .note { font-size: 10px; color: var(--sub); margin-top: 2px; }
+  .right { text-align: right; }
+  .right s { font-size: 12px; color: var(--sub); display: block; }
+  .right b { font-size: 20px; font-weight: 700; display: block; }
+  .right small { font-size: 10px; color: var(--sub); }
+  .cmp { margin: 12px 20px 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; font-size: 12px; }
+  .cmp div { display: flex; justify-content: space-between; padding: 9px 12px; border-top: 1px solid var(--line); color: var(--secondary, #C6C5CA); }
+  .cmp div:first-child { border-top: none; font-weight: 700; color: var(--text); }
+  .pay { text-align: center; font-size: 11px; color: var(--muted); margin: 16px 20px 4px; }
+  .fine { text-align: center; font-size: 9px; color: #A0A1AB; margin: 6px 20px 0; line-height: 1.5; }
+  .notes { max-width: 820px; font-size: 12px; color: #6B6457; margin-top: 18px; line-height: 1.7; }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="grp"><span>ชื่อโปร</span><button data-name="pioneer" class="on">Pioneer Price</button><button data-name="early">Early bird price</button></div>
+  <div class="grp"><span>ตำแหน่ง</span><button data-pos="strip" class="on">แถบบน</button><button data-pos="cta">เหนือปุ่มซื้อ</button><button data-pos="both">ทั้งสอง</button></div>
+  <div class="grp"><span>จำลองเวลา</span><button data-sim="now" class="on">วันนี้</button><button data-sim="last">วันสุดท้าย</button><button data-sim="over">หมดโปรแล้ว</button></div>
+  <div class="grp"><span>ราคา Pro/ปี หลังโปร ฿</span><input id="afterPrice" type="number" value="449" min="300" step="10"></div>
+</div>
+
+<div class="phones">
+
+  <div class="col">
+    <div class="phone"><div class="screen offer">
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="top"><span class="close">×</span><span>Banana Pro</span></div>
+      <div class="scroll" style="padding-bottom:170px">
+        <div class="cardimg"><em>EXCLUSIVE ACCESS</em><b>Banana Pro</b></div>
+        <div class="center">
+          <div class="eyebrow" id="o-eyebrow">✦ BANANA PRO LAUNCH OFFER ✦</div>
+          <p class="h1">ปลดล็อกทุกความสนุก</p>
+          <p class="h2">Banana Pro</p>
+          <p class="lead" id="o-lead">สิทธิ์ฝึกภาษาอังกฤษครบทุกแบบ ในราคาเปิดตัว</p>
+        </div>
+        <div class="cd-strip slot-strip" data-slot="o-strip"></div>
+        <div class="center">
+          <div class="was">ราคาปกติ <s>฿1,440/ปี</s></div>
+          <div class="price" id="o-price">฿299 <small>/ ปี</small></div>
+          <div class="perm" id="o-perm">เฉลี่ยเพียง ฿25 / เดือน</div>
+          <div class="after" id="o-after"></div>
+        </div>
+        <div class="feats">
+          <h3>Banana Pro ได้อะไรบ้าง</h3>
+          <div class="feat"><span>✦</span><span>กล้วยวันละ 24 ลูก<small>เติมให้ทุกชั่วโมง · สะสมได้สูงสุด 25 ลูก</small></span></div>
+          <div class="feat"><span>✦</span><span>All Games<small>ปลดล็อกทุกเกมฝึกภาษาอังกฤษ</small></span></div>
+          <div class="feat"><span>✦</span><span>All Lessons<small>ปลดล็อกทุกบทเรียน</small></span></div>
+          <div class="feat"><span>✦</span><span>Live Talk<small>ฝึกพูดภาษาอังกฤษกับเพื่อน ๆ</small></span></div>
+        </div>
+      </div>
+      <div class="footer">
+        <div class="cd-cta slot-cta" data-slot="o-cta"></div>
+        <button class="btn pro" id="o-btn">เริ่มใช้ Banana Pro · ฿299/ปี</button>
+        <div class="legal" id="o-legal">ราคา ฿299 สำหรับปีแรก จากนั้นต่ออายุอัตโนมัติ ฿299/ปี · ยกเลิกได้ทุกเมื่อในการตั้งค่าสโตร์</div>
+      </div>
+    </div></div>
+    <p>1 · หน้า Paywall (Pro Launch Offer)</p>
+  </div>
+
+  <div class="col">
+    <div class="phone"><div class="screen" id="plansScreen">
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div style="height:36px;display:flex;align-items:center;padding:0 12px"><span class="close" style="color:#fff">×</span></div>
+      <div class="scroll" style="padding-bottom:150px">
+        <div class="hero"><div id="heroCard">Banana Pro</div></div>
+        <div class="headline">เลือกแพ็กเกจที่ใช่<br>แล้วไปฝึกพูดกัน</div>
+        <div class="cd-strip slot-strip" data-slot="p-strip"></div>
+        <div class="tabs"><button data-plan="pro" class="on">Pro</button><button data-plan="max">Pro Max</button></div>
+        <div id="opts"></div>
+        <div class="cmp" id="cmp"></div>
+        <div class="pay" id="payLine"></div>
+        <div class="fine">ต่ออายุอัตโนมัติ ยกเลิกได้ทุกเมื่อในการตั้งค่าสโตร์<br>กู้คืนการซื้อ · ข้อกำหนด · นโยบายความเป็นส่วนตัว</div>
+      </div>
+      <div class="footer">
+        <div class="cd-cta slot-cta" data-slot="p-cta"></div>
+        <button class="btn pro" id="p-btn">เลือก Pro · ฿299</button>
+      </div>
+    </div></div>
+    <p>2 · หน้าเลือกแพ็กเกจ Pro / Pro Max</p>
+  </div>
+
+</div>
+
+<div class="notes">
+  <b>ใน mock นี้:</b> นับถอยหลังถึง 31 ธ.ค. 2026 23:59:59 (เวลาไทย) แบบเวลาจริง ·
+  ป้ายเหลือง = ช่วงโปร, เหลือ &lt; 24 ชม. เปลี่ยนเป็นสีส้มแดง · หมดโปรแล้วแถบหายไปเอง และราคา/ข้อความกลับเป็นราคาใหม่ ·
+  การ์ดรายปีที่มีป้าย “Pioneer Deal” อยู่แล้วจะมีเวลาสั้นๆ ต่อท้าย · ในของจริง วันหมดเขตควรมาจาก API ไม่ฮาร์ดโค้ดในแอป
+</div>
+
+<script>
+const DEADLINE = new Date('2026-12-31T23:59:59+07:00').getTime();
+const S = { name: 'pioneer', pos: 'strip', sim: 'now', plan: 'pro', period: 'year1', after: 449 };
+const PLANS = {
+  pro:  { name: 'Pro', prices: { year1: 299, month3: 240, month1: 120 }, grad: 'var(--pro-grad)', accent: 'var(--pro)', tint: '#1E2C41', cls: 'pro' },
+  max:  { name: 'Pro Max', prices: { year1: 780, month3: 380, month1: 280 }, grad: 'var(--max-grad)', accent: 'var(--max)', tint: '#302A1E', cls: 'max' },
+};
+const PERIOD_LABEL = { year1: '1 ปี', month3: '3 เดือน', month1: '1 เดือน' };
+const $ = (id) => document.getElementById(id);
+const thb = (n) => '฿' + Math.round(n).toLocaleString('en-US');
+
+function nowMs() {
+  if (S.sim === 'last') return DEADLINE - (13 * 3600 + 22 * 60) * 1000 + (Date.now() % 86400000) % 1000;
+  if (S.sim === 'over') return DEADLINE + 1000;
+  return Date.now();
+}
+function left() {
+  const ms = Math.max(0, DEADLINE - nowMs());
+  const s = Math.floor(ms / 1000);
+  return { ms, d: Math.floor(s / 86400), h: Math.floor(s / 3600) % 24, m: Math.floor(s / 60) % 60, s: s % 60 };
+}
+const pad = (n) => String(n).padStart(2, '0');
+const promoName = () => S.name === 'pioneer' ? 'Pioneer Price' : 'Early bird price';
+const afterPro = () => S.after;
+const afterMax = () => Math.round(S.after * 780 / 299 / 10) * 10;
+
+function stripHtml(t, urgent) {
+  const title = urgent ? `${promoName()} วันสุดท้าย` : `${promoName()} ถึง 31 ธ.ค.`;
+  const sub = `จากนั้น Pro ${thb(afterPro())}/ปี`;
+  const blocks = t.d > 0
+    ? [[t.d, 'วัน'], [pad(t.h), 'ชม.'], [pad(t.m), 'นาที'], [pad(t.s), 'วิ']]
+    : [[pad(t.h), 'ชม.'], [pad(t.m), 'นาที'], [pad(t.s), 'วิ']];
+  return `<span class="ic">${urgent ? '⏰' : '🚀'}</span><div class="txt"><div class="t1">${title}</div><div class="t2">${sub}</div></div>
+    <div class="clock">${blocks.map(([v, l]) => `<div><b>${v}</b><i>${l}</i></div>`).join('')}</div>`;
+}
+function ctaHtml(t) {
+  const time = t.d > 0 ? `${t.d} วัน ${pad(t.h)}:${pad(t.m)}:${pad(t.s)}` : `${pad(t.h)}:${pad(t.m)}:${pad(t.s)}`;
+  return `${promoName()} หมดใน <b>${time}</b>`;
+}
+
+function renderOpts(over) {
+  const p = PLANS[S.plan];
+  const t = left(); const urgent = t.ms < 86400000;
+  const short = t.d > 0 ? `เหลือ ${t.d} วัน` : `เหลือ ${pad(t.h)}:${pad(t.m)}:${pad(t.s)}`;
+  $('opts').innerHTML = ['year1', 'month3', 'month1'].map((k) => {
+    const yearly = k === 'year1';
+    let price = p.prices[k];
+    if (over && yearly) price = S.plan === 'pro' ? afterPro() : afterMax();
+    const perNote = k === 'month1' ? 'ชำระสำหรับ 1 เดือน'
+      : (S.plan === 'pro' && yearly) ? `เฉลี่ยเพียง ฿${(price / 365).toFixed(2)}/วัน`
+      : `เฉลี่ย ≈ ฿${Math.round(price / (yearly ? 12 : 3))}/เดือน`;
+    const sel = S.period === k;
+    return `<div class="opt${sel ? ' sel' : ''}" data-period="${k}" style="--accent:${p.accent};--tint:${p.tint};--grad:${p.grad}">
+      <div class="radio">${sel ? '✓' : ''}</div>
+      <div class="mid">
+        ${yearly && !over ? `<div class="tagrow"><span class="otag">Pioneer Deal</span><span class="cd-inline${urgent ? ' urgent' : ''}">${short}</span></div>` : ''}
+        <div class="lbl">${PERIOD_LABEL[k]}${yearly ? '<span class="best">คุ้มที่สุด</span>' : ''}</div>
+        <div class="note">${perNote}</div>
+      </div>
+      <div class="right">${yearly ? `<s>${thb(p.prices.month1 * 12)}</s>` : ''}<b>${thb(price)}</b>${yearly && !over ? `<small>ปีแรก · ต่ออายุ ${thb(price)}</small>` : ''}</div>
+    </div>`;
+  }).join('');
+  $('opts').querySelectorAll('.opt').forEach((el) => el.onclick = () => { S.period = el.dataset.period; render(); });
+}
+
+function render() {
+  const t = left(); const over = t.ms === 0; const urgent = !over && t.ms < 86400000;
+  document.querySelectorAll('.slot-strip').forEach((el) => {
+    el.classList.toggle('hidden', over || S.pos === 'cta');
+    el.classList.toggle('urgent', urgent);
+    el.innerHTML = stripHtml(t, urgent);
+  });
+  document.querySelectorAll('.slot-cta').forEach((el) => {
+    el.classList.toggle('hidden', over || S.pos === 'strip');
+    el.classList.toggle('urgent', urgent);
+    el.innerHTML = ctaHtml(t);
+  });
+
+  const offerPrice = over ? afterPro() : 299;
+  $('o-eyebrow').textContent = over ? '✦ BANANA PRO ✦' : (S.name === 'pioneer' ? '✦ PIONEER PRICE ✦' : '✦ EARLY BIRD PRICE ✦');
+  $('o-lead').textContent = over ? 'สิทธิ์ฝึกภาษาอังกฤษครบทุกแบบ' : 'ราคาสำหรับผู้ใช้รุ่นแรก ถึงสิ้นเดือนนี้เท่านั้น';
+  $('o-price').innerHTML = `${thb(offerPrice)} <small>/ ปี</small>`;
+  $('o-perm').textContent = `เฉลี่ยเพียง ${thb(offerPrice / 12)} / เดือน`;
+  $('o-after').innerHTML = over ? 'ราคาใหม่ตั้งแต่ 1 ม.ค. 2027' : `1 ม.ค. เป็นต้นไป <b>${thb(afterPro())}/ปี</b> · คนที่สมัครแล้วจ่าย ฿299 ต่อไป`;
+  $('o-btn').textContent = `เริ่มใช้ Banana Pro · ${thb(offerPrice)}/ปี`;
+  $('o-legal').textContent = `ราคา ${thb(offerPrice)}/ปี ต่ออายุอัตโนมัติในราคาเดิม · ยกเลิกได้ทุกเมื่อในการตั้งค่าสโตร์`;
+
+  const p = PLANS[S.plan];
+  document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.plan === S.plan));
+  $('heroCard').textContent = 'Banana ' + p.name;
+  $('heroCard').style.background = p.grad;
+  renderOpts(over);
+  let price = p.prices[S.period];
+  if (over && S.period === 'year1') price = S.plan === 'pro' ? afterPro() : afterMax();
+  $('payLine').textContent = `${p.name} · ${PERIOD_LABEL[S.period]} — ชำระ ${thb(price)}`;
+  $('p-btn').textContent = `เลือก ${p.name} · ${thb(price)}`;
+  $('p-btn').className = 'btn ' + p.cls;
+  $('cmp').innerHTML = S.plan === 'pro'
+    ? '<div><span>Pro</span><span>ได้</span></div><div><span>กล้วยวันละ 24 ลูก</span><span>✓</span></div><div><span>ทุกบทเรียน · ทุกเกม</span><span>✓</span></div><div><span>Live Talk</span><span>✓</span></div>'
+    : '<div><span>Pro Max</span><span>ได้</span></div><div><span>กล้วยไม่จำกัด</span><span>✓</span></div><div><span>Free Talk กับ AI</span><span>✓</span></div><div><span>Banana Original Series</span><span>✓</span></div>';
+}
+
+function seg(attr, key, cast) {
+  document.querySelectorAll(`[data-${attr}]`).forEach((b) => b.onclick = () => {
+    document.querySelectorAll(`[data-${attr}]`).forEach((x) => x.classList.toggle('on', x === b));
+    S[key] = cast ? cast(b.dataset[attr]) : b.dataset[attr];
+    render();
+  });
+}
+seg('name', 'name'); seg('pos', 'pos'); seg('sim', 'sim'); seg('plan', 'plan');
+$('afterPrice').oninput = (e) => { const v = +e.target.value; if (v > 0) { S.after = v; render(); } };
+render();
+setInterval(render, 1000);
+</script>
+</body>
+</html>

@@ -22,7 +22,7 @@ function foundationCompletionShared(thai: string): string {
 
 const OPENING_TEXTS: Record<(typeof FOUNDATION_LESSON_IDS)[number], string> = {
   greetings:
-    'สวัสดีครับ {name}! วันนี้เรามาเรียนการทักทายกันครับ — Hello, Hi และทักทายตามเวลาในวัน 😊 เริ่มจากคำแรก: Hello! ลองพูดตามครับ',
+    'สวัสดีครับ! วันนี้เรามาเรียนการทักทายกันครับ — Hello, Hi และทักทายตามเวลาในวัน 😊 เริ่มจากคำแรก: Hello! ลองพูดตามครับ',
   introductions:
     'สวัสดีครับ {name}! วันนี้เราจะฝึกแนะนำตัวครับ 📝 My name is {name}. แปลว่า “ฉันชื่อ {name}” และพูดแบบสั้นว่า I\'m {name}. ได้ ใช้สองแบบนี้เพื่อบอกชื่อของเรา ลองพูดตามว่า “My name is {name}.” ครับ',
   yes_no_maybe:
@@ -85,8 +85,10 @@ const COMPLETION_TEXTS: Record<
     foundationCompletionShared(
       'วันนี้คุณแนะนำตัวเป็นภาษาอังกฤษได้แล้ว ทั้งบอกชื่อ บอกว่ามาจากไหน และตอบเวลาพบคนใหม่ได้',
     ),
-  yes_no_maybe: (name) =>
-    foundationCompletion(name, 'วันนี้คุณตอบ Yes / No / Maybe และคำตอบสั้นๆ ได้แล้ว'),
+  yes_no_maybe: () =>
+    foundationCompletionShared(
+      'วันนี้คุณตอบ Yes / No / Maybe และคำตอบสั้นๆ ได้แล้ว',
+    ),
   polite_expressions: (name) =>
     foundationCompletion(name, 'วันนี้คุณใช้ thank you, you\'re welcome, excuse me และ sorry ได้แล้ว'),
   meet_people: (name) =>

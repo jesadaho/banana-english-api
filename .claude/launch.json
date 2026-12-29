@@ -1,0 +1,124 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "lobby-music-preview",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8765",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "/Users/jesada/Project/banana-english-app/build/lobby-preview"
+      ],
+      "port": 8765
+    },
+    {
+      "name": "ui-studio-demo",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8900",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "/Users/jesada/Documents/Codex/2026-12-18/new-chat/outputs/banana-original-ui-mock"
+      ],
+      "port": 8900
+    },
+    {
+      "name": "judges-preview",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8956",
+        "-d",
+        "/private/tmp/claude-501/s/760005252493/scratchpad/jd-web"
+      ],
+      "port": 8956
+    },
+    {
+      "name": "story-talk-staging",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8080",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "/private/tmp/claude-501/s/760005252493/scratchpad/stg-web"
+      ],
+      "port": 8080
+    },
+    {
+      "name": "banana-art",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8893",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "/Users/jesada/Project/banana-english-art/source"
+      ],
+      "port": 8893
+    },
+    {
+      "name": "banana-site",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8894",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "/Users/jesada/Project/banana-english-app/hosting/public"
+      ],
+      "port": 8894
+    },
+    {
+      "name": "visual-v4",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8768",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "/Users/jesada/Documents/Codex/2026-12-18/new-chat/outputs/banana-visual-v4"
+      ],
+      "port": 8768
+    },
+    {
+      "name": "conversation-demo",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "/Users/jesada/Project/banana-english-art/serve.py",
+        "8830"
+      ],
+      "port": 8830
+    },
+    {
+      "name": "beach-app",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8831",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "/private/tmp/claude-501/s/760005252493/scratchpad/beach-web"
+      ],
+      "port": 8831
+    }
+  ]
+}

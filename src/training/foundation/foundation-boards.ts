@@ -407,7 +407,7 @@ export const FOUNDATION_BOARDS: Record<
   greetings: {
     1: {
       textEn:
-        'สวัสดีครับ {name}! วันนี้เรามาเรียนการทักทายกันครับ — Hello, Hi และทักทายตามเวลาในวัน 😊 เริ่มจากคำแรก: Hello! ลองพูดตามครับ',
+        'สวัสดีครับ! วันนี้เรามาเรียนการทักทายกันครับ — Hello, Hi และทักทายตามเวลาในวัน 😊 เริ่มจากคำแรก: Hello! ลองพูดตามครับ',
       withPraise: false,
       stem: '',
       expectedSpeech: 'Hello',

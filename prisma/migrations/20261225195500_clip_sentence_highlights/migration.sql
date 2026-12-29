@@ -1,0 +1,1 @@
+ALTER TABLE "ClipSentence" ADD COLUMN IF NOT EXISTS "highlights" JSONB;

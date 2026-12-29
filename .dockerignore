@@ -16,3 +16,6 @@ Claude outputs
 .agents
 docs
 *-results
+
+# LiveKit agents (deployed to LiveKit Cloud, not Railway)
+agents

@@ -1,0 +1,64 @@
+{
+  "parameters": {
+    "onboarding_version": {
+      "defaultValue": {
+        "value": "v1"
+      },
+      "valueType": "STRING"
+    },
+    "referral_enabled": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "valueType": "STRING"
+    },
+    "daily_speak_enabled": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "valueType": "BOOLEAN"
+    },
+    "minVersion": {
+      "defaultValue": {
+        "value": ""
+      },
+      "valueType": "STRING"
+    },
+    "line_open_chat_enabled": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "valueType": "STRING"
+    },
+    "foundation_path_version": {
+      "defaultValue": {
+        "value": "v7"
+      },
+      "valueType": "STRING"
+    },
+    "iap_enabled": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "valueType": "STRING"
+    },
+    "maintenance_enabled": {
+      "defaultValue": {
+        "value": "false"
+      },
+      "valueType": "STRING"
+    },
+    "adventure_course_version": {
+      "defaultValue": {
+        "value": "a2"
+      },
+      "valueType": "STRING"
+    },
+    "force_update": {
+      "defaultValue": {
+        "value": "{\"minVersion\":\"\"}"
+      },
+      "valueType": "JSON"
+    }
+  }
+}

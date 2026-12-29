@@ -79,13 +79,15 @@ const NUMBER_TH: Record<string, string> = {
 export const A2_ENGLISH_PRAISES = ["That's right!", 'Very good!', 'Excellent!'] as const;
 const THAI_PRAISE_OPENER_RE =
   /^(?:ถูกต้อง|ทำได้ดีมาก|เยี่ยมเลย|เยี่ยมมาก|เยี่ยม|สุดยอด|เก่งมาก|ดีมาก|ดีเลย|ดีครับ)(?:ครับ)?[!！]?[ \t]*/u;
+const A2_THAI_PRAISE_OPENER_RE =
+  /^(?:ถูกต้อง|ทำได้ดีมาก|เยี่ยมเลย|เยี่ยมมาก|เยี่ยม|สุดยอด|เก่งมาก|ดีมาก|ดีเลย|ดีครับ|ใช่เลย|เป๊ะเลย|เหมาะเลย)(?:ครับ)?[!！]?[ \t]*/u;
 
 /** A2 praises in English: swap a leading Thai praise for one, or put one before a recap. */
 function a2EnglishPraisePrefix(prefix: string, seed: string): string {
   let hash = 0;
   for (const char of seed) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
   const praise = A2_ENGLISH_PRAISES[hash % A2_ENGLISH_PRAISES.length];
-  const rest = prefix.replace(THAI_PRAISE_OPENER_RE, '');
+  const rest = prefix.replace(A2_THAI_PRAISE_OPENER_RE, '');
   if (rest !== prefix || /^[A-Za-z“"]/.test(rest)) {
     if (!rest.trim()) return praise + (rest.includes('\n') ? '\n' : ' ');
     return praise + (rest.startsWith('\n') ? '' : ' ') + rest;
@@ -201,6 +203,10 @@ export async function runV7Turn(input: TrainingEngineTurnInput, gate: TrainingAi
   let aiDebug = scriptedAiDebug();
   if (!exact && isFoundationV7OffTopicProbe(input.userText, current.expectedSpeech)) {
     tier = 'incorrect';
+  } else if (!exact && input.inputMode === 'tap') {
+    // Tap Mode: chips are either in the right order or not — no AI judging
+    // a jumbled sentence as "close".
+    tier = 'incorrect';
   } else if (!exact && !distractor) {
     const result = await gate.runChoiceLessonAssess({
       lessonTitle: input.config.titleEn, coreStep: stepNumber,
@@ -243,7 +249,9 @@ export async function runV7Turn(input: TrainingEngineTurnInput, gate: TrainingAi
     // that happens to start with the same words.
     prefix = rest.trim() ? correctPrefix : '';
   }
-  const text = prefix + next.textEn;
+  const separator = id.startsWith('a2_') && prefix && next.textEn &&
+    !/\s$/u.test(prefix) && !/^\s/u.test(next.textEn) ? '\n' : '';
+  const text = prefix + separator + next.textEn;
   return { reply: { ...next, textEn: text, ttsText: text, praiseText, assessmentTier: tier,
     wasSoftAdvance: tier === 'incorrect' }, aiDebug };
 }

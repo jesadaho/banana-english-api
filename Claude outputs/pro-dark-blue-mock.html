@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pro ดำฟ้า Mock</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&family=Inter:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --yellow:#FFD93D; --charcoal:#2E2E2E; --black:#171717; --gold:#F5CE47; --ink:#FAF8F2; --muted:#B5B5AD; --cream:#FFF6E0; --sec:#6B6B6B;
+          --pro-grad:linear-gradient(110deg,#6386FF 0%,#64BAFF 55%,#80F0EC 100%); --pro-tint:#1E2C41; --pro-accent:#71ADFF; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#ECEAE4; font-family:'IBM Plex Sans Thai',sans-serif; color:var(--charcoal); padding:24px 16px 48px; }
+  h1 { font-size:18px; margin:0 0 4px; }
+  .sub { color:#666; font-size:13px; margin:0 0 20px; }
+  .grid { display:flex; flex-wrap:wrap; gap:20px; justify-content:center; }
+  .col { width:340px; max-width:100%; }
+  .tag { display:inline-block; font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; background:#DDD8CC; color:#555; margin-bottom:10px; }
+  .tag.rec { background:#1E2C41; color:#71ADFF; }
+  .tag.ref { background:#171717; color:#F5CE47; }
+  .phone { background:#FFFDF8; border-radius:28px; overflow:hidden; border:1px solid #DDD8CC; margin-bottom:16px; }
+  .cap { font-size:12px; font-weight:700; color:#888; margin:14px 20px 0; }
+
+  .header { display:flex; align-items:center; gap:16px; padding:16px 20px 20px; }
+  .ring { width:53px; height:53px; border-radius:50%; padding:2.5px; flex-shrink:0; }
+  .avatar { width:48px; height:48px; border-radius:50%; background:#F2E3C4; display:flex; align-items:center; justify-content:center; font-size:26px; }
+  .name { font-size:22px; font-weight:700; line-height:1.25; }
+  .badge { display:inline-block; margin-top:4px; padding:2px 8px; border-radius:8px; font-family:'Inter',sans-serif; font-size:11px; font-weight:800; }
+
+  .sheet-head { padding:16px 24px 28px; text-align:center; }
+  .grab { width:42px; height:4px; border-radius:2px; margin:0 auto 22px; }
+  .medal { width:72px; height:72px; border-radius:50%; margin:0 auto 12px; display:flex; align-items:center; justify-content:center; font-size:34px; }
+  .tier { font-family:'Inter',sans-serif; font-size:28px; font-weight:800; }
+  .until { font-size:14px; margin-top:4px; }
+  .thanks { font-size:13px; margin-top:8px; }
+  .benefits { padding:16px 20px 20px; background:#fff; }
+  .row { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+  .ic { width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+  .bt { font-family:'Inter',sans-serif; font-weight:700; font-size:16px; }
+  .bd { font-size:13px; color:var(--sec); }
+</style>
+</head>
+<body>
+  <h1>Pro สีฟ้า: แบบสว่าง เทียบ แบบดำ-ฟ้า</h1>
+  <p class="sub">แบบดำ-ฟ้าใช้โครงเดียวกับ Pro Max (ดำ-ทอง) แค่เปลี่ยนทองเป็นฟ้าจากหน้าขาย Pro</p>
+
+  <div class="grid">
+    <!-- proposed -->
+    <div class="col">
+      <span class="tag">Pro · ฟ้าสว่าง</span>
+      <div class="phone">
+        <p class="cap">หัวหน้า Home</p>
+        <div class="header">
+          <div class="ring" style="background:var(--pro-grad)"><div class="avatar">🧑</div></div>
+          <div><div class="name">Rookie</div><span class="badge" style="background:var(--pro-tint);color:var(--pro-accent)">PRO</span></div>
+        </div>
+      </div>
+      <div class="phone">
+        <div class="sheet-head" style="background:var(--pro-grad)">
+          <div class="grab" style="background:rgba(30,44,65,.35)"></div>
+          <div class="medal" style="background:#fff">🍌</div>
+          <div class="tier" style="color:var(--pro-tint)">PRO</div>
+          <div class="until" style="color:var(--pro-tint)">ใช้ได้ถึง 24 พ.ย. 2026</div>
+          <div class="thanks" style="color:rgba(30,44,65,.75)">ขอบคุณที่สนับสนุน Banana English</div>
+        </div>
+        <div class="benefits">
+          <div class="row"><div class="ic" style="background:var(--pro-tint);color:var(--pro-accent)">🌿</div><div><div class="bt">More bananas</div><div class="bd">เก็บได้สูงสุด 15 ลูก · เติม 1 ลูกทุก 2 ชม.</div></div></div>
+          <div class="row"><div class="ic" style="background:var(--pro-tint);color:var(--pro-accent)">⊘</div><div><div class="bt">No ads</div><div class="bd">ไม่มีโฆษณาคั่น</div></div></div>
+          <div class="row"><div class="ic" style="background:var(--pro-tint);color:var(--pro-accent)">📖</div><div><div class="bt">Story</div><div class="bd">วิดีโอแอนิเมชันเรื่องสั้น</div></div></div>
+          <div class="row" style="margin:0"><div class="ic" style="background:var(--pro-tint);color:var(--pro-accent)">🎙</div><div><div class="bt">Live Talk</div><div class="bd">เข้าร่วมห้องคุยสดได้</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- dark blue -->
+    <div class="col">
+      <span class="tag rec">Pro · ดำ-ฟ้า</span>
+      <div class="phone">
+        <p class="cap">หัวหน้า Home</p>
+        <div class="header">
+          <div class="ring" style="background:var(--pro-grad)"><div class="avatar">🧑</div></div>
+          <div><div class="name">Rookie</div><span class="badge" style="background:var(--black);color:var(--pro-accent)">PRO</span></div>
+        </div>
+      </div>
+      <div class="phone">
+        <div class="sheet-head" style="background:var(--black)">
+          <div class="grab" style="background:rgba(181,181,173,.7)"></div>
+          <div class="medal" style="background:var(--pro-grad)">🍌</div>
+          <div class="tier" style="background:var(--pro-grad);-webkit-background-clip:text;background-clip:text;color:transparent">PRO</div>
+          <div class="until" style="color:var(--ink)">ใช้ได้ถึง 24 พ.ย. 2026</div>
+          <div class="thanks" style="color:var(--muted)">ขอบคุณที่สนับสนุน Banana English</div>
+        </div>
+        <div class="benefits">
+          <div class="row"><div class="ic" style="background:var(--black);color:var(--pro-accent)">🌿</div><div><div class="bt">More bananas</div><div class="bd">เก็บได้สูงสุด 15 ลูก · เติม 1 ลูกทุก 2 ชม.</div></div></div>
+          <div class="row"><div class="ic" style="background:var(--black);color:var(--pro-accent)">⊘</div><div><div class="bt">No ads</div><div class="bd">ไม่มีโฆษณาคั่น</div></div></div>
+          <div class="row"><div class="ic" style="background:var(--black);color:var(--pro-accent)">📖</div><div><div class="bt">Story</div><div class="bd">วิดีโอแอนิเมชันเรื่องสั้น</div></div></div>
+          <div class="row" style="margin:0"><div class="ic" style="background:var(--black);color:var(--pro-accent)">🎙</div><div><div class="bt">Live Talk</div><div class="bd">เข้าร่วมห้องคุยสดได้</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- pro max reference -->
+    <div class="col">
+      <span class="tag ref">Pro Max · เหมือนเดิม</span>
+      <div class="phone">
+        <p class="cap">หัวหน้า Home</p>
+        <div class="header">
+          <div class="ring" style="background:var(--gold)"><div class="avatar">🧑</div></div>
+          <div><div class="name">Rookie</div><span class="badge" style="background:var(--black);color:var(--gold)">PRO MAX</span></div>
+        </div>
+      </div>
+      <div class="phone">
+        <div class="sheet-head" style="background:var(--black)">
+          <div class="grab" style="background:rgba(181,181,173,.7)"></div>
+          <div class="medal" style="background:var(--gold)">
+            <svg width="36" height="36" viewBox="0 0 36 36"><path d="M3.6 28.1 2.9 13.7 10.1 18.7 18 6.5 25.9 18.7 33.1 13.7 32.4 28.1Z" fill="#171717"/><rect x="3.6" y="27.4" width="28.8" height="5" rx="2.2" fill="#171717"/><circle cx="18" cy="5.8" r="2.5" fill="#171717"/><circle cx="2.9" cy="13" r="2" fill="#171717"/><circle cx="33.1" cy="13" r="2" fill="#171717"/></svg>
+          </div>
+          <div class="tier" style="color:var(--gold)">PRO MAX</div>
+          <div class="until" style="color:var(--ink)">ใช้ได้ถึง 24 ต.ค. 2027</div>
+          <div class="thanks" style="color:var(--muted)">ขอบคุณที่สนับสนุน Banana English</div>
+        </div>
+        <div class="benefits">
+          <div class="row"><div class="ic" style="background:var(--black);color:var(--gold)">∞</div><div><div class="bt">Unlimited lessons</div><div class="bd">เรียนได้ไม่จำกัด ไม่ต้องใช้กล้วย</div></div></div>
+          <div class="row"><div class="ic" style="background:var(--black);color:var(--gold)">⊘</div><div><div class="bt">No ads</div><div class="bd">ไม่มีโฆษณาคั่น</div></div></div>
+          <div class="row"><div class="ic" style="background:var(--black);color:var(--gold)">📖</div><div><div class="bt">Story</div><div class="bd">วิดีโอแอนิเมชันเรื่องสั้น</div></div></div>
+          <div class="row" style="margin:0"><div class="ic" style="background:var(--black);color:var(--gold)">🎙</div><div><div class="bt">Live Talk</div><div class="bd">สร้างห้องคุยสดของคุณเองได้</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

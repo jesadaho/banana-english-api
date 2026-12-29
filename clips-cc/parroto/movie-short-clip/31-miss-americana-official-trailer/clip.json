@@ -1,0 +1,21 @@
+{
+  "category": "Movie short clip",
+  "index": 31,
+  "title": "Miss Americana | Official Trailer",
+  "level": "B2",
+  "duration": "02:03",
+  "source": "YouTube",
+  "pro": false,
+  "views": 15749,
+  "in_app": null,
+  "search_query": "Miss Americana | Official Trailer",
+  "search_url": "https://www.youtube.com/results?search_query=Miss%20Americana%20%7C%20Official%20Trailer",
+  "youtube_id": "q07_k5VKuaQ",
+  "resolved_title": "MISS AMERICANA | Official Trailer | Netflix",
+  "url": "https://www.youtube.com/watch?v=q07_k5VKuaQ",
+  "channel": "Netflix",
+  "resolved_duration": 133,
+  "dest": "/Users/jesada/Project/banana-english-api/clips-cc/parroto/movie-short-clip/31-miss-americana-official-trailer",
+  "ok": false,
+  "subtitle_files": []
+}

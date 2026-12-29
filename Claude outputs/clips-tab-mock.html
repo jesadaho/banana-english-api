@@ -1,0 +1,213 @@
+<!doctype html><meta charset=utf-8>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#FFFCF8;--brown:#5D4037;--banana:#FFD93D;--ink:#2E2E2E;--muted:#8A8A8A;--line:#EFE6D8;--green:#47A850;--red:#FF6B6B;--blue:#3B82F6;--purple:#7660C9}
+*{box-sizing:border-box}
+body{margin:0;padding:28px;background:#E9E4DC;font-family:'IBM Plex Sans Thai',system-ui;color:var(--ink)}
+.row{display:flex;gap:28px;margin-bottom:34px}
+.col h3{margin:0 0 10px;font:800 15px Nunito,'Helvetica Neue',Arial,'IBM Plex Sans Thai';color:#3b2a20}
+.col h3 small{display:block;font:500 12px 'IBM Plex Sans Thai';color:#7a6a5a;margin-top:2px}
+.phone{width:390px;height:844px;border-radius:38px;overflow:hidden;background:var(--cream);position:relative;box-shadow:0 14px 34px #0002;display:flex;flex-direction:column}
+.sb{height:46px;flex:none}
+.phone>*{flex-shrink:0}
+.phone>.tx{flex-shrink:1}
+.en{font-family:Nunito,'Helvetica Neue',Arial,'IBM Plex Sans Thai'}
+.pad{padding:0 18px}
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:6px 18px 10px}
+.hdr h1{margin:0;font:900 28px Nunito,'Helvetica Neue',Arial,'IBM Plex Sans Thai';color:var(--brown)}
+.pill{background:#fff;border:1px solid var(--line);border-radius:20px;padding:4px 10px;font:800 14px Nunito,'Helvetica Neue',Arial,sans-serif}
+.chips{display:flex;gap:8px;padding:0 18px 12px;overflow:hidden}
+.chip{border:1px solid var(--line);background:#fff;border-radius:18px;padding:6px 13px;font-size:13px;font-weight:600;white-space:nowrap;color:#5b4a3c}
+.chip.on{background:var(--brown);color:#fff;border-color:var(--brown)}
+.sec{display:flex;justify-content:space-between;align-items:baseline;padding:4px 18px 8px}
+.sec b{font-size:16px;color:var(--brown)} .sec span{font-size:12px;color:var(--muted)}
+.hscroll{display:flex;gap:12px;padding:0 18px 16px;overflow:hidden}
+.card{width:168px;flex:none}
+.thumb{height:96px;border-radius:14px;position:relative;display:flex;align-items:center;justify-content:center;font-size:40px;overflow:hidden}
+.dur{position:absolute;right:6px;bottom:6px;background:#000a;color:#fff;font:700 10px Nunito,'Helvetica Neue',Arial,sans-serif;border-radius:6px;padding:1px 5px}
+.lvl{position:absolute;left:6px;top:6px;background:#fff;color:var(--brown);font:900 10px Nunito,'Helvetica Neue',Arial,sans-serif;border-radius:6px;padding:1px 6px}
+.pro{position:absolute;right:6px;top:6px;background:#2E2E2E;color:var(--banana);font:900 9px Nunito,'Helvetica Neue',Arial,sans-serif;border-radius:6px;padding:2px 6px}
+.prog{position:absolute;left:0;bottom:0;height:4px;background:var(--banana)}
+.ct{font-size:13px;font-weight:700;margin-top:6px;line-height:1.3;color:#3b2a20}
+.cs{font-size:11px;color:var(--muted);margin-top:2px}
+.cont{margin:0 18px 14px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:10px;display:flex;gap:12px;align-items:center}
+.cont .thumb{width:112px;height:66px;flex:none;font-size:28px}
+.btn{border:none;border-radius:14px;font:800 15px 'IBM Plex Sans Thai';padding:13px;text-align:center}
+.tabbar{margin-top:auto;height:84px;border-top:1px solid var(--line);background:#fff;display:flex;justify-content:space-around;padding-top:8px;flex:none}
+.tab{display:flex;flex-direction:column;align-items:center;font-size:10px;color:var(--muted);gap:2px;width:64px}
+.tab i{font-style:normal;font-size:21px;filter:grayscale(1);opacity:.6}
+.tab.on{color:var(--brown);font-weight:700} .tab.on i{filter:none;opacity:1}
+.video{background:#111;height:219px;position:relative;flex:none;display:flex;align-items:center;justify-content:center;font-size:64px}
+.video .cap{position:absolute;left:12px;right:12px;bottom:12px;text-align:center}
+.video .cap span{background:#000b;color:#fff;font:700 15px Nunito,'Helvetica Neue',Arial,sans-serif;padding:3px 8px;border-radius:6px;line-height:1.7;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.video .cap em{display:block;font-style:normal;margin-top:4px}
+.video .cap em span{font:500 12px 'IBM Plex Sans Thai';color:#ffe9a8}
+.topbar{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between}
+.topbar span{background:#0008;color:#fff;border-radius:16px;padding:3px 10px;font:700 12px Nunito,'Helvetica Neue',Arial,sans-serif}
+.seg{display:flex;margin:12px 18px 8px;background:#F3ECE1;border-radius:14px;padding:4px}
+.seg div{flex:1;text-align:center;padding:8px 0;font-size:13px;font-weight:700;color:#8a7766;border-radius:11px}
+.seg .on{background:#fff;color:var(--brown);box-shadow:0 1px 3px #0001}
+.tx{padding:2px 18px;flex:1;overflow:hidden}
+.line{display:flex;gap:10px;padding:9px 10px;border-radius:12px;margin-bottom:2px}
+.line .t{font:600 11px Nunito,'Helvetica Neue',Arial,sans-serif;color:var(--muted);width:34px;flex:none;padding-top:2px}
+.line p{margin:0;font:700 15px Nunito,'Helvetica Neue',Arial,sans-serif;line-height:1.35;color:#4a3c30}
+.line small{display:block;font:400 12px 'IBM Plex Sans Thai';color:var(--muted);margin-top:2px}
+.line.now{background:#FFF6D6}
+.line.now p{color:#2b1d12}
+.line.done p{color:#b5a99c}
+.ctrls{display:flex;justify-content:space-around;align-items:center;padding:10px 18px 26px;border-top:1px solid var(--line);background:#fff;flex:none}
+.cb{display:flex;flex-direction:column;align-items:center;font-size:10px;color:#7a6a5a;gap:3px}
+.cb b{width:42px;height:42px;border-radius:50%;background:#F5F0E8;display:flex;align-items:center;justify-content:center;font:900 13px Nunito,'Helvetica Neue',Arial,sans-serif;color:var(--brown)}
+.cb.big b{width:62px;height:62px;background:var(--brown);color:#fff;font-size:24px}
+.top2{display:flex;align-items:center;gap:10px;padding:4px 18px 10px}
+.x{font-size:22px;color:#9b8c7d}
+.bar{flex:1;height:10px;background:#F0E8DC;border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--banana);border-radius:6px}
+.q{padding:4px 22px}
+.q .k{font-size:13px;color:#8a7766;font-weight:600}
+.play{margin:14px auto 6px;width:96px;height:96px;border-radius:50%;background:var(--banana);display:flex;align-items:center;justify-content:center;font-size:40px;box-shadow:0 6px 0 #E8B800}
+.speed{display:flex;justify-content:center;gap:8px;margin-bottom:16px}
+.speed span{font:800 12px Nunito,'Helvetica Neue',Arial,sans-serif;border:1px solid var(--line);border-radius:12px;padding:4px 10px;background:#fff;color:#7a6a5a}
+.speed .on{background:var(--brown);color:#fff;border-color:var(--brown)}
+.sent{font:800 21px Nunito,'Helvetica Neue',Arial;line-height:1.6;color:#3b2a20;text-align:center;margin:6px 6px 18px}
+.blank{display:inline-block;min-width:78px;border-bottom:3px solid var(--brown);margin:0 3px}
+.opts{display:grid;gap:10px}
+.opt{background:#fff;border:2px solid var(--line);border-bottom-width:4px;border-radius:16px;padding:14px;font:800 17px Nunito,'Helvetica Neue',Arial,sans-serif;text-align:center;color:#3b2a20}
+.opt.pick{border-color:var(--blue);background:#EEF5FF}
+.slots{min-height:118px;border-bottom:2px dashed #E3D7C6;margin:6px 4px 18px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;padding-bottom:12px}
+.w{background:#fff;border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;padding:8px 12px;font:800 16px Nunito,'Helvetica Neue',Arial,sans-serif;color:#3b2a20}
+.w.ghost{background:#F3ECE1;border-color:#F3ECE1;color:transparent}
+.bank{display:flex;flex-wrap:wrap;gap:9px;justify-content:center}
+.foot{margin-top:auto;padding:14px 18px 30px;flex:none}
+.fb{background:#E9F7EA;padding:14px 18px 30px;margin-top:auto;flex:none}
+.fb.bad{background:#FFECEC}
+.fb h4{margin:0 0 6px;font:800 17px 'IBM Plex Sans Thai';color:var(--green)}
+.fb.bad h4{color:#D9534F}
+.fb p{margin:0 0 4px;font:700 15px Nunito,'Helvetica Neue',Arial,sans-serif;color:#2b1d12}
+.fb small{display:block;color:#6d6155;font-size:12px;margin-bottom:12px}
+.shadow{padding:0 22px}
+.big{font:800 24px Nunito,'Helvetica Neue',Arial,sans-serif;line-height:1.5;text-align:center;margin:10px 0 6px}
+.g{color:var(--green)} .o{color:#E8930C} .r{color:#E0524C;text-decoration:underline wavy #E0524C55}
+.score{display:flex;justify-content:center;align-items:baseline;gap:6px;margin:6px 0 12px}
+.score b{font:900 44px Nunito,'Helvetica Neue',Arial,sans-serif;color:var(--green)} .score span{font-size:13px;color:var(--muted)}
+.compare{display:flex;gap:10px;margin:8px 0 14px}
+.compare div{flex:1;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;font-size:12px;color:#6d6155;display:flex;align-items:center;gap:8px}
+.compare i{font-style:normal;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#F5F0E8}
+.tip{background:#FFF6D6;border-radius:14px;padding:10px 12px;font-size:12px;color:#6d5a2c;line-height:1.5}
+.mic{width:84px;height:84px;border-radius:50%;background:var(--red);margin:4px auto 0;display:flex;align-items:center;justify-content:center;font-size:34px;box-shadow:0 0 0 10px #FF6B6B33}
+.wave{display:flex;gap:3px;justify-content:center;align-items:center;height:36px;margin:14px 0 8px}
+.wave i{width:4px;border-radius:2px;background:#d8c8b4}
+.stat{display:flex;gap:10px;padding:0 18px;margin-bottom:12px}
+.stat div{flex:1;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.stat b{display:block;font:900 26px Nunito,'Helvetica Neue',Arial,sans-serif;color:var(--brown)} .stat span{font-size:11px;color:var(--muted)}
+.rev{margin:0 18px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:6px 12px}
+.rev div{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #F3ECE1;font:700 14px Nunito,'Helvetica Neue',Arial,sans-serif}
+.rev div:last-child{border:none}
+.rev small{font:400 12px 'IBM Plex Sans Thai';color:var(--muted)}
+.note{font-size:11px;color:#7a6a5a;margin-top:8px;max-width:390px;line-height:1.5}
+</style>
+<body>
+<div class="row">
+<!-- 1 Library -->
+<div class="col"><h3>① แท็บ "คลิป" (Library)<small>ดูต่อ · กรองระดับ · แถวตามหมวด</small></h3>
+<div class="phone"><div class="sb"></div>
+<div class="hdr"><h1>คลิป</h1><div style="display:flex;gap:6px"><span class="pill">🔥 4</span><span class="pill">🍌 12</span></div></div>
+<div class="cont"><div class="thumb" style="background:linear-gradient(135deg,#FFE29A,#FFB86B)">☕<div class="prog" style="width:45%"></div></div>
+<div style="flex:1"><div style="font-size:11px;color:var(--muted)">ดูต่อ · ประโยค 6/14</div><div class="ct en" style="margin-top:2px">Ordering at a Café</div>
+<div style="margin-top:6px;display:inline-block;background:var(--banana);border-radius:10px;padding:4px 12px;font-weight:800;font-size:12px">เล่นต่อ ▶</div></div></div>
+<div class="chips"><span class="chip on">ทั้งหมด</span><span class="chip">A1</span><span class="chip">A2</span><span class="chip">B1</span><span class="chip">สั้น &lt; 1 นาที</span></div>
+<div class="sec"><b>ชีวิตประจำวัน</b><span>ดูทั้งหมด ›</span></div>
+<div class="hscroll">
+ <div class="card"><div class="thumb" style="background:linear-gradient(135deg,#B8E1FF,#7FB3FF)">🛒<span class="lvl">A1</span><span class="dur">0:48</span></div><div class="ct en">At the Supermarket</div><div class="cs">12 ประโยค · ⭐ 4.8</div></div>
+ <div class="card"><div class="thumb" style="background:linear-gradient(135deg,#C7F0C2,#7FCF8B)">🚕<span class="lvl">A2</span><span class="dur">1:12</span></div><div class="ct en">Taking a Taxi</div><div class="cs">16 ประโยค</div></div>
+</div>
+<div class="sec"><b>ซีรีส์ & หนังสั้น</b><span>ดูทั้งหมด ›</span></div>
+<div class="hscroll">
+ <div class="card"><div class="thumb" style="background:linear-gradient(135deg,#2b2a6e,#c0476b)">🎬<span class="lvl">A2</span><span class="pro">PRO</span><span class="dur">1:30</span></div><div class="ct en">First Day at Work</div><div class="cs">18 ประโยค</div></div>
+ <div class="card"><div class="thumb" style="background:linear-gradient(135deg,#ffd1dc,#ff8fab)">💌<span class="lvl">B1</span><span class="pro">PRO</span><span class="dur">2:05</span></div><div class="ct en">The Wrong Number</div><div class="cs">22 ประโยค</div></div>
+</div>
+<div class="tabbar"><div class="tab"><i>📘</i>เรียน</div><div class="tab"><i>💬</i>สนทนา</div><div class="tab on"><i>🎬</i>คลิป</div><div class="tab"><i>🎮</i>เกม</div><div class="tab"><i>📈</i>พัฒนาการ</div></div>
+</div><div class="note">แท็บบาร์มีได้ 5 ช่อง → เสนอให้ "คลิป" แทน "ตั้งค่า" แล้วย้ายตั้งค่าไปเป็นไอคอน ⚙️ มุมขวาบนของหน้าพัฒนาการ</div></div>
+
+<!-- 2 Player -->
+<div class="col"><h3>② ดูคลิป (Watch)<small>ซับ EN/TH · บทพูดเลื่อนตาม · แตะประโยคเพื่อเล่นซ้ำ</small></h3>
+<div class="phone" style="background:#fff"><div class="sb" style="background:#111"></div>
+<div class="video" style="background:linear-gradient(135deg,#6b4a2b,#2a1a10)">☕
+ <div class="topbar"><span>✕</span><span>A2 · 0:48 / 1:46</span></div>
+ <div class="cap"><span>Can I get a large iced latte, please?</span><em><span>ขอลาเต้เย็นแก้วใหญ่หนึ่งแก้วค่ะ</span></em></div></div>
+<div class="seg"><div class="on">👀 ดู</div><div>🧩 ฝึกฟัง</div><div>🗣️ Shadow</div></div>
+<div class="tx">
+ <div class="line done"><span class="t">0:31</span><p>Hi! What can I get for you?<small>สวัสดีค่ะ รับอะไรดีคะ</small></p></div>
+ <div class="line done"><span class="t">0:36</span><p>Hmm, let me think.<small>อืม ขอคิดก่อนนะ</small></p></div>
+ <div class="line now"><span class="t">0:44</span><p>Can I get a large iced latte, please?<small>ขอลาเต้เย็นแก้วใหญ่หนึ่งแก้วค่ะ</small></p></div>
+ <div class="line"><span class="t">0:49</span><p>Sure. For here or to go?<small>ได้ค่ะ ทานที่นี่หรือกลับบ้านคะ</small></p></div>
+ <div class="line"><span class="t">0:53</span><p>To go, please.<small>กลับบ้านค่ะ</small></p></div>
+ <div class="line"><span class="t">0:56</span><p>That'll be ninety-five baht.<small>ทั้งหมด 95 บาทค่ะ</small></p></div>
+</div>
+<div class="ctrls">
+ <div class="cb"><b>CC</b>ซับ</div><div class="cb"><b>⟲</b>ประโยคนี้</div><div class="cb big"><b>❚❚</b></div><div class="cb"><b>0.75</b>ความเร็ว</div><div class="cb"><b>🔁</b>วนซ้ำ</div>
+</div>
+</div><div class="note">แตะคำในซับ → ป๊อปอัปความหมายไทย + เสียง + "บันทึกคำ" (ไม่ต้องออกจากคลิป)</div></div>
+
+<!-- 3 Choice -->
+<div class="col"><h3>③ ฝึกฟัง: เลือกคำที่ได้ยิน<small>ระดับเริ่มต้น · คำหลอกที่เสียงคล้ายกัน</small></h3>
+<div class="phone"><div class="sb"></div>
+<div class="top2"><span class="x">✕</span><div class="bar"><i style="width:38%"></i></div><span class="en" style="font-weight:800;color:var(--brown)">5/14</span></div>
+<div class="q"><div class="k">ฟังแล้วเลือกคำที่หายไป</div>
+<div class="play">🔊</div>
+<div class="speed"><span>🐢 0.5</span><span class="on">0.75</span><span>1×</span><span>💡 ดูซับไทย</span></div>
+<div class="sent">Can I get a <span class="blank"></span> iced latte, please?</div>
+<div class="opts"><div class="opt">lunch</div><div class="opt pick">large</div><div class="opt">launch</div></div>
+</div>
+<div class="foot"><div class="btn" style="background:var(--brown);color:#fff">ตรวจคำตอบ</div></div>
+</div><div class="note">ช่องว่างเลือกจากคำสำคัญ (คำศัพท์ใหม่ / คำที่ฟังยาก เช่น can–can't, 'll, ตัวเลข) · ช้อยส์หลอกใช้คำเสียงคล้าย</div></div>
+</div>
+
+<div class="row">
+<!-- 4 Reorder -->
+<div class="col"><h3>④ ฝึกฟัง: เรียงประโยค<small>ระดับกลาง · แตะคำเพื่อวางเรียง แทนการพิมพ์</small></h3>
+<div class="phone"><div class="sb"></div>
+<div class="top2"><span class="x">✕</span><div class="bar"><i style="width:43%"></i></div><span class="en" style="font-weight:800;color:var(--brown)">6/14</span></div>
+<div class="q"><div class="k">ฟังแล้วเรียงคำให้ตรงกับที่ได้ยิน</div>
+<div style="display:flex;align-items:center;gap:14px;margin:12px 0 14px">
+ <div class="play" style="width:64px;height:64px;font-size:28px;margin:0;box-shadow:0 4px 0 #E8B800">🔊</div>
+ <div class="speed" style="margin:0;justify-content:flex-start"><span class="on">🐢 ช้า</span><span>เล่นซ้ำ 2/3</span></div>
+</div>
+<div class="slots"><span class="w">Sure.</span><span class="w">For</span><span class="w">here</span></div>
+<div class="bank"><span class="w">go?</span><span class="w ghost">For</span><span class="w">to</span><span class="w ghost">here</span><span class="w">or</span><span class="w ghost">Sure.</span><span class="w" style="border-style:dashed">two</span></div>
+</div>
+<div class="fb"><h4>✓ ถูกต้อง! +1 🍌</h4><p>Sure. For here or to go?</p><small>ได้ค่ะ ทานที่นี่หรือกลับบ้านคะ · "to go" = สั่งกลับบ้าน</small>
+<div style="display:flex;gap:10px"><div class="btn" style="flex:1;background:#fff;color:var(--brown);border:1px solid var(--line)">🗣️ พูดตาม</div><div class="btn" style="flex:2;background:var(--green);color:#fff">ต่อไป</div></div></div>
+</div><div class="note">ระดับสูงขึ้นเพิ่มคำหลอก (กรอบประ เช่น "two" vs "to") · ตอบผิด → ไฮไลต์ตำแหน่งที่ผิด แล้วเล่นท่อนนั้นช้าให้ฟังอีกรอบ</div></div>
+
+<!-- 5 Shadow -->
+<div class="col"><h3>⑤ Shadowing<small>ฟังต้นฉบับ → พูดทับ → ให้คะแนนรายคำ</small></h3>
+<div class="phone"><div class="sb"></div>
+<div class="top2"><span class="x">✕</span><div class="bar"><i style="width:43%"></i></div><span class="en" style="font-weight:800;color:var(--brown)">6/14</span></div>
+<div class="video" style="height:150px;margin:0 18px;border-radius:18px;background:linear-gradient(135deg,#6b4a2b,#2a1a10);font-size:44px">☕</div>
+<div class="shadow">
+<div class="big"><span class="g">Sure.</span> <span class="g">For</span> <span class="o">here</span> <span class="g">or</span> <span class="r">to go?</span></div>
+<div style="text-align:center;font-size:12px;color:var(--muted)">ได้ค่ะ ทานที่นี่หรือกลับบ้านคะ</div>
+<div class="score"><b>82</b><span>/ 100 · จังหวะดี 👍</span></div>
+<div class="compare"><div><i>▶</i>ต้นฉบับ</div><div><i>🎙️</i>เสียงฉัน</div><div><i>⇄</i>ฟังสลับ</div></div>
+<div class="tip">💡 <b class="en">"to go"</b> พูดเชื่อมเป็น <b class="en">/tə ɡoʊ/</b> เสียง "ทะ-โก" ลองพูดเร็วต่อกันอีกครั้ง</div>
+<div class="wave"><i style="height:13px;background:#FF6B6B"></i><i style="height:24px;background:#FF6B6B"></i><i style="height:23px;background:#FF6B6B"></i><i style="height:10px;background:#FF6B6B"></i><i style="height:17px;background:#FF6B6B"></i><i style="height:25px;background:#FF6B6B"></i><i style="height:21px;background:#FF6B6B"></i><i style="height:26px;background:#FF6B6B"></i><i style="height:24px;background:#FF6B6B"></i><i style="height:8px;background:#FF6B6B"></i><i style="height:25px;background:#FF6B6B"></i><i style="height:6px;background:#FF6B6B"></i><i style="height:32px;background:#FF6B6B"></i><i style="height:21px;background:#FF6B6B"></i><i style="height:14px;background:#FF6B6B"></i><i style="height:23px;background:#FF6B6B"></i><i style="height:13px;background:#FF6B6B"></i><i style="height:12px;background:#FF6B6B"></i><i style="height:28px;background:#FF6B6B"></i><i style="height:21px;background:#FF6B6B"></i><i style="height:23px;background:#FF6B6B"></i><i style="height:32px;background:#FF6B6B"></i><i style="height:23px;background:#d8c8b4"></i><i style="height:21px;background:#d8c8b4"></i><i style="height:18px;background:#d8c8b4"></i><i style="height:26px;background:#d8c8b4"></i><i style="height:33px;background:#d8c8b4"></i><i style="height:10px;background:#d8c8b4"></i><i style="height:13px;background:#d8c8b4"></i><i style="height:26px;background:#d8c8b4"></i><i style="height:10px;background:#d8c8b4"></i><i style="height:33px;background:#d8c8b4"></i><i style="height:22px;background:#d8c8b4"></i><i style="height:18px;background:#d8c8b4"></i><i style="height:29px;background:#d8c8b4"></i><i style="height:6px;background:#d8c8b4"></i><i style="height:27px;background:#d8c8b4"></i><i style="height:30px;background:#d8c8b4"></i><i style="height:8px;background:#d8c8b4"></i><i style="height:11px;background:#d8c8b4"></i></div>
+<div class="mic">🎙️</div>
+<div style="text-align:center;font-size:12px;color:var(--muted);margin-top:14px">กดค้างแล้วพูดพร้อมคลิป · ปล่อยเพื่อจบ</div>
+</div>
+</div><div class="note">ใช้ระบบให้คะแนนออกเสียงที่มีอยู่แล้วในแอป (การออกเสียง) · สีเขียว/ส้ม/แดงรายคำ</div></div>
+
+<!-- 6 Summary -->
+<div class="col"><h3>⑥ จบคลิป (Summary)<small>สรุปฟัง + พูด · คำที่ควรทบทวน</small></h3>
+<div class="phone"><div class="sb"></div>
+<div style="text-align:center;padding:24px 18px 10px"><div style="font-size:64px">🎉</div>
+<div style="font:900 24px 'IBM Plex Sans Thai';color:var(--brown)">จบคลิปแล้ว!</div><div class="en" style="color:var(--muted);font-weight:700">Ordering at a Café · A2</div></div>
+<div class="stat"><div><b>12/14</b><span>ฟังถูก</span></div><div><b>84</b><span>Shadow เฉลี่ย</span></div><div><b>+6</b><span>🍌 ที่ได้</span></div></div>
+<div class="sec"><b>ประโยคที่ควรฟังอีก</b><span>2</span></div>
+<div class="rev"><div><span>Sure. For here or to go?<br><small>ฟังไม่ทัน "to go"</small></span><span>▶</span></div><div><span>That'll be ninety-five baht.<br><small>"That'll" · ตัวเลข</small></span><span>▶</span></div></div>
+<div class="sec" style="margin-top:12px"><b>คำที่บันทึกไว้</b><span>3</span></div>
+<div class="chips" style="flex-wrap:wrap"><span class="chip">iced latte</span><span class="chip">to go</span><span class="chip">That'll be…</span></div>
+<div class="foot"><div class="btn" style="background:var(--banana);color:#3b2a20;margin-bottom:10px">คลิปถัดไป ▶</div><div class="btn" style="background:#fff;color:var(--brown);border:1px solid var(--line)">ฝึกประโยคที่พลาดอีกรอบ</div></div>
+</div><div class="note">คำที่บันทึก → ไปเป็น Word Cards ทบทวนได้ · นับเข้า streak และสถิติการฟังในหน้าพัฒนาการ</div></div>
+</div>
+</body>

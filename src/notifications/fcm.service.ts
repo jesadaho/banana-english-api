@@ -76,6 +76,54 @@ export class FcmService implements OnModuleInit {
     return invalidTokens;
   }
 
+  /**
+   * Data-only ("silent") message to every device subscribed to [topic].
+   * No banner: apps use it to refresh state in the background/foreground.
+   */
+  async sendTopicData(topic: string, data: Record<string, string>): Promise<void> {
+    if (!this.enabled) return;
+    try {
+      await admin.messaging().send({
+        topic,
+        data,
+        android: { priority: 'high', ttl: 60_000 },
+        apns: {
+          headers: { 'apns-push-type': 'background', 'apns-priority': '5' },
+          payload: { aps: { contentAvailable: true } },
+        },
+      });
+    } catch (error) {
+      this.logger.warn(`FCM topic send failed (${topic}): ${String(error)}`);
+    }
+  }
+
+  /** Visible push to every device subscribed to [topic]. */
+  async sendTopicNotification(
+    topic: string,
+    title: string,
+    body: string,
+    data: Record<string, string>,
+  ): Promise<boolean> {
+    if (!this.enabled) return false;
+    try {
+      await admin.messaging().send({
+        topic,
+        // Body is optional: a title-only push is fine on iOS and Android.
+        notification: body ? { title, body } : { title },
+        data,
+        android: { priority: 'high', ttl: 30 * 60_000 },
+        apns: {
+          headers: { 'apns-priority': '10', 'apns-expiration': String(Math.floor(Date.now() / 1000) + 30 * 60) },
+          payload: { aps: { sound: 'default' } },
+        },
+      });
+      return true;
+    } catch (error) {
+      this.logger.warn(`FCM topic notification failed (${topic}): ${String(error)}`);
+      return false;
+    }
+  }
+
   async sendAndPersist(params: {
     userId: string;
     tokens: string[];
