@@ -3639,8 +3639,14 @@ ${text}`,
             onDelay: () => {
               this.llmUsage?.record('hedge_delay', mode, performance.now() - started, true);
             },
-            onWinner: (winner, elapsedMs) => {
-              this.llmUsage?.record(winner === 'primary' ? 'hedge_winner_thaillm' : 'hedge_winner_together', mode, elapsedMs, true);
+            onWinner: (winner, elapsedMs, result) => {
+              const thaillm = winner === 'primary';
+              this.llmUsage?.record(thaillm ? 'hedge_winner_thaillm' : 'hedge_winner_together', mode, elapsedMs, true);
+              if (result.delayed) {
+                this.llmUsage?.record(thaillm ? 'hedge_race_thaillm' : 'hedge_race_together', mode, elapsedMs, true);
+              } else {
+                this.llmUsage?.record(thaillm ? 'hedge_early_thaillm' : 'hedge_early_together', mode, elapsedMs, true);
+              }
             },
           });
         } catch (error) {

@@ -38,6 +38,26 @@ test('a slow primary starts the secondary and the first valid reply wins', async
   assert.equal(primaryAborted, true);
 });
 
+test('winner callback says whether the secondary had started', async () => {
+  const early: boolean[] = [];
+  await hedgeAfterDelay({
+    delayMs: 40,
+    primary: async () => 'thaillm',
+    secondary: async () => 'together',
+    onWinner: (_winner, _elapsedMs, result) => early.push(result.delayed),
+  });
+  assert.deepEqual(early, [false]);
+
+  const raced: Array<{ winner: string; delayed: boolean }> = [];
+  await hedgeAfterDelay({
+    delayMs: 15,
+    primary: () => new Promise<string>((resolve) => setTimeout(() => resolve('thaillm'), 40)),
+    secondary: async () => 'together',
+    onWinner: (winner, _elapsedMs, result) => raced.push({ winner, delayed: result.delayed }),
+  });
+  assert.deepEqual(raced, [{ winner: 'secondary', delayed: true }]);
+});
+
 test('primary can still win after the secondary has started', async () => {
   const result = await hedgeAfterDelay({
     delayMs: 15,

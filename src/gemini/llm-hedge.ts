@@ -37,7 +37,11 @@ export async function hedgeAfterDelay<T>(input: {
   secondary: (signal: AbortSignal) => Promise<T>;
   signal?: AbortSignal;
   onDelay?: () => void;
-  onWinner?: (winner: 'primary' | 'secondary', elapsedMs: number) => void;
+  onWinner?: (
+    winner: 'primary' | 'secondary',
+    elapsedMs: number,
+    result: { delayed: boolean },
+  ) => void;
 }): Promise<T> {
   const started = performance.now();
   const elapsed = () => Math.round(performance.now() - started);
@@ -65,13 +69,13 @@ export async function hedgeAfterDelay<T>(input: {
     ]);
 
     if (first.kind === 'primary' && first.result.ok) {
-      input.onWinner?.('primary', elapsed());
+      input.onWinner?.('primary', elapsed(), { delayed: false });
       return first.result.value;
     }
 
     if (first.kind === 'primary') {
       const secondary = await input.secondary(secondaryCtl.signal);
-      input.onWinner?.('secondary', elapsed());
+      input.onWinner?.('secondary', elapsed(), { delayed: false });
       return secondary;
     }
 
@@ -83,7 +87,7 @@ export async function hedgeAfterDelay<T>(input: {
     ]);
     if (winner.side === 'primary') secondaryCtl.abort();
     else primaryCtl.abort();
-    input.onWinner?.(winner.side, elapsed());
+    input.onWinner?.(winner.side, elapsed(), { delayed: true });
     return winner.value;
   } finally {
     if (delayTimer) clearTimeout(delayTimer);

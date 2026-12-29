@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { summarizeHedgeRace } from './hedge-race-report';
 
 @Injectable()
 export class LlmUsageService {
@@ -169,6 +170,7 @@ export class LlmUsageService {
       byProvider,
       diagnostics: await this.diagnosticReport(from, to),
       hedge,
+      hedgeRace: summarizeHedgeRace(rows),
       timeoutFallback: [...timeoutFallback.values()].map((row) => ({
         provider: row.provider,
         calls: row.calls,
