@@ -185,17 +185,50 @@ describe('CFO report formula wiring', () => {
 });
 
 describe('CFO report N/A cases', () => {
-  it('keeps a missing Gemini bill and missing ads as N/A, not zero', () => {
+  it('keeps a missing Gemini bill as N/A, and shows known ads when one channel is missing', () => {
     const report = assembleCfoReport(
       fixture({
-        current: slice({ apiCostThb: null, facebookAdsThb: null, otherAdsThb: 20 }),
+        current: slice({ apiCostThb: null, facebookAdsThb: 880, otherAdsThb: null }),
       }),
     );
     assert.deepEqual(report.kpis.apiCostThb.current, { status: 'na', reason: 'missing_api_cost' });
-    assert.equal(report.kpis.adsCostThb.current.status, 'na');
+    assert.deepEqual(report.kpis.adsCostThb.current, { status: 'ok', value: 880 });
+    assert.deepEqual(report.kpis.adsCostThb.unknown, ['other']);
+    assert.equal(report.kpis.adsCostThb.partial, true);
     assert.equal(report.kpis.contributionThb.current.status, 'na');
     assert.equal(report.kpis.operatingProfitThb.current.status, 'na');
-    assert.equal(report.kpis.profitMargin.current.status, 'na');
+
+    const knownProfit = assembleCfoReport(
+      fixture({
+        current: slice({ facebookAdsThb: 880, otherAdsThb: null }),
+      }),
+    );
+    assert.deepEqual(knownProfit.kpis.adsCostThb.current, { status: 'ok', value: 880 });
+    assert.equal(knownProfit.kpis.operatingProfitThb.current.status, 'ok');
+    assert.equal(knownProfit.kpis.operatingProfitThb.partial, true);
+
+    const noAds = assembleCfoReport(
+      fixture({
+        current: slice({ facebookAdsThb: null, otherAdsThb: null }),
+      }),
+    );
+    assert.equal(noAds.kpis.adsCostThb.current.status, 'na');
+    assert.equal(noAds.kpis.operatingProfitThb.current.status, 'na');
+  });
+
+  it('divides paid by new accounts, and D1/D7 by each mature cohort', () => {
+    const report = assembleCfoReport(fixture());
+    const paid = report.funnel.steps.find((step) => step.key === 'paid');
+    const d1 = report.funnel.steps.find((step) => step.key === 'd1');
+    const d7 = report.funnel.steps.find((step) => step.key === 'd7');
+    assert.equal(paid?.conversionOf, 'new_accounts');
+    assert.deepEqual(paid?.conversion, { status: 'ok', value: 0.5 });
+    assert.equal(d1?.conversionOf, 'd1_mature_cohort');
+    assert.deepEqual(d1?.baseCount, { status: 'ok', value: 1 });
+    assert.deepEqual(d1?.conversion, { status: 'ok', value: 1 });
+    assert.equal(d7?.conversionOf, 'd7_mature_cohort');
+    assert.deepEqual(d7?.baseCount, { status: 'ok', value: 1 });
+    assert.deepEqual(d7?.conversion, { status: 'ok', value: 1 });
   });
 
   it('marks in-app ad revenue, ROAS, and missing product dimensions as N/A', () => {

@@ -84,11 +84,16 @@ describe('CFO contribution', () => {
     );
   });
 
-  it('returns N/A when Facebook or other-channel ads are missing', () => {
-    assert.deepEqual(adsCostThb(null, 20), cfoNa('missing_facebook_ads'));
-    assert.deepEqual(adsCostThb(20, null), cfoNa('missing_other_ads'));
+  it('keeps known ad spend when the other channel is missing', () => {
+    assert.deepEqual(adsCostThb(null, 20), cfoOk(20));
+    assert.deepEqual(adsCostThb(20, null), cfoOk(20));
+    assert.deepEqual(adsCostThb(null, null), cfoNa('missing_ads_cost'));
     assert.deepEqual(
-      contributionThb(cfoOk(1000), 10, adsCostThb(null, 0)),
+      contributionThb(cfoOk(1000), 10, adsCostThb(880, null)),
+      cfoOk(110),
+    );
+    assert.deepEqual(
+      contributionThb(cfoOk(1000), 10, adsCostThb(null, null)),
       cfoNa('missing_ads_cost'),
     );
   });

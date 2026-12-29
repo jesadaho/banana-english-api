@@ -1,4 +1,5 @@
 import {
+  adsCostBreakdown,
   adsCostThb,
   bangkokMonthProgress,
   cfoNa,
@@ -213,7 +214,8 @@ function moneyKpis(slice: CfoSliceFacts, from: string, to: string, usdThb: numbe
   const storeFee = storeFeeThb(slice.storeListPriceThb);
   const revenue = cfoOk(Math.round(slice.revenueThb));
   const net = netRevenueThb(slice.revenueThb, storeFee);
-  const ads = adsCostThb(slice.facebookAdsThb, slice.otherAdsThb);
+  const adsParts = adsCostBreakdown(slice.facebookAdsThb, slice.otherAdsThb);
+  const ads = adsParts.knownThb;
   const api =
     slice.apiCostThb == null ? cfoNa('missing_api_cost') : cfoOk(Math.round(slice.apiCostThb));
   const contribution = contributionThb(net, slice.apiCostThb, ads);
@@ -221,22 +223,36 @@ function moneyKpis(slice: CfoSliceFacts, from: string, to: string, usdThb: numbe
   const liveTalk = liveTalkCostThb(slice.liveTalkSessions);
   const operating = operatingProfitThb(contribution, asFigure(fixed), liveTalk);
   const margin = profitMargin(operating, slice.revenueThb);
-  return { storeFee, revenue, net, ads, api, contribution, fixed, liveTalk, operating, margin };
+  return {
+    storeFee,
+    revenue,
+    net,
+    ads,
+    adsParts,
+    api,
+    contribution,
+    fixed,
+    liveTalk,
+    operating,
+    margin,
+    adsPartial: adsParts.unknown.length > 0 && ads.status === 'ok',
+  };
 }
 
 function funnelStep(
   key: string,
   label: string,
   count: CfoValue,
-  previousCount: CfoValue,
+  baseCount: CfoValue,
   ads: CfoValue,
+  conversionOf: string,
 ) {
   const conversion =
-    count.status === 'na' || previousCount.status === 'na'
+    count.status === 'na' || baseCount.status === 'na'
       ? count.status === 'na'
         ? count
-        : previousCount
-      : ratio(count.value, previousCount.value);
+        : baseCount
+      : ratio(count.value, baseCount.value);
   const dropOff = conversion.status === 'na' ? conversion : cfoOk(1 - conversion.value);
   const costPerPersonThb =
     ads.status === 'na'
@@ -246,7 +262,16 @@ function funnelStep(
         : count.value === 0
           ? { status: 'na' as const, reason: 'zero_denominator' }
           : cfoOk(Math.round(ads.value / count.value));
-  return { key, label, count, conversion, dropOff, costPerPersonThb };
+  return {
+    key,
+    label,
+    count,
+    conversion,
+    conversionOf,
+    baseCount,
+    dropOff,
+    costPerPersonThb,
+  };
 }
 
 function retained(
@@ -377,7 +402,8 @@ function segmentRows(
 
 function scorecardRow(facts: CfoMonthFacts, previousRevenue: number | null, usdThb: number) {
   const storeFee = storeFeeThb(facts.storeListPriceThb);
-  const ads = adsCostThb(facts.facebookAdsThb, facts.otherAdsThb);
+  const adsParts = adsCostBreakdown(facts.facebookAdsThb, facts.otherAdsThb);
+  const ads = adsParts.knownThb;
   const net = netRevenueThb(facts.revenueThb, storeFee);
   const contribution = contributionThb(net, facts.apiCostThb, ads);
   const fixed = fixedCostThb(usdThb);
@@ -390,6 +416,10 @@ function scorecardRow(facts: CfoMonthFacts, previousRevenue: number | null, usdT
     revenueThb: cfoOk(Math.round(facts.revenueThb)),
     storeFeeThb: storeFee,
     adsThb: ads,
+    facebookAdsThb: adsParts.facebookThb,
+    otherAdsThb: adsParts.otherThb,
+    adsUnknown: adsParts.unknown,
+    profitPartial: adsParts.unknown.length > 0 && operating.status === 'ok',
     apiCostThb:
       facts.apiCostThb == null ? cfoNa('missing_api_cost') : cfoOk(Math.round(facts.apiCostThb)),
     fixedCostThb: fixed,
@@ -426,14 +456,16 @@ export function assembleCfoReport(input: CfoReportInput) {
   const d7 = retained(input.cohort, 7);
   const paid = input.cohort.filter((user) => user.paid).length;
   const start = cfoOk(input.cohort.length);
+  const d1Base = d1.eligible > 0 ? cfoOk(d1.eligible) : d1.count;
+  const d7Base = d7.eligible > 0 ? cfoOk(d7.eligible) : d7.count;
   const funnel = [
-    funnelStep('accounts', 'New database accounts', start, start, ads),
-    funnelStep('opened_app', 'Opened the app', cfoOk(opened), start, ads),
-    funnelStep('onboarded', 'Finished onboarding', cfoOk(onboarded), cfoOk(opened), ads),
-    funnelStep('first_lesson', 'First lesson', cfoOk(firstLesson), cfoOk(onboarded), ads),
-    funnelStep('d1', 'Returned on D1', d1.count, cfoOk(firstLesson), ads),
-    funnelStep('d7', 'Returned on D7', d7.count, d1.count, ads),
-    funnelStep('paid', 'Paid', cfoOk(paid), d7.count, ads),
+    funnelStep('accounts', 'New database accounts', start, start, ads, 'new_accounts'),
+    funnelStep('opened_app', 'Opened the app', cfoOk(opened), start, ads, 'new_accounts'),
+    funnelStep('onboarded', 'Finished onboarding', cfoOk(onboarded), cfoOk(opened), ads, 'opened_app'),
+    funnelStep('first_lesson', 'First lesson', cfoOk(firstLesson), cfoOk(onboarded), ads, 'onboarded'),
+    funnelStep('d1', 'Returned on D1', d1.count, d1Base, ads, 'd1_mature_cohort'),
+    funnelStep('d7', 'Returned on D7', d7.count, d7Base, ads, 'd7_mature_cohort'),
+    funnelStep('paid', 'Paid', cfoOk(paid), start, ads, 'new_accounts'),
   ];
 
   let biggestDrop: { from: string; to: string; dropOff: number } | null = null;
@@ -561,12 +593,18 @@ export function assembleCfoReport(input: CfoReportInput) {
         'thb',
         'List-price revenue minus the store fee.',
       ),
-      adsCostThb: compared(
-        currentMoney.ads,
-        previousMoney.ads,
-        'thb',
-        'Facebook pull plus other MarketingSpendDay channels. A missing source stays N/A.',
-      ),
+      adsCostThb: {
+        ...compared(
+          currentMoney.ads,
+          previousMoney.ads,
+          'thb',
+          'Known Facebook spend plus known other-channel spend. An unknown channel is listed separately and is not treated as zero.',
+        ),
+        facebookThb: currentMoney.adsParts.facebookThb,
+        otherThb: currentMoney.adsParts.otherThb,
+        unknown: currentMoney.adsParts.unknown,
+        partial: currentMoney.adsPartial,
+      },
       apiCostThb: compared(
         currentMoney.api,
         previousMoney.api,
@@ -585,24 +623,42 @@ export function assembleCfoReport(input: CfoReportInput) {
         'thb',
         '200 baht per Live Talk that went live.',
       ),
-      contributionThb: compared(
-        currentMoney.contribution,
-        previousMoney.contribution,
-        'thb',
-        'Net revenue minus Gemini bill minus ad cost.',
-      ),
-      operatingProfitThb: compared(
-        currentMoney.operating,
-        previousMoney.operating,
-        'thb',
-        'Contribution minus fixed cost minus Live Talk.',
-      ),
-      profitMargin: compared(
-        currentMoney.margin,
-        previousMoney.margin,
-        'ratio',
-        'Operating profit divided by list-price revenue.',
-      ),
+      contributionThb: {
+        ...compared(
+          currentMoney.contribution,
+          previousMoney.contribution,
+          'thb',
+          currentMoney.adsPartial
+            ? 'Net revenue minus Gemini bill minus known ad cost. Unknown ad channels are not subtracted.'
+            : 'Net revenue minus Gemini bill minus ad cost.',
+        ),
+        partial: currentMoney.adsPartial,
+        unknown: currentMoney.adsParts.unknown,
+      },
+      operatingProfitThb: {
+        ...compared(
+          currentMoney.operating,
+          previousMoney.operating,
+          'thb',
+          currentMoney.adsPartial
+            ? 'Contribution from known costs, minus fixed cost and Live Talk. Unknown ad channels are not subtracted.'
+            : 'Contribution minus fixed cost minus Live Talk.',
+        ),
+        partial: currentMoney.adsPartial,
+        unknown: currentMoney.adsParts.unknown,
+      },
+      profitMargin: {
+        ...compared(
+          currentMoney.margin,
+          previousMoney.margin,
+          'ratio',
+          currentMoney.adsPartial
+            ? 'Operating profit from known costs, divided by list-price revenue.'
+            : 'Operating profit divided by list-price revenue.',
+        ),
+        partial: currentMoney.adsPartial,
+        unknown: currentMoney.adsParts.unknown,
+      },
       inAppAdRevenueThb: compared(
         { status: 'na', reason: 'in_app_ads_are_bananas' },
         { status: 'na', reason: 'in_app_ads_are_bananas' },
@@ -633,14 +689,16 @@ export function assembleCfoReport(input: CfoReportInput) {
     funnel: {
       cohort: 'Accounts created in the selected Bangkok window',
       window: {
-        d1: 'learning activity on Bangkok signup day + 1, counted after that day is over',
-        d7: 'learning activity on Bangkok signup day + 7, counted after that day is over',
+        d1: 'learning activity on Bangkok signup day + 1, divided by accounts old enough for D1',
+        d7: 'learning activity on Bangkok signup day + 7, divided by accounts old enough for D7',
+        paid: 'paid accounts divided by new database accounts in the same window',
       },
       d1Eligible: d1.eligible,
       d1WindowIncomplete: d1.incomplete,
       d7Eligible: d7.eligible,
       d7WindowIncomplete: d7.incomplete,
       steps: funnel,
+      paidConversionBase: 'new_accounts',
       gaFirstOpen: {
         users: input.gaFirstOpen,
         note: 'GA first_open is a separate source. Do not add it to database accounts.',

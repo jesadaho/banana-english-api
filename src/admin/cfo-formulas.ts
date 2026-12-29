@@ -104,19 +104,47 @@ export function netRevenueThb(
   return cfoOk(roundBaht(revenue.value - storeFee.value));
 }
 
+export type AdsCostBreakdown = {
+  facebookThb: CfoFigure;
+  otherThb: CfoFigure;
+  /** Sum of the ad sources that are known. N/A only when every source is missing. */
+  knownThb: CfoFigure;
+  unknown: Array<'facebook' | 'other'>;
+};
+
 /**
- * Facebook pull plus other channels entered in MarketingSpendDay. Either source
- * missing leaves the combined ad cost N/A. A stored zero is a real empty month.
+ * Facebook pull plus other channels entered in MarketingSpendDay.
+ * A missing source stays unknown and is left out of the known total.
+ * The known total is N/A only when no ad source is known. A stored zero is real.
  */
+export function adsCostBreakdown(
+  facebookAdsThb: number | null | undefined,
+  otherAdsThb: number | null | undefined,
+): AdsCostBreakdown {
+  const facebookThb = readNonNegative(facebookAdsThb, 'missing_facebook_ads');
+  const otherThb = readNonNegative(otherAdsThb, 'missing_other_ads');
+  const unknown: Array<'facebook' | 'other'> = [];
+  if (facebookThb.status === 'na') unknown.push('facebook');
+  if (otherThb.status === 'na') unknown.push('other');
+  const known = [facebookThb, otherThb].filter(
+    (figure): figure is { status: 'ok'; value: number } => figure.status === 'ok',
+  );
+  return {
+    facebookThb,
+    otherThb,
+    knownThb: known.length
+      ? cfoOk(roundBaht(known.reduce((sum, figure) => sum + figure.value, 0)))
+      : cfoNa('missing_ads_cost'),
+    unknown,
+  };
+}
+
+/** Known ad spend. A missing channel does not hide the channels that are known. */
 export function adsCostThb(
   facebookAdsThb: number | null | undefined,
   otherAdsThb: number | null | undefined,
 ): CfoFigure {
-  const facebook = readNonNegative(facebookAdsThb, 'missing_facebook_ads');
-  if (facebook.status === 'na') return facebook;
-  const other = readNonNegative(otherAdsThb, 'missing_other_ads');
-  if (other.status === 'na') return other;
-  return cfoOk(roundBaht(facebook.value + other.value));
+  return adsCostBreakdown(facebookAdsThb, otherAdsThb).knownThb;
 }
 
 /**
@@ -143,8 +171,9 @@ export function liveTalkCostThb(
 }
 
 /**
- * Contribution profit: net revenue minus the Gemini bill and ad spend.
- * A missing API bill or missing ads stays N/A; it is not treated as zero.
+ * Contribution profit: net revenue minus the Gemini bill and known ad spend.
+ * A missing API bill stays N/A. Unknown ad channels are left out of the known
+ * ad total; contribution is N/A only when no ad spend is known.
  */
 export function contributionThb(
   netRevenue: CfoFigure,
