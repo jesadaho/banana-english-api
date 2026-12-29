@@ -26,6 +26,8 @@ import { AdminArticlesController } from './admin-articles.controller';
 import { AdminBugReportsController } from './admin-bug-reports.controller';
 import { AdminLedgerController } from './admin-ledger.controller';
 import { AdminLedgerService } from './admin-ledger.service';
+import { AdminCfoController } from './admin-cfo.controller';
+import { AdminCfoService } from './admin-cfo.service';
 import { AdminMetricsController } from './admin-metrics.controller';
 import { AdminSessionMixExtraController } from './admin-session-mix-extra.controller';
 import { AdminGaErrorsController, GaErrorsService } from './admin-ga-errors.controller';
@@ -63,6 +65,7 @@ import { AdminEventsController } from './admin-events.controller';
     AdminLlmCostController,
     AdminMonthlyCostController,
     AdminMetricsController,
+    AdminCfoController,
     AdminSessionMixExtraController,
     AdminGaErrorsController,
     AdminSttWordsController,
@@ -82,6 +85,7 @@ import { AdminEventsController } from './admin-events.controller';
   ],
   providers: [
     AdminMetricsService,
+    AdminCfoService,
     AdminLedgerService,
     AdminAuthGuard,
     GaErrorsService,
