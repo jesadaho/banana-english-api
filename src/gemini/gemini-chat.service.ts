@@ -2,7 +2,7 @@ import { withAbortSignal, matchesHedgeSchema, hedgeSchemaIssue, hedgeMissingRequ
 import { Optional } from '@nestjs/common';
 import { LlmUsageService } from '../llm-usage/llm-usage.service';
 import { ThaiLlmChatService } from './thaillm-chat.service';
-import { THAI_TIMEOUT_AB_MS, isThaiLlmTimeout } from './thai-timeout-ab';
+import { THAI_TIMEOUT_AB_MS, hedgeTimeoutForMode, isThaiLlmTimeout } from './thai-timeout-ab';
 import { COMPACT_REPORT_SCHEMA, COMPACT_REPORT_PROMPT, COMBINED_STATS_SCHEMA, COMBINED_STATS_PROMPT } from './report-optimization';
 import { TogetherChatService } from './together-chat.service';
 import {
@@ -3609,7 +3609,7 @@ ${text}`,
       if (this.config.get<string>('THAILLM_HEDGE_ENABLED') === 'true' && options.retryPolicy === 'liveTurn') {
         const started = performance.now();
         const configuredMs = Number(this.config.get<string>('THAILLM_HEDGE_MS') ?? 1200);
-        const hedgeMs = Number.isFinite(configuredMs) ? Math.max(1, Math.min(1200, Math.floor(configuredMs))) : 1200;
+        const hedgeMs = hedgeTimeoutForMode(options.diagnosticMode, configuredMs);
         try {
           return await this.withLlmUsage('thaillm', this.thaiLlm.activeModel(), options, async (tracked) => {
             const result = await this.thaiLlm.generateJson<T>({
