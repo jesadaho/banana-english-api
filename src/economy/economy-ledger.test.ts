@@ -32,6 +32,8 @@ function matches(row: Row, where: Record<string, unknown>): boolean {
     } else if (value && typeof value === 'object' && 'in' in value) {
       const allowed = (value as { in: unknown[] }).in;
       if (!allowed.includes(row[key as keyof Row])) return false;
+    } else if (value && typeof value === 'object' && 'not' in value) {
+      if (row[key as keyof Row] === (value as { not: unknown }).not) return false;
     } else if (row[key as keyof Row] !== value) {
       return false;
     }
@@ -53,10 +55,22 @@ function applyUpdate<T extends Record<string, unknown>>(user: T, data: Record<st
   return next;
 }
 
+type SessionRow = {
+  id: string;
+  userId: string;
+  lessonId: string;
+  rewardsApplied: boolean;
+  completedAt?: Date | null;
+  xpEarned?: number;
+  seedsEarned?: number;
+  scoreLabel?: string;
+};
+
 function harness(user: Record<string, unknown>) {
   const rows: Row[] = [];
   let current = user;
   const playDays = new Map<string, number>();
+  const sessions: SessionRow[] = [];
   let failUpsertOnce = false;
   let tail = Promise.resolve();
   const tx = {
@@ -66,6 +80,22 @@ function harness(user: Record<string, unknown>) {
       update: async ({ data }: { data: Record<string, unknown> }) => {
         current = applyUpdate(current, data);
         return current;
+      },
+    },
+    userSession: {
+      findFirst: async ({ where }: { where: Record<string, unknown> }) =>
+        sessions.find((row) => matches(row as unknown as Row, where)) ?? null,
+      update: async ({
+        where,
+        data,
+      }: {
+        where: { id: string };
+        data: Record<string, unknown>;
+      }) => {
+        const row = sessions.find((session) => session.id === where.id);
+        if (!row) throw new Error(`missing session ${where.id}`);
+        Object.assign(row, data);
+        return row;
       },
     },
     economyTransaction: {
@@ -141,6 +171,9 @@ function harness(user: Record<string, unknown>) {
     },
     seed(row: Omit<Row, 'createdAt'>) {
       rows.push({ ...row, createdAt: new Date() });
+    },
+    addSession(row: SessionRow) {
+      sessions.push(row);
     },
   };
 }
@@ -269,6 +302,47 @@ describe('economy ledger writes', () => {
     assert.equal(again.xpEarned, 0);
     assert.equal(h.rows.length, 1);
     assert.equal(await h.service.hasClaimedMiniGameReward('u1', 'fnd_v7_say_hello'), true);
+  });
+
+  it('pays gems on a first lesson completion and none on review', async () => {
+    const h = harness({ ...learner });
+    h.addSession({
+      id: 's1',
+      userId: 'u1',
+      lessonId: 'greetings',
+      rewardsApplied: false,
+    });
+    const first = await h.service.applyLessonRewards({
+      userId: 'u1',
+      sessionId: 's1',
+      lessonId: 'greetings',
+    });
+    assert.equal(first?.xpEarned, 20);
+    assert.equal(first?.seedsEarned, 10);
+    assert.equal(h.user().xpBalance, 20);
+    assert.equal(h.user().bananaSeedBalance, 10);
+    assert.equal(h.user().bananaBalance, 4);
+
+    h.addSession({
+      id: 's2',
+      userId: 'u1',
+      lessonId: 'greetings',
+      rewardsApplied: false,
+    });
+    const review = await h.service.applyLessonRewards({
+      userId: 'u1',
+      sessionId: 's2',
+      lessonId: 'greetings',
+    });
+    assert.equal(review?.xpEarned, 5);
+    assert.equal(review?.seedsEarned, 0);
+    assert.equal(h.user().xpBalance, 25);
+    assert.equal(h.user().bananaSeedBalance, 10);
+    assert.equal(h.user().bananaBalance, 4);
+    assert.deepEqual(
+      h.rows.map((row) => row.source),
+      ['lesson_reward', 'lesson_review'],
+    );
   });
 
   it('counts a play on PlayDay and retries a unique conflict', async () => {

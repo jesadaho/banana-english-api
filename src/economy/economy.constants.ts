@@ -23,9 +23,9 @@ export const LESSON_BANANA_COST = 1;
 export const LESSON_REWARD_XP = 20;
 export const LESSON_REWARD_SEEDS = 10;
 
-/** Review of an already-completed lesson — once per local day. */
+/** Review of an already-completed lesson — XP once per local day, no Gems. */
 export const LESSON_REVIEW_REWARD_XP = 5;
-export const LESSON_REVIEW_REWARD_SEEDS = 2;
+export const LESSON_REVIEW_REWARD_SEEDS = 0;
 
 /** Daily Speak (Speak Today) — once per local day. */
 export const DAILY_SPEAK_REWARD_XP = 10;
