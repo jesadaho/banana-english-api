@@ -1,6 +1,7 @@
 import type { SimulationConfig } from './simulations.data';
 import v7Specs from './foundation-v7-simulations.authoring.json';
 import a2Specs from './adventure-a2-simulations.authoring.json';
+import filmSpecs from './film-conversations.authoring.json';
 
 type GoalSpec = {
   id: string;
@@ -11,6 +12,10 @@ type GoalSpec = {
   /** Short learner-facing label; goals without one stay backstage. */
   introTh?: string;
   introEn?: string;
+  /** Animated scenes: an earlier reply may already say it. */
+  early?: boolean;
+  /** Animated scenes: words that reach the goal when it is being asked for. */
+  accept?: string;
 };
 
 type SimulationSpec = {
@@ -26,6 +31,8 @@ type SimulationSpec = {
   completionEn: string;
   completionTh: string;
   aiClosing?: boolean;
+  /** Animated scenes: the character's line for each goal. */
+  lines?: Array<{ en: string; th: string }>;
 };
 
 const specs = v7Specs as SimulationSpec[];
@@ -40,10 +47,15 @@ function introGoals(goals: GoalSpec[]) {
   };
 }
 
+/** Chapter 1's first conversation (simulations.data.ts) stays at 1 banana. */
+export const FOUNDATION_CONVERSATION_BANANA_COST = 3;
+export const ADVENTURE_A2_CONVERSATION_BANANA_COST = 4;
+
 function toSimulationConfig(
   spec: SimulationSpec,
   index: number,
   courseLabel = 'Foundation A1 V7',
+  bananaCost = FOUNDATION_CONVERSATION_BANANA_COST,
 ): SimulationConfig {
   return {
   simulationId: spec.simulationId, title: spec.titleEn, missionNumber: index + 2,
@@ -53,7 +65,7 @@ function toSimulationConfig(
   goalHints: spec.goals.map((g: GoalSpec) => g.hints ?? null),
   goalExamples: spec.goals.map((g: GoalSpec) => g.example),
   ...introGoals(spec.goals),
-  difficulty: 'easy' as const, estimatedMinutes: spec.maxTurns >= 5 ? 4 : 3, bananaCost: 1,
+  difficulty: 'easy' as const, estimatedMinutes: spec.maxTurns >= 5 ? 4 : 3, bananaCost,
   foundationMission: true, minTurns: spec.minTurns, maxTurns: spec.maxTurns,
   successCriteria: spec.goals.map((g: GoalSpec) => g.id),
   systemInstruction: `${courseLabel} conversation: ${spec.titleEn}. ${spec.role}\n
@@ -63,6 +75,15 @@ Use the V2 mission philosophy: create a concrete situation, let the learner use 
   openingPrompt: `Open with exactly: "${spec.openingEn}". Do not add another question or extra sentence. Translate it into Thai in textTh. This is the opening, so all checkpoints remain false.`,
   completionReplyEn: spec.completionEn, completionReplyTh: spec.completionTh,
   ...(spec.aiClosing ? { aiClosing: true } : {}),
+  ...(spec.lines
+    ? {
+        filmSteps: spec.goals.map((goal, i) => ({
+          ...spec.lines![i]!,
+          early: goal.early === true,
+          ...(goal.accept ? { accept: new RegExp(goal.accept, 'i') } : {}),
+        })),
+      }
+    : {}),
   fallbackReplyEn: 'Thanks for practising. You can try again anytime.', fallbackReplyTh: 'ขอบคุณที่มาฝึกด้วยกันครับ กลับมาลองใหม่ได้เสมอครับ',
   vocabDrill: spec.simulationId.startsWith('a2_')
     ? []
@@ -89,10 +110,36 @@ export const FOUNDATION_V7_SIMULATIONS: SimulationConfig[] = activeSpecs.map(
 /** Preserved off-path missions (e.g. Around Town for A2) so old completions still resolve. */
 export const FOUNDATION_V7_PRESERVED_SIMULATIONS: SimulationConfig[] =
   archivedSpecs.map((spec, index) =>
-    toSimulationConfig(spec, FOUNDATION_V7_SIMULATIONS.length + index),
+    toSimulationConfig(
+      spec,
+      FOUNDATION_V7_SIMULATIONS.length + index,
+      undefined,
+      1, // off the path: keeps its old price
+    ),
   );
 
 /** Adventure A2 path missions; same runtime, A2 scope (past, future, comparisons, reasons). */
 export const ADVENTURE_A2_SIMULATIONS: SimulationConfig[] = (a2Specs as SimulationSpec[]).map(
-  (spec, index) => toSimulationConfig(spec, index, 'Adventure A2'),
+  (spec, index) =>
+    toSimulationConfig(
+      spec,
+      index,
+      'Adventure A2',
+      ADVENTURE_A2_CONVERSATION_BANANA_COST,
+    ),
+);
+
+/** The same missions rewritten for an animated scene, by simulation id. */
+export const FILM_CONVERSATIONS: ReadonlyMap<string, SimulationConfig> = new Map(
+  (filmSpecs as SimulationSpec[]).map((spec) => [
+    spec.simulationId,
+    toSimulationConfig(
+      spec,
+      (a2Specs as SimulationSpec[]).findIndex(
+        (old) => old.simulationId === spec.simulationId,
+      ),
+      'Adventure A2',
+      ADVENTURE_A2_CONVERSATION_BANANA_COST,
+    ),
+  ]),
 );

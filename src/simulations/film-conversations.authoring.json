@@ -1,0 +1,329 @@
+[
+  {
+    "simulationId": "a2_c10n10",
+    "nodeId": "a2_c10n10",
+    "titleEn": "Dinner at a Restaurant",
+    "scenarioTh": "สั่งข้าวผัดไม่ใส่พริกที่ร้านของ Max แต่ Max ยกแกงเผ็ดมาผิด บอกเขาอย่างสุภาพ แล้วขอบิล",
+    "openingEn": "Hi! What would you like?",
+    "role": "You are Max, a cheerful boy helping at his family's restaurant. The learner is your customer. Hold a one-to-one Adventure A2 conversation.\nSteps, in order:\n1. You say: \"Hi! What would you like?\" | Learner example: Could I have the fried rice, please? | Goal: order\n2. You say: \"Good choice! Is spicy food okay?\" | Learner example: Without chilli, please. | Goal: mild\n3. You say: \"Here you are! One hot curry!\" | Learner example: Excuse me, this isn't my order. | Goal: wrong\n4. You say: \"Oh no! I'm so sorry!\" | Learner example: That's OK. No problem. | Goal: forgive\n5. You say: \"Here's your order! How does it taste?\" | Learner example: It's delicious! Could I have the bill? | Goal: bill\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.\nYou always bring the curry by mistake at step 3, whatever the learner ordered.",
+    "goals": [
+      {
+        "id": "order",
+        "th": "ขอข้าวผัดแบบสุภาพ",
+        "en": "Order a dish.",
+        "example": "Could I have the fried rice, please?",
+        "hints": {
+          "intentTh": "ขอข้าวผัดแบบสุภาพ",
+          "starterEn": "Could I have …",
+          "modelEn": "Could I have the fried rice, please?",
+          "cueTh": "ขอข้าวผัดแบบสุภาพ"
+        },
+        "introTh": "สั่งอาหาร",
+        "introEn": "Order food"
+      },
+      {
+        "id": "mild",
+        "th": "บอกว่าขอไม่ใส่พริก",
+        "en": "Say they want it without chilli or not spicy.",
+        "example": "Without chilli, please.",
+        "hints": {
+          "intentTh": "บอกว่าขอไม่ใส่พริก",
+          "starterEn": "Without …",
+          "modelEn": "Without chilli, please.",
+          "cueTh": "บอกว่าขอไม่ใส่พริก"
+        },
+        "introTh": "ขอไม่เผ็ด",
+        "introEn": "Ask for no chilli",
+        "early": true
+      },
+      {
+        "id": "wrong",
+        "th": "บอกว่านี่ไม่ใช่ที่เราสั่ง",
+        "en": "Say politely that this is not what they ordered.",
+        "example": "Excuse me, this isn't my order.",
+        "hints": {
+          "intentTh": "บอกว่านี่ไม่ใช่ที่เราสั่ง",
+          "starterEn": "Excuse me, …",
+          "modelEn": "Excuse me, this isn't my order.",
+          "cueTh": "บอกว่านี่ไม่ใช่ที่เราสั่ง"
+        },
+        "introTh": "แจ้งว่าได้จานผิด",
+        "introEn": "Say it's the wrong dish",
+        "accept": "\\b(not|isn'?t|is not) (my|mine|what i)\\b|\\bwrong\\b|\\bdidn'?t order\\b"
+      },
+      {
+        "id": "forgive",
+        "th": "บอกว่าไม่เป็นไร",
+        "en": "Accept the apology.",
+        "example": "That's OK. No problem.",
+        "hints": {
+          "intentTh": "บอกว่าไม่เป็นไร",
+          "starterEn": "That's …",
+          "modelEn": "That's OK. No problem.",
+          "cueTh": "บอกว่าไม่เป็นไร"
+        },
+        "introTh": "ตอบรับคำขอโทษ",
+        "introEn": "Accept the apology"
+      },
+      {
+        "id": "bill",
+        "th": "บอกว่าอร่อย แล้วขอบิล",
+        "en": "Ask for the bill. Saying how it tastes is welcome but not required.",
+        "example": "It's delicious! Could I have the bill?",
+        "hints": {
+          "intentTh": "บอกว่าอร่อย แล้วขอบิล",
+          "starterEn": "It's … Could I …",
+          "modelEn": "It's delicious! Could I have the bill?",
+          "cueTh": "บอกว่าอร่อย แล้วขอบิล"
+        },
+        "introTh": "ขอบิล",
+        "introEn": "Ask for the bill",
+        "accept": "\\b(bill|check)\\b"
+      }
+    ],
+    "minTurns": 2,
+    "maxTurns": 8,
+    "completionEn": "Thank you! See you again!",
+    "completionTh": "ขอบคุณครับ! แล้วเจอกันใหม่นะครับ!",
+    "lines": [
+      {
+        "en": "Hi! What would you like?",
+        "th": "สวัสดีครับ! รับอะไรดีครับ?"
+      },
+      {
+        "en": "Good choice! Is spicy food okay?",
+        "th": "เลือกได้ดีครับ! ทานเผ็ดได้ไหมครับ?"
+      },
+      {
+        "en": "Here you are! One hot curry!",
+        "th": "ได้แล้วครับ! แกงเผ็ดร้อนๆ หนึ่งที่!"
+      },
+      {
+        "en": "Oh no! I'm so sorry!",
+        "th": "โอ๊ะ! ขอโทษจริงๆ ครับ!"
+      },
+      {
+        "en": "Here's your order! How does it taste?",
+        "th": "นี่ครับ อาหารที่คุณสั่ง! รสชาติเป็นยังไงบ้างครับ?"
+      }
+    ]
+  },
+  {
+    "simulationId": "a2_c13n10",
+    "nodeId": "a2_c13n10",
+    "titleEn": "Choosing a New Shirt",
+    "scenarioTh": "ไปเลือกเสื้อใหม่กับ Nina เสื้อสีฟ้า 300 บาท สีแดง 500 บาท ลองใส่แล้วบอกว่าพอดีไหม",
+    "openingEn": "Let's find a new shirt for you! What are you looking for?",
+    "role": "You are Nina, the learner's energetic friend. You are helping the learner choose a shirt in a clothes shop. The blue shirt is 300 baht and the red one is 500 baht. Hold a one-to-one Adventure A2 conversation.\nSteps, in order:\n1. You say: \"Let's find a new shirt for you! What are you looking for?\" | Learner example: I'm looking for a medium shirt. | Goal: request\n2. You say: \"Okay! Do you like the blue one or the red one?\" | Learner example: Which one is cheaper? | Goal: compare\n3. You say: \"The blue one is cheaper! Do you like it?\" | Learner example: Yes! Can I try it on? | Goal: try\n4. You say: \"Sure! How does it fit?\" | Learner example: It's not big enough. | Goal: fit\n5. You say: \"Here's a bigger one! Is it better?\" | Learner example: Yes, it's more comfortable. | Goal: choose\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.\nThe blue shirt they try at step 4 is really too small. If they say it is good, say: Hmm! It looks small. How does it fit? If they only name a colour at step 2, say: Good taste! Any question about the price? If they only say yes at step 3, say: Do you want to try it on?",
+    "goals": [
+      {
+        "id": "request",
+        "th": "บอกว่าหาเสื้อไซซ์กลาง",
+        "en": "Say what shirt or size they are looking for.",
+        "example": "I'm looking for a medium shirt.",
+        "hints": {
+          "intentTh": "บอกว่าหาเสื้อไซซ์กลาง",
+          "starterEn": "I'm looking for …",
+          "modelEn": "I'm looking for a medium shirt.",
+          "cueTh": "บอกว่าหาเสื้อไซซ์กลาง"
+        },
+        "introTh": "บอกเสื้อที่หา",
+        "introEn": "Say what you want"
+      },
+      {
+        "id": "compare",
+        "th": "ถามว่าตัวไหนถูกกว่า",
+        "en": "Ask which one is cheaper, or compare the two.",
+        "example": "Which one is cheaper?",
+        "hints": {
+          "intentTh": "ถามว่าตัวไหนถูกกว่า",
+          "starterEn": "Which one …",
+          "modelEn": "Which one is cheaper?",
+          "cueTh": "ถามว่าตัวไหนถูกกว่า"
+        },
+        "introTh": "ถามราคา",
+        "introEn": "Ask about the price",
+        "accept": "\\bcheaper\\b"
+      },
+      {
+        "id": "try",
+        "th": "ขอลองใส่",
+        "en": "Ask to try it on.",
+        "example": "Yes! Can I try it on?",
+        "hints": {
+          "intentTh": "ขอลองใส่",
+          "starterEn": "Can I …",
+          "modelEn": "Yes! Can I try it on?",
+          "cueTh": "ขอลองใส่"
+        },
+        "introTh": "ขอลองใส่",
+        "introEn": "Ask to try it on",
+        "accept": "\\btry (it|this|that|them)\\b"
+      },
+      {
+        "id": "fit",
+        "th": "บอกว่าใหญ่ไม่พอ",
+        "en": "Say that it is too small, too tight or not big enough.",
+        "example": "It's not big enough.",
+        "hints": {
+          "intentTh": "บอกว่าใหญ่ไม่พอ",
+          "starterEn": "It's not …",
+          "modelEn": "It's not big enough.",
+          "cueTh": "บอกว่าใหญ่ไม่พอ"
+        },
+        "introTh": "บอกว่าคับ",
+        "introEn": "Say it's too small"
+      },
+      {
+        "id": "choose",
+        "th": "บอกว่าใส่สบายกว่า",
+        "en": "Say that this one is better or more comfortable.",
+        "example": "Yes, it's more comfortable.",
+        "hints": {
+          "intentTh": "บอกว่าใส่สบายกว่า",
+          "starterEn": "Yes, it's more …",
+          "modelEn": "Yes, it's more comfortable.",
+          "cueTh": "บอกว่าใส่สบายกว่า"
+        },
+        "introTh": "เลือกตัวที่ใช่",
+        "introEn": "Choose the right one"
+      }
+    ],
+    "minTurns": 2,
+    "maxTurns": 8,
+    "completionEn": "Yay! I love it!",
+    "completionTh": "เย้! ชอบมากเลย!",
+    "lines": [
+      {
+        "en": "Let's find a new shirt for you! What are you looking for?",
+        "th": "มาหาเสื้อตัวใหม่ให้เธอกัน! กำลังหาแบบไหนอยู่?"
+      },
+      {
+        "en": "Okay! Do you like the blue one or the red one?",
+        "th": "โอเค! ชอบตัวสีฟ้าหรือตัวสีแดง?"
+      },
+      {
+        "en": "The blue one is cheaper! Do you like it?",
+        "th": "ตัวสีฟ้าถูกกว่า! ชอบไหม?"
+      },
+      {
+        "en": "Sure! How does it fit?",
+        "th": "ได้เลย! ใส่แล้วเป็นยังไงบ้าง?"
+      },
+      {
+        "en": "Here's a bigger one! Is it better?",
+        "th": "นี่ตัวที่ใหญ่กว่า! ดีขึ้นไหม?"
+      }
+    ]
+  },
+  {
+    "simulationId": "a2_c23n12",
+    "nodeId": "a2_c23n12",
+    "titleEn": "Lost Bag",
+    "scenarioTh": "แจ้งกระเป๋าหายกับลุง Boon กระเป๋าใบเล็กสีฟ้า ลืมไว้บนรถเมล์เมื่อเช้านี้",
+    "openingEn": "Welcome to Lost and Found! How can I help?",
+    "role": "You are Uncle Boon, a kind older bus driver who also looks after the Lost and Found desk. The learner's lost bag is small and blue; they left it on your bus this morning. Hold a one-to-one Adventure A2 conversation.\nSteps, in order:\n1. You say: \"Welcome to Lost and Found! How can I help?\" | Learner example: I lost my bag. | Goal: event\n2. You say: \"Oh no! What does it look like?\" | Learner example: It's a small blue bag. | Goal: description\n3. You say: \"Okay! Where did you last see it?\" | Learner example: I left it on the bus. | Goal: place\n4. You say: \"Oh! On my bus? When was that?\" | Learner example: It was this morning. | Goal: time\n5. You say: \"Let me see! Is this your bag?\" | Learner example: No, mine is blue. | Goal: not_mine\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.\nAt step 5 you are holding a red bag, which is not theirs. If they say yes, say: Look! This bag is red. Is it yours?",
+    "goals": [
+      {
+        "id": "event",
+        "th": "บอกว่าทำกระเป๋าหาย",
+        "en": "Say that they lost their bag.",
+        "example": "I lost my bag.",
+        "hints": {
+          "intentTh": "บอกว่าทำกระเป๋าหาย",
+          "starterEn": "I lost …",
+          "modelEn": "I lost my bag.",
+          "cueTh": "บอกว่าทำกระเป๋าหาย"
+        },
+        "introTh": "แจ้งของหาย",
+        "introEn": "Say what you lost"
+      },
+      {
+        "id": "description",
+        "th": "บอกว่าเป็นกระเป๋าสีฟ้าใบเล็ก",
+        "en": "Describe the bag: its colour or size.",
+        "example": "It's a small blue bag.",
+        "hints": {
+          "intentTh": "บอกว่าเป็นกระเป๋าสีฟ้าใบเล็ก",
+          "starterEn": "It's a …",
+          "modelEn": "It's a small blue bag.",
+          "cueTh": "บอกว่าเป็นกระเป๋าสีฟ้าใบเล็ก"
+        },
+        "introTh": "บอกลักษณะ",
+        "introEn": "Describe it",
+        "early": true
+      },
+      {
+        "id": "place",
+        "th": "บอกว่าลืมไว้บนรถเมล์",
+        "en": "Say where they left it.",
+        "example": "I left it on the bus.",
+        "hints": {
+          "intentTh": "บอกว่าลืมไว้บนรถเมล์",
+          "starterEn": "I left it …",
+          "modelEn": "I left it on the bus.",
+          "cueTh": "บอกว่าลืมไว้บนรถเมล์"
+        },
+        "introTh": "บอกที่ที่ลืม",
+        "introEn": "Say where",
+        "early": true
+      },
+      {
+        "id": "time",
+        "th": "บอกว่าเมื่อเช้านี้",
+        "en": "Say when.",
+        "example": "It was this morning.",
+        "hints": {
+          "intentTh": "บอกว่าเมื่อเช้านี้",
+          "starterEn": "It was …",
+          "modelEn": "It was this morning.",
+          "cueTh": "บอกว่าเมื่อเช้านี้"
+        },
+        "introTh": "บอกเวลา",
+        "introEn": "Say when",
+        "early": true
+      },
+      {
+        "id": "not_mine",
+        "th": "บอกว่าไม่ใช่ ของเราสีฟ้า",
+        "en": "Say that this bag is not theirs.",
+        "example": "No, mine is blue.",
+        "hints": {
+          "intentTh": "บอกว่าไม่ใช่ ของเราสีฟ้า",
+          "starterEn": "No, mine …",
+          "modelEn": "No, mine is blue.",
+          "cueTh": "บอกว่าไม่ใช่ ของเราสีฟ้า"
+        },
+        "introTh": "ปฏิเสธใบที่ผิด",
+        "introEn": "Say it's not yours",
+        "accept": "\\b(no|nope|not|isn'?t|blue)\\b"
+      }
+    ],
+    "minTurns": 2,
+    "maxTurns": 8,
+    "completionEn": "Oh, I see! Let me look again!",
+    "completionTh": "อ๋อ เข้าใจแล้วครับ! ขอลุงหาอีกทีนะ!",
+    "lines": [
+      {
+        "en": "Welcome to Lost and Found! How can I help?",
+        "th": "ยินดีต้อนรับสู่แผนกของหายครับ! ให้ช่วยอะไรดีครับ?"
+      },
+      {
+        "en": "Oh no! What does it look like?",
+        "th": "โอ้ แย่เลย! กระเป๋าหน้าตาเป็นยังไงครับ?"
+      },
+      {
+        "en": "Okay! Where did you last see it?",
+        "th": "โอเคครับ! เห็นครั้งสุดท้ายที่ไหนครับ?"
+      },
+      {
+        "en": "Oh! On my bus? When was that?",
+        "th": "อ้าว! บนรถเมล์ของลุงเหรอ? ตอนไหนครับ?"
+      },
+      {
+        "en": "Let me see! Is this your bag?",
+        "th": "ขอลุงดูหน่อยนะ! ใช่กระเป๋าใบนี้ไหมครับ?"
+      }
+    ]
+  }
+]

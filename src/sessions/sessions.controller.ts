@@ -107,6 +107,7 @@ import {
   getSimulation,
   mergeCheckpoints,
 } from '../simulations/simulations.data';
+import { followFilmScript } from '../simulations/film-script';
 import { simulationExpectedHints } from '../simulations/conversation-hints';
 import {
   emojiSpeakSetForTrainingTurn,
@@ -3586,11 +3587,19 @@ export class SessionsController {
         reply.aiResponse,
       );
 
+      const scripted = followFilmScript(
+        config,
+        data.session.checkpointStates ?? {},
+        heuristicCheckpoints,
+        { aiResponse: reply.aiResponse, textTh: reply.textTh },
+        userText,
+      );
+
       const finalized = finalizeSimulationTurnState(
         config,
         nextTurn,
-        heuristicCheckpoints,
-        { aiResponse: reply.aiResponse, textTh: reply.textTh },
+        scripted.checkpoints,
+        scripted.reply,
         data.turns,
       );
 
