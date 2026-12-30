@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { runWithAppVersion } from '../common/request-app';
 import { conversationVoiceFor } from '../tts/conversation-voices';
 import { FILM_CONVERSATIONS } from './foundation-v7-simulations.data';
-import { followFilmScript } from './film-script';
+import { clearFilmAnswers, followFilmScript } from './film-script';
 import { finalizeSimulationTurnState, getAllSimulations, getSimulation } from './simulations.data';
 
 const CAST = { a2_c10n10: 'Max', a2_c13n10: 'Nina', a2_c23n12: 'Uncle Boon' };
@@ -66,8 +66,20 @@ describe('animated A2 conversations', () => {
     });
     it('every model answer reaches its own goal', () => {
       for (const c of FILM_CONVERSATIONS.values()) {
-        c.filmSteps!.forEach((s, i) => s.accept && assert.match(c.goalExamples![i]!, s.accept));
+        c.filmSteps!.forEach((s, i) => assert.match(c.goalExamples![i]!, s.accept!));
       }
+    });
+    it('reads several answers in one reply, and not the opposite ones', () => {
+      const lost = FILM_CONVERSATIONS.get('a2_c23n12')!;
+      const shirt = FILM_CONVERSATIONS.get('a2_c13n10')!;
+      const at = (c: typeof curry, n: number) =>
+        Object.fromEntries(c.successCriteria.map((k, i) => [k, i < n]));
+      assert.deepEqual(clearFilmAnswers(lost, at(lost, 2), 'On the bus this morning'), ['place', 'time']);
+      assert.deepEqual(clearFilmAnswers(curry, at(curry, 0), 'Can I have fried rice without chilli?'), ['order', 'mild']);
+      assert.deepEqual(clearFilmAnswers(curry, at(curry, 0), 'I like football'), []);
+      assert.deepEqual(clearFilmAnswers(curry, at(curry, 1), 'Yes, spicy please'), []);
+      assert.deepEqual(clearFilmAnswers(shirt, at(shirt, 3), 'It is good'), []);
+      assert.deepEqual(clearFilmAnswers(shirt, at(shirt, 4), "No, it isn't better"), []);
     });
     it('closes with a sentence, not a question', () => {
       const before = { ...all, bill: false };

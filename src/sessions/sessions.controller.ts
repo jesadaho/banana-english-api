@@ -107,7 +107,8 @@ import {
   getSimulation,
   mergeCheckpoints,
 } from '../simulations/simulations.data';
-import { followFilmScript } from '../simulations/film-script';
+import { clearFilmAnswers, followFilmScript } from '../simulations/film-script';
+import type { SimulationTurnReply } from '../gemini/gemini-chat.service';
 import { simulationExpectedHints } from '../simulations/conversation-hints';
 import {
   emojiSpeakSetForTrainingTurn,
@@ -3554,13 +3555,32 @@ export class SessionsController {
 
       const nextTurn = expectedTurn + 1;
       const { reply, aiDebug: turnAiDebugFromGemini } =
-        await this.chat.generateSimulationTurn(
-        config,
-        data.turns,
-        userText,
-        data.session.checkpointStates ?? {},
-        nextTurn,
-      );
+        await this.chat
+          .generateSimulationTurn(
+            config,
+            data.turns,
+            userText,
+            data.session.checkpointStates ?? {},
+            nextTurn,
+          )
+          .catch((err) => {
+            // A clear answer goes on without the model: the next line is written.
+            const clear = clearFilmAnswers(
+              config,
+              data.session.checkpointStates ?? {},
+              userText,
+            );
+            if (clear.length === 0) throw err;
+            return {
+              reply: {
+                aiResponse: '',
+                textTh: '',
+                updatedCheckpoints: {},
+                feedbackHints: { mispronouncedWords: [] },
+              } as SimulationTurnReply,
+              aiDebug: scriptedAiDebug(),
+            };
+          });
       turnAiDebug = turnAiDebugFromGemini;
 
       const mergedCheckpoints = applyPaymentClosureFromAiReply(

@@ -19,7 +19,8 @@
           "cueTh": "ขอข้าวผัดแบบสุภาพ"
         },
         "introTh": "สั่งอาหาร",
-        "introEn": "Order food"
+        "introEn": "Order food",
+        "accept": "\\b(fried rice|(could|can|may) i (have|get)|i('d| would) like|i want|i'll have)\\b"
       },
       {
         "id": "mild",
@@ -34,7 +35,8 @@
         },
         "introTh": "ขอไม่เผ็ด",
         "introEn": "Ask for no chilli",
-        "early": true
+        "early": true,
+        "accept": "\\b(without|no) (the )?(chill?i(es)?|chill?y|spice|spicy)\\b|\\b(not|isn't|no) (too |very |so )?spicy\\b|\\bmild\\b|\\bcan('t|not) eat (spicy|chill?i)"
       },
       {
         "id": "wrong",
@@ -49,7 +51,7 @@
         },
         "introTh": "แจ้งว่าได้จานผิด",
         "introEn": "Say it's the wrong dish",
-        "accept": "\\b(not|isn'?t|is not) (my|mine|what i)\\b|\\bwrong\\b|\\bdidn'?t order\\b"
+        "accept": "\\b(not|isn't) (my|mine|what i)\\b|\\bwrong\\b|\\bdidn't order\\b"
       },
       {
         "id": "forgive",
@@ -63,7 +65,8 @@
           "cueTh": "บอกว่าไม่เป็นไร"
         },
         "introTh": "ตอบรับคำขอโทษ",
-        "introEn": "Accept the apology"
+        "introEn": "Accept the apology",
+        "accept": "\\b(that's|it's|that is|it is) (ok|okay|fine|all right|alright)\\b|\\bno problem\\b|\\bdon't worry\\b|\\bno worries\\b|\\bnever mind\\b|^(ok|okay)\\b"
       },
       {
         "id": "bill",
@@ -128,7 +131,8 @@
           "cueTh": "บอกว่าหาเสื้อไซซ์กลาง"
         },
         "introTh": "บอกเสื้อที่หา",
-        "introEn": "Say what you want"
+        "introEn": "Say what you want",
+        "accept": "\\b(shirt|t-shirt|medium|small|large|size)\\b"
       },
       {
         "id": "compare",
@@ -172,7 +176,8 @@
           "cueTh": "บอกว่าใหญ่ไม่พอ"
         },
         "introTh": "บอกว่าคับ",
-        "introEn": "Say it's too small"
+        "introEn": "Say it's too small",
+        "accept": "\\bnot big enough\\b|\\btoo (small|tight)\\b|\\b(isn't|is not) big enough\\b|\\b(bigger|larger)\\b"
       },
       {
         "id": "choose",
@@ -186,7 +191,8 @@
           "cueTh": "บอกว่าใส่สบายกว่า"
         },
         "introTh": "เลือกตัวที่ใช่",
-        "introEn": "Choose the right one"
+        "introEn": "Choose the right one",
+        "accept": "^(?!.*\\b(no|not|isn't)\\b).*\\b(yes|yeah|better|comfortable|perfect|great|good|love|take it)\\b"
       }
     ],
     "minTurns": 2,
@@ -236,7 +242,8 @@
           "cueTh": "บอกว่าทำกระเป๋าหาย"
         },
         "introTh": "แจ้งของหาย",
-        "introEn": "Say what you lost"
+        "introEn": "Say what you lost",
+        "accept": "\\b(lost|missing|can('t|not) find)\\b"
       },
       {
         "id": "description",
@@ -251,7 +258,8 @@
         },
         "introTh": "บอกลักษณะ",
         "introEn": "Describe it",
-        "early": true
+        "early": true,
+        "accept": "^(?=.*\\b(blue|small|little)\\b)"
       },
       {
         "id": "place",
@@ -266,7 +274,8 @@
         },
         "introTh": "บอกที่ที่ลืม",
         "introEn": "Say where",
-        "early": true
+        "early": true,
+        "accept": "\\bbus\\b"
       },
       {
         "id": "time",
@@ -281,7 +290,8 @@
         },
         "introTh": "บอกเวลา",
         "introEn": "Say when",
-        "early": true
+        "early": true,
+        "accept": "\\b(morning|today|yesterday|o'clock|hours? ago|last night|afternoon)\\b"
       },
       {
         "id": "not_mine",
@@ -296,7 +306,7 @@
         },
         "introTh": "ปฏิเสธใบที่ผิด",
         "introEn": "Say it's not yours",
-        "accept": "\\b(no|nope|not|isn'?t|blue)\\b"
+        "accept": "\\b(no|nope|not|isn't|blue)\\b"
       }
     ],
     "minTurns": 2,
