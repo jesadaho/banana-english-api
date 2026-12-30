@@ -18,6 +18,16 @@ export function requestAppMiddleware(
 }
 
 /**
+ * The animated A2 conversations: their script and the character's voice
+ * belong to the scene, so apps without the scene keep the old conversation.
+ * CONVERSATION_FILMS_MIN_APP=off keeps the old ones for everyone.
+ */
+export function conversationFilmsForThisApp(): boolean {
+  const min = process.env.CONVERSATION_FILMS_MIN_APP?.trim() || '1.0.396';
+  return appVersionAtLeast(requestApp.getStore(), min);
+}
+
+/**
  * Recorded names, the introductions script written for them, and MP3 clips.
  * Older apps, and requests without a version, keep exactly what they had.
  * NAME_VOICE_MIN_APP=off turns it off for everyone.

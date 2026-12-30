@@ -1,4 +1,6 @@
+import { conversationFilmsForThisApp } from '../common/request-app';
 import {
+  FILM_CONVERSATIONS,
   ADVENTURE_A2_SIMULATIONS,
   FOUNDATION_V7_PRESERVED_SIMULATIONS,
   FOUNDATION_V7_SIMULATIONS,
@@ -50,6 +52,8 @@ export interface SimulationConfig {
   completionReplyTh?: string;
   /** Keep the AI's own closing (it recaps the learner's answers) unless it still asks a question. */
   aiClosing?: boolean;
+  /** Animated scenes: the line for each goal, in order. See film-script.ts. */
+  filmSteps?: Array<{ en: string; th: string; early: boolean; accept?: RegExp }>;
   /** Neutral close when maxTurns is reached before every goal is achieved. */
   fallbackReplyEn?: string;
   fallbackReplyTh?: string;
@@ -1038,6 +1042,8 @@ const LEGACY_TOPIC_TO_SIMULATION: Record<string, string> = {
 export function getSimulation(
   simulationId: string,
 ): SimulationConfig | undefined {
+  const film = FILM_CONVERSATIONS.get(simulationId);
+  if (film && conversationFilmsForThisApp()) return film;
   return SIMULATIONS.find((s) => s.simulationId === simulationId)
     ?? FOUNDATION_V7_SIMULATIONS.find((s) => s.simulationId === simulationId)
     ?? FOUNDATION_V7_PRESERVED_SIMULATIONS.find((s) => s.simulationId === simulationId)
@@ -1049,7 +1055,11 @@ export function getAllSimulations(): SimulationConfig[] {
     ...SIMULATIONS,
     ...FOUNDATION_V7_SIMULATIONS,
     ...FOUNDATION_V7_PRESERVED_SIMULATIONS,
-    ...ADVENTURE_A2_SIMULATIONS,
+    ...(conversationFilmsForThisApp()
+      ? ADVENTURE_A2_SIMULATIONS.map(
+          (s) => FILM_CONVERSATIONS.get(s.simulationId) ?? s,
+        )
+      : ADVENTURE_A2_SIMULATIONS),
   ];
 }
 

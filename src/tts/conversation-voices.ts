@@ -1,3 +1,5 @@
+import { conversationFilmsForThisApp } from '../common/request-app';
+
 /**
  * Conversation NPC voices. Keep these strings identical to the app's
  * GeminiTtsVoices and TtsStylePrompt so a cached clip matches live TTS.
@@ -43,6 +45,7 @@ const VOICES: Record<string, Omit<ConversationVoice, 'speaker'>> = {
   Nina: { voice: 'Zephyr', prompt: characterPrompt('Nina') },
   Bogy: { voice: 'Puck', prompt: characterPrompt('Bogy') },
   'Teacher Bee': { voice: 'Sadachbia', prompt: characterPrompt('Teacher Bee') },
+  'Uncle Boon': { voice: 'Charon', prompt: characterPrompt('Uncle Boon') },
   // Mission-tab partners the app names, using the voice it speaks today.
   Mia: { voice: 'Leda', prompt: characterPrompt('Mia') },
   Emma: { voice: 'Sadachbia', prompt: characterPrompt('Emma') },
@@ -123,6 +126,13 @@ const SPEAKERS: Record<string, string> = {
   catch_up_old_friend_easy: 'Alex',
 };
 
+/** Who speaks in the animated version (film-conversations.authoring.json). */
+const FILM_SPEAKERS: Record<string, string> = {
+  a2_c10n10: 'Max',
+  a2_c13n10: 'Nina',
+  a2_c23n12: 'Uncle Boon',
+};
+
 export function conversationSimulationIds(): string[] {
   return Object.keys(SPEAKERS);
 }
@@ -130,7 +140,9 @@ export function conversationSimulationIds(): string[] {
 export function conversationVoiceFor(
   simulationId: string,
 ): ConversationVoice | null {
-  const speaker = SPEAKERS[simulationId];
+  const film = FILM_SPEAKERS[simulationId];
+  const speaker =
+    film && conversationFilmsForThisApp() ? film : SPEAKERS[simulationId];
   const voice = speaker ? VOICES[speaker] : undefined;
   if (!speaker || !voice) return null;
   return { speaker, voice: voice.voice, prompt: voice.prompt };
