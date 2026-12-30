@@ -2361,10 +2361,26 @@ export class AdminMetricsService {
         placementEntryPathId: true,
         placementResult: true,
         acquisitionSource: true,
+        acquisitionDetail: true,
+        appPlatform: true,
       },
       take: 5000,
     });
-    const summary = summarizePlacementRows(rows);
+    const fcmRows =
+      rows.length === 0
+        ? []
+        : await this.prisma.userFcmToken.findMany({
+            where: { userId: { in: rows.map((row) => row.id) } },
+            select: { userId: true, platform: true, createdAt: true },
+            orderBy: { createdAt: 'desc' },
+          });
+    const latestFcm = latestFcmPlatformByUser(fcmRows);
+    const summary = summarizePlacementRows(
+      rows.map((row) => ({
+        ...row,
+        platform: acquisitionPlatform(row.appPlatform, latestFcm.get(row.id)),
+      })),
+    );
     return {
       range: { from: range.from.toISOString(), to: range.to.toISOString() },
       filters,

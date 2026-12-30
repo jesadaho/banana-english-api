@@ -83,6 +83,20 @@ describe('admin placement summary', () => {
         ['instagram', 1, { Seed: 0, A1: 1 }],
       ],
     );
+    assert.deepEqual(summary.platformDetailByBand.bands, ['Seed', 'A1']);
+    assert.deepEqual(
+      summary.platformDetailByBand.rows.map((row) => [
+        row.platform,
+        row.source,
+        row.detail,
+        row.total,
+        row.bands,
+      ]),
+      [
+        ['unknown', 'tiktok', 'none', 1, { Seed: 1, A1: 0 }],
+        ['unknown', 'instagram', 'none', 1, { Seed: 0, A1: 1 }],
+      ],
+    );
     assert.deepEqual(
       summary.publicResults.map((row) => [row.key, row.count]),
       [
@@ -104,6 +118,113 @@ describe('admin placement summary', () => {
     assert.equal(
       publicResultFromJson({ publicResult: 'Seed+', questionVersion: 'placement-q-v2.4' }),
       'Seed++',
+    );
+  });
+
+  it('splits completed Level Tests by platform, source, detail, and band', () => {
+    const at = new Date('2026-12-20T05:00:00Z');
+    const completed = (publicResult: string) => ({ publicResult });
+    const summary = summarizePlacementRows([
+      {
+        id: 'ios-tiktok-ad-a2',
+        displayName: 'Ivy',
+        email: null,
+        lastPlacementTestAt: at,
+        createdAt: at,
+        placementEntryNodeId: null,
+        placementEntryPathId: null,
+        acquisitionSource: 'tiktok',
+        acquisitionDetail: 'ad',
+        platform: 'ios',
+        placementResult: completed('A2'),
+      },
+      {
+        id: 'ios-tiktok-ad-seed',
+        displayName: 'Ian',
+        email: null,
+        lastPlacementTestAt: at,
+        createdAt: at,
+        placementEntryNodeId: null,
+        placementEntryPathId: null,
+        acquisitionSource: ' tiktok ',
+        acquisitionDetail: 'ad',
+        platform: 'ios',
+        placementResult: completed('Seed'),
+      },
+      {
+        id: 'ios-facebook-organic',
+        displayName: 'Fern',
+        email: null,
+        lastPlacementTestAt: at,
+        createdAt: at,
+        placementEntryNodeId: null,
+        placementEntryPathId: null,
+        acquisitionSource: 'facebook',
+        acquisitionDetail: 'organic',
+        platform: 'iOS',
+        placementResult: completed('A1'),
+      },
+      {
+        id: 'android-tiktok-ad',
+        displayName: 'Andy',
+        email: null,
+        lastPlacementTestAt: at,
+        createdAt: at,
+        placementEntryNodeId: null,
+        placementEntryPathId: null,
+        acquisitionSource: 'tiktok',
+        acquisitionDetail: 'ad',
+        platform: 'android',
+        placementResult: completed('A2'),
+      },
+      {
+        id: 'ios-google',
+        displayName: 'Gail',
+        email: null,
+        lastPlacementTestAt: at,
+        createdAt: at,
+        placementEntryNodeId: null,
+        placementEntryPathId: null,
+        acquisitionSource: 'google',
+        acquisitionDetail: null,
+        platform: 'ios',
+        placementResult: completed('B1'),
+      },
+      {
+        id: 'started-only',
+        displayName: 'Sam',
+        email: null,
+        lastPlacementTestAt: at,
+        createdAt: at,
+        placementEntryNodeId: null,
+        placementEntryPathId: null,
+        acquisitionSource: 'tiktok',
+        acquisitionDetail: 'ad',
+        platform: 'ios',
+        placementResult: null,
+      },
+    ]);
+
+    assert.deepEqual(summary.platformDetailByBand.bands, [
+      'Seed',
+      'A1',
+      'A2',
+      'B1',
+    ]);
+    assert.deepEqual(
+      summary.platformDetailByBand.rows.map((row) => [
+        row.platform,
+        row.source,
+        row.detail,
+        row.total,
+        row.bands,
+      ]),
+      [
+        ['ios', 'tiktok', 'ad', 2, { Seed: 1, A1: 0, A2: 1, B1: 0 }],
+        ['ios', 'facebook', 'organic', 1, { Seed: 0, A1: 1, A2: 0, B1: 0 }],
+        ['ios', 'google', 'none', 1, { Seed: 0, A1: 0, A2: 0, B1: 1 }],
+        ['android', 'tiktok', 'ad', 1, { Seed: 0, A1: 0, A2: 1, B1: 0 }],
+      ],
     );
   });
 });

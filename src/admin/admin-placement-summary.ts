@@ -25,6 +25,9 @@ export type PlacementSummaryRow = {
   placementEntryPathId: string | null;
   placementResult: unknown;
   acquisitionSource?: string | null;
+  acquisitionDetail?: string | null;
+  /** Already bucketed as ios, android, or unknown. */
+  platform?: string | null;
 };
 
 type QuestionAgg = {
@@ -59,6 +62,14 @@ function asRecord(value: unknown): Record<string, unknown> | null {
 function bump(map: Record<string, number>, key: string) {
   const label = key.trim() || 'unknown';
   map[label] = (map[label] ?? 0) + 1;
+}
+
+function placementPlatform(
+  raw?: string | null,
+): 'ios' | 'android' | 'unknown' {
+  const value = (raw ?? '').trim().toLowerCase();
+  if (value === 'ios' || value === 'android') return value;
+  return 'unknown';
 }
 
 function ranked(map: Record<string, number>, order: readonly string[] = []) {
@@ -195,6 +206,73 @@ export function summarizePlacementRows(rows: PlacementSummaryRow[]) {
       return ai - bi;
     });
 
+  const platformDetailBands = new Map<
+    string,
+    {
+      platform: 'ios' | 'android' | 'unknown';
+      source: string;
+      detail: string;
+      counts: Record<string, number>;
+    }
+  >();
+  for (const row of rows) {
+    if (!asRecord(row.placementResult)) continue;
+    const platform = placementPlatform(row.platform);
+    const source = row.acquisitionSource?.trim() || '(none)';
+    const detail = row.acquisitionDetail?.trim() || 'none';
+    const band = publicResultFromJson(row.placementResult) || 'none';
+    const key = JSON.stringify([platform, source, detail]);
+    const bucket = platformDetailBands.get(key) ?? {
+      platform,
+      source,
+      detail,
+      counts: {},
+    };
+    bucket.counts[band] = (bucket.counts[band] ?? 0) + 1;
+    platformDetailBands.set(key, bucket);
+  }
+  const platformOrder = ['ios', 'android', 'unknown'] as const;
+  const detailOrder = [
+    'ad',
+    'creator',
+    'friend_share',
+    'organic',
+    'other',
+    'none',
+  ];
+  const platformDetailByBand = [...platformDetailBands.values()]
+    .map((row) => ({
+      platform: row.platform,
+      source: row.source,
+      detail: row.detail,
+      total: Object.values(row.counts).reduce((sum, n) => sum + n, 0),
+      bands: Object.fromEntries(
+        bandKeys.map((band) => [band, row.counts[band] ?? 0]),
+      ),
+    }))
+    .sort((a, b) => {
+      const platformDelta =
+        platformOrder.indexOf(a.platform) - platformOrder.indexOf(b.platform);
+      if (platformDelta !== 0) return platformDelta;
+      const ai = sourceOrder.indexOf(a.source);
+      const bi = sourceOrder.indexOf(b.source);
+      if (ai !== bi) {
+        if (ai === -1 && bi === -1) return b.total - a.total || a.source.localeCompare(b.source);
+        if (ai === -1) return 1;
+        if (bi === -1) return -1;
+        return ai - bi;
+      }
+      const di = detailOrder.indexOf(a.detail);
+      const dj = detailOrder.indexOf(b.detail);
+      if (di !== dj) {
+        if (di === -1 && dj === -1) return a.detail.localeCompare(b.detail);
+        if (di === -1) return 1;
+        if (dj === -1) return -1;
+        return di - dj;
+      }
+      return b.total - a.total;
+    });
+
   const recent = [...rows]
     .sort((a, b) => {
       const at = (a.lastPlacementTestAt ?? a.createdAt).getTime();
@@ -246,6 +324,7 @@ export function summarizePlacementRows(rows: PlacementSummaryRow[]) {
     },
     publicResults: ranked(bands, PLACEMENT_BAND_ORDER),
     sourceByBand: { bands: bandKeys, rows: sourceByBand },
+    platformDetailByBand: { bands: bandKeys, rows: platformDetailByBand },
     stopReasons: ranked(stopReasons),
     entrySources: ranked(entrySources, [
       'onboarding',
