@@ -6,6 +6,27 @@ type Reply = { aiResponse: string; textTh: string };
 const plain = (text: string) => text.toLowerCase().replace(/[^a-z ]+/g, '').trim();
 
 /**
+ * The goals these words clearly reach: the one being asked for, and any after
+ * it that the same reply may already answer.
+ */
+export function clearFilmAnswers(
+  config: SimulationConfig,
+  before: Checkpoints,
+  userText: string,
+): string[] {
+  const steps = config.filmSteps ?? [];
+  const goals = config.successCriteria;
+  const text = userText.trim().replace(/\u2019/g, "'");
+  const asked = goals.findIndex((key) => !before[key]);
+  if (asked < 0 || !steps[asked]?.accept?.test(text)) return [];
+  const reached = [goals[asked]!];
+  for (let i = asked + 1; steps[i]?.early && steps[i]!.accept?.test(text); i++) {
+    reached.push(goals[i]!);
+  }
+  return reached;
+}
+
+/**
  * An animated conversation shows what the character says (the wrong dish, the
  * red bag), so the story moves one step at a time and in the written words.
  * The model judges the learner's answer and words the second tries.
@@ -26,8 +47,8 @@ export function followFilmScript(
 
   const checkpoints = { ...after };
   // Clear words count even when the model misses them.
-  if (steps[asked]!.accept?.test(userText.replace(/’/g, "'"))) {
-    checkpoints[goals[asked]!] = true;
+  for (const key of clearFilmAnswers(config, before, userText)) {
+    checkpoints[key] = true;
   }
   goals.forEach((key, i) => {
     // Nobody can accept an apology that has not been made yet.
