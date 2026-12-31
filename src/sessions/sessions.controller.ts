@@ -3554,24 +3554,16 @@ export class SessionsController {
       userTurnAdded = true;
 
       const nextTurn = expectedTurn + 1;
+      // An animated scene's lines are written: a clear answer goes straight on,
+      // and the model only judges the ones that are not clear.
+      const clear = clearFilmAnswers(
+        config,
+        data.session.checkpointStates ?? {},
+        userText,
+      );
       const { reply, aiDebug: turnAiDebugFromGemini } =
-        await this.chat
-          .generateSimulationTurn(
-            config,
-            data.turns,
-            userText,
-            data.session.checkpointStates ?? {},
-            nextTurn,
-          )
-          .catch((err) => {
-            // A clear answer goes on without the model: the next line is written.
-            const clear = clearFilmAnswers(
-              config,
-              data.session.checkpointStates ?? {},
-              userText,
-            );
-            if (clear.length === 0) throw err;
-            return {
+        clear.length > 0
+          ? {
               reply: {
                 aiResponse: '',
                 textTh: '',
@@ -3579,8 +3571,14 @@ export class SessionsController {
                 feedbackHints: { mispronouncedWords: [] },
               } as SimulationTurnReply,
               aiDebug: scriptedAiDebug(),
-            };
-          });
+            }
+          : await this.chat.generateSimulationTurn(
+              config,
+              data.turns,
+              userText,
+              data.session.checkpointStates ?? {},
+              nextTurn,
+            );
       turnAiDebug = turnAiDebugFromGemini;
 
       const mergedCheckpoints = applyPaymentClosureFromAiReply(

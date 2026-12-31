@@ -357,7 +357,7 @@
         },
         "introTh": "หิวไหม",
         "introEn": "Say you are hungry",
-        "accept": "\\b(hungry|yes|yeah|me too|i am|i'm)\\b"
+        "accept": "\\b(hungry|yes|yeah|yep|me too|i am|i'm|want (to eat|food|lunch)|a little|very|starving)\\b"
       },
       {
         "id": "ready",
@@ -372,7 +372,7 @@
         },
         "introTh": "พร้อมไหม",
         "introEn": "Say you are ready",
-        "accept": "\\b(ready|yes|yeah|i am|i'm)\\b"
+        "accept": "\\b(ready|yes|yeah|yep|sure|okay|ok|i am|i'm|let'?s go)\\b"
       },
       {
         "id": "go",
@@ -509,7 +509,7 @@
     "titleEn": "Find the Right One",
     "scenarioTh": "ที่ร้านกระเป๋าของ Minnie มีใบเล็กสีแดงอยู่ใกล้ กับใบใหญ่สีน้ำเงินอยู่ไกล คุณอยากได้ใบสีน้ำเงิน บอกเธอให้หยิบถูกใบ",
     "openingEn": "Which bag? This bag or that bag?",
-    "role": "You are Minnie, a friendly helper in a small bag shop. The learner is the customer. Hold a one-to-one beginner A1 conversation.\nA small red bag is near the learner. A big blue bag is far away on the shelf.\nSteps, in order:\n1. You say: \"Which bag? This bag or that bag?\" | Learner example: That bag, please. | Goal: choose\n2. You say: \"This one?\" | Learner example: No. The blue bag, please. | Goal: colour\n3. You say: \"Here you are!\" | Learner example: Thank you. | Goal: thanks\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.\nYou always pick up the red bag by mistake at step 2.",
+    "role": "You are Minnie, a friendly helper in a small bag shop. The learner is the customer. Hold a one-to-one beginner A1 conversation.\nA small red bag is near the learner. A big blue bag is far away on the shelf.\nSteps, in order:\n1. You say: \"Which bag? This bag or that bag?\" | Learner example: That bag, please. | Goal: choose\n2. You say: \"This one?\" | Learner example: No. The blue bag, please. | Goal: colour\n3. You say: \"Here you are!\" | Learner example: Thank you. | Goal: thanks\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.\nAt step 2 you always hold up the red bag by mistake. The learner wants the blue one, so \"red\" or a plain \"yes\" does not reach that goal: ask \"Red? Or blue?\" again.",
     "goals": [
       {
         "id": "choose",
@@ -597,7 +597,7 @@
         },
         "introTh": "มีไหม",
         "introEn": "Say you have a phone",
-        "accept": "\\b(yes|yeah|i (do|have)|have a phone)\\b"
+        "accept": "\\b(yes|yeah|yep|sure|i (do|have)|have a phone)\\b"
       },
       {
         "id": "my_phone",
@@ -768,7 +768,7 @@
     "titleEn": "Order a Drink",
     "scenarioTh": "ร้านกาแฟของโบกี้เครื่องรวนนิดหน่อย บอกเขาว่าคุณไม่ชอบกาแฟ สั่งชากับขนมปัง แล้วขอบคุณ",
     "openingEn": "Do you like coffee?",
-    "role": "You are Bogie, a cheerful boy working at a little café with a noisy coffee machine. The learner is the customer. Hold a one-to-one beginner A1 conversation.\nOnly tea is ready today.\nSteps, in order:\n1. You say: \"Do you like coffee?\" | Learner example: No, I don't. | Goal: like\n2. You say: \"Coffee, tea, or water?\" | Learner example: Tea, please. | Goal: order\n3. You say: \"Do you want bread?\" | Learner example: Yes, please. | Goal: bread\n4. You say: \"Here you are!\" | Learner example: Thank you. | Goal: thanks\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.\nIf the learner asks for coffee or water at step 2, say: \"Oops! Only tea today! Tea, please?\"",
+    "role": "You are Bogie, a cheerful boy working at a little café with a noisy coffee machine. The learner is the customer. Hold a one-to-one beginner A1 conversation.\nOnly tea is ready today.\nSteps, in order:\n1. You say: \"Do you like coffee?\" | Learner example: No, I don't. | Goal: like\n2. You say: \"Coffee, tea, or water?\" | Learner example: Tea, please. | Goal: order\n3. You say: \"Do you want bread?\" | Learner example: Yes, please. | Goal: bread\n4. You say: \"Here you are!\" | Learner example: Thank you. | Goal: thanks\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.\nIf the learner asks for coffee or water at step 2, aiResponse is \"Oops! Only tea today! Do you want tea?\" and textTh is \"อุ๊ย! วันนี้มีแต่ชานะ เอาชาไหม?\"",
     "goals": [
       {
         "id": "like",
@@ -783,7 +783,7 @@
         },
         "introTh": "ชอบไหม",
         "introEn": "Say if you like coffee",
-        "accept": "\\b(no|yes|i (do|don't|like))\\b"
+        "accept": "\\b(yes|yeah|yep|no|nope|not|sure|of course|maybe|okay|ok|a little|a bit|i (do|don't|like|hate|love))\\b"
       },
       {
         "id": "order",
@@ -875,7 +875,7 @@
         },
         "introTh": "ว่ายน้ำ",
         "introEn": "Say if you can swim",
-        "accept": "\\b(yes|no|i (can|can't|cannot))\\b"
+        "accept": "\\b(yes|yeah|yep|no|nope|not|sure|of course|maybe|okay|ok|a little|a bit|i (can|can't|cannot))\\b"
       },
       {
         "id": "ask_cook",
@@ -905,7 +905,7 @@
         },
         "introTh": "ทำอาหาร",
         "introEn": "Say if you can cook",
-        "accept": "\\b(yes|no|i (can|can't|cannot))\\b"
+        "accept": "\\b(yes|yeah|yep|no|nope|not|sure|of course|maybe|okay|ok|a little|a bit|i (can|can't|cannot))\\b"
       },
       {
         "id": "ask_here",
@@ -997,7 +997,7 @@
         },
         "introTh": "วันว่าง",
         "introEn": "Say if you work on Friday",
-        "accept": "\\b(no|yes|i (do|don't|work))\\b"
+        "accept": "\\b(yes|yeah|yep|no|nope|not|sure|of course|maybe|okay|ok|a little|a bit|free|i (do|don't|work))\\b"
       },
       {
         "id": "plan",
@@ -1089,7 +1089,7 @@
         },
         "introTh": "เขา",
         "introEn": "Say what he is doing",
-        "accept": "\\beating\\b"
+        "accept": "\\b(eat(s|ing)?|having|has)\\b"
       },
       {
         "id": "ask_may",
@@ -1491,7 +1491,7 @@
         },
         "introTh": "ต่อรอง",
         "introEn": "Say it's too early",
-        "accept": "\\b(seven|7|early|usually|sorry|can't|cannot)\\b"
+        "accept": "\\b(seven|7|early|usually|sorry|can't|cannot|sleep(ing)?|asleep|tired|no)\\b"
       },
       {
         "id": "meet",
@@ -2684,7 +2684,7 @@
         },
         "introTh": "จัดเอง",
         "introEn": "Say you packed your bag",
-        "accept": "\\b(yes|yeah|i did|i packed|myself)\\b"
+        "accept": "\\b(yes|yeah|yep|sure|of course|i did|i packed|myself)\\b"
       },
       {
         "id": "bags",
@@ -3447,7 +3447,7 @@
         },
         "introTh": "ไม่เคย",
         "introEn": "Talk about snow",
-        "accept": "\\b(yes|no|never|i have|i haven't)\\b"
+        "accept": "\\b(yes|yeah|no|nope|never|once|i have|i haven't|i've)\\b"
       },
       {
         "id": "chiang_mai",
