@@ -18,14 +18,26 @@ export function requestAppMiddleware(
 }
 
 /**
- * The animated A2 conversations: their script and the character's voice
- * belong to the scene, so apps without the scene keep the old conversation.
- * CONVERSATION_FILMS_MIN_APP=off keeps the old ones for everyone.
+ * The animated conversations: their script and the character's voice belong
+ * to the scene, so apps without the scene keep the old conversation.
+ * The first three scenes came with 1.0.396, all the others with 1.0.397.
+ * CONVERSATION_FILMS_MIN_APP=off keeps the old ones for everyone, and
+ * CONVERSATION_FILMS_ALL_MIN_APP=off keeps them for all but the first three.
  */
-export function conversationFilmsForThisApp(): boolean {
+export function conversationFilmForThisApp(simulationId: string): boolean {
+  const app = requestApp.getStore();
   const min = process.env.CONVERSATION_FILMS_MIN_APP?.trim() || '1.0.396';
-  return appVersionAtLeast(requestApp.getStore(), min);
+  if (!appVersionAtLeast(app, min)) return false;
+  if (FIRST_FILMS.has(simulationId)) return true;
+  const minAll = process.env.CONVERSATION_FILMS_ALL_MIN_APP?.trim() || '1.0.397';
+  return appVersionAtLeast(app, minAll);
 }
+
+const FIRST_FILMS: ReadonlySet<string> = new Set([
+  'a2_c10n10',
+  'a2_c13n10',
+  'a2_c23n12',
+]);
 
 /**
  * Recorded names, the introductions script written for them, and MP3 clips.

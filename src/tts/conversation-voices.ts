@@ -1,4 +1,4 @@
-import { conversationFilmsForThisApp } from '../common/request-app';
+import { conversationFilmForThisApp } from '../common/request-app';
 
 /**
  * Conversation NPC voices. Keep these strings identical to the app's
@@ -46,6 +46,14 @@ const VOICES: Record<string, Omit<ConversationVoice, 'speaker'>> = {
   Bogy: { voice: 'Puck', prompt: characterPrompt('Bogy') },
   'Teacher Bee': { voice: 'Sadachbia', prompt: characterPrompt('Teacher Bee') },
   'Uncle Boon': { voice: 'Charon', prompt: characterPrompt('Uncle Boon') },
+  // Characters of the animated scenes, in the voice of the scene's own clips.
+  Bogie: { voice: 'Fenrir', prompt: characterPrompt('Bogie') },
+  'Teacher B': { voice: 'Sadachbia', prompt: characterPrompt('Teacher B') },
+  Torto: { voice: 'Algenib', prompt: characterPrompt('Torto') },
+  Ploy: { voice: 'Aoede', prompt: characterPrompt('Ploy') },
+  Tim: { voice: 'Umbriel', prompt: characterPrompt('Tim') },
+  Grandma: { voice: 'Gacrux', prompt: characterPrompt('Grandma') },
+  'Chef Kai': { voice: 'Alnilam', prompt: characterPrompt('Chef Kai') },
   // Mission-tab partners the app names, using the voice it speaks today.
   Mia: { voice: 'Leda', prompt: characterPrompt('Mia') },
   Emma: { voice: 'Sadachbia', prompt: characterPrompt('Emma') },
@@ -131,6 +139,42 @@ const FILM_SPEAKERS: Record<string, string> = {
   a2_c10n10: 'Max',
   a2_c13n10: 'Nina',
   a2_c23n12: 'Uncle Boon',
+  foundation_v7_u03n06: 'Max',
+  foundation_v7_u04n06: 'May',
+  foundation_v7_u06n08: 'Minnie',
+  foundation_v7_u07n07: 'Max',
+  foundation_v7_u09n09: 'John',
+  foundation_v7_u10n07: 'Bogie',
+  foundation_v7_u11n06: 'Max',
+  foundation_v7_u12n08: 'Bogie',
+  foundation_v7_u13n06: 'May',
+  foundation_v7_u14n15: 'Minnie',
+  foundation_v7_u14tn21: 'Teacher B',
+  a2_c01n09: 'Nina',
+  a2_c02n12: 'Max',
+  a2_c03n11: 'May',
+  a2_c04n10: 'Nina',
+  a2_c05n10: 'Bogie',
+  a2_c06n11: 'Teacher B',
+  a2_c07n11: 'May',
+  a2_c09n10: 'Minnie',
+  a2_c11n10: 'John',
+  a2_c12n11: 'May',
+  a2_c14n11: 'May',
+  a2_c15n10: 'Nina',
+  a2_c17n10: 'Ploy',
+  a2_c18n10: 'Tim',
+  a2_c19n10: 'Uncle Boon',
+  a2_c20n10: 'Torto',
+  a2_c21n12: 'May',
+  a2_c22n11: 'Teacher B',
+  a2_c25n11: 'Grandma',
+  a2_c26n11: 'Torto',
+  a2_c27n11: 'John',
+  a2_c28n11: 'Tim',
+  a2_c29n11: 'May',
+  a2_c30n11: 'Chef Kai',
+  a2_c31n11: 'Bogie',
 };
 
 export function conversationSimulationIds(): string[] {
@@ -142,7 +186,7 @@ export function conversationVoiceFor(
 ): ConversationVoice | null {
   const film = FILM_SPEAKERS[simulationId];
   const speaker =
-    film && conversationFilmsForThisApp() ? film : SPEAKERS[simulationId];
+    film && conversationFilmForThisApp(simulationId) ? film : SPEAKERS[simulationId];
   const voice = speaker ? VOICES[speaker] : undefined;
   if (!speaker || !voice) return null;
   return { speaker, voice: voice.voice, prompt: voice.prompt };

@@ -1,4 +1,4 @@
-import { conversationFilmsForThisApp } from '../common/request-app';
+import { conversationFilmForThisApp } from '../common/request-app';
 import {
   FILM_CONVERSATIONS,
   ADVENTURE_A2_SIMULATIONS,
@@ -1043,7 +1043,7 @@ export function getSimulation(
   simulationId: string,
 ): SimulationConfig | undefined {
   const film = FILM_CONVERSATIONS.get(simulationId);
-  if (film && conversationFilmsForThisApp()) return film;
+  if (film && conversationFilmForThisApp(simulationId)) return film;
   return SIMULATIONS.find((s) => s.simulationId === simulationId)
     ?? FOUNDATION_V7_SIMULATIONS.find((s) => s.simulationId === simulationId)
     ?? FOUNDATION_V7_PRESERVED_SIMULATIONS.find((s) => s.simulationId === simulationId)
@@ -1053,14 +1053,15 @@ export function getSimulation(
 export function getAllSimulations(): SimulationConfig[] {
   return [
     ...SIMULATIONS,
-    ...FOUNDATION_V7_SIMULATIONS,
+    ...FOUNDATION_V7_SIMULATIONS.map(filmOrSame),
     ...FOUNDATION_V7_PRESERVED_SIMULATIONS,
-    ...(conversationFilmsForThisApp()
-      ? ADVENTURE_A2_SIMULATIONS.map(
-          (s) => FILM_CONVERSATIONS.get(s.simulationId) ?? s,
-        )
-      : ADVENTURE_A2_SIMULATIONS),
+    ...ADVENTURE_A2_SIMULATIONS.map(filmOrSame),
   ];
+}
+
+function filmOrSame(sim: SimulationConfig): SimulationConfig {
+  const film = FILM_CONVERSATIONS.get(sim.simulationId);
+  return film && conversationFilmForThisApp(sim.simulationId) ? film : sim;
 }
 
 export function resolveSimulationIdFromTopic(

@@ -8,7 +8,46 @@ import { finalizeSimulationTurnState, getAllSimulations, getSimulation } from '.
 
 const CAST = { a2_c10n10: 'Max', a2_c13n10: 'Nina', a2_c23n12: 'Uncle Boon' };
 
-describe('animated A2 conversations', () => {
+const LATER_CAST: Record<string, string> = {
+  foundation_v7_u03n06: 'Max',
+  foundation_v7_u04n06: 'May',
+  foundation_v7_u06n08: 'Minnie',
+  foundation_v7_u07n07: 'Max',
+  foundation_v7_u09n09: 'John',
+  foundation_v7_u10n07: 'Bogie',
+  foundation_v7_u11n06: 'Max',
+  foundation_v7_u12n08: 'Bogie',
+  foundation_v7_u13n06: 'May',
+  foundation_v7_u14n15: 'Minnie',
+  foundation_v7_u14tn21: 'Teacher B',
+  a2_c01n09: 'Nina',
+  a2_c02n12: 'Max',
+  a2_c03n11: 'May',
+  a2_c04n10: 'Nina',
+  a2_c05n10: 'Bogie',
+  a2_c06n11: 'Teacher B',
+  a2_c07n11: 'May',
+  a2_c09n10: 'Minnie',
+  a2_c11n10: 'John',
+  a2_c12n11: 'May',
+  a2_c14n11: 'May',
+  a2_c15n10: 'Nina',
+  a2_c17n10: 'Ploy',
+  a2_c18n10: 'Tim',
+  a2_c19n10: 'Uncle Boon',
+  a2_c20n10: 'Torto',
+  a2_c21n12: 'May',
+  a2_c22n11: 'Teacher B',
+  a2_c25n11: 'Grandma',
+  a2_c26n11: 'Torto',
+  a2_c27n11: 'John',
+  a2_c28n11: 'Tim',
+  a2_c29n11: 'May',
+  a2_c30n11: 'Chef Kai',
+  a2_c31n11: 'Bogie',
+};
+
+describe('animated conversations', () => {
   for (const [id, who] of Object.entries(CAST)) {
     it(`${id} is ${who} only in apps that have the scene`, () => {
       for (const old of ['1.0.395', undefined]) {
@@ -28,6 +67,59 @@ describe('animated A2 conversations', () => {
       });
     });
   }
+
+  it('knows who speaks in every scene', () => {
+    assert.deepEqual(
+      [...FILM_CONVERSATIONS.keys()].sort(),
+      Object.keys({ ...CAST, ...LATER_CAST }).sort(),
+    );
+  });
+
+  for (const [id, who] of Object.entries(LATER_CAST)) {
+    it(`${id} is ${who} from 1.0.397, and the old conversation before`, () => {
+      const oldVoice = conversationVoiceFor(id);
+      const old = getSimulation(id)!;
+      assert.equal(old.filmSteps, undefined);
+      runWithAppVersion('1.0.396', () => {
+        assert.equal(getSimulation(id), old);
+        assert.deepEqual(conversationVoiceFor(id), oldVoice);
+        assert.equal(getAllSimulations().find((s) => s.simulationId === id), old);
+      });
+      runWithAppVersion('1.0.397', () => {
+        const sim = getSimulation(id)!;
+        assert.equal(sim, FILM_CONVERSATIONS.get(id));
+        assert.equal(sim.bananaCost, old.bananaCost);
+        assert.equal(sim.missionNumber, old.missionNumber);
+        assert.equal(sim.title, old.title);
+        assert.ok(sim.maxTurns >= sim.goalsTh.length);
+        assert.ok(!sim.completionReplyEn?.includes('?'));
+        assert.equal(conversationVoiceFor(id)?.speaker, who);
+        assert.equal(getAllSimulations().find((s) => s.simulationId === id), sim);
+      });
+    });
+  }
+
+  it('walks through every scene with its own model answers', () => {
+    for (const c of FILM_CONVERSATIONS.values()) {
+      let done = Object.fromEntries(c.successCriteria.map((k) => [k, false]));
+      c.goalExamples!.forEach((said, i) => {
+        // The model misses it: the words alone move the story, one step at a time.
+        const r = followFilmScript(c, done, done, { aiResponse: 'Hm?', textTh: '' }, said);
+        done = r.checkpoints;
+        const reached = c.successCriteria.filter((k) => done[k]).length;
+        assert.equal(reached, i + 1, `${c.simulationId}: "${said}"`);
+        const next = c.filmSteps![i + 1];
+        if (next) assert.equal(r.reply.aiResponse, next.en, c.simulationId);
+      });
+    }
+  });
+
+  it('does not take unrelated words for an answer', () => {
+    for (const c of FILM_CONVERSATIONS.values()) {
+      const none = Object.fromEntries(c.successCriteria.map((k) => [k, false]));
+      assert.deepEqual(clearFilmAnswers(c, none, 'banana'), [], c.simulationId);
+    }
+  });
 
   describe('the story keeps its order', () => {
     const curry = FILM_CONVERSATIONS.get('a2_c10n10')!;
@@ -99,5 +191,6 @@ describe('animated A2 conversations', () => {
     const ids = (v: string) =>
       runWithAppVersion(v, () => getAllSimulations().map((s) => s.simulationId));
     assert.deepEqual(ids('1.0.396'), ids('1.0.395'));
+    assert.deepEqual(ids('1.0.397'), ids('1.0.395'));
   });
 });

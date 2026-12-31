@@ -58,10 +58,10 @@ describe('Listen Up (easy) chapter drills', () => {
     }
   });
 
-  it('Ch 8 drill comes before the conversation, not between it and the interview', () => {
+  it('Ch 8 drill comes right before the interview', () => {
     const ch8 = toFoundationV7ClientChapters(DRILL_CAPS)[7];
     const idx = ch8.items.findIndex((n) => n.nodeType === 'listen_drill');
-    assert.equal(ch8.items[idx + 1].id, 'v7_u08n10');
+    assert.equal(ch8.items[idx + 1].id, 'v7_u08n12');
   });
 
   it('serves the pool and accepts the reward id', () => {

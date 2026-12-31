@@ -46,25 +46,25 @@ const EXPECTED_V7_MIN_TURNS: Record<string, number> = {
 };
 
 describe('Foundation V7 catalog and real content', () => {
-  it('has 16 chapters (167 nodes) ending with the Final Interview, without Skill Mix', () => {
+  it('has 16 chapters (166 nodes) ending with the Final Interview, without Skill Mix', () => {
     assert.equal(FOUNDATION_V7_CATALOG.chapters.length, 16);
-    assert.equal(FOUNDATION_V7_NODES.length, 167);
-    assert.equal(new Set(FOUNDATION_V7_NODES.map(n => n.id)).size, 167);
-    assert.deepEqual(FOUNDATION_V7_CATALOG.chapters.map(c => c.items.length), [5,6,9,11,11,15,9,8,13,10,9,11,8,11,18,13]);
+    assert.equal(FOUNDATION_V7_NODES.length, 166);
+    assert.equal(new Set(FOUNDATION_V7_NODES.map(n => n.id)).size, 166);
+    assert.deepEqual(FOUNDATION_V7_CATALOG.chapters.map(c => c.items.length), [5,6,9,11,11,15,9,7,13,10,9,11,8,11,18,13]);
     assert.deepEqual(FOUNDATION_V7_CATALOG.chapters.slice(13).map(c => c.id), ['v7_u14', 'v7_u14_time_numbers', 'v7_u15']);
     assert.equal(FOUNDATION_V7_CATALOG.pathFinale, undefined);
     assert.equal(toFoundationV7ClientFinale(CORE_CAPABILITIES), null);
     const minnieNode = FOUNDATION_V7_CATALOG.chapters[7].items.at(-1)!;
     assert.equal(minnieNode.id, 'v7_u08n12');
-    assert.equal(minnieNode.code, '8.8');
+    assert.equal(minnieNode.code, '8.7');
     assert.equal(minnieNode.type, 'interactive_scenario');
     assert.equal(minnieNode.contentRef.scenarioId, 'final_interview_minnie');
     const finalNode = FOUNDATION_V7_CATALOG.chapters[15].items.at(-1)!;
     assert.equal(finalNode.id, 'v7_finale_n01');
     assert.equal(finalNode.code, '16.13');
     assert.equal(finalNode.type, 'interactive_scenario');
-    assert.deepEqual(foundationV7NodeTypeCounts(), { lesson:46, say_it:38, emoji_speak:15, new_words:31, pronunciation:4, describe_it:14, story_bites:3, conversation:14, info_task:0, interactive_scenario:2, listen_up:0, explain_it:0, word_cards:0, listen_drill:0, in_on_at:0 });
-    assert.deepEqual(FOUNDATION_V7_NODES.map(n => n.globalOrder), Array.from({length:167}, (_, i) => i + 1));
+    assert.deepEqual(foundationV7NodeTypeCounts(), { lesson:46, say_it:38, emoji_speak:15, new_words:31, pronunciation:4, describe_it:14, story_bites:3, conversation:13, info_task:0, interactive_scenario:2, listen_up:0, explain_it:0, word_cards:0, listen_drill:0, in_on_at:0 });
+    assert.deepEqual(FOUNDATION_V7_NODES.map(n => n.globalOrder), Array.from({length:166}, (_, i) => i + 1));
     for (let i = 1; i < FOUNDATION_V7_NODES.length; i++) {
       const prev = FOUNDATION_V7_NODES[i - 1];
       const next = FOUNDATION_V7_NODES[i];
@@ -114,15 +114,15 @@ describe('Foundation V7 catalog and real content', () => {
     assert.equal(hasFoundationV7Content({...node, contentRef:{}}), false);
   });
 
-  it('has 164 backend-ready nodes and capability gates for Guided packs, See & Say, and the interviews', () => {
+  it('has 163 backend-ready nodes and capability gates for Guided packs, See & Say, and the interviews', () => {
     // Old builds without the describe_it / interactive_scenario capabilities keep those nodes locked.
     const readyDescribe = FOUNDATION_V7_NODES.filter(
       n => n.type === 'describe_it' && n.contentRef.poolId,
     ).length;
     const defaults = toFoundationV7ClientChapters().flatMap(c => c.items);
-    assert.equal(defaults.filter(n => n.backendReady).length, 164);
-    assert.equal(defaults.filter(n => !n.comingSoon).length, 159 - readyDescribe);
-    assert.equal(all().filter(n => !n.comingSoon).length, 164);
+    assert.equal(defaults.filter(n => n.backendReady).length, 163);
+    assert.equal(defaults.filter(n => !n.comingSoon).length, 158 - readyDescribe);
+    assert.equal(all().filter(n => !n.comingSoon).length, 163);
     assert.equal(
       defaults.filter(n => n.unavailableReason === 'client_capability_required').length,
       5 + readyDescribe,
@@ -367,18 +367,18 @@ describe('Foundation V7 progress and completion contracts', () => {
     mini.push(...all().filter(n => n.comingSoon).map(n => n.id));
     const service = pathService(lessons, mini, simulations);
     const full = await service.getFoundationV7('user', CORE_CAPABILITIES);
-    assert.equal(full.progress.completedCount, 164);
-    assert.equal(full.progress.totalCount, 164);
+    assert.equal(full.progress.completedCount, 163);
+    assert.equal(full.progress.totalCount, 163);
     assert.equal(full.progress.currentNodeId, null);
     const legacyClient = await service.getFoundationV7('user');
-    assert.equal(legacyClient.progress.completedCount, 145);
-    assert.equal(legacyClient.progress.totalCount, 145);
+    assert.equal(legacyClient.progress.completedCount, 144);
+    assert.equal(legacyClient.progress.totalCount, 144);
     assert.equal(legacyClient.progress.currentNodeId, null);
   });
 
   it('rejects unknown capabilities rather than silently enabling unsupported mechanics', async () => {
     const controller = new LearnPathController(pathService());
-    assert.equal((await controller.coursePath(req, 'foundation-v7', CORE_CAPABILITIES.join(','))).summary.playableCount, 164);
+    assert.equal((await controller.coursePath(req, 'foundation-v7', CORE_CAPABILITIES.join(','))).summary.playableCount, 163);
     await assert.rejects(controller.coursePath(req, 'foundation-v7', 'video_bites'));
     await assert.rejects(controller.coursePath(req, 'foundation-v7', ['say_it_guided'] as any));
     await assert.rejects(controller.coursePath(req, 'adventure-a3'));
@@ -503,7 +503,7 @@ describe('Foundation V7 progress and completion contracts', () => {
 
   it('treats V7 conversation simulations as path missions, not Adventure series', () => {
     const conversations = FOUNDATION_V7_NODES.filter((n) => n.type === 'conversation');
-    assert.equal(conversations.length, 14);
+    assert.equal(conversations.length, 13);
     for (const node of conversations) {
       const id = node.contentRef.simulationId!;
       assert.ok(getSimulation(id), id);
