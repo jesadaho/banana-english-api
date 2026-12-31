@@ -3,6 +3,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { AnonymousUserGuard } from '../users/anonymous-user.guard';
 import { RateLimit, RateLimitGuard } from '../common/rate-limit';
 import { PrismaService } from '../prisma/prisma.service';
+import { fixMisheardWord } from './misheard-words';
 import { lessonAudioUpload, transcribeRailwayAudio } from '../sessions/lesson-audio-upload';
 
 @Controller('api/v2/stt')
@@ -21,7 +22,8 @@ export class AudioFlowController {
     catch { throw new BadRequestException('Invalid compressed audio'); }
     const started = performance.now();
     const { transcript } = await transcribeRailwayAudio(upload, body);
-    return { text: transcript, serverSttMs: Math.round(performance.now() - started) };
+    const text = fixMisheardWord(transcript, body?.prompt);
+    return { text, serverSttMs: Math.round(performance.now() - started) };
   }
 
   @Post('flow-metrics')
