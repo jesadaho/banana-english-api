@@ -1572,7 +1572,7 @@
         },
         "introTh": "เก้าอี้",
         "introEn": "Say if there are chairs",
-        "accept": "\\bthere (is|are|aren't|'s)\\b|\\b(yes|no)\\b"
+        "accept": "\\bthere (is|are|aren't|'s)\\b|\\b(yes|yeah|no|one|two|three|four|2|3|4|some)\\b"
       },
       {
         "id": "whose",
@@ -3209,7 +3209,7 @@
     "titleEn": "When May Feels Sick",
     "scenarioTh": "พา May ที่เจ็บคอไปร้านขายยาของครูบี บอกอาการแทนเพื่อน ถามว่าควรทำยังไง แล้วถามความหมายบนฉลาก",
     "openingEn": "It's okay! How can I help you?",
-    "role": "You are Teacher B, a kind banana working at a pharmacy. The learner speaks for May, who has a sore throat. Hold a one-to-one Adventure A2 conversation.\nMay's sore throat started yesterday. The label says: after meals. Never name a real medicine and never give other medical advice.\nSteps, in order:\n1. You say: \"It's okay! How can I help you?\" | Learner example: My friend has a sore throat. | Goal: throat\n2. You say: \"Oh dear! When did it start?\" | Learner example: It started yesterday. | Goal: since\n3. You say: \"I see! Do you have any questions?\" | Learner example: What should she do? | Goal: advice\n4. You say: \"She should rest! And please read this!\" | Learner example: Does this mean after meals? | Goal: label\n5. You say: \"Yes! After meals! Anything else?\" | Learner example: No, that's all. Thank you! | Goal: thanks\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.",
+    "role": "You are Teacher B, a kind banana working at a pharmacy. The learner speaks for May, who has a sore throat. Hold a one-to-one Adventure A2 conversation.\nThe label says: after meals. Never name a real medicine and never give other medical advice.\nSteps, in order:\n1. You say: \"It's okay! How can I help you?\" | Learner example: My friend has a sore throat. | Goal: throat\n2. You say: \"Oh dear! When did it start?\" | Learner example: It started yesterday. | Goal: since\n3. You say: \"I see! Do you have any questions?\" | Learner example: What should she do? | Goal: advice\n4. You say: \"She should rest! And please read this!\" | Learner example: Does this mean after meals? | Goal: label\n5. You say: \"Yes! After meals! Anything else?\" | Learner example: No, that's all. Thank you! | Goal: thanks\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.",
     "goals": [
       {
         "id": "throat",
@@ -3229,7 +3229,7 @@
       {
         "id": "since",
         "th": "บอกว่าเริ่มเป็นเมื่อวาน",
-        "en": "Say it started yesterday.",
+        "en": "Say when it started. Any time is fine, for example yesterday or last night.",
         "example": "It started yesterday.",
         "hints": {
           "intentTh": "บอกว่าเริ่มเป็นเมื่อวาน",
@@ -3239,7 +3239,7 @@
         },
         "introTh": "เมื่อไหร่",
         "introEn": "Say when it started",
-        "accept": "\\byesterday\\b"
+        "accept": "\\b(yesterday|today|last|ago|since|morning|afternoon|evening|night|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\\b"
       },
       {
         "id": "advice",
