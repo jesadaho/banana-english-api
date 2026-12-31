@@ -37,7 +37,7 @@ describe('conversation TTS bank lines', () => {
   });
 
   it('keeps Foundation conversation lines separate from later courses', () => {
-    assert.equal(foundationConversationIds().length, 14);
+    assert.equal(foundationConversationIds().length, 13);
     const foundation = collectFoundationConversationBankLines();
     assert.ok(foundation.includes("Hi! I'm Max. Nice to meet you."));
     assert.ok(foundation.includes('See you tomorrow!'));

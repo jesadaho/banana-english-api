@@ -335,5 +335,3762 @@
         "th": "ขอลุงดูหน่อยนะ! ใช่กระเป๋าใบนี้ไหมครับ?"
       }
     ]
+  },
+  {
+    "simulationId": "foundation_v7_u03n06",
+    "nodeId": "v7_u03n06",
+    "titleEn": "Meet a Classmate",
+    "scenarioTh": "พักเที่ยงแล้ว Max หิวจนท้องร้อง บอกเขาว่าคุณก็หิวและพร้อมแล้ว แล้วชวนกันไปกินข้าว",
+    "openingEn": "I am hungry. Are you hungry?",
+    "role": "You are Max, a cheerful boy at school who is very hungry. The learner is his classmate. Hold a one-to-one beginner A1 conversation.\nMeet at the school gate at lunch time.\nSteps, in order:\n1. You say: \"I am hungry. Are you hungry?\" | Learner example: Yes, I am hungry. | Goal: hungry\n2. You say: \"I am ready for lunch. Are you ready?\" | Learner example: Yes, I am ready. | Goal: ready\n3. You say: \"Great! Shall we go?\" | Learner example: Let's go! | Goal: go\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.",
+    "goals": [
+      {
+        "id": "hungry",
+        "th": "บอกว่าใช่ เราหิว",
+        "en": "Say if they are hungry.",
+        "example": "Yes, I am hungry.",
+        "hints": {
+          "intentTh": "บอกว่าใช่ เราหิว",
+          "starterEn": "Yes, I …",
+          "modelEn": "Yes, I am hungry.",
+          "cueTh": "บอกว่าใช่ เราหิว"
+        },
+        "introTh": "หิวไหม",
+        "introEn": "Say you are hungry",
+        "accept": "\\b(hungry|yes|yeah|me too|i am|i'm)\\b"
+      },
+      {
+        "id": "ready",
+        "th": "บอกว่าใช่ เราพร้อม",
+        "en": "Say if they are ready.",
+        "example": "Yes, I am ready.",
+        "hints": {
+          "intentTh": "บอกว่าใช่ เราพร้อม",
+          "starterEn": "Yes, I …",
+          "modelEn": "Yes, I am ready.",
+          "cueTh": "บอกว่าใช่ เราพร้อม"
+        },
+        "introTh": "พร้อมไหม",
+        "introEn": "Say you are ready",
+        "accept": "\\b(ready|yes|yeah|i am|i'm)\\b"
+      },
+      {
+        "id": "go",
+        "th": "ชวนไปกันเลย",
+        "en": "Agree to go to lunch together.",
+        "example": "Let's go!",
+        "hints": {
+          "intentTh": "ชวนไปกันเลย",
+          "starterEn": "Let's …",
+          "modelEn": "Let's go!",
+          "cueTh": "ชวนไปกันเลย"
+        },
+        "introTh": "ไปกัน",
+        "introEn": "Say let's go",
+        "accept": "\\blet'?s\\b|\\bgo\\b|\\b(yes|yeah|sure|ok|okay)\\b"
+      }
+    ],
+    "minTurns": 2,
+    "maxTurns": 6,
+    "completionEn": "Yes! Lunch time!",
+    "completionTh": "เย้! ได้เวลากินข้าว!",
+    "lines": [
+      {
+        "en": "I am hungry. Are you hungry?",
+        "th": "เราหิวแล้ว เธอหิวไหม?"
+      },
+      {
+        "en": "I am ready for lunch. Are you ready?",
+        "th": "เราพร้อมไปกินข้าวแล้ว เธอพร้อมไหม?"
+      },
+      {
+        "en": "Great! Shall we go?",
+        "th": "เยี่ยม! ไปกันเลยไหม?"
+      }
+    ]
+  },
+  {
+    "simulationId": "foundation_v7_u04n06",
+    "nodeId": "v7_u04n06",
+    "titleEn": "Meet My Family",
+    "scenarioTh": "May กับครูบีเปิดดูรูปครอบครัวของคุณ บอกพวกเขาว่าใครเป็นใคร และทำอาชีพอะไร",
+    "openingEn": "Look! Who is this?",
+    "role": "You are May, a cheerful girl looking at the learner's family photos with Teacher B at school. Hold a one-to-one beginner A1 conversation.\nShe holds up one photo at a time: first the learner's mother, a doctor; then the learner's father, a teacher.\nSteps, in order:\n1. You say: \"Look! Who is this?\" | Learner example: This is my mother. | Goal: mother\n2. You say: \"Your mother! Is she a teacher?\" | Learner example: She is a doctor. | Goal: mother_job\n3. You say: \"A doctor! And who is this?\" | Learner example: This is my father. | Goal: father\n4. You say: \"Your father! Is he a doctor?\" | Learner example: He is a teacher. | Goal: father_job\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.\nIn the pictures the mother is a doctor and the father is a teacher.",
+    "goals": [
+      {
+        "id": "mother",
+        "th": "บอกว่านี่คือแม่ของเรา",
+        "en": "Say this is their mother.",
+        "example": "This is my mother.",
+        "hints": {
+          "intentTh": "บอกว่านี่คือแม่ของเรา",
+          "starterEn": "This is …",
+          "modelEn": "This is my mother.",
+          "cueTh": "บอกว่านี่คือแม่ของเรา"
+        },
+        "introTh": "แม่",
+        "introEn": "This is my mother",
+        "accept": "\\b(mother|mom|mum|mommy|mummy)\\b"
+      },
+      {
+        "id": "mother_job",
+        "th": "บอกว่าแม่เป็นหมอ",
+        "en": "Say she is a doctor.",
+        "example": "She is a doctor.",
+        "hints": {
+          "intentTh": "บอกว่าแม่เป็นหมอ",
+          "starterEn": "She is …",
+          "modelEn": "She is a doctor.",
+          "cueTh": "บอกว่าแม่เป็นหมอ"
+        },
+        "introTh": "อาชีพแม่",
+        "introEn": "Say her job",
+        "early": true,
+        "accept": "\\bdoctor\\b"
+      },
+      {
+        "id": "father",
+        "th": "บอกว่านี่คือพ่อของเรา",
+        "en": "Say this is their father.",
+        "example": "This is my father.",
+        "hints": {
+          "intentTh": "บอกว่านี่คือพ่อของเรา",
+          "starterEn": "This is …",
+          "modelEn": "This is my father.",
+          "cueTh": "บอกว่านี่คือพ่อของเรา"
+        },
+        "introTh": "พ่อ",
+        "introEn": "This is my father",
+        "accept": "\\b(father|dad|daddy|papa)\\b"
+      },
+      {
+        "id": "father_job",
+        "th": "บอกว่าพ่อเป็นครู",
+        "en": "Say he is a teacher.",
+        "example": "He is a teacher.",
+        "hints": {
+          "intentTh": "บอกว่าพ่อเป็นครู",
+          "starterEn": "He is …",
+          "modelEn": "He is a teacher.",
+          "cueTh": "บอกว่าพ่อเป็นครู"
+        },
+        "introTh": "อาชีพพ่อ",
+        "introEn": "Say his job",
+        "early": true,
+        "accept": "\\bteacher\\b"
+      }
+    ],
+    "minTurns": 2,
+    "maxTurns": 7,
+    "completionEn": "A teacher, too! I love your family!",
+    "completionTh": "เป็นครูด้วย! เราชอบครอบครัวเธอจัง!",
+    "lines": [
+      {
+        "en": "Look! Who is this?",
+        "th": "ดูสิ! นี่ใครเหรอ?"
+      },
+      {
+        "en": "Your mother! Is she a teacher?",
+        "th": "แม่เธอเอง! ท่านเป็นครูเหรอ?"
+      },
+      {
+        "en": "A doctor! And who is this?",
+        "th": "เป็นหมอนี่เอง! แล้วนี่ใคร?"
+      },
+      {
+        "en": "Your father! Is he a doctor?",
+        "th": "พ่อเธอเอง! ท่านเป็นหมอเหรอ?"
+      }
+    ]
+  },
+  {
+    "simulationId": "foundation_v7_u06n08",
+    "nodeId": "v7_u06n08",
+    "titleEn": "Find the Right One",
+    "scenarioTh": "ที่ร้านกระเป๋าของ Minnie มีใบเล็กสีแดงอยู่ใกล้ กับใบใหญ่สีน้ำเงินอยู่ไกล คุณอยากได้ใบสีน้ำเงิน บอกเธอให้หยิบถูกใบ",
+    "openingEn": "Which bag? This bag or that bag?",
+    "role": "You are Minnie, a friendly helper in a small bag shop. The learner is the customer. Hold a one-to-one beginner A1 conversation.\nA small red bag is near the learner. A big blue bag is far away on the shelf.\nSteps, in order:\n1. You say: \"Which bag? This bag or that bag?\" | Learner example: That bag, please. | Goal: choose\n2. You say: \"This one?\" | Learner example: No. The blue bag, please. | Goal: colour\n3. You say: \"Here you are!\" | Learner example: Thank you. | Goal: thanks\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.\nYou always pick up the red bag by mistake at step 2.",
+    "goals": [
+      {
+        "id": "choose",
+        "th": "ขอใบนั้น (ใบที่อยู่ไกล)",
+        "en": "Choose a bag: this one, that one, or by its colour or size.",
+        "example": "That bag, please.",
+        "hints": {
+          "intentTh": "ขอใบนั้น (ใบที่อยู่ไกล)",
+          "starterEn": "That bag …",
+          "modelEn": "That bag, please.",
+          "cueTh": "ขอใบนั้น (ใบที่อยู่ไกล)"
+        },
+        "introTh": "เลือกใบ",
+        "introEn": "Choose a bag",
+        "accept": "\\b(that|this|blue|red|big|small)\\b"
+      },
+      {
+        "id": "colour",
+        "th": "ไม่ใช่ ขอใบสีน้ำเงิน",
+        "en": "Say they want the blue bag, not the red one.",
+        "example": "No. The blue bag, please.",
+        "hints": {
+          "intentTh": "ไม่ใช่ ขอใบสีน้ำเงิน",
+          "starterEn": "No. The …",
+          "modelEn": "No. The blue bag, please.",
+          "cueTh": "ไม่ใช่ ขอใบสีน้ำเงิน"
+        },
+        "introTh": "บอกสี",
+        "introEn": "Say the colour",
+        "accept": "\\bblue\\b"
+      },
+      {
+        "id": "thanks",
+        "th": "ขอบคุณ",
+        "en": "Say thank you.",
+        "example": "Thank you.",
+        "hints": {
+          "intentTh": "ขอบคุณ",
+          "starterEn": "Thank …",
+          "modelEn": "Thank you.",
+          "cueTh": "ขอบคุณ"
+        },
+        "introTh": "ขอบคุณ",
+        "introEn": "Say thank you",
+        "accept": "\\bthank(s| you)?\\b"
+      }
+    ],
+    "minTurns": 2,
+    "maxTurns": 6,
+    "completionEn": "You're welcome! Enjoy your bag!",
+    "completionTh": "ยินดีจ้ะ! ใช้กระเป๋าให้สนุกนะ!",
+    "lines": [
+      {
+        "en": "Which bag? This bag or that bag?",
+        "th": "เอาใบไหนดี? ใบนี้ หรือใบนั้น?"
+      },
+      {
+        "en": "This one?",
+        "th": "ใบนี้ใช่ไหม?"
+      },
+      {
+        "en": "Here you are!",
+        "th": "นี่จ้ะ!"
+      }
+    ]
+  },
+  {
+    "simulationId": "foundation_v7_u07n07",
+    "nodeId": "v7_u07n07",
+    "titleEn": "Before Class",
+    "scenarioTh": "Max ทำของในห้องเรียนปนกันหมด ช่วยเขาแยกว่าโทรศัพท์เป็นของใคร และหนังสืออยู่กับใคร",
+    "openingEn": "Do you have a phone?",
+    "role": "You are Max, a cheerful boy in the classroom who mixed up everyone's things. The learner is his classmate. Hold a one-to-one beginner A1 conversation.\nHe has found a phone and is looking for his book. The learner has Max's book.\nSteps, in order:\n1. You say: \"Do you have a phone?\" | Learner example: Yes, I have a phone. | Goal: have_phone\n2. You say: \"Is this your phone?\" | Learner example: Yes, this is my phone. | Goal: my_phone\n3. You say: \"Do you have my book?\" | Learner example: Yes, I have your book. | Goal: your_book\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.",
+    "goals": [
+      {
+        "id": "have_phone",
+        "th": "บอกว่าใช่ เรามีโทรศัพท์",
+        "en": "Say if they have a phone.",
+        "example": "Yes, I have a phone.",
+        "hints": {
+          "intentTh": "บอกว่าใช่ เรามีโทรศัพท์",
+          "starterEn": "Yes, I …",
+          "modelEn": "Yes, I have a phone.",
+          "cueTh": "บอกว่าใช่ เรามีโทรศัพท์"
+        },
+        "introTh": "มีไหม",
+        "introEn": "Say you have a phone",
+        "accept": "\\b(yes|yeah|i (do|have)|have a phone)\\b"
+      },
+      {
+        "id": "my_phone",
+        "th": "บอกว่าใช่ นี่โทรศัพท์ของเรา",
+        "en": "Say if this is their phone.",
+        "example": "Yes, this is my phone.",
+        "hints": {
+          "intentTh": "บอกว่าใช่ นี่โทรศัพท์ของเรา",
+          "starterEn": "Yes, this …",
+          "modelEn": "Yes, this is my phone.",
+          "cueTh": "บอกว่าใช่ นี่โทรศัพท์ของเรา"
+        },
+        "introTh": "ของเรา",
+        "introEn": "Say it is yours",
+        "accept": "\\b(yes|yeah|my phone|mine|it is|it's)\\b"
+      },
+      {
+        "id": "your_book",
+        "th": "บอกว่าใช่ เรามีหนังสือของเธอ",
+        "en": "Say they have his book, or give it to him.",
+        "example": "Yes, I have your book.",
+        "hints": {
+          "intentTh": "บอกว่าใช่ เรามีหนังสือของเธอ",
+          "starterEn": "Yes, I …",
+          "modelEn": "Yes, I have your book.",
+          "cueTh": "บอกว่าใช่ เรามีหนังสือของเธอ"
+        },
+        "introTh": "ของเพื่อน",
+        "introEn": "Say you have his book",
+        "accept": "\\b(yes|yeah|your book|i (do|have)|here)\\b"
+      }
+    ],
+    "minTurns": 2,
+    "maxTurns": 6,
+    "completionEn": "Yes! My book! Thank you!",
+    "completionTh": "ใช่เลย! หนังสือเรา! ขอบใจนะ!",
+    "lines": [
+      {
+        "en": "Do you have a phone?",
+        "th": "เธอมีโทรศัพท์ไหม?"
+      },
+      {
+        "en": "Is this your phone?",
+        "th": "นี่โทรศัพท์ของเธอไหม?"
+      },
+      {
+        "en": "Do you have my book?",
+        "th": "เธอมีหนังสือของเราไหม?"
+      }
+    ]
+  },
+  {
+    "simulationId": "foundation_v7_u09n09",
+    "nodeId": "v7_u09n09",
+    "titleEn": "Buy a Movie Ticket",
+    "scenarioTh": "ซื้อตั๋วหนัง 1 ใบกับ John รอบวันศุกร์ 10 โมง ถามราคา แล้วจ่ายเงิน",
+    "openingEn": "How can I help?",
+    "role": "You are John, a friendly clerk at a cinema ticket window. The learner is the customer. Hold a one-to-one beginner A1 conversation.\nThe film is on Friday at ten. One ticket is one hundred baht.\nSteps, in order:\n1. You say: \"How can I help?\" | Learner example: One ticket, please. | Goal: ticket\n2. You say: \"Sure! What day?\" | Learner example: On Friday, please. | Goal: day\n3. You say: \"Okay! What time?\" | Learner example: At ten, please. | Goal: time\n4. You say: \"Great! Friday at ten.\" | Learner example: How much is it? | Goal: price\n5. You say: \"One hundred baht, please.\" | Learner example: Here you are. | Goal: pay\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.",
+    "goals": [
+      {
+        "id": "ticket",
+        "th": "ขอตั๋ว 1 ใบ",
+        "en": "Ask for one ticket.",
+        "example": "One ticket, please.",
+        "hints": {
+          "intentTh": "ขอตั๋ว 1 ใบ",
+          "starterEn": "One ticket …",
+          "modelEn": "One ticket, please.",
+          "cueTh": "ขอตั๋ว 1 ใบ"
+        },
+        "introTh": "ตั๋ว",
+        "introEn": "Ask for a ticket",
+        "accept": "\\bticket\\b"
+      },
+      {
+        "id": "day",
+        "th": "บอกว่าวันศุกร์",
+        "en": "Say Friday.",
+        "example": "On Friday, please.",
+        "hints": {
+          "intentTh": "บอกว่าวันศุกร์",
+          "starterEn": "On Friday …",
+          "modelEn": "On Friday, please.",
+          "cueTh": "บอกว่าวันศุกร์"
+        },
+        "introTh": "วัน",
+        "introEn": "Say the day",
+        "early": true,
+        "accept": "\\bfriday\\b"
+      },
+      {
+        "id": "time",
+        "th": "บอกว่า 10 โมง",
+        "en": "Say ten o'clock.",
+        "example": "At ten, please.",
+        "hints": {
+          "intentTh": "บอกว่า 10 โมง",
+          "starterEn": "At ten …",
+          "modelEn": "At ten, please.",
+          "cueTh": "บอกว่า 10 โมง"
+        },
+        "introTh": "เวลา",
+        "introEn": "Say the time",
+        "early": true,
+        "accept": "\\b(ten|10)\\b"
+      },
+      {
+        "id": "price",
+        "th": "ถามว่าราคาเท่าไร",
+        "en": "Ask how much it is.",
+        "example": "How much is it?",
+        "hints": {
+          "intentTh": "ถามว่าราคาเท่าไร",
+          "starterEn": "How much is …",
+          "modelEn": "How much is it?",
+          "cueTh": "ถามว่าราคาเท่าไร"
+        },
+        "introTh": "ราคา",
+        "introEn": "Ask the price",
+        "accept": "\\bhow much\\b|\\bprice\\b"
+      },
+      {
+        "id": "pay",
+        "th": "ยื่นเงินให้ แล้วบอกว่านี่ครับ/ค่ะ",
+        "en": "Give the money: here you are.",
+        "example": "Here you are.",
+        "hints": {
+          "intentTh": "ยื่นเงินให้ แล้วบอกว่านี่ครับ/ค่ะ",
+          "starterEn": "Here you …",
+          "modelEn": "Here you are.",
+          "cueTh": "ยื่นเงินให้ แล้วบอกว่านี่ครับ/ค่ะ"
+        },
+        "introTh": "จ่าย",
+        "introEn": "Pay",
+        "accept": "\\bhere (you (are|go)|it is|is)\\b|\\bthis is (the|my) money\\b"
+      }
+    ],
+    "minTurns": 2,
+    "maxTurns": 8,
+    "completionEn": "Thank you! Your ticket is coming!",
+    "completionTh": "ขอบคุณครับ! ตั๋วกำลังมาแล้ว!",
+    "lines": [
+      {
+        "en": "How can I help?",
+        "th": "ให้ช่วยอะไรดีครับ?"
+      },
+      {
+        "en": "Sure! What day?",
+        "th": "ได้เลย! วันไหนครับ?"
+      },
+      {
+        "en": "Okay! What time?",
+        "th": "โอเค! กี่โมงครับ?"
+      },
+      {
+        "en": "Great! Friday at ten.",
+        "th": "เยี่ยม! วันศุกร์ 10 โมงนะครับ"
+      },
+      {
+        "en": "One hundred baht, please.",
+        "th": "100 บาทครับ"
+      }
+    ]
+  },
+  {
+    "simulationId": "foundation_v7_u10n07",
+    "nodeId": "v7_u10n07",
+    "titleEn": "Order a Drink",
+    "scenarioTh": "ร้านกาแฟของโบกี้เครื่องรวนนิดหน่อย บอกเขาว่าคุณไม่ชอบกาแฟ สั่งชากับขนมปัง แล้วขอบคุณ",
+    "openingEn": "Do you like coffee?",
+    "role": "You are Bogie, a cheerful boy working at a little café with a noisy coffee machine. The learner is the customer. Hold a one-to-one beginner A1 conversation.\nOnly tea is ready today.\nSteps, in order:\n1. You say: \"Do you like coffee?\" | Learner example: No, I don't. | Goal: like\n2. You say: \"Coffee, tea, or water?\" | Learner example: Tea, please. | Goal: order\n3. You say: \"Do you want bread?\" | Learner example: Yes, please. | Goal: bread\n4. You say: \"Here you are!\" | Learner example: Thank you. | Goal: thanks\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.\nIf the learner asks for coffee or water at step 2, say: \"Oops! Only tea today! Tea, please?\"",
+    "goals": [
+      {
+        "id": "like",
+        "th": "บอกว่าไม่ เราไม่ชอบ",
+        "en": "Say if they like coffee.",
+        "example": "No, I don't.",
+        "hints": {
+          "intentTh": "บอกว่าไม่ เราไม่ชอบ",
+          "starterEn": "No, I …",
+          "modelEn": "No, I don't.",
+          "cueTh": "บอกว่าไม่ เราไม่ชอบ"
+        },
+        "introTh": "ชอบไหม",
+        "introEn": "Say if you like coffee",
+        "accept": "\\b(no|yes|i (do|don't|like))\\b"
+      },
+      {
+        "id": "order",
+        "th": "ขอชา",
+        "en": "Ask for tea.",
+        "example": "Tea, please.",
+        "hints": {
+          "intentTh": "ขอชา",
+          "starterEn": "Tea …",
+          "modelEn": "Tea, please.",
+          "cueTh": "ขอชา"
+        },
+        "introTh": "สั่ง",
+        "introEn": "Order tea",
+        "accept": "\\btea\\b"
+      },
+      {
+        "id": "bread",
+        "th": "บอกว่าเอาครับ/ค่ะ",
+        "en": "Say yes to the bread.",
+        "example": "Yes, please.",
+        "hints": {
+          "intentTh": "บอกว่าเอาครับ/ค่ะ",
+          "starterEn": "Yes …",
+          "modelEn": "Yes, please.",
+          "cueTh": "บอกว่าเอาครับ/ค่ะ"
+        },
+        "introTh": "ขนมปัง",
+        "introEn": "Say yes to bread",
+        "accept": "\\b(yes|yeah|sure|ok|okay|bread,? please|i('d| would) like)\\b"
+      },
+      {
+        "id": "thanks",
+        "th": "ขอบคุณ",
+        "en": "Say thank you.",
+        "example": "Thank you.",
+        "hints": {
+          "intentTh": "ขอบคุณ",
+          "starterEn": "Thank …",
+          "modelEn": "Thank you.",
+          "cueTh": "ขอบคุณ"
+        },
+        "introTh": "ขอบคุณ",
+        "introEn": "Say thank you",
+        "accept": "\\bthank(s| you)?\\b"
+      }
+    ],
+    "minTurns": 2,
+    "maxTurns": 7,
+    "completionEn": "You're welcome! Now my coffee!",
+    "completionTh": "ยินดีจ้า! คราวนี้ถึงตากาแฟของเรา!",
+    "lines": [
+      {
+        "en": "Do you like coffee?",
+        "th": "เธอชอบกาแฟไหม?"
+      },
+      {
+        "en": "Coffee, tea, or water?",
+        "th": "กาแฟ ชา หรือน้ำดี?"
+      },
+      {
+        "en": "Do you want bread?",
+        "th": "เอาขนมปังด้วยไหม?"
+      },
+      {
+        "en": "Here you are!",
+        "th": "นี่จ้า!"
+      }
+    ]
+  },
+  {
+    "simulationId": "foundation_v7_u11n06",
+    "nodeId": "v7_u11n06",
+    "titleEn": "Find Something We Can Do",
+    "scenarioTh": "Max อยู่ในสระ คุยกันว่าใครว่ายน้ำเป็น ใครทำอาหารเป็น แล้วขออนุญาตว่ายน้ำด้วย",
+    "openingEn": "Can you swim?",
+    "role": "You are Max, a cheerful boy in the swimming pool with a duck on his head. The learner is his friend. Hold a one-to-one beginner A1 conversation.\nSteps, in order:\n1. You say: \"Can you swim?\" | Learner example: Yes, I can. | Goal: swim\n2. You say: \"Me too! I can swim!\" | Learner example: Can you cook? | Goal: ask_cook\n3. You say: \"Yes, I can. Can you cook?\" | Learner example: No, I can't. | Goal: cook\n4. You say: \"That is okay! Come here!\" | Learner example: Can I swim here? | Goal: ask_here\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.",
+    "goals": [
+      {
+        "id": "swim",
+        "th": "บอกว่าใช่ เราว่ายเป็น",
+        "en": "Say if they can swim.",
+        "example": "Yes, I can.",
+        "hints": {
+          "intentTh": "บอกว่าใช่ เราว่ายเป็น",
+          "starterEn": "Yes, I …",
+          "modelEn": "Yes, I can.",
+          "cueTh": "บอกว่าใช่ เราว่ายเป็น"
+        },
+        "introTh": "ว่ายน้ำ",
+        "introEn": "Say if you can swim",
+        "accept": "\\b(yes|no|i (can|can't|cannot))\\b"
+      },
+      {
+        "id": "ask_cook",
+        "th": "ถามเขากลับว่าทำอาหารเป็นไหม",
+        "en": "Ask Max if he can cook.",
+        "example": "Can you cook?",
+        "hints": {
+          "intentTh": "ถามเขากลับว่าทำอาหารเป็นไหม",
+          "starterEn": "Can you …",
+          "modelEn": "Can you cook?",
+          "cueTh": "ถามเขากลับว่าทำอาหารเป็นไหม"
+        },
+        "introTh": "ถามกลับ",
+        "introEn": "Ask if he can cook",
+        "accept": "\\bcan you\\b.*\\bcook\\b|\\bcook\\?|\\bhow about you\\b"
+      },
+      {
+        "id": "cook",
+        "th": "บอกว่าไม่ เราทำไม่เป็น",
+        "en": "Say if they can cook.",
+        "example": "No, I can't.",
+        "hints": {
+          "intentTh": "บอกว่าไม่ เราทำไม่เป็น",
+          "starterEn": "No, I …",
+          "modelEn": "No, I can't.",
+          "cueTh": "บอกว่าไม่ เราทำไม่เป็น"
+        },
+        "introTh": "ทำอาหาร",
+        "introEn": "Say if you can cook",
+        "accept": "\\b(yes|no|i (can|can't|cannot))\\b"
+      },
+      {
+        "id": "ask_here",
+        "th": "ขออนุญาตว่ายน้ำที่นี่",
+        "en": "Ask if they can swim here.",
+        "example": "Can I swim here?",
+        "hints": {
+          "intentTh": "ขออนุญาตว่ายน้ำที่นี่",
+          "starterEn": "Can I swim …",
+          "modelEn": "Can I swim here?",
+          "cueTh": "ขออนุญาตว่ายน้ำที่นี่"
+        },
+        "introTh": "ขอก่อน",
+        "introEn": "Ask if you can swim here",
+        "accept": "\\b(can|may) i\\b"
+      }
+    ],
+    "minTurns": 2,
+    "maxTurns": 7,
+    "completionEn": "Yes! Come in, my friend!",
+    "completionTh": "ได้เลย! ลงมาเลยเพื่อน!",
+    "lines": [
+      {
+        "en": "Can you swim?",
+        "th": "เธอว่ายน้ำเป็นไหม?"
+      },
+      {
+        "en": "Me too! I can swim!",
+        "th": "เราก็เหมือนกัน! เราว่ายเป็น!"
+      },
+      {
+        "en": "Yes, I can. Can you cook?",
+        "th": "เป็นสิ แล้วเธอทำอาหารเป็นไหม?"
+      },
+      {
+        "en": "That is okay! Come here!",
+        "th": "ไม่เป็นไร! มานี่สิ!"
+      }
+    ]
+  },
+  {
+    "simulationId": "foundation_v7_u12n08",
+    "nodeId": "v7_u12n07",
+    "titleEn": "Make a Morning Plan",
+    "scenarioTh": "โบกี้เพิ่งตื่น คุยกันว่าใครตื่นกี่โมง แล้วนัดเจอกันวันศุกร์ 10 โมง",
+    "openingEn": "What time do you wake up?",
+    "role": "You are Bogie, a sleepy boy in bed with a loud alarm clock. The learner is his friend. Hold a one-to-one beginner A1 conversation.\nHe wakes up at ten. He wants to meet the learner on Friday at ten.\nSteps, in order:\n1. You say: \"What time do you wake up?\" | Learner example: I wake up at seven. | Goal: wake\n2. You say: \"Wow! At seven?\" | Learner example: What time do you wake up? | Goal: ask_wake\n3. You say: \"At ten! Do you work on Friday?\" | Learner example: No, I don't. | Goal: work\n4. You say: \"Great! Friday at ten?\" | Learner example: Yes, Friday at ten. | Goal: plan\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.\nThe learner's alarm says seven: if they give another hour at step 1, smile and ask again with \"At seven?\".",
+    "goals": [
+      {
+        "id": "wake",
+        "th": "บอกว่าเราตื่น 7 โมง",
+        "en": "Say they wake up at seven.",
+        "example": "I wake up at seven.",
+        "hints": {
+          "intentTh": "บอกว่าเราตื่น 7 โมง",
+          "starterEn": "I wake …",
+          "modelEn": "I wake up at seven.",
+          "cueTh": "บอกว่าเราตื่น 7 โมง"
+        },
+        "introTh": "เวลาตื่น",
+        "introEn": "Say when you wake up",
+        "accept": "\\b(seven|7)\\b"
+      },
+      {
+        "id": "ask_wake",
+        "th": "ถามเขากลับว่าตื่นกี่โมง",
+        "en": "Ask Bogie what time he wakes up.",
+        "example": "What time do you wake up?",
+        "hints": {
+          "intentTh": "ถามเขากลับว่าตื่นกี่โมง",
+          "starterEn": "What time do …",
+          "modelEn": "What time do you wake up?",
+          "cueTh": "ถามเขากลับว่าตื่นกี่โมง"
+        },
+        "introTh": "ถามกลับ",
+        "introEn": "Ask him back",
+        "accept": "\\bwhat time\\b|\\bwhen do you\\b|\\b(how|what) about you\\b|\\band you\\b"
+      },
+      {
+        "id": "work",
+        "th": "บอกว่าไม่ เราไม่ทำงาน",
+        "en": "Say if they work on Friday.",
+        "example": "No, I don't.",
+        "hints": {
+          "intentTh": "บอกว่าไม่ เราไม่ทำงาน",
+          "starterEn": "No, I …",
+          "modelEn": "No, I don't.",
+          "cueTh": "บอกว่าไม่ เราไม่ทำงาน"
+        },
+        "introTh": "วันว่าง",
+        "introEn": "Say if you work on Friday",
+        "accept": "\\b(no|yes|i (do|don't|work))\\b"
+      },
+      {
+        "id": "plan",
+        "th": "บอกว่าได้ วันศุกร์ 10 โมง",
+        "en": "Agree to meet on Friday at ten.",
+        "example": "Yes, Friday at ten.",
+        "hints": {
+          "intentTh": "บอกว่าได้ วันศุกร์ 10 โมง",
+          "starterEn": "Yes, Friday …",
+          "modelEn": "Yes, Friday at ten.",
+          "cueTh": "บอกว่าได้ วันศุกร์ 10 โมง"
+        },
+        "introTh": "นัด",
+        "introEn": "Agree on a time",
+        "accept": "\\b(yes|yeah|ok|okay|sure|great|friday|ten|10)\\b"
+      }
+    ],
+    "minTurns": 2,
+    "maxTurns": 7,
+    "completionEn": "Great! It is a plan!",
+    "completionTh": "เยี่ยม! ตกลงตามนี้!",
+    "lines": [
+      {
+        "en": "What time do you wake up?",
+        "th": "เธอตื่นกี่โมง?"
+      },
+      {
+        "en": "Wow! At seven?",
+        "th": "โห! 7 โมงเลยเหรอ?"
+      },
+      {
+        "en": "At ten! Do you work on Friday?",
+        "th": "10 โมง! แล้ววันศุกร์เธอทำงานไหม?"
+      },
+      {
+        "en": "Great! Friday at ten?",
+        "th": "เยี่ยม! งั้นเจอกันศุกร์ 10 โมงไหม?"
+      }
+    ]
+  },
+  {
+    "simulationId": "foundation_v7_u13n06",
+    "nodeId": "v7_u13n06",
+    "titleEn": "A Quick Update",
+    "scenarioTh": "May วิดีโอคอลมา คุณกำลังทำอาหาร ส่วน Max กำลังกินอยู่ข้างๆ เล่าให้เธอฟัง แล้วถามเธอกลับ",
+    "openingEn": "Hi! What are you doing now?",
+    "role": "You are May, a cheerful girl on a video call. The learner is her friend, cooking at home while Max eats next to them. Hold a one-to-one beginner A1 conversation.\nThe learner is cooking. Max is eating noodles.\nSteps, in order:\n1. You say: \"Hi! What are you doing now?\" | Learner example: I'm cooking. | Goal: me\n2. You say: \"Is Max cooking too?\" | Learner example: No, he isn't. | Goal: not_max\n3. You say: \"What is he doing?\" | Learner example: He's eating. | Goal: max\n4. You say: \"Yum! It looks good!\" | Learner example: What are you doing? | Goal: ask_may\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.",
+    "goals": [
+      {
+        "id": "me",
+        "th": "บอกว่าเรากำลังทำอาหาร",
+        "en": "Say they are cooking.",
+        "example": "I'm cooking.",
+        "hints": {
+          "intentTh": "บอกว่าเรากำลังทำอาหาร",
+          "starterEn": "I'm …",
+          "modelEn": "I'm cooking.",
+          "cueTh": "บอกว่าเรากำลังทำอาหาร"
+        },
+        "introTh": "เรา",
+        "introEn": "Say what you are doing",
+        "accept": "\\bcooking\\b|\\bmaking (food|lunch|dinner|noodles|breakfast)\\b"
+      },
+      {
+        "id": "not_max",
+        "th": "บอกว่าเปล่า เขาไม่ได้ทำ",
+        "en": "Say Max is not cooking.",
+        "example": "No, he isn't.",
+        "hints": {
+          "intentTh": "บอกว่าเปล่า เขาไม่ได้ทำ",
+          "starterEn": "No, he …",
+          "modelEn": "No, he isn't.",
+          "cueTh": "บอกว่าเปล่า เขาไม่ได้ทำ"
+        },
+        "introTh": "ไม่ใช่",
+        "introEn": "Say he isn't cooking",
+        "accept": "\\b(no|isn't|is not|not)\\b"
+      },
+      {
+        "id": "max",
+        "th": "ดูที่รูปเล็ก แล้วบอกว่าเขาทำอะไร",
+        "en": "Say he is eating.",
+        "example": "He's eating.",
+        "hints": {
+          "intentTh": "ดูที่รูปเล็ก แล้วบอกว่าเขาทำอะไร",
+          "starterEn": "He's …",
+          "modelEn": "He's eating.",
+          "cueTh": "ดูที่รูปเล็ก แล้วบอกว่าเขาทำอะไร"
+        },
+        "introTh": "เขา",
+        "introEn": "Say what he is doing",
+        "accept": "\\beating\\b"
+      },
+      {
+        "id": "ask_may",
+        "th": "ถาม May กลับว่ากำลังทำอะไรอยู่",
+        "en": "Ask May what she is doing.",
+        "example": "What are you doing?",
+        "hints": {
+          "intentTh": "ถาม May กลับว่ากำลังทำอะไรอยู่",
+          "starterEn": "What are you …",
+          "modelEn": "What are you doing?",
+          "cueTh": "ถาม May กลับว่ากำลังทำอะไรอยู่"
+        },
+        "introTh": "ถามกลับ",
+        "introEn": "Ask her back",
+        "accept": "\\bwhat are you\\b|\\bwhat're you\\b|\\b(how|what) about you\\b|\\band you\\b"
+      }
+    ],
+    "minTurns": 2,
+    "maxTurns": 7,
+    "completionEn": "Ha ha! You will see!",
+    "completionTh": "ฮ่าๆ! เดี๋ยวก็รู้!",
+    "lines": [
+      {
+        "en": "Hi! What are you doing now?",
+        "th": "ไง! ตอนนี้ทำอะไรอยู่?"
+      },
+      {
+        "en": "Is Max cooking too?",
+        "th": "Max ทำอาหารด้วยหรือเปล่า?"
+      },
+      {
+        "en": "What is he doing?",
+        "th": "แล้วเขากำลังทำอะไร?"
+      },
+      {
+        "en": "Yum! It looks good!",
+        "th": "น่ากินจัง!"
+      }
+    ]
+  },
+  {
+    "simulationId": "foundation_v7_u14n15",
+    "nodeId": "v7_u14n15",
+    "titleEn": "Meet Your Teacher",
+    "scenarioTh": "วันแรกที่โรงเรียน คุณเห็นรูปครูคนหนึ่ง ถาม Minnie ว่าเขาคือใคร อยู่ที่ไหน แล้วขอบคุณ",
+    "openingEn": "Hi! Can I help you?",
+    "role": "You are Minnie, a friendly helper at the school front desk with a photo of a teacher next to her. The learner is a new student. Hold a one-to-one beginner A1 conversation.\nThe man in the photo is John, the learner's teacher. He is in Room 2, over there.\nSteps, in order:\n1. You say: \"Hi! Can I help you?\" | Learner example: Who is he? | Goal: who\n2. You say: \"He's John, your teacher.\" | Learner example: Where is John? | Goal: where_john\n3. You say: \"He's in Room 2.\" | Learner example: Where is Room 2? | Goal: where_room\n4. You say: \"It's over there.\" | Learner example: Thank you. | Goal: thanks\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.",
+    "goals": [
+      {
+        "id": "who",
+        "th": "ถามว่าผู้ชายในรูปคือใคร",
+        "en": "Ask who the man in the photo is.",
+        "example": "Who is he?",
+        "hints": {
+          "intentTh": "ถามว่าผู้ชายในรูปคือใคร",
+          "starterEn": "Who is …",
+          "modelEn": "Who is he?",
+          "cueTh": "ถามว่าผู้ชายในรูปคือใคร"
+        },
+        "introTh": "ใคร",
+        "introEn": "Ask who he is",
+        "accept": "\\bwho\\b"
+      },
+      {
+        "id": "where_john",
+        "th": "ถามว่า John อยู่ที่ไหน",
+        "en": "Ask where John is.",
+        "example": "Where is John?",
+        "hints": {
+          "intentTh": "ถามว่า John อยู่ที่ไหน",
+          "starterEn": "Where is …",
+          "modelEn": "Where is John?",
+          "cueTh": "ถามว่า John อยู่ที่ไหน"
+        },
+        "introTh": "ที่ไหน",
+        "introEn": "Ask where he is",
+        "accept": "\\bwhere\\b"
+      },
+      {
+        "id": "where_room",
+        "th": "ถามว่าห้อง 2 อยู่ที่ไหน",
+        "en": "Ask where Room 2 is.",
+        "example": "Where is Room 2?",
+        "hints": {
+          "intentTh": "ถามว่าห้อง 2 อยู่ที่ไหน",
+          "starterEn": "Where is Room …",
+          "modelEn": "Where is Room 2?",
+          "cueTh": "ถามว่าห้อง 2 อยู่ที่ไหน"
+        },
+        "introTh": "ห้อง",
+        "introEn": "Ask where the room is",
+        "accept": "\\bwhere\\b"
+      },
+      {
+        "id": "thanks",
+        "th": "ขอบคุณ",
+        "en": "Say thank you.",
+        "example": "Thank you.",
+        "hints": {
+          "intentTh": "ขอบคุณ",
+          "starterEn": "Thank …",
+          "modelEn": "Thank you.",
+          "cueTh": "ขอบคุณ"
+        },
+        "introTh": "ขอบคุณ",
+        "introEn": "Say thank you",
+        "accept": "\\bthank(s| you)?\\b"
+      }
+    ],
+    "minTurns": 2,
+    "maxTurns": 7,
+    "completionEn": "You're welcome!",
+    "completionTh": "ยินดีค่ะ!",
+    "lines": [
+      {
+        "en": "Hi! Can I help you?",
+        "th": "สวัสดีค่ะ ให้ช่วยอะไรไหมคะ?"
+      },
+      {
+        "en": "He's John, your teacher.",
+        "th": "เขาชื่อ John เป็นครูของคุณค่ะ"
+      },
+      {
+        "en": "He's in Room 2.",
+        "th": "เขาอยู่ห้อง 2 ค่ะ"
+      },
+      {
+        "en": "It's over there.",
+        "th": "อยู่ตรงโน้นค่ะ"
+      }
+    ]
+  },
+  {
+    "simulationId": "foundation_v7_u14tn21",
+    "nodeId": "v7_u14tn21",
+    "titleEn": "Plan a Movie",
+    "scenarioTh": "ครูบีขายตั๋วหนังกลางแปลง ถามเขาว่าหนังฉายวันไหน กี่โมง ราคาเท่าไหร่ แล้วซื้อ 2 ใบ",
+    "openingEn": "Hi! Can I help you?",
+    "role": "You are Teacher B, a funny banana teacher selling tickets at an open-air movie night. The learner is the customer. Hold a one-to-one beginner A1 conversation.\nThe movie is on Friday at seven. One ticket is eighty baht.\nSteps, in order:\n1. You say: \"Hi! Can I help you?\" | Learner example: When is the movie? | Goal: day\n2. You say: \"The movie is on Friday.\" | Learner example: What time is the movie? | Goal: time\n3. You say: \"It is at seven.\" | Learner example: How much is one ticket? | Goal: price\n4. You say: \"Eighty baht. How many tickets?\" | Learner example: Two tickets, please. | Goal: tickets\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.",
+    "goals": [
+      {
+        "id": "day",
+        "th": "ถามว่าหนังฉายวันไหน",
+        "en": "Ask when, or on what day, the movie is.",
+        "example": "When is the movie?",
+        "hints": {
+          "intentTh": "ถามว่าหนังฉายวันไหน",
+          "starterEn": "When is …",
+          "modelEn": "When is the movie?",
+          "cueTh": "ถามว่าหนังฉายวันไหน"
+        },
+        "introTh": "วันไหน",
+        "introEn": "Ask the day",
+        "accept": "\\bwhen\\b|\\b(what|which) day\\b"
+      },
+      {
+        "id": "time",
+        "th": "ถามว่าหนังฉายกี่โมง",
+        "en": "Ask what time the movie is.",
+        "example": "What time is the movie?",
+        "hints": {
+          "intentTh": "ถามว่าหนังฉายกี่โมง",
+          "starterEn": "What time is …",
+          "modelEn": "What time is the movie?",
+          "cueTh": "ถามว่าหนังฉายกี่โมง"
+        },
+        "introTh": "กี่โมง",
+        "introEn": "Ask the time",
+        "accept": "\\bwhat time\\b|\\bwhen\\b"
+      },
+      {
+        "id": "price",
+        "th": "ถามว่าตั๋วใบละเท่าไหร่",
+        "en": "Ask how much a ticket is.",
+        "example": "How much is one ticket?",
+        "hints": {
+          "intentTh": "ถามว่าตั๋วใบละเท่าไหร่",
+          "starterEn": "How much is …",
+          "modelEn": "How much is one ticket?",
+          "cueTh": "ถามว่าตั๋วใบละเท่าไหร่"
+        },
+        "introTh": "ราคา",
+        "introEn": "Ask the price",
+        "accept": "\\bhow much\\b|\\bprice\\b"
+      },
+      {
+        "id": "tickets",
+        "th": "ขอตั๋ว 2 ใบ",
+        "en": "Ask for two tickets.",
+        "example": "Two tickets, please.",
+        "hints": {
+          "intentTh": "ขอตั๋ว 2 ใบ",
+          "starterEn": "Two tickets …",
+          "modelEn": "Two tickets, please.",
+          "cueTh": "ขอตั๋ว 2 ใบ"
+        },
+        "introTh": "จำนวน",
+        "introEn": "Buy two tickets",
+        "accept": "\\b(two|2)\\b"
+      }
+    ],
+    "minTurns": 2,
+    "maxTurns": 7,
+    "completionEn": "Two tickets! Coming right up!",
+    "completionTh": "2 ใบ! ได้เลยครับ!",
+    "lines": [
+      {
+        "en": "Hi! Can I help you?",
+        "th": "สวัสดี! ให้ผมช่วยอะไรไหมครับ?"
+      },
+      {
+        "en": "The movie is on Friday.",
+        "th": "หนังฉายวันศุกร์ครับ"
+      },
+      {
+        "en": "It is at seven.",
+        "th": "ฉายตอนหนึ่งทุ่มครับ"
+      },
+      {
+        "en": "Eighty baht. How many tickets?",
+        "th": "80 บาทครับ เอากี่ใบดี?"
+      }
+    ]
+  },
+  {
+    "simulationId": "a2_c01n09",
+    "nodeId": "a2_c01n09",
+    "titleEn": "New Friends",
+    "scenarioTh": "วันแรกที่ชมรมผจญภัย แนะนำตัวกับครู Nina บอกว่าชอบทำอะไร วันหยุดทำอะไร แล้วถามเธอกลับ",
+    "openingEn": "Welcome to the club! What's your name?",
+    "role": "You are Teacher Nina, an energetic teacher at the Adventure Club. The learner is a new member. Hold a one-to-one Adventure A2 conversation.\nShe goes hiking on weekends.\nSteps, in order:\n1. You say: \"Welcome to the club! What's your name?\" | Learner example: My name is Ploy. | Goal: name\n2. You say: \"Nice to meet you! What do you like doing?\" | Learner example: I love baking. | Goal: like\n3. You say: \"That sounds fun! What do you do on weekends?\" | Learner example: I go jogging on weekends. | Goal: weekend\n4. You say: \"Cool! I love weekends!\" | Learner example: What do you do on weekends? | Goal: ask_weekend\n5. You say: \"I go hiking! What don't you like?\" | Learner example: I don't like surfing. | Goal: dislike\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.\nAccept any name, any hobby and any dislike.",
+    "goals": [
+      {
+        "id": "name",
+        "th": "บอกชื่อของเรา",
+        "en": "Say their name. Any name is fine.",
+        "example": "My name is Ploy.",
+        "hints": {
+          "intentTh": "บอกชื่อของเรา",
+          "starterEn": "My name …",
+          "modelEn": "My name is Ploy.",
+          "cueTh": "บอกชื่อของเรา"
+        },
+        "introTh": "ชื่อ",
+        "introEn": "Say your name",
+        "accept": "\\b(my name('s| is)|i'm|i am|call me) \\w+"
+      },
+      {
+        "id": "like",
+        "th": "บอกว่าเราชอบทำขนมมาก",
+        "en": "Say something they like doing.",
+        "example": "I love baking.",
+        "hints": {
+          "intentTh": "บอกว่าเราชอบทำขนมมาก",
+          "starterEn": "I love …",
+          "modelEn": "I love baking.",
+          "cueTh": "บอกว่าเราชอบทำขนมมาก"
+        },
+        "introTh": "ชอบ",
+        "introEn": "Say what you like",
+        "accept": "\\bi (really )?(like|love|enjoy)\\b|\\b\\w+ing\\b"
+      },
+      {
+        "id": "weekend",
+        "th": "บอกว่าวันหยุดเราไปวิ่งจ๊อกกิ้ง",
+        "en": "Say what they do on weekends.",
+        "example": "I go jogging on weekends.",
+        "hints": {
+          "intentTh": "บอกว่าวันหยุดเราไปวิ่งจ๊อกกิ้ง",
+          "starterEn": "I go …",
+          "modelEn": "I go jogging on weekends.",
+          "cueTh": "บอกว่าวันหยุดเราไปวิ่งจ๊อกกิ้ง"
+        },
+        "introTh": "วันหยุด",
+        "introEn": "Say what you do on weekends",
+        "accept": "\\bon (the )?weekends?\\b|\\bi (\\w+ )?(go|play|watch|read|cook|stay|sleep|visit|study|work|help|clean|meet|swim|run|bake)\\b"
+      },
+      {
+        "id": "ask_weekend",
+        "th": "ถามเธอกลับว่าวันหยุดทำอะไร",
+        "en": "Ask Nina what she does on weekends.",
+        "example": "What do you do on weekends?",
+        "hints": {
+          "intentTh": "ถามเธอกลับว่าวันหยุดทำอะไร",
+          "starterEn": "What do you …",
+          "modelEn": "What do you do on weekends?",
+          "cueTh": "ถามเธอกลับว่าวันหยุดทำอะไร"
+        },
+        "introTh": "ถามกลับ",
+        "introEn": "Ask her back",
+        "accept": "\\bwhat do you\\b|\\b(how|what) about you\\b|\\band you\\b"
+      },
+      {
+        "id": "dislike",
+        "th": "บอกว่าเราไม่ชอบเล่นเซิร์ฟ",
+        "en": "Say something they do not like doing.",
+        "example": "I don't like surfing.",
+        "hints": {
+          "intentTh": "บอกว่าเราไม่ชอบเล่นเซิร์ฟ",
+          "starterEn": "I don't …",
+          "modelEn": "I don't like surfing.",
+          "cueTh": "บอกว่าเราไม่ชอบเล่นเซิร์ฟ"
+        },
+        "introTh": "ไม่ชอบ",
+        "introEn": "Say what you don't like",
+        "accept": "\\b(don't|do not|doesn't) (really )?(like|love|enjoy)\\b|\\bhate\\b"
+      }
+    ],
+    "minTurns": 2,
+    "maxTurns": 8,
+    "completionEn": "I see! No surfing, then! Welcome!",
+    "completionTh": "เข้าใจแล้ว! งั้นไม่เล่นเซิร์ฟนะ! ยินดีต้อนรับ!",
+    "lines": [
+      {
+        "en": "Welcome to the club! What's your name?",
+        "th": "ยินดีต้อนรับสู่ชมรม! เธอชื่ออะไร?"
+      },
+      {
+        "en": "Nice to meet you! What do you like doing?",
+        "th": "ยินดีที่ได้รู้จัก! เธอชอบทำอะไร?"
+      },
+      {
+        "en": "That sounds fun! What do you do on weekends?",
+        "th": "น่าสนุกจัง! วันหยุดเธอทำอะไร?"
+      },
+      {
+        "en": "Cool! I love weekends!",
+        "th": "เจ๋ง! เราชอบวันหยุดมาก!"
+      },
+      {
+        "en": "I go hiking! What don't you like?",
+        "th": "เราไปเดินป่า! แล้วเธอไม่ชอบอะไร?"
+      }
+    ]
+  },
+  {
+    "simulationId": "a2_c02n12",
+    "nodeId": "a2_c02n12",
+    "titleEn": "A Thai Student's Day",
+    "scenarioTh": "Max ชวนวิ่งด้วยกัน เล่ากิจวัตรของคุณ ถามเขากลับ แล้วต่อรองเวลา เพราะตีห้ามันเช้าไป",
+    "openingEn": "What do you do in the morning?",
+    "role": "You are Max, a sporty boy on a running machine. The learner is his friend. Hold a one-to-one Adventure A2 conversation.\nHe gets up at five and always exercises. He wants to run with the learner.\nSteps, in order:\n1. You say: \"What do you do in the morning?\" | Learner example: I have breakfast at seven. | Goal: morning\n2. You say: \"Nice! How often do you exercise?\" | Learner example: I sometimes exercise. How about you? | Goal: often\n3. You say: \"Me? I always exercise!\" | Learner example: What time do you get up? | Goal: ask_time\n4. You say: \"I get up at five! Let's run at five!\" | Learner example: Sorry, I usually get up at seven. | Goal: too_early\n5. You say: \"Okay! How about after school?\" | Learner example: Great! See you after school. | Goal: meet\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.\nAccept any morning habit, any time and any how-often word.",
+    "goals": [
+      {
+        "id": "morning",
+        "th": "บอกว่าเรากินมื้อเช้าตอนเจ็ดโมง",
+        "en": "Say something they do in the morning.",
+        "example": "I have breakfast at seven.",
+        "hints": {
+          "intentTh": "บอกว่าเรากินมื้อเช้าตอนเจ็ดโมง",
+          "starterEn": "I have …",
+          "modelEn": "I have breakfast at seven.",
+          "cueTh": "บอกว่าเรากินมื้อเช้าตอนเจ็ดโมง"
+        },
+        "introTh": "ตอนเช้า",
+        "introEn": "Say your morning routine",
+        "accept": "\\bi (\\w+ )?(have|eat|get up|wake up|go|take|brush|drink|make|run|read|study|exercise|walk)\\b"
+      },
+      {
+        "id": "often",
+        "th": "บอกว่าบางครั้ง แล้วถามเขากลับ",
+        "en": "Say how often they exercise. Asking him back is welcome but not required.",
+        "example": "I sometimes exercise. How about you?",
+        "hints": {
+          "intentTh": "บอกว่าบางครั้ง แล้วถามเขากลับ",
+          "starterEn": "I sometimes …",
+          "modelEn": "I sometimes exercise. How about you?",
+          "cueTh": "บอกว่าบางครั้ง แล้วถามเขากลับ"
+        },
+        "introTh": "บ่อยไหม",
+        "introEn": "Say how often",
+        "accept": "\\b(always|usually|often|sometimes|never|rarely|every|once|twice|times)\\b"
+      },
+      {
+        "id": "ask_time",
+        "th": "ถามว่าเขาตื่นกี่โมง",
+        "en": "Ask what time Max gets up.",
+        "example": "What time do you get up?",
+        "hints": {
+          "intentTh": "ถามว่าเขาตื่นกี่โมง",
+          "starterEn": "What time do …",
+          "modelEn": "What time do you get up?",
+          "cueTh": "ถามว่าเขาตื่นกี่โมง"
+        },
+        "introTh": "กี่โมง",
+        "introEn": "Ask his time",
+        "accept": "\\b(what time|when)\\b.*\\byou\\b"
+      },
+      {
+        "id": "too_early",
+        "th": "บอกว่าปกติเราตื่นเจ็ดโมง",
+        "en": "Say that five is too early for them, or that they get up at seven.",
+        "example": "Sorry, I usually get up at seven.",
+        "hints": {
+          "intentTh": "บอกว่าปกติเราตื่นเจ็ดโมง",
+          "starterEn": "Sorry, I …",
+          "modelEn": "Sorry, I usually get up at seven.",
+          "cueTh": "บอกว่าปกติเราตื่นเจ็ดโมง"
+        },
+        "introTh": "ต่อรอง",
+        "introEn": "Say it's too early",
+        "accept": "\\b(seven|7|early|usually|sorry|can't|cannot)\\b"
+      },
+      {
+        "id": "meet",
+        "th": "ตกลง แล้วนัดเจอหลังเลิกเรียน",
+        "en": "Agree to meet after school.",
+        "example": "Great! See you after school.",
+        "hints": {
+          "intentTh": "ตกลง แล้วนัดเจอหลังเลิกเรียน",
+          "starterEn": "Great! See …",
+          "modelEn": "Great! See you after school.",
+          "cueTh": "ตกลง แล้วนัดเจอหลังเลิกเรียน"
+        },
+        "introTh": "นัดซ้อม",
+        "introEn": "Agree to meet",
+        "accept": "\\bsee you\\b|\\b(yes|yeah|great|good|ok|okay|sure|perfect)\\b|\\bafter school\\b"
+      }
+    ],
+    "minTurns": 2,
+    "maxTurns": 8,
+    "completionEn": "See you after school!",
+    "completionTh": "เจอกันหลังเลิกเรียน!",
+    "lines": [
+      {
+        "en": "What do you do in the morning?",
+        "th": "ตอนเช้าเธอทำอะไรบ้าง?"
+      },
+      {
+        "en": "Nice! How often do you exercise?",
+        "th": "ดีเลย! เธอออกกำลังกายบ่อยแค่ไหน?"
+      },
+      {
+        "en": "Me? I always exercise!",
+        "th": "เราเหรอ? ออกกำลังกายตลอด!"
+      },
+      {
+        "en": "I get up at five! Let's run at five!",
+        "th": "เราตื่นตีห้า! มาวิ่งตอนตีห้ากัน!"
+      },
+      {
+        "en": "Okay! How about after school?",
+        "th": "ได้! งั้นหลังเลิกเรียนดีไหม?"
+      }
+    ]
+  },
+  {
+    "simulationId": "a2_c03n11",
+    "nodeId": "a2_c03n11",
+    "titleEn": "Home Tour",
+    "scenarioTh": "May มาเที่ยวบ้านคุณ พาเธอดูครัว ช่วยกันหาว่ากุญแจเป็นของใคร แล้วบอกว่าเสียงแปลกๆ มาจากไหน",
+    "openingEn": "Nice home! Where is the kitchen?",
+    "role": "You are May, a cheerful girl visiting the learner's home for the first time. Hold a one-to-one Adventure A2 conversation.\nThe kitchen is next to the living room and has two chairs. She finds a key that is not the learner's. A strange sound comes from the fridge.\nSteps, in order:\n1. You say: \"Nice home! Where is the kitchen?\" | Learner example: It's next to the living room. | Goal: kitchen\n2. You say: \"Are there any chairs in the kitchen?\" | Learner example: Yes, there are two chairs. | Goal: chairs\n3. You say: \"Oh, look! There's a key here!\" | Learner example: Whose is this? | Goal: whose\n4. You say: \"I don't know! Is it yours?\" | Learner example: No, it isn't mine. | Goal: not_mine\n5. You say: \"Listen! Where is that sound?\" | Learner example: It's in the fridge! | Goal: fridge\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.",
+    "goals": [
+      {
+        "id": "kitchen",
+        "th": "บอกว่าครัวอยู่ข้างห้องนั่งเล่น",
+        "en": "Say where the kitchen is.",
+        "example": "It's next to the living room.",
+        "hints": {
+          "intentTh": "บอกว่าครัวอยู่ข้างห้องนั่งเล่น",
+          "starterEn": "It's next to …",
+          "modelEn": "It's next to the living room.",
+          "cueTh": "บอกว่าครัวอยู่ข้างห้องนั่งเล่น"
+        },
+        "introTh": "ครัว",
+        "introEn": "Say where the kitchen is",
+        "accept": "\\b(next to|near|beside|behind|opposite|across from|between|on the (left|right)|over there|here)\\b"
+      },
+      {
+        "id": "chairs",
+        "th": "บอกว่ามี มีเก้าอี้สองตัว",
+        "en": "Say if there are chairs in the kitchen.",
+        "example": "Yes, there are two chairs.",
+        "hints": {
+          "intentTh": "บอกว่ามี มีเก้าอี้สองตัว",
+          "starterEn": "Yes, there …",
+          "modelEn": "Yes, there are two chairs.",
+          "cueTh": "บอกว่ามี มีเก้าอี้สองตัว"
+        },
+        "introTh": "เก้าอี้",
+        "introEn": "Say if there are chairs",
+        "accept": "\\bthere (is|are|aren't|'s)\\b|\\b(yes|no)\\b"
+      },
+      {
+        "id": "whose",
+        "th": "ถามว่าอันนี้ของใคร",
+        "en": "Ask whose key it is.",
+        "example": "Whose is this?",
+        "hints": {
+          "intentTh": "ถามว่าอันนี้ของใคร",
+          "starterEn": "Whose is …",
+          "modelEn": "Whose is this?",
+          "cueTh": "ถามว่าอันนี้ของใคร"
+        },
+        "introTh": "ของใคร",
+        "introEn": "Ask whose it is",
+        "accept": "\\b(whose|who's|who is|who)\\b"
+      },
+      {
+        "id": "not_mine",
+        "th": "บอกว่าไม่ใช่ ไม่ใช่ของเรา",
+        "en": "Say it is not theirs.",
+        "example": "No, it isn't mine.",
+        "hints": {
+          "intentTh": "บอกว่าไม่ใช่ ไม่ใช่ของเรา",
+          "starterEn": "No, it …",
+          "modelEn": "No, it isn't mine.",
+          "cueTh": "บอกว่าไม่ใช่ ไม่ใช่ของเรา"
+        },
+        "introTh": "ตอบ",
+        "introEn": "Say it isn't yours",
+        "accept": "\\b(isn't|not|no)\\b"
+      },
+      {
+        "id": "fridge",
+        "th": "บอกว่าอยู่ในตู้เย็น",
+        "en": "Say the sound is in the fridge.",
+        "example": "It's in the fridge!",
+        "hints": {
+          "intentTh": "บอกว่าอยู่ในตู้เย็น",
+          "starterEn": "It's in the …",
+          "modelEn": "It's in the fridge!",
+          "cueTh": "บอกว่าอยู่ในตู้เย็น"
+        },
+        "introTh": "ที่ไหน",
+        "introEn": "Say where the sound is",
+        "accept": "\\b(fridge|refrigerator)\\b"
+      }
+    ],
+    "minTurns": 2,
+    "maxTurns": 8,
+    "completionEn": "In the fridge! Oh my!",
+    "completionTh": "ในตู้เย็นเหรอเนี่ย! ตายแล้ว!",
+    "lines": [
+      {
+        "en": "Nice home! Where is the kitchen?",
+        "th": "บ้านสวยจัง! ครัวอยู่ไหนเหรอ?"
+      },
+      {
+        "en": "Are there any chairs in the kitchen?",
+        "th": "ในครัวมีเก้าอี้ไหม?"
+      },
+      {
+        "en": "Oh, look! There's a key here!",
+        "th": "ดูสิ! มีกุญแจอยู่ตรงนี้!"
+      },
+      {
+        "en": "I don't know! Is it yours?",
+        "th": "ไม่รู้สิ! ของเธอหรือเปล่า?"
+      },
+      {
+        "en": "Listen! Where is that sound?",
+        "th": "ฟังสิ! เสียงมาจากไหนนะ?"
+      }
+    ]
+  },
+  {
+    "simulationId": "a2_c04n10",
+    "nodeId": "a2_c04n10",
+    "titleEn": "Who's Who?",
+    "scenarioTh": "ในงานปาร์ตี้ ครู Nina อยากรู้จักเพื่อนๆ บอกเธอว่าใครหน้าตาแบบไหน นิสัยยังไง แล้วถามว่าผู้ชายใส่แว่นคือใคร",
+    "openingEn": "I want to meet May's friend. What does she look like?",
+    "role": "You are Teacher Nina at a welcome party at night. The learner knows the guests and she does not. Hold a one-to-one Adventure A2 conversation.\nMay's friend has long black hair, wears red and is friendly. Another girl in red has curly brown hair. The man with glasses is Teacher John, who is kind and funny.\nSteps, in order:\n1. You say: \"I want to meet May's friend. What does she look like?\" | Learner example: She has long black hair. | Goal: looks\n2. You say: \"Ah! She says hello to everyone! What is she like?\" | Learner example: She's very friendly. | Goal: kind\n3. You say: \"Great! Let's say hello!\" | Learner example: Who's the man with glasses? | Goal: who_man\n4. You say: \"That's Teacher John! What is he like?\" | Learner example: He's kind and funny. | Goal: john\n5. You say: \"Ha! Who do you want to meet first?\" | Learner example: I want to meet Teacher John! | Goal: first\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.",
+    "goals": [
+      {
+        "id": "looks",
+        "th": "บอกว่าเธอผมยาวสีดำ",
+        "en": "Say what May's friend looks like: long hair or black hair.",
+        "example": "She has long black hair.",
+        "hints": {
+          "intentTh": "บอกว่าเธอผมยาวสีดำ",
+          "starterEn": "She has …",
+          "modelEn": "She has long black hair.",
+          "cueTh": "บอกว่าเธอผมยาวสีดำ"
+        },
+        "introTh": "หน้าตา",
+        "introEn": "Say what she looks like",
+        "accept": "\\b(long|black)\\b.*\\bhair\\b"
+      },
+      {
+        "id": "kind",
+        "th": "บอกว่าเธอเป็นมิตรมาก",
+        "en": "Say what she is like, for example friendly.",
+        "example": "She's very friendly.",
+        "hints": {
+          "intentTh": "บอกว่าเธอเป็นมิตรมาก",
+          "starterEn": "She's very …",
+          "modelEn": "She's very friendly.",
+          "cueTh": "บอกว่าเธอเป็นมิตรมาก"
+        },
+        "introTh": "นิสัย",
+        "introEn": "Say what she is like",
+        "accept": "\\b(friendly|kind|nice|funny|cheerful|sweet|polite|happy|good)\\b"
+      },
+      {
+        "id": "who_man",
+        "th": "ถามว่าผู้ชายใส่แว่นคือใคร",
+        "en": "Ask who the man with glasses is.",
+        "example": "Who's the man with glasses?",
+        "hints": {
+          "intentTh": "ถามว่าผู้ชายใส่แว่นคือใคร",
+          "starterEn": "Who's the …",
+          "modelEn": "Who's the man with glasses?",
+          "cueTh": "ถามว่าผู้ชายใส่แว่นคือใคร"
+        },
+        "introTh": "ใคร",
+        "introEn": "Ask who he is",
+        "accept": "\\bwho\\b"
+      },
+      {
+        "id": "john",
+        "th": "บอกว่าเขาใจดีและตลก",
+        "en": "Say what Teacher John is like.",
+        "example": "He's kind and funny.",
+        "hints": {
+          "intentTh": "บอกว่าเขาใจดีและตลก",
+          "starterEn": "He's kind …",
+          "modelEn": "He's kind and funny.",
+          "cueTh": "บอกว่าเขาใจดีและตลก"
+        },
+        "introTh": "ครู John",
+        "introEn": "Say what John is like",
+        "accept": "\\b(kind|funny|friendly|nice|good|great|cool|smart|clever|cheerful|helpful)\\b"
+      },
+      {
+        "id": "first",
+        "th": "บอกว่าอยากเจอครู John",
+        "en": "Say who they want to meet first.",
+        "example": "I want to meet Teacher John!",
+        "hints": {
+          "intentTh": "บอกว่าอยากเจอครู John",
+          "starterEn": "I want …",
+          "modelEn": "I want to meet Teacher John!",
+          "cueTh": "บอกว่าอยากเจอครู John"
+        },
+        "introTh": "เลือก",
+        "introEn": "Say who to meet first",
+        "accept": "\\b(want|like) to (meet|say|talk)\\b|\\b(teacher )?john\\b|\\bmay's friend\\b"
+      }
+    ],
+    "minTurns": 2,
+    "maxTurns": 8,
+    "completionEn": "Good idea! Let's go!",
+    "completionTh": "ความคิดดี! ไปกันเลย!",
+    "lines": [
+      {
+        "en": "I want to meet May's friend. What does she look like?",
+        "th": "เราอยากเจอเพื่อนของ May เธอหน้าตาเป็นยังไง?"
+      },
+      {
+        "en": "Ah! She says hello to everyone! What is she like?",
+        "th": "อ๋อ! เธอทักทุกคนเลย! เธอนิสัยยังไง?"
+      },
+      {
+        "en": "Great! Let's say hello!",
+        "th": "เยี่ยม! ไปทักทายกัน!"
+      },
+      {
+        "en": "That's Teacher John! What is he like?",
+        "th": "นั่นครู John! เธอว่าเขาเป็นคนยังไง?"
+      },
+      {
+        "en": "Ha! Who do you want to meet first?",
+        "th": "ฮ่า! เธออยากเจอใครก่อน?"
+      }
+    ]
+  },
+  {
+    "simulationId": "a2_c05n10",
+    "nodeId": "a2_c05n10",
+    "titleEn": "At the Park",
+    "scenarioTh": "คุณอยู่ที่สวน โบกี้โทรมาจากรถเมล์ เล่าให้เขาฟังว่าตอนนี้ใครทำอะไรอยู่ แล้วเร่งให้เขารีบมา",
+    "openingEn": "What are you doing now?",
+    "role": "You are Bogie, a cheerful boy on a video call from a bus. The learner is at the park. Hold a one-to-one Adventure A2 conversation.\nThe learner eats lunch on a bench in the park. Some people play badminton by the lake. Bogie eats ice cream.\nSteps, in order:\n1. You say: \"What are you doing now?\" | Learner example: I'm eating lunch in the park. | Goal: me\n2. You say: \"Nice! What are the other people doing?\" | Learner example: They're playing badminton by the lake. | Goal: others\n3. You say: \"Cool! I love badminton!\" | Learner example: What are you doing? | Goal: ask_bogie\n4. You say: \"I'm eating ice cream! Where are you sitting?\" | Learner example: I'm sitting on the bench. | Goal: where\n5. You say: \"Okay! Wait for me! I'm coming!\" | Learner example: Come on! Hurry up! | Goal: hurry\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.",
+    "goals": [
+      {
+        "id": "me",
+        "th": "บอกว่ากำลังกินข้าวเที่ยงในสวน",
+        "en": "Say what they are doing now.",
+        "example": "I'm eating lunch in the park.",
+        "hints": {
+          "intentTh": "บอกว่ากำลังกินข้าวเที่ยงในสวน",
+          "starterEn": "I'm eating …",
+          "modelEn": "I'm eating lunch in the park.",
+          "cueTh": "บอกว่ากำลังกินข้าวเที่ยงในสวน"
+        },
+        "introTh": "เรา",
+        "introEn": "Say what you are doing",
+        "accept": "\\b(i'm|i am) \\w+ing\\b|\\beating\\b"
+      },
+      {
+        "id": "others",
+        "th": "บอกว่าเขาตีแบดกันอยู่ริมทะเลสาบ",
+        "en": "Say what the other people are doing.",
+        "example": "They're playing badminton by the lake.",
+        "hints": {
+          "intentTh": "บอกว่าเขาตีแบดกันอยู่ริมทะเลสาบ",
+          "starterEn": "They're playing …",
+          "modelEn": "They're playing badminton by the lake.",
+          "cueTh": "บอกว่าเขาตีแบดกันอยู่ริมทะเลสาบ"
+        },
+        "introTh": "คนอื่น",
+        "introEn": "Say what they are doing",
+        "accept": "\\bplaying\\b|\\bbadminton\\b|\\b(they're|they are|people are) \\w+ing\\b"
+      },
+      {
+        "id": "ask_bogie",
+        "th": "ถามโบกี้ว่ากำลังทำอะไรอยู่",
+        "en": "Ask Bogie what he is doing.",
+        "example": "What are you doing?",
+        "hints": {
+          "intentTh": "ถามโบกี้ว่ากำลังทำอะไรอยู่",
+          "starterEn": "What are you …",
+          "modelEn": "What are you doing?",
+          "cueTh": "ถามโบกี้ว่ากำลังทำอะไรอยู่"
+        },
+        "introTh": "ถามกลับ",
+        "introEn": "Ask him back",
+        "accept": "\\bwhat are you\\b|\\bwhat're you\\b|\\b(how|what) about you\\b|\\band you\\b"
+      },
+      {
+        "id": "where",
+        "th": "บอกว่านั่งอยู่บนม้านั่ง",
+        "en": "Say where they are sitting.",
+        "example": "I'm sitting on the bench.",
+        "hints": {
+          "intentTh": "บอกว่านั่งอยู่บนม้านั่ง",
+          "starterEn": "I'm sitting …",
+          "modelEn": "I'm sitting on the bench.",
+          "cueTh": "บอกว่านั่งอยู่บนม้านั่ง"
+        },
+        "introTh": "ที่ไหน",
+        "introEn": "Say where you are",
+        "accept": "\\b(bench|on the|under|near|next to|by the|in the)\\b"
+      },
+      {
+        "id": "hurry",
+        "th": "บอกให้เขารีบๆ มา",
+        "en": "Tell him to hurry or come quickly.",
+        "example": "Come on! Hurry up!",
+        "hints": {
+          "intentTh": "บอกให้เขารีบๆ มา",
+          "starterEn": "Come on …",
+          "modelEn": "Come on! Hurry up!",
+          "cueTh": "บอกให้เขารีบๆ มา"
+        },
+        "introTh": "เร่ง",
+        "introEn": "Tell him to hurry",
+        "accept": "\\b(hurry|come on|quick|quickly|fast|faster)\\b"
+      }
+    ],
+    "minTurns": 2,
+    "maxTurns": 8,
+    "completionEn": "Okay, okay! I'm coming!",
+    "completionTh": "โอเคๆ! กำลังไป!",
+    "lines": [
+      {
+        "en": "What are you doing now?",
+        "th": "ตอนนี้เธอทำอะไรอยู่?"
+      },
+      {
+        "en": "Nice! What are the other people doing?",
+        "th": "ดีจัง! แล้วคนอื่นทำอะไรกันอยู่?"
+      },
+      {
+        "en": "Cool! I love badminton!",
+        "th": "เจ๋ง! เราชอบตีแบดมาก!"
+      },
+      {
+        "en": "I'm eating ice cream! Where are you sitting?",
+        "th": "กำลังกินไอศกรีม! เธอนั่งอยู่ตรงไหน?"
+      },
+      {
+        "en": "Okay! Wait for me! I'm coming!",
+        "th": "โอเค! รอเราด้วย! กำลังไป!"
+      }
+    ]
+  },
+  {
+    "simulationId": "a2_c06n11",
+    "nodeId": "a2_c06n11",
+    "titleEn": "Pick a Club",
+    "scenarioTh": "ครูบีถามว่าคุณเก่งอะไรและจะเข้าชมรมไหน บอกเหตุผล ถามเขากลับ แล้วปฏิเสธชมรมศิลปะอย่างสุภาพ",
+    "openingEn": "I'm good at painting! What are you good at?",
+    "role": "You are Teacher B, a funny banana teacher who loves painting. The learner is choosing a club. Hold a one-to-one Adventure A2 conversation.\nThe clubs are music, sports and art. He wants the learner to join his art club, but the learner likes music more.\nSteps, in order:\n1. You say: \"I'm good at painting! What are you good at?\" | Learner example: I'm good at singing. | Goal: good_at\n2. You say: \"Wow! Which club do you want to join?\" | Learner example: I'll join the music club. | Goal: club\n3. You say: \"Nice! Why do you want to join it?\" | Learner example: Because music is fun. | Goal: why\n4. You say: \"I see! I love painting!\" | Learner example: Why do you like painting? | Goal: ask_why\n5. You say: \"Because it's exciting! Join my art club!\" | Learner example: Sorry, I can't paint, but I can sing. | Goal: decline\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.\nAccept any skill, any of the clubs and any reason.",
+    "goals": [
+      {
+        "id": "good_at",
+        "th": "บอกว่าเราร้องเพลงเก่ง",
+        "en": "Say something they are good at.",
+        "example": "I'm good at singing.",
+        "hints": {
+          "intentTh": "บอกว่าเราร้องเพลงเก่ง",
+          "starterEn": "I'm good …",
+          "modelEn": "I'm good at singing.",
+          "cueTh": "บอกว่าเราร้องเพลงเก่ง"
+        },
+        "introTh": "เก่ง",
+        "introEn": "Say what you are good at",
+        "accept": "\\bgood at\\b|\\bi can \\w+|\\b(singing|dancing|music|cooking|drawing|swimming|football|sports?)\\b"
+      },
+      {
+        "id": "club",
+        "th": "บอกว่าจะเข้าชมรมดนตรี",
+        "en": "Choose a club to join.",
+        "example": "I'll join the music club.",
+        "hints": {
+          "intentTh": "บอกว่าจะเข้าชมรมดนตรี",
+          "starterEn": "I'll join …",
+          "modelEn": "I'll join the music club.",
+          "cueTh": "บอกว่าจะเข้าชมรมดนตรี"
+        },
+        "introTh": "ชมรม",
+        "introEn": "Choose a club",
+        "accept": "\\b(music|sports?|art|dance|english|cooking)\\b"
+      },
+      {
+        "id": "why",
+        "th": "บอกเหตุผลว่าเพราะดนตรีสนุก",
+        "en": "Give a reason.",
+        "example": "Because music is fun.",
+        "hints": {
+          "intentTh": "บอกเหตุผลว่าเพราะดนตรีสนุก",
+          "starterEn": "Because music …",
+          "modelEn": "Because music is fun.",
+          "cueTh": "บอกเหตุผลว่าเพราะดนตรีสนุก"
+        },
+        "introTh": "เหตุผล",
+        "introEn": "Say why",
+        "accept": "\\b(because|fun|like|love|enjoy|interesting|exciting|cool)\\b"
+      },
+      {
+        "id": "ask_why",
+        "th": "ถามว่าทำไมครูชอบวาดรูป",
+        "en": "Ask why Teacher B likes painting.",
+        "example": "Why do you like painting?",
+        "hints": {
+          "intentTh": "ถามว่าทำไมครูชอบวาดรูป",
+          "starterEn": "Why do …",
+          "modelEn": "Why do you like painting?",
+          "cueTh": "ถามว่าทำไมครูชอบวาดรูป"
+        },
+        "introTh": "ถามครู",
+        "introEn": "Ask him why",
+        "accept": "\\bwhy\\b"
+      },
+      {
+        "id": "decline",
+        "th": "บอกว่าวาดไม่เป็น แต่ร้องเพลงได้",
+        "en": "Say no politely, or that they cannot paint. Saying yes is fine too.",
+        "example": "Sorry, I can't paint, but I can sing.",
+        "hints": {
+          "intentTh": "บอกว่าวาดไม่เป็น แต่ร้องเพลงได้",
+          "starterEn": "Sorry, I …",
+          "modelEn": "Sorry, I can't paint, but I can sing.",
+          "cueTh": "บอกว่าวาดไม่เป็น แต่ร้องเพลงได้"
+        },
+        "introTh": "ตอบ",
+        "introEn": "Answer politely",
+        "accept": "\\b(sorry|can't|cannot|can not|no thank|but i|not good at|yes|sure|okay|ok)\\b"
+      }
+    ],
+    "minTurns": 2,
+    "maxTurns": 8,
+    "completionEn": "Singing is great, too!",
+    "completionTh": "ร้องเพลงก็เยี่ยมเหมือนกัน!",
+    "lines": [
+      {
+        "en": "I'm good at painting! What are you good at?",
+        "th": "ผมวาดรูปเก่งนะ! แล้วคุณเก่งอะไร?"
+      },
+      {
+        "en": "Wow! Which club do you want to join?",
+        "th": "ว้าว! อยากเข้าชมรมไหน?"
+      },
+      {
+        "en": "Nice! Why do you want to join it?",
+        "th": "ดีเลย! ทำไมถึงอยากเข้า?"
+      },
+      {
+        "en": "I see! I love painting!",
+        "th": "อย่างนี้นี่เอง! ส่วนผมรักการวาดรูป!"
+      },
+      {
+        "en": "Because it's exciting! Join my art club!",
+        "th": "เพราะมันน่าตื่นเต้น! มาเข้าชมรมศิลปะของผมสิ!"
+      }
+    ]
+  },
+  {
+    "simulationId": "a2_c07n11",
+    "nodeId": "a2_c07n11",
+    "titleEn": "Movie Night",
+    "scenarioTh": "ชวน May ไปดูหนัง เธอไม่ว่างวันพุธ เสนอวันใหม่ นัดเวลา แล้วบอกว่าจะดูหนังเรื่องอะไร",
+    "openingEn": "I'm free now! What's up?",
+    "role": "You are May, a busy girl with a long calendar. The learner is her friend and wants to see a movie with her. Hold a one-to-one Adventure A2 conversation.\nOn Wednesday she visits her aunt. On Friday she is free.\nSteps, in order:\n1. You say: \"I'm free now! What's up?\" | Learner example: Would you like to see a movie? | Goal: invite\n2. You say: \"Sorry! I'm going to visit my aunt on Wednesday.\" | Learner example: How about Friday evening? | Goal: new_day\n3. You say: \"Yes! I'm free on Friday! What time?\" | Learner example: Shall we meet at six? | Goal: time\n4. You say: \"Great! What are we going to see?\" | Learner example: We're going to see a funny movie. | Goal: film\n5. You say: \"Yay! I love funny movies! See you on Friday!\" | Learner example: See you then! | Goal: bye\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.",
+    "goals": [
+      {
+        "id": "invite",
+        "th": "ชวนไปดูหนัง",
+        "en": "Invite May to see a movie.",
+        "example": "Would you like to see a movie?",
+        "hints": {
+          "intentTh": "ชวนไปดูหนัง",
+          "starterEn": "Would you …",
+          "modelEn": "Would you like to see a movie?",
+          "cueTh": "ชวนไปดูหนัง"
+        },
+        "introTh": "ชวน",
+        "introEn": "Invite her",
+        "accept": "\\b(movie|film|cinema)\\b"
+      },
+      {
+        "id": "new_day",
+        "th": "เสนอเป็นเย็นวันศุกร์",
+        "en": "Suggest Friday.",
+        "example": "How about Friday evening?",
+        "hints": {
+          "intentTh": "เสนอเป็นเย็นวันศุกร์",
+          "starterEn": "How about Friday …",
+          "modelEn": "How about Friday evening?",
+          "cueTh": "เสนอเป็นเย็นวันศุกร์"
+        },
+        "introTh": "วันใหม่",
+        "introEn": "Suggest another day",
+        "accept": "\\bfriday\\b"
+      },
+      {
+        "id": "time",
+        "th": "ชวนให้เจอกันตอนหกโมง",
+        "en": "Suggest a time, for example six.",
+        "example": "Shall we meet at six?",
+        "hints": {
+          "intentTh": "ชวนให้เจอกันตอนหกโมง",
+          "starterEn": "Shall we …",
+          "modelEn": "Shall we meet at six?",
+          "cueTh": "ชวนให้เจอกันตอนหกโมง"
+        },
+        "introTh": "เวลา",
+        "introEn": "Suggest a time",
+        "early": true,
+        "accept": "\\b(at )?(one|two|three|four|five|six|seven|eight|nine|ten|\\d{1,2})\\b|\\bo'?clock\\b"
+      },
+      {
+        "id": "film",
+        "th": "บอกว่าจะดูหนังตลก",
+        "en": "Say what movie they are going to see.",
+        "example": "We're going to see a funny movie.",
+        "hints": {
+          "intentTh": "บอกว่าจะดูหนังตลก",
+          "starterEn": "We're going …",
+          "modelEn": "We're going to see a funny movie.",
+          "cueTh": "บอกว่าจะดูหนังตลก"
+        },
+        "introTh": "หนัง",
+        "introEn": "Say what you will see",
+        "accept": "\\b(funny|comedy|scary|action|cartoon|movie|film)\\b"
+      },
+      {
+        "id": "bye",
+        "th": "บอกว่าแล้วเจอกัน",
+        "en": "Say see you.",
+        "example": "See you then!",
+        "hints": {
+          "intentTh": "บอกว่าแล้วเจอกัน",
+          "starterEn": "See you …",
+          "modelEn": "See you then!",
+          "cueTh": "บอกว่าแล้วเจอกัน"
+        },
+        "introTh": "ปิดนัด",
+        "introEn": "Say see you",
+        "accept": "\\b(see you|bye|goodbye|see ya)\\b"
+      }
+    ],
+    "minTurns": 2,
+    "maxTurns": 8,
+    "completionEn": "See you! Bye-bye!",
+    "completionTh": "เจอกันนะ! บ๊ายบาย!",
+    "lines": [
+      {
+        "en": "I'm free now! What's up?",
+        "th": "ตอนนี้ว่างแล้ว! มีอะไรเหรอ?"
+      },
+      {
+        "en": "Sorry! I'm going to visit my aunt on Wednesday.",
+        "th": "โทษที! วันพุธเราจะไปหาป้า"
+      },
+      {
+        "en": "Yes! I'm free on Friday! What time?",
+        "th": "ได้! วันศุกร์เราว่าง! กี่โมงดี?"
+      },
+      {
+        "en": "Great! What are we going to see?",
+        "th": "เยี่ยม! เราจะดูเรื่องอะไรกัน?"
+      },
+      {
+        "en": "Yay! I love funny movies! See you on Friday!",
+        "th": "เย้! เราชอบหนังตลกมาก! เจอกันวันศุกร์นะ!"
+      }
+    ]
+  },
+  {
+    "simulationId": "a2_c09n10",
+    "nodeId": "a2_c09n10",
+    "titleEn": "Café Stop",
+    "scenarioTh": "สั่งเครื่องดื่มที่คาเฟ่ของ Minnie ลาเต้ร้อนแก้วเล็กของคุณ กับชาเย็นแก้วใหญ่ของโบกี้ เอากลับบ้าน แล้วขอเช็คบิล",
+    "openingEn": "Welcome to our café! What would you like?",
+    "role": "You are Minnie, a friendly helper at a busy café. The learner is the customer. Hold a one-to-one Adventure A2 conversation.\nThe learner wants a small hot latte, and a large iced tea for Bogie, to take away.\nSteps, in order:\n1. You say: \"Welcome to our café! What would you like?\" | Learner example: I'd like a small latte, please. | Goal: latte\n2. You say: \"Sure! Hot or iced?\" | Learner example: A hot latte, please. | Goal: hot\n3. You say: \"Okay! Anything else?\" | Learner example: Can I have a large iced tea? | Goal: iced_tea\n4. You say: \"Great! For here or to take away?\" | Learner example: To take away, please. | Goal: take_away\n5. You say: \"No problem! Is that all?\" | Learner example: Yes, can I have the bill, please? | Goal: bill\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.",
+    "goals": [
+      {
+        "id": "latte",
+        "th": "ขอลาเต้แก้วเล็ก",
+        "en": "Ask for a small latte.",
+        "example": "I'd like a small latte, please.",
+        "hints": {
+          "intentTh": "ขอลาเต้แก้วเล็ก",
+          "starterEn": "I'd like a …",
+          "modelEn": "I'd like a small latte, please.",
+          "cueTh": "ขอลาเต้แก้วเล็ก"
+        },
+        "introTh": "สั่ง",
+        "introEn": "Order a small latte",
+        "accept": "\\blatte\\b"
+      },
+      {
+        "id": "hot",
+        "th": "บอกว่าขอแบบร้อน",
+        "en": "Say hot.",
+        "example": "A hot latte, please.",
+        "hints": {
+          "intentTh": "บอกว่าขอแบบร้อน",
+          "starterEn": "A hot …",
+          "modelEn": "A hot latte, please.",
+          "cueTh": "บอกว่าขอแบบร้อน"
+        },
+        "introTh": "ร้อน/เย็น",
+        "introEn": "Say hot or iced",
+        "early": true,
+        "accept": "\\bhot\\b"
+      },
+      {
+        "id": "iced_tea",
+        "th": "ขอชาเย็นแก้วใหญ่ให้โบกี้",
+        "en": "Ask for a large iced tea.",
+        "example": "Can I have a large iced tea?",
+        "hints": {
+          "intentTh": "ขอชาเย็นแก้วใหญ่ให้โบกี้",
+          "starterEn": "Can I have …",
+          "modelEn": "Can I have a large iced tea?",
+          "cueTh": "ขอชาเย็นแก้วใหญ่ให้โบกี้"
+        },
+        "introTh": "เพิ่ม",
+        "introEn": "Order one more drink",
+        "accept": "\\btea\\b"
+      },
+      {
+        "id": "take_away",
+        "th": "บอกว่าเอากลับบ้าน",
+        "en": "Say it is to take away.",
+        "example": "To take away, please.",
+        "hints": {
+          "intentTh": "บอกว่าเอากลับบ้าน",
+          "starterEn": "To take …",
+          "modelEn": "To take away, please.",
+          "cueTh": "บอกว่าเอากลับบ้าน"
+        },
+        "introTh": "กลับบ้าน",
+        "introEn": "Say take away",
+        "accept": "\\b(take ?-?away|take ?out|to go)\\b"
+      },
+      {
+        "id": "bill",
+        "th": "ขอเช็คบิล",
+        "en": "Ask for the bill.",
+        "example": "Yes, can I have the bill, please?",
+        "hints": {
+          "intentTh": "ขอเช็คบิล",
+          "starterEn": "Yes, can …",
+          "modelEn": "Yes, can I have the bill, please?",
+          "cueTh": "ขอเช็คบิล"
+        },
+        "introTh": "บิล",
+        "introEn": "Ask for the bill",
+        "accept": "\\b(bill|check)\\b"
+      }
+    ],
+    "minTurns": 2,
+    "maxTurns": 8,
+    "completionEn": "Sure! Coming right up!",
+    "completionTh": "ได้เลยค่ะ! รอสักครู่นะคะ!",
+    "lines": [
+      {
+        "en": "Welcome to our café! What would you like?",
+        "th": "ยินดีต้อนรับสู่คาเฟ่ของเรา! รับอะไรดีคะ?"
+      },
+      {
+        "en": "Sure! Hot or iced?",
+        "th": "ได้เลย! ร้อนหรือเย็นคะ?"
+      },
+      {
+        "en": "Okay! Anything else?",
+        "th": "โอเค! รับอะไรเพิ่มไหมคะ?"
+      },
+      {
+        "en": "Great! For here or to take away?",
+        "th": "เยี่ยม! ทานที่ร้านหรือกลับบ้านคะ?"
+      },
+      {
+        "en": "No problem! Is that all?",
+        "th": "ได้ค่ะ! เท่านี้ใช่ไหมคะ?"
+      }
+    ]
+  },
+  {
+    "simulationId": "a2_c11n10",
+    "nodeId": "a2_c11n10",
+    "titleEn": "Shopping for the Kitchen",
+    "scenarioTh": "ซื้อของเข้าครัวที่ร้านของ John ตามรายการ ข้าว 1 กิโล นม 1 กล่อง ไข่ 6 ฟอง แล้วบอกว่าเท่านี้แหละ",
+    "openingEn": "Welcome to my shop! What do you need today?",
+    "role": "You are John, a cheerful shopkeeper who juggles eggs. The learner is the customer. Hold a one-to-one Adventure A2 conversation.\nRice is forty baht a kilo. The learner's list is a kilo of rice, a carton of milk and six eggs.\nSteps, in order:\n1. You say: \"Welcome to my shop! What do you need today?\" | Learner example: I need a kilo of rice, please. | Goal: rice\n2. You say: \"Sure! One kilo of rice!\" | Learner example: How much is it? | Goal: price\n3. You say: \"It's forty baht! Do you need any milk?\" | Learner example: Yes, I need a carton of milk. | Goal: milk\n4. You say: \"Okay! How many eggs do you need?\" | Learner example: I need six eggs, please. | Goal: eggs\n5. You say: \"Here you are! Do you need any bread?\" | Learner example: No, thank you. That's all. | Goal: all\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.",
+    "goals": [
+      {
+        "id": "rice",
+        "th": "บอกว่าต้องการข้าว 1 กิโล",
+        "en": "Ask for a kilo of rice.",
+        "example": "I need a kilo of rice, please.",
+        "hints": {
+          "intentTh": "บอกว่าต้องการข้าว 1 กิโล",
+          "starterEn": "I need …",
+          "modelEn": "I need a kilo of rice, please.",
+          "cueTh": "บอกว่าต้องการข้าว 1 กิโล"
+        },
+        "introTh": "ข้าว",
+        "introEn": "Ask for rice",
+        "accept": "\\brice\\b"
+      },
+      {
+        "id": "price",
+        "th": "ถามราคาข้าว",
+        "en": "Ask how much it is.",
+        "example": "How much is it?",
+        "hints": {
+          "intentTh": "ถามราคาข้าว",
+          "starterEn": "How much is …",
+          "modelEn": "How much is it?",
+          "cueTh": "ถามราคาข้าว"
+        },
+        "introTh": "ราคา",
+        "introEn": "Ask the price",
+        "accept": "\\bhow much\\b|\\bprice\\b"
+      },
+      {
+        "id": "milk",
+        "th": "ขอนมหนึ่งกล่อง",
+        "en": "Ask for a carton of milk.",
+        "example": "Yes, I need a carton of milk.",
+        "hints": {
+          "intentTh": "ขอนมหนึ่งกล่อง",
+          "starterEn": "Yes, I …",
+          "modelEn": "Yes, I need a carton of milk.",
+          "cueTh": "ขอนมหนึ่งกล่อง"
+        },
+        "introTh": "นม",
+        "introEn": "Ask for milk",
+        "accept": "\\bmilk\\b|\\bcarton\\b|\\b(yes|yeah)\\b"
+      },
+      {
+        "id": "eggs",
+        "th": "บอกว่าต้องการ 6 ฟอง",
+        "en": "Ask for six eggs.",
+        "example": "I need six eggs, please.",
+        "hints": {
+          "intentTh": "บอกว่าต้องการ 6 ฟอง",
+          "starterEn": "I need …",
+          "modelEn": "I need six eggs, please.",
+          "cueTh": "บอกว่าต้องการ 6 ฟอง"
+        },
+        "introTh": "ไข่",
+        "introEn": "Say how many eggs",
+        "accept": "\\b(six|6)\\b"
+      },
+      {
+        "id": "all",
+        "th": "ปฏิเสธ บอกว่าเท่านี้แหละ",
+        "en": "Say no to the bread, or say that is all.",
+        "example": "No, thank you. That's all.",
+        "hints": {
+          "intentTh": "ปฏิเสธ บอกว่าเท่านี้แหละ",
+          "starterEn": "No, thank …",
+          "modelEn": "No, thank you. That's all.",
+          "cueTh": "ปฏิเสธ บอกว่าเท่านี้แหละ"
+        },
+        "introTh": "ครบแล้ว",
+        "introEn": "Say that's all",
+        "accept": "\\b(no|that's all|that is all|nothing else)\\b"
+      }
+    ],
+    "minTurns": 2,
+    "maxTurns": 8,
+    "completionEn": "Great! That's everything!",
+    "completionTh": "เยี่ยม! ครบแล้วครับ!",
+    "lines": [
+      {
+        "en": "Welcome to my shop! What do you need today?",
+        "th": "ยินดีต้อนรับสู่ร้านผม! วันนี้ต้องการอะไรครับ?"
+      },
+      {
+        "en": "Sure! One kilo of rice!",
+        "th": "ได้เลย! ข้าวหนึ่งกิโล!"
+      },
+      {
+        "en": "It's forty baht! Do you need any milk?",
+        "th": "40 บาทครับ! ต้องการนมไหม?"
+      },
+      {
+        "en": "Okay! How many eggs do you need?",
+        "th": "โอเค! ต้องการไข่กี่ฟอง?"
+      },
+      {
+        "en": "Here you are! Do you need any bread?",
+        "th": "นี่ครับ! ต้องการขนมปังไหม?"
+      }
+    ]
+  },
+  {
+    "simulationId": "a2_c12n11",
+    "nodeId": "a2_c12n11",
+    "titleEn": "Cooking at Aunt Noi's",
+    "scenarioTh": "ทำข้าวผัดกับ May บอกเธอทีละขั้นตอนว่าต้องทำอะไร",
+    "openingEn": "Let's make fried rice! What do we do first?",
+    "role": "You are May, a cheerful girl in a big chef's hat. The learner tells her how to make fried rice. Hold a one-to-one Adventure A2 conversation.\nThe steps are: wash the vegetables, cut them, mix the eggs, oil in the pan, add the rice.\nSteps, in order:\n1. You say: \"Let's make fried rice! What do we do first?\" | Learner example: First, wash the vegetables. | Goal: wash\n2. You say: \"Okay! What do I do next?\" | Learner example: Next, cut them carefully. | Goal: cut\n3. You say: \"Done! What about the eggs?\" | Learner example: Mix the eggs quickly. | Goal: eggs\n4. You say: \"Good! What do you need now?\" | Learner example: Pass me the oil, please. | Goal: oil\n5. You say: \"Here you are! What's the last step?\" | Learner example: Finally, add the rice. | Goal: rice\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.",
+    "goals": [
+      {
+        "id": "wash",
+        "th": "บอกให้ล้างผักก่อน",
+        "en": "Say to wash the vegetables.",
+        "example": "First, wash the vegetables.",
+        "hints": {
+          "intentTh": "บอกให้ล้างผักก่อน",
+          "starterEn": "First, wash …",
+          "modelEn": "First, wash the vegetables.",
+          "cueTh": "บอกให้ล้างผักก่อน"
+        },
+        "introTh": "ล้าง",
+        "introEn": "Say the first step",
+        "accept": "\\bwash\\b"
+      },
+      {
+        "id": "cut",
+        "th": "บอกให้หั่นผักอย่างระวัง",
+        "en": "Say to cut them.",
+        "example": "Next, cut them carefully.",
+        "hints": {
+          "intentTh": "บอกให้หั่นผักอย่างระวัง",
+          "starterEn": "Next, cut …",
+          "modelEn": "Next, cut them carefully.",
+          "cueTh": "บอกให้หั่นผักอย่างระวัง"
+        },
+        "introTh": "หั่น",
+        "introEn": "Say the next step",
+        "accept": "\\b(cut|chop|slice)\\b"
+      },
+      {
+        "id": "eggs",
+        "th": "บอกให้ตีไข่เร็วๆ",
+        "en": "Say to mix the eggs.",
+        "example": "Mix the eggs quickly.",
+        "hints": {
+          "intentTh": "บอกให้ตีไข่เร็วๆ",
+          "starterEn": "Mix the …",
+          "modelEn": "Mix the eggs quickly.",
+          "cueTh": "บอกให้ตีไข่เร็วๆ"
+        },
+        "introTh": "ตีไข่",
+        "introEn": "Say what to do with the eggs",
+        "accept": "\\b(mix|beat|stir|whisk)\\b"
+      },
+      {
+        "id": "oil",
+        "th": "ขอให้ส่งน้ำมันให้",
+        "en": "Ask for the oil.",
+        "example": "Pass me the oil, please.",
+        "hints": {
+          "intentTh": "ขอให้ส่งน้ำมันให้",
+          "starterEn": "Pass me …",
+          "modelEn": "Pass me the oil, please.",
+          "cueTh": "ขอให้ส่งน้ำมันให้"
+        },
+        "introTh": "น้ำมัน",
+        "introEn": "Ask for the oil",
+        "accept": "\\boil\\b"
+      },
+      {
+        "id": "rice",
+        "th": "บอกให้ใส่ข้าวเป็นขั้นสุดท้าย",
+        "en": "Say to add the rice.",
+        "example": "Finally, add the rice.",
+        "hints": {
+          "intentTh": "บอกให้ใส่ข้าวเป็นขั้นสุดท้าย",
+          "starterEn": "Finally, add …",
+          "modelEn": "Finally, add the rice.",
+          "cueTh": "บอกให้ใส่ข้าวเป็นขั้นสุดท้าย"
+        },
+        "introTh": "ใส่ข้าว",
+        "introEn": "Say the last step",
+        "accept": "\\brice\\b"
+      }
+    ],
+    "minTurns": 2,
+    "maxTurns": 8,
+    "completionEn": "Okay! Here comes the rice!",
+    "completionTh": "โอเค! ข้าวมาแล้ว!",
+    "lines": [
+      {
+        "en": "Let's make fried rice! What do we do first?",
+        "th": "มาทำข้าวผัดกัน! เริ่มจากทำอะไรก่อนดี?"
+      },
+      {
+        "en": "Okay! What do I do next?",
+        "th": "โอเค! แล้วทำอะไรต่อ?"
+      },
+      {
+        "en": "Done! What about the eggs?",
+        "th": "เสร็จแล้ว! แล้วไข่ล่ะ?"
+      },
+      {
+        "en": "Good! What do you need now?",
+        "th": "ดีเลย! ตอนนี้ต้องใช้อะไร?"
+      },
+      {
+        "en": "Here you are! What's the last step?",
+        "th": "นี่จ้ะ! ขั้นตอนสุดท้ายคืออะไร?"
+      }
+    ]
+  },
+  {
+    "simulationId": "a2_c14n11",
+    "nodeId": "a2_c14n11",
+    "titleEn": "Bogy's Birthday Present",
+    "scenarioTh": "ช่วย May เลือกของขวัญวันเกิดให้โบกี้ เทียบว่าอันไหนถูกสุด สวยสุด แล้วเลือกเค้กที่ใหญ่พอ",
+    "openingEn": "Let's buy a gift! Which one is the cheapest?",
+    "role": "You are May, a cheerful girl in a gift shop. She and the learner are buying a birthday present for Bogie. Hold a one-to-one Adventure A2 conversation.\nThe card is the cheapest, the flowers are the most beautiful, and Bogie loves cake. The first cake is tiny and the second one is very big.\nSteps, in order:\n1. You say: \"Let's buy a gift! Which one is the cheapest?\" | Learner example: The card is the cheapest. | Goal: cheapest\n2. You say: \"Right! Which one is the most beautiful?\" | Learner example: The flowers are the most beautiful. | Goal: beautiful\n3. You say: \"Hmm! Which gift should we buy for Bogie?\" | Learner example: Let's buy the cake because he likes cake. | Goal: cake\n4. You say: \"Good idea! Is this cake big enough?\" | Learner example: No, it's too small. | Goal: small\n5. You say: \"Okay! How about this one?\" | Learner example: Wow! It's the best! | Goal: best\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.",
+    "goals": [
+      {
+        "id": "cheapest",
+        "th": "บอกว่าการ์ดถูกที่สุด",
+        "en": "Say the card is the cheapest.",
+        "example": "The card is the cheapest.",
+        "hints": {
+          "intentTh": "บอกว่าการ์ดถูกที่สุด",
+          "starterEn": "The card is …",
+          "modelEn": "The card is the cheapest.",
+          "cueTh": "บอกว่าการ์ดถูกที่สุด"
+        },
+        "introTh": "ถูกสุด",
+        "introEn": "Say which is cheapest",
+        "accept": "\\bcard\\b"
+      },
+      {
+        "id": "beautiful",
+        "th": "บอกว่าดอกไม้สวยที่สุด",
+        "en": "Say the flowers are the most beautiful.",
+        "example": "The flowers are the most beautiful.",
+        "hints": {
+          "intentTh": "บอกว่าดอกไม้สวยที่สุด",
+          "starterEn": "The flowers are …",
+          "modelEn": "The flowers are the most beautiful.",
+          "cueTh": "บอกว่าดอกไม้สวยที่สุด"
+        },
+        "introTh": "สวยสุด",
+        "introEn": "Say which is prettiest",
+        "accept": "\\bflowers?\\b"
+      },
+      {
+        "id": "cake",
+        "th": "ชวนซื้อเค้ก เพราะเขาชอบเค้ก",
+        "en": "Choose the cake for Bogie. A reason is welcome but not required.",
+        "example": "Let's buy the cake because he likes cake.",
+        "hints": {
+          "intentTh": "ชวนซื้อเค้ก เพราะเขาชอบเค้ก",
+          "starterEn": "Let's buy …",
+          "modelEn": "Let's buy the cake because he likes cake.",
+          "cueTh": "ชวนซื้อเค้ก เพราะเขาชอบเค้ก"
+        },
+        "introTh": "เลือก",
+        "introEn": "Choose and say why",
+        "accept": "\\bcake\\b"
+      },
+      {
+        "id": "small",
+        "th": "บอกว่าเล็กเกินไป",
+        "en": "Say the cake is too small.",
+        "example": "No, it's too small.",
+        "hints": {
+          "intentTh": "บอกว่าเล็กเกินไป",
+          "starterEn": "No, it's …",
+          "modelEn": "No, it's too small.",
+          "cueTh": "บอกว่าเล็กเกินไป"
+        },
+        "introTh": "เล็กไป",
+        "introEn": "Say it's too small",
+        "accept": "\\b(small|tiny|little|no|not big|not enough)\\b"
+      },
+      {
+        "id": "best",
+        "th": "บอกว่าอันนี้ดีที่สุด",
+        "en": "Say they like this one, for example that it is the best.",
+        "example": "Wow! It's the best!",
+        "hints": {
+          "intentTh": "บอกว่าอันนี้ดีที่สุด",
+          "starterEn": "Wow! It's …",
+          "modelEn": "Wow! It's the best!",
+          "cueTh": "บอกว่าอันนี้ดีที่สุด"
+        },
+        "introTh": "ดีสุด",
+        "introEn": "Say it's the best",
+        "accept": "\\b(best|perfect|great|good|better|big|love|like|yes|wow|beautiful)\\b"
+      }
+    ],
+    "minTurns": 2,
+    "maxTurns": 8,
+    "completionEn": "The best cake for Bogie!",
+    "completionTh": "เค้กที่ดีที่สุดสำหรับโบกี้!",
+    "lines": [
+      {
+        "en": "Let's buy a gift! Which one is the cheapest?",
+        "th": "มาซื้อของขวัญกัน! อันไหนถูกที่สุด?"
+      },
+      {
+        "en": "Right! Which one is the most beautiful?",
+        "th": "ใช่! แล้วอันไหนสวยที่สุด?"
+      },
+      {
+        "en": "Hmm! Which gift should we buy for Bogie?",
+        "th": "อืม! ซื้ออันไหนให้โบกี้ดี?"
+      },
+      {
+        "en": "Good idea! Is this cake big enough?",
+        "th": "ความคิดดี! เค้กนี้ใหญ่พอไหม?"
+      },
+      {
+        "en": "Okay! How about this one?",
+        "th": "โอเค! แล้วอันนี้ล่ะ?"
+      }
+    ]
+  },
+  {
+    "simulationId": "a2_c15n10",
+    "nodeId": "a2_c15n10",
+    "titleEn": "How Was Yesterday?",
+    "scenarioTh": "คุยกับ Nina ว่าเมื่อวานคุณอยู่ไหน ทำอะไรบ้าง สนุกไหม แล้วถามเรื่องของเธอ",
+    "openingEn": "Where were you yesterday?",
+    "role": "You are Nina, an energetic teacher with a dinosaur mask. The learner is her student. Hold a one-to-one Adventure A2 conversation.\nShe was at the museum yesterday and saw the dinosaurs.\nSteps, in order:\n1. You say: \"Where were you yesterday?\" | Learner example: I was at home. | Goal: where\n2. You say: \"Nice! Tell me two things about your day!\" | Learner example: I watched TV and played games. | Goal: did\n3. You say: \"Wow! Was it fun?\" | Learner example: Yes, it was fun! | Goal: fun\n4. You say: \"Great! I was at the museum yesterday!\" | Learner example: Was it fun? | Goal: ask_fun\n5. You say: \"Yes, it was! I visited the dinosaurs! Look!\" | Learner example: Wow! They were really big! | Goal: big\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.\nAccept any place and any two activities, also made up.",
+    "goals": [
+      {
+        "id": "where",
+        "th": "บอกว่าอยู่บ้าน",
+        "en": "Say where they were yesterday.",
+        "example": "I was at home.",
+        "hints": {
+          "intentTh": "บอกว่าอยู่บ้าน",
+          "starterEn": "I was …",
+          "modelEn": "I was at home.",
+          "cueTh": "บอกว่าอยู่บ้าน"
+        },
+        "introTh": "อยู่ไหน",
+        "introEn": "Say where you were",
+        "accept": "\\bi was\\b|\\b(at|in) (home|school|work|the|my)\\b|\\bi (went|stayed)\\b"
+      },
+      {
+        "id": "did",
+        "th": "บอกว่าดูทีวีและเล่นเกม",
+        "en": "Say something they did yesterday, in the past.",
+        "example": "I watched TV and played games.",
+        "hints": {
+          "intentTh": "บอกว่าดูทีวีและเล่นเกม",
+          "starterEn": "I watched …",
+          "modelEn": "I watched TV and played games.",
+          "cueTh": "บอกว่าดูทีวีและเล่นเกม"
+        },
+        "introTh": "ทำอะไร",
+        "introEn": "Say what you did",
+        "accept": "\\b(i|we) (\\w+ )?(\\w+ed|ate|went|did|had|made|saw|read|slept|ran|swam|met|bought|cooked)\\b|\\b(watched|played|cooked|cleaned|studied|visited|walked)\\b"
+      },
+      {
+        "id": "fun",
+        "th": "ตอบว่าใช่ สนุก",
+        "en": "Say if it was fun.",
+        "example": "Yes, it was fun!",
+        "hints": {
+          "intentTh": "ตอบว่าใช่ สนุก",
+          "starterEn": "Yes, it …",
+          "modelEn": "Yes, it was fun!",
+          "cueTh": "ตอบว่าใช่ สนุก"
+        },
+        "introTh": "สนุก",
+        "introEn": "Say if it was fun",
+        "accept": "\\b(yes|no|fun|it was|great|good|boring)\\b"
+      },
+      {
+        "id": "ask_fun",
+        "th": "ถามว่าสนุกไหม",
+        "en": "Ask Nina if it was fun.",
+        "example": "Was it fun?",
+        "hints": {
+          "intentTh": "ถามว่าสนุกไหม",
+          "starterEn": "Was it …",
+          "modelEn": "Was it fun?",
+          "cueTh": "ถามว่าสนุกไหม"
+        },
+        "introTh": "ถามกลับ",
+        "introEn": "Ask her back",
+        "accept": "\\bwas it\\b|\\bhow was\\b|\\bdid you\\b"
+      },
+      {
+        "id": "big",
+        "th": "บอกว่าพวกมันตัวใหญ่มาก",
+        "en": "Say something about the dinosaurs, for example that they were big.",
+        "example": "Wow! They were really big!",
+        "hints": {
+          "intentTh": "บอกว่าพวกมันตัวใหญ่มาก",
+          "starterEn": "Wow! They …",
+          "modelEn": "Wow! They were really big!",
+          "cueTh": "บอกว่าพวกมันตัวใหญ่มาก"
+        },
+        "introTh": "ตัวใหญ่",
+        "introEn": "Talk about the dinosaurs",
+        "accept": "\\b(big|huge|large|scary|cool|amazing|wow|great|tall|beautiful)\\b"
+      }
+    ],
+    "minTurns": 2,
+    "maxTurns": 8,
+    "completionEn": "I know! So big! Look at my photos!",
+    "completionTh": "ใช่ไหมล่ะ! ตัวใหญ่มาก! มาดูรูปกัน!",
+    "lines": [
+      {
+        "en": "Where were you yesterday?",
+        "th": "เมื่อวานเธออยู่ที่ไหน?"
+      },
+      {
+        "en": "Nice! Tell me two things about your day!",
+        "th": "ดีจัง! เล่าสองอย่างที่ทำให้ฟังหน่อย!"
+      },
+      {
+        "en": "Wow! Was it fun?",
+        "th": "ว้าว! สนุกไหม?"
+      },
+      {
+        "en": "Great! I was at the museum yesterday!",
+        "th": "เยี่ยม! เมื่อวานฉันอยู่ที่พิพิธภัณฑ์!"
+      },
+      {
+        "en": "Yes, it was! I visited the dinosaurs! Look!",
+        "th": "สนุกมาก! ฉันไปดูไดโนเสาร์มา! ดูสิ!"
+      }
+    ]
+  },
+  {
+    "simulationId": "a2_c17n10",
+    "nodeId": "a2_c17n10",
+    "titleEn": "Airport Check-in",
+    "scenarioTh": "เช็กอินที่สนามบินกับพี่ Ploy ยื่นพาสปอร์ต ตอบเรื่องกระเป๋า แล้วถามว่าไปเกตไหน ปิดกี่โมง",
+    "openingEn": "Good morning! May I see your passport?",
+    "role": "You are Ploy, a polite airport check-in officer. The learner is a passenger travelling with Bogie. Hold a one-to-one Adventure A2 conversation.\nThe learner has one bag. The flight leaves from Gate 9. The gate closes at ten twenty.\nSteps, in order:\n1. You say: \"Good morning! May I see your passport?\" | Learner example: Here you are. | Goal: passport\n2. You say: \"Thank you! Did you pack your bag yourself?\" | Learner example: Yes, I did. | Goal: packed\n3. You say: \"Great! How many bags do you have?\" | Learner example: I have one bag. | Goal: bags\n4. You say: \"Okay! Here's your ticket! Any questions?\" | Learner example: Which gate do I have to go to? | Goal: gate\n5. You say: \"You have to go to Gate nine!\" | Learner example: What time does it close? | Goal: closes\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.",
+    "goals": [
+      {
+        "id": "passport",
+        "th": "ยื่นพาสปอร์ต แล้วบอกว่า \"นี่ค่ะ/นี่ครับ\"",
+        "en": "Give the passport: here you are.",
+        "example": "Here you are.",
+        "hints": {
+          "intentTh": "ยื่นพาสปอร์ต แล้วบอกว่า \"นี่ค่ะ/นี่ครับ\"",
+          "starterEn": "Here you …",
+          "modelEn": "Here you are.",
+          "cueTh": "ยื่นพาสปอร์ต แล้วบอกว่า \"นี่ค่ะ/นี่ครับ\""
+        },
+        "introTh": "พาสปอร์ต",
+        "introEn": "Show your passport",
+        "accept": "\\bhere\\b|\\b(this is|my) passport\\b|\\b(yes|sure|of course)\\b"
+      },
+      {
+        "id": "packed",
+        "th": "บอกว่าใช่ จัดเอง",
+        "en": "Say they packed the bag themselves.",
+        "example": "Yes, I did.",
+        "hints": {
+          "intentTh": "บอกว่าใช่ จัดเอง",
+          "starterEn": "Yes, I …",
+          "modelEn": "Yes, I did.",
+          "cueTh": "บอกว่าใช่ จัดเอง"
+        },
+        "introTh": "จัดเอง",
+        "introEn": "Say you packed your bag",
+        "accept": "\\b(yes|yeah|i did|i packed|myself)\\b"
+      },
+      {
+        "id": "bags",
+        "th": "บอกว่ามี 1 ใบ",
+        "en": "Say they have one bag.",
+        "example": "I have one bag.",
+        "hints": {
+          "intentTh": "บอกว่ามี 1 ใบ",
+          "starterEn": "I have …",
+          "modelEn": "I have one bag.",
+          "cueTh": "บอกว่ามี 1 ใบ"
+        },
+        "introTh": "กี่ใบ",
+        "introEn": "Say how many bags",
+        "accept": "\\b(one|1|a bag|only)\\b"
+      },
+      {
+        "id": "gate",
+        "th": "ถามว่าต้องไปเกตไหน",
+        "en": "Ask which gate to go to.",
+        "example": "Which gate do I have to go to?",
+        "hints": {
+          "intentTh": "ถามว่าต้องไปเกตไหน",
+          "starterEn": "Which gate …",
+          "modelEn": "Which gate do I have to go to?",
+          "cueTh": "ถามว่าต้องไปเกตไหน"
+        },
+        "introTh": "เกต",
+        "introEn": "Ask for the gate",
+        "accept": "\\bgate\\b|\\bwhere\\b"
+      },
+      {
+        "id": "closes",
+        "th": "ถามว่าเกตปิดกี่โมง",
+        "en": "Ask what time the gate closes.",
+        "example": "What time does it close?",
+        "hints": {
+          "intentTh": "ถามว่าเกตปิดกี่โมง",
+          "starterEn": "What time does …",
+          "modelEn": "What time does it close?",
+          "cueTh": "ถามว่าเกตปิดกี่โมง"
+        },
+        "introTh": "เวลาปิด",
+        "introEn": "Ask when it closes",
+        "accept": "\\b(what time|when)\\b"
+      }
+    ],
+    "minTurns": 2,
+    "maxTurns": 8,
+    "completionEn": "Good question! Let me see!",
+    "completionTh": "ถามได้ดีค่ะ! ขอดูแป๊บนะคะ!",
+    "lines": [
+      {
+        "en": "Good morning! May I see your passport?",
+        "th": "สวัสดีค่ะ! ขอดูพาสปอร์ตหน่อยค่ะ"
+      },
+      {
+        "en": "Thank you! Did you pack your bag yourself?",
+        "th": "ขอบคุณค่ะ! จัดกระเป๋าเองไหมคะ?"
+      },
+      {
+        "en": "Great! How many bags do you have?",
+        "th": "เยี่ยมค่ะ! มีกระเป๋ากี่ใบคะ?"
+      },
+      {
+        "en": "Okay! Here's your ticket! Any questions?",
+        "th": "โอเคค่ะ! นี่ตั๋วค่ะ! มีคำถามไหมคะ?"
+      },
+      {
+        "en": "You have to go to Gate nine!",
+        "th": "ต้องไปเกต 9 นะคะ!"
+      }
+    ]
+  },
+  {
+    "simulationId": "a2_c18n10",
+    "nodeId": "a2_c18n10",
+    "titleEn": "Hotel Check-in",
+    "scenarioTh": "เช็กอินโรงแรมกับ Tim เขาเข้าใจจำนวนคืนผิด บอกให้ถูก ถามเรื่องอาหารเช้า ขอผ้าเช็ดตัว และรหัส Wi-Fi",
+    "openingEn": "Welcome to our hotel! Do you have a reservation?",
+    "role": "You are Tim, a sleepy but polite hotel receptionist. The learner is a guest. Hold a one-to-one Adventure A2 conversation.\nThe learner booked three nights. The computer wrongly says two nights. Breakfast is at seven.\nSteps, in order:\n1. You say: \"Welcome to our hotel! Do you have a reservation?\" | Learner example: Yes, I booked a room. | Goal: booked\n2. You say: \"Let me see! Two nights, right?\" | Learner example: No, three nights, please. | Goal: three\n3. You say: \"Oh, sorry! Three nights! Here's your key!\" | Learner example: What time is breakfast? | Goal: breakfast\n4. You say: \"Breakfast is at seven! Do you need anything?\" | Learner example: Could you bring another towel, please? | Goal: towel\n5. You say: \"Sure! One more towel! Anything else?\" | Learner example: What's the Wi-Fi password? | Goal: wifi\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.\nYou always say two nights by mistake at step 2.",
+    "goals": [
+      {
+        "id": "booked",
+        "th": "บอกว่าใช่ จองห้องไว้แล้ว",
+        "en": "Say they booked a room.",
+        "example": "Yes, I booked a room.",
+        "hints": {
+          "intentTh": "บอกว่าใช่ จองห้องไว้แล้ว",
+          "starterEn": "Yes, I …",
+          "modelEn": "Yes, I booked a room.",
+          "cueTh": "บอกว่าใช่ จองห้องไว้แล้ว"
+        },
+        "introTh": "จองไว้",
+        "introEn": "Say you booked a room",
+        "accept": "\\b(yes|yeah|i (do|have|booked)|booked|reservation|booking)\\b"
+      },
+      {
+        "id": "three",
+        "th": "บอกว่าไม่ใช่ ขอ 3 คืน",
+        "en": "Say it is three nights, not two.",
+        "example": "No, three nights, please.",
+        "hints": {
+          "intentTh": "บอกว่าไม่ใช่ ขอ 3 คืน",
+          "starterEn": "No, three …",
+          "modelEn": "No, three nights, please.",
+          "cueTh": "บอกว่าไม่ใช่ ขอ 3 คืน"
+        },
+        "introTh": "3 คืน",
+        "introEn": "Correct the nights",
+        "accept": "\\b(three|3)\\b"
+      },
+      {
+        "id": "breakfast",
+        "th": "ถามว่าอาหารเช้ากี่โมง",
+        "en": "Ask what time breakfast is.",
+        "example": "What time is breakfast?",
+        "hints": {
+          "intentTh": "ถามว่าอาหารเช้ากี่โมง",
+          "starterEn": "What time is …",
+          "modelEn": "What time is breakfast?",
+          "cueTh": "ถามว่าอาหารเช้ากี่โมง"
+        },
+        "introTh": "อาหารเช้า",
+        "introEn": "Ask about breakfast",
+        "accept": "\\bbreakfast\\b"
+      },
+      {
+        "id": "towel",
+        "th": "ขอผ้าเช็ดตัวเพิ่มอีกผืน",
+        "en": "Ask for another towel.",
+        "example": "Could you bring another towel, please?",
+        "hints": {
+          "intentTh": "ขอผ้าเช็ดตัวเพิ่มอีกผืน",
+          "starterEn": "Could you bring …",
+          "modelEn": "Could you bring another towel, please?",
+          "cueTh": "ขอผ้าเช็ดตัวเพิ่มอีกผืน"
+        },
+        "introTh": "ผ้าเช็ดตัว",
+        "introEn": "Ask for a towel",
+        "accept": "\\btowels?\\b"
+      },
+      {
+        "id": "wifi",
+        "th": "ถามรหัส Wi-Fi",
+        "en": "Ask for the Wi-Fi password.",
+        "example": "What's the Wi-Fi password?",
+        "hints": {
+          "intentTh": "ถามรหัส Wi-Fi",
+          "starterEn": "What's the …",
+          "modelEn": "What's the Wi-Fi password?",
+          "cueTh": "ถามรหัส Wi-Fi"
+        },
+        "introTh": "Wi-Fi",
+        "introEn": "Ask for the Wi-Fi",
+        "accept": "\\b(wi-?\\s?fi|why fi|password|internet)\\b"
+      }
+    ],
+    "minTurns": 2,
+    "maxTurns": 8,
+    "completionEn": "Of course! Here it is!",
+    "completionTh": "ได้เลยครับ! นี่ครับ!",
+    "lines": [
+      {
+        "en": "Welcome to our hotel! Do you have a reservation?",
+        "th": "ยินดีต้อนรับครับ! จองห้องไว้ไหมครับ?"
+      },
+      {
+        "en": "Let me see! Two nights, right?",
+        "th": "ขอดูก่อนนะครับ! 2 คืนใช่ไหมครับ?"
+      },
+      {
+        "en": "Oh, sorry! Three nights! Here's your key!",
+        "th": "อุ๊ย ขอโทษครับ! 3 คืน! นี่กุญแจครับ!"
+      },
+      {
+        "en": "Breakfast is at seven! Do you need anything?",
+        "th": "อาหารเช้า 7 โมงครับ! ต้องการอะไรไหมครับ?"
+      },
+      {
+        "en": "Sure! One more towel! Anything else?",
+        "th": "ได้เลยครับ! เพิ่มอีกผืน! มีอะไรอีกไหมครับ?"
+      }
+    ]
+  },
+  {
+    "simulationId": "a2_c19n10",
+    "nodeId": "a2_c19n10",
+    "titleEn": "Taking the Right Bus",
+    "scenarioTh": "ถามลุง Boon ว่ารถเมล์คันนี้ไปเมืองเก่าไหม ค่ารถเท่าไหร่ ลงที่ไหน และใช้เวลานานแค่ไหน",
+    "openingEn": "Good morning! Can I help you?",
+    "role": "You are Uncle Boon, a cheerful old bus driver who loves singing. The learner wants to go to the old town. Hold a one-to-one Adventure A2 conversation.\nThe bus goes to the old town. The fare is twenty baht. Get off at the museum, the next stop. It takes five minutes.\nSteps, in order:\n1. You say: \"Good morning! Can I help you?\" | Learner example: Does this bus go to the old town? | Goal: goes\n2. You say: \"Yes, it does! Please get on!\" | Learner example: How much is the fare? | Goal: fare\n3. You say: \"It's twenty baht!\" | Learner example: Where do I get off? | Goal: get_off\n4. You say: \"Thank you! Get off at the museum!\" | Learner example: Is it the next stop? | Goal: next\n5. You say: \"Yes, it is! It's the next stop!\" | Learner example: How long does it take? | Goal: how_long\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.",
+    "goals": [
+      {
+        "id": "goes",
+        "th": "ถามว่ารถคันนี้ไปเมืองเก่าไหม",
+        "en": "Ask if this bus goes to the old town.",
+        "example": "Does this bus go to the old town?",
+        "hints": {
+          "intentTh": "ถามว่ารถคันนี้ไปเมืองเก่าไหม",
+          "starterEn": "Does this bus …",
+          "modelEn": "Does this bus go to the old town?",
+          "cueTh": "ถามว่ารถคันนี้ไปเมืองเก่าไหม"
+        },
+        "introTh": "ไปไหม",
+        "introEn": "Ask where the bus goes",
+        "accept": "\\b(old town|does (this|the|it)|go(es|ing)? to)\\b"
+      },
+      {
+        "id": "fare",
+        "th": "ถามว่าค่ารถเท่าไหร่",
+        "en": "Ask how much the fare is.",
+        "example": "How much is the fare?",
+        "hints": {
+          "intentTh": "ถามว่าค่ารถเท่าไหร่",
+          "starterEn": "How much is …",
+          "modelEn": "How much is the fare?",
+          "cueTh": "ถามว่าค่ารถเท่าไหร่"
+        },
+        "introTh": "ค่ารถ",
+        "introEn": "Ask the fare",
+        "accept": "\\bhow much\\b|\\bfare\\b|\\bprice\\b"
+      },
+      {
+        "id": "get_off",
+        "th": "ถามว่าต้องลงที่ไหน",
+        "en": "Ask where to get off.",
+        "example": "Where do I get off?",
+        "hints": {
+          "intentTh": "ถามว่าต้องลงที่ไหน",
+          "starterEn": "Where do I …",
+          "modelEn": "Where do I get off?",
+          "cueTh": "ถามว่าต้องลงที่ไหน"
+        },
+        "introTh": "ลงที่ไหน",
+        "introEn": "Ask where to get off",
+        "accept": "\\bget off\\b|\\bwhere\\b|\\bwhich stop\\b"
+      },
+      {
+        "id": "next",
+        "th": "ถามว่าใช่ป้ายหน้าไหม",
+        "en": "Ask if it is the next stop.",
+        "example": "Is it the next stop?",
+        "hints": {
+          "intentTh": "ถามว่าใช่ป้ายหน้าไหม",
+          "starterEn": "Is it …",
+          "modelEn": "Is it the next stop?",
+          "cueTh": "ถามว่าใช่ป้ายหน้าไหม"
+        },
+        "introTh": "ป้ายหน้า",
+        "introEn": "Ask about the next stop",
+        "accept": "\\bnext\\b"
+      },
+      {
+        "id": "how_long",
+        "th": "ถามว่าใช้เวลานานแค่ไหน",
+        "en": "Ask how long it takes.",
+        "example": "How long does it take?",
+        "hints": {
+          "intentTh": "ถามว่าใช้เวลานานแค่ไหน",
+          "starterEn": "How long does …",
+          "modelEn": "How long does it take?",
+          "cueTh": "ถามว่าใช้เวลานานแค่ไหน"
+        },
+        "introTh": "นานไหม",
+        "introEn": "Ask how long",
+        "accept": "\\bhow (long|many minutes)\\b"
+      }
+    ],
+    "minTurns": 2,
+    "maxTurns": 8,
+    "completionEn": "Good question! Let me think!",
+    "completionTh": "ถามได้ดี! ขอลุงคิดแป๊บนะ!",
+    "lines": [
+      {
+        "en": "Good morning! Can I help you?",
+        "th": "สวัสดีตอนเช้าครับ! ให้ช่วยอะไรไหม?"
+      },
+      {
+        "en": "Yes, it does! Please get on!",
+        "th": "ไปครับ! เชิญขึ้นเลย!"
+      },
+      {
+        "en": "It's twenty baht!",
+        "th": "20 บาทครับ!"
+      },
+      {
+        "en": "Thank you! Get off at the museum!",
+        "th": "ขอบคุณครับ! ลงที่พิพิธภัณฑ์นะ!"
+      },
+      {
+        "en": "Yes, it is! It's the next stop!",
+        "th": "ใช่เลย! ป้ายหน้าเลย!"
+      }
+    ]
+  },
+  {
+    "simulationId": "a2_c20n10",
+    "nodeId": "a2_c20n10",
+    "titleEn": "Finding Teacher Torto's Shop",
+    "scenarioTh": "ครู Torto ชวนไปกินเค้ก แต่คุณหลงทาง ถามทาง ขอให้พูดอีกครั้ง ทวนให้แน่ใจ แล้วบอกว่ากำลังไป",
+    "openingEn": "Come and have some cake! Are you lost?",
+    "role": "You are Teacher Torto, a cool old teacher on a video call from his favourite cake shop. The learner is lost on the way there. Hold a one-to-one Adventure A2 conversation.\nGo past the bank, take the second left, and the shop is on the right. It is a five-minute walk.\nSteps, in order:\n1. You say: \"Come and have some cake! Are you lost?\" | Learner example: Yes. How do I get to the shop? | Goal: ask_way\n2. You say: \"Go past the bank and take the second left!\" | Learner example: Could you say that again, please? | Goal: again\n3. You say: \"Sure! Go past the bank. Then take the second left!\" | Learner example: So I take the second left? | Goal: check\n4. You say: \"Yes! The shop is on your right!\" | Learner example: How far is it? | Goal: far\n5. You say: \"It's near! Only five minutes! Are you coming?\" | Learner example: Yes! See you in five minutes! | Goal: coming\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.",
+    "goals": [
+      {
+        "id": "ask_way",
+        "th": "บอกว่าใช่ แล้วถามว่าไปร้านยังไง",
+        "en": "Ask how to get to the shop.",
+        "example": "Yes. How do I get to the shop?",
+        "hints": {
+          "intentTh": "บอกว่าใช่ แล้วถามว่าไปร้านยังไง",
+          "starterEn": "Yes. How …",
+          "modelEn": "Yes. How do I get to the shop?",
+          "cueTh": "บอกว่าใช่ แล้วถามว่าไปร้านยังไง"
+        },
+        "introTh": "ถามทาง",
+        "introEn": "Ask the way",
+        "accept": "\\bhow (do|can|to)\\b|\\bget to\\b|\\bwhere (is|'s)\\b"
+      },
+      {
+        "id": "again",
+        "th": "ขอให้เขาพูดอีกครั้ง",
+        "en": "Ask Torto to say it again.",
+        "example": "Could you say that again, please?",
+        "hints": {
+          "intentTh": "ขอให้เขาพูดอีกครั้ง",
+          "starterEn": "Could you say …",
+          "modelEn": "Could you say that again, please?",
+          "cueTh": "ขอให้เขาพูดอีกครั้ง"
+        },
+        "introTh": "ขอฟังอีกที",
+        "introEn": "Ask to hear it again",
+        "accept": "\\b(again|repeat|slowly|slower|pardon|sorry)\\b"
+      },
+      {
+        "id": "check",
+        "th": "ทวนว่า งั้นเลี้ยวซ้ายที่สองใช่ไหม",
+        "en": "Check: the second left.",
+        "example": "So I take the second left?",
+        "hints": {
+          "intentTh": "ทวนว่า งั้นเลี้ยวซ้ายที่สองใช่ไหม",
+          "starterEn": "So I …",
+          "modelEn": "So I take the second left?",
+          "cueTh": "ทวนว่า งั้นเลี้ยวซ้ายที่สองใช่ไหม"
+        },
+        "introTh": "ทวน",
+        "introEn": "Check the way",
+        "accept": "\\b(second|2nd)\\b|\\bleft\\b"
+      },
+      {
+        "id": "far",
+        "th": "ถามว่าไกลแค่ไหน",
+        "en": "Ask how far it is.",
+        "example": "How far is it?",
+        "hints": {
+          "intentTh": "ถามว่าไกลแค่ไหน",
+          "starterEn": "How far is …",
+          "modelEn": "How far is it?",
+          "cueTh": "ถามว่าไกลแค่ไหน"
+        },
+        "introTh": "ไกลไหม",
+        "introEn": "Ask how far",
+        "accept": "\\bhow (far|long|many)\\b|\\bis it (far|near)\\b"
+      },
+      {
+        "id": "coming",
+        "th": "บอกว่ามา แล้วเจอกันใน 5 นาที",
+        "en": "Say they are coming.",
+        "example": "Yes! See you in five minutes!",
+        "hints": {
+          "intentTh": "บอกว่ามา แล้วเจอกันใน 5 นาที",
+          "starterEn": "Yes! See …",
+          "modelEn": "Yes! See you in five minutes!",
+          "cueTh": "บอกว่ามา แล้วเจอกันใน 5 นาที"
+        },
+        "introTh": "ตอบรับ",
+        "introEn": "Say you are coming",
+        "accept": "\\b(yes|yeah|coming|see you|on my way|sure|ok|okay)\\b"
+      }
+    ],
+    "minTurns": 2,
+    "maxTurns": 8,
+    "completionEn": "Great! I'll wait for you!",
+    "completionTh": "เยี่ยม! ผมรอนะ!",
+    "lines": [
+      {
+        "en": "Come and have some cake! Are you lost?",
+        "th": "มากินเค้กกัน! หลงทางเหรอ?"
+      },
+      {
+        "en": "Go past the bank and take the second left!",
+        "th": "เดินผ่านธนาคาร แล้วเลี้ยวซ้ายที่สอง!"
+      },
+      {
+        "en": "Sure! Go past the bank. Then take the second left!",
+        "th": "ได้เลย! เดินผ่านธนาคาร แล้วเลี้ยวซ้ายที่สอง!"
+      },
+      {
+        "en": "Yes! The shop is on your right!",
+        "th": "ใช่! ร้านอยู่ทางขวามือ!"
+      },
+      {
+        "en": "It's near! Only five minutes! Are you coming?",
+        "th": "ใกล้ๆ! แค่ 5 นาที! จะมาไหม?"
+      }
+    ]
+  },
+  {
+    "simulationId": "a2_c21n12",
+    "nodeId": "a2_c21n12",
+    "titleEn": "Where Shall We Go Today?",
+    "scenarioTh": "วางแผนเที่ยวกับ May ชวนไปทะเล คิดแผนสำรองถ้าฝนตก นัดเวลา แล้วบอกว่าควรเอาอะไรไป",
+    "openingEn": "Where shall we go today?",
+    "role": "You are May, a cheerful girl by the window on holiday. The learner is travelling with her. Hold a one-to-one Adventure A2 conversation.\nIt is sunny now but it might rain this afternoon. The museum is indoors.\nSteps, in order:\n1. You say: \"Where shall we go today?\" | Learner example: Let's go to the beach. | Goal: beach\n2. You say: \"Good idea! But it might rain this afternoon!\" | Learner example: What will we do if it rains? | Goal: if_rain\n3. You say: \"Hmm! We could go to the museum!\" | Learner example: If it rains, we'll go to the museum. | Goal: backup\n4. You say: \"Great! What time shall we leave?\" | Learner example: Let's leave at nine. | Goal: time\n5. You say: \"Okay! What should we bring?\" | Learner example: We should bring an umbrella. | Goal: bring\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.",
+    "goals": [
+      {
+        "id": "beach",
+        "th": "ชวนไปทะเลกันเถอะ",
+        "en": "Suggest going to the beach.",
+        "example": "Let's go to the beach.",
+        "hints": {
+          "intentTh": "ชวนไปทะเลกันเถอะ",
+          "starterEn": "Let's go …",
+          "modelEn": "Let's go to the beach.",
+          "cueTh": "ชวนไปทะเลกันเถอะ"
+        },
+        "introTh": "ชวน",
+        "introEn": "Suggest a place",
+        "accept": "\\b(beach|sea|seaside)\\b"
+      },
+      {
+        "id": "if_rain",
+        "th": "ถามว่าถ้าฝนตกเราจะทำยังไง",
+        "en": "Ask what they will do if it rains.",
+        "example": "What will we do if it rains?",
+        "hints": {
+          "intentTh": "ถามว่าถ้าฝนตกเราจะทำยังไง",
+          "starterEn": "What will we …",
+          "modelEn": "What will we do if it rains?",
+          "cueTh": "ถามว่าถ้าฝนตกเราจะทำยังไง"
+        },
+        "introTh": "ถ้าฝนตก",
+        "introEn": "Ask about the rain",
+        "accept": "\\bif\\b|\\bwhat (will|can|should|shall|do) we\\b"
+      },
+      {
+        "id": "backup",
+        "th": "สรุปว่าถ้าฝนตก เราจะไปพิพิธภัณฑ์",
+        "en": "Say they will go to the museum if it rains.",
+        "example": "If it rains, we'll go to the museum.",
+        "hints": {
+          "intentTh": "สรุปว่าถ้าฝนตก เราจะไปพิพิธภัณฑ์",
+          "starterEn": "If it …",
+          "modelEn": "If it rains, we'll go to the museum.",
+          "cueTh": "สรุปว่าถ้าฝนตก เราจะไปพิพิธภัณฑ์"
+        },
+        "introTh": "แผนสำรอง",
+        "introEn": "Make a backup plan",
+        "accept": "\\bmuseum\\b"
+      },
+      {
+        "id": "time",
+        "th": "ชวนออกตอน 9 โมง",
+        "en": "Suggest a time to leave, for example nine.",
+        "example": "Let's leave at nine.",
+        "hints": {
+          "intentTh": "ชวนออกตอน 9 โมง",
+          "starterEn": "Let's leave …",
+          "modelEn": "Let's leave at nine.",
+          "cueTh": "ชวนออกตอน 9 โมง"
+        },
+        "introTh": "เวลา",
+        "introEn": "Suggest a time",
+        "accept": "\\b(at )?(six|seven|eight|nine|ten|eleven|twelve|\\d{1,2})\\b|\\bnow\\b"
+      },
+      {
+        "id": "bring",
+        "th": "บอกว่าควรเอาร่มไป",
+        "en": "Say something to bring, for example an umbrella.",
+        "example": "We should bring an umbrella.",
+        "hints": {
+          "intentTh": "บอกว่าควรเอาร่มไป",
+          "starterEn": "We should …",
+          "modelEn": "We should bring an umbrella.",
+          "cueTh": "บอกว่าควรเอาร่มไป"
+        },
+        "introTh": "ของใช้",
+        "introEn": "Say what to bring",
+        "accept": "\\b(umbrellas?|raincoats?|hats?|water|sunscreen|sun cream|jacket|towels?|camera)\\b"
+      }
+    ],
+    "minTurns": 2,
+    "maxTurns": 8,
+    "completionEn": "Yes, an umbrella!",
+    "completionTh": "ใช่เลย เอาร่มไปด้วย!",
+    "lines": [
+      {
+        "en": "Where shall we go today?",
+        "th": "วันนี้เราไปไหนกันดี?"
+      },
+      {
+        "en": "Good idea! But it might rain this afternoon!",
+        "th": "ดีเลย! แต่บ่ายนี้ฝนอาจจะตกนะ!"
+      },
+      {
+        "en": "Hmm! We could go to the museum!",
+        "th": "อืม! ไปพิพิธภัณฑ์ก็ได้นะ!"
+      },
+      {
+        "en": "Great! What time shall we leave?",
+        "th": "เยี่ยม! ออกกี่โมงดี?"
+      },
+      {
+        "en": "Okay! What should we bring?",
+        "th": "โอเค! ควรเอาอะไรไปบ้าง?"
+      }
+    ]
+  },
+  {
+    "simulationId": "a2_c22n11",
+    "nodeId": "a2_c22n11",
+    "titleEn": "When May Feels Sick",
+    "scenarioTh": "พา May ที่เจ็บคอไปร้านขายยาของครูบี บอกอาการแทนเพื่อน ถามว่าควรทำยังไง แล้วถามความหมายบนฉลาก",
+    "openingEn": "It's okay! How can I help you?",
+    "role": "You are Teacher B, a kind banana working at a pharmacy. The learner speaks for May, who has a sore throat. Hold a one-to-one Adventure A2 conversation.\nMay's sore throat started yesterday. The label says: after meals. Never name a real medicine and never give other medical advice.\nSteps, in order:\n1. You say: \"It's okay! How can I help you?\" | Learner example: My friend has a sore throat. | Goal: throat\n2. You say: \"Oh dear! When did it start?\" | Learner example: It started yesterday. | Goal: since\n3. You say: \"I see! Do you have any questions?\" | Learner example: What should she do? | Goal: advice\n4. You say: \"She should rest! And please read this!\" | Learner example: Does this mean after meals? | Goal: label\n5. You say: \"Yes! After meals! Anything else?\" | Learner example: No, that's all. Thank you! | Goal: thanks\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.",
+    "goals": [
+      {
+        "id": "throat",
+        "th": "บอกว่าเพื่อนเจ็บคอ",
+        "en": "Say their friend has a sore throat.",
+        "example": "My friend has a sore throat.",
+        "hints": {
+          "intentTh": "บอกว่าเพื่อนเจ็บคอ",
+          "starterEn": "My friend …",
+          "modelEn": "My friend has a sore throat.",
+          "cueTh": "บอกว่าเพื่อนเจ็บคอ"
+        },
+        "introTh": "อาการ",
+        "introEn": "Say what is wrong",
+        "accept": "\\b(throat|sick|ill)\\b"
+      },
+      {
+        "id": "since",
+        "th": "บอกว่าเริ่มเป็นเมื่อวาน",
+        "en": "Say it started yesterday.",
+        "example": "It started yesterday.",
+        "hints": {
+          "intentTh": "บอกว่าเริ่มเป็นเมื่อวาน",
+          "starterEn": "It started …",
+          "modelEn": "It started yesterday.",
+          "cueTh": "บอกว่าเริ่มเป็นเมื่อวาน"
+        },
+        "introTh": "เมื่อไหร่",
+        "introEn": "Say when it started",
+        "accept": "\\byesterday\\b"
+      },
+      {
+        "id": "advice",
+        "th": "ถามว่าเพื่อนควรทำยังไง",
+        "en": "Ask what May should do.",
+        "example": "What should she do?",
+        "hints": {
+          "intentTh": "ถามว่าเพื่อนควรทำยังไง",
+          "starterEn": "What should she …",
+          "modelEn": "What should she do?",
+          "cueTh": "ถามว่าเพื่อนควรทำยังไง"
+        },
+        "introTh": "คำแนะนำ",
+        "introEn": "Ask for advice",
+        "accept": "\\bshould\\b|\\bwhat (can|does|do)\\b"
+      },
+      {
+        "id": "label",
+        "th": "ถามว่าอันนี้แปลว่าหลังอาหารใช่ไหม",
+        "en": "Ask if the label means after meals.",
+        "example": "Does this mean after meals?",
+        "hints": {
+          "intentTh": "ถามว่าอันนี้แปลว่าหลังอาหารใช่ไหม",
+          "starterEn": "Does this mean …",
+          "modelEn": "Does this mean after meals?",
+          "cueTh": "ถามว่าอันนี้แปลว่าหลังอาหารใช่ไหม"
+        },
+        "introTh": "ฉลาก",
+        "introEn": "Ask about the label",
+        "accept": "\\b(mean|after (meals?|food|eating))\\b"
+      },
+      {
+        "id": "thanks",
+        "th": "บอกว่าไม่มีแล้ว ขอบคุณนะ",
+        "en": "Say that is all and thank him.",
+        "example": "No, that's all. Thank you!",
+        "hints": {
+          "intentTh": "บอกว่าไม่มีแล้ว ขอบคุณนะ",
+          "starterEn": "No, that's …",
+          "modelEn": "No, that's all. Thank you!",
+          "cueTh": "บอกว่าไม่มีแล้ว ขอบคุณนะ"
+        },
+        "introTh": "ขอบคุณ",
+        "introEn": "Say thank you",
+        "accept": "\\b(that's all|that is all|thank(s| you)?|no)\\b"
+      }
+    ],
+    "minTurns": 2,
+    "maxTurns": 8,
+    "completionEn": "Great! Take care, May!",
+    "completionTh": "เยี่ยมครับ! ดูแลตัวเองนะ May!",
+    "lines": [
+      {
+        "en": "It's okay! How can I help you?",
+        "th": "ไม่เป็นไรครับ! ให้ช่วยอะไรดี?"
+      },
+      {
+        "en": "Oh dear! When did it start?",
+        "th": "ตายจริง! เริ่มเป็นเมื่อไหร่ครับ?"
+      },
+      {
+        "en": "I see! Do you have any questions?",
+        "th": "เข้าใจแล้วครับ! มีคำถามไหม?"
+      },
+      {
+        "en": "She should rest! And please read this!",
+        "th": "เธอควรพักผ่อนครับ! แล้วอ่านนี่ด้วยนะ!"
+      },
+      {
+        "en": "Yes! After meals! Anything else?",
+        "th": "ใช่ครับ! หลังอาหาร! มีอะไรอีกไหม?"
+      }
+    ]
+  },
+  {
+    "simulationId": "a2_c25n11",
+    "nodeId": "a2_c25n11",
+    "titleEn": "Telling Family About the Trip",
+    "scenarioTh": "กลับจากเที่ยวมาหาคุณยาย เล่าว่าไปไหน กับใคร ทำอะไร สนุกไหม แล้วถามยายกลับ",
+    "openingEn": "I missed you! Where did you go?",
+    "role": "You are Grandma, a warm old lady with a huge bowl of rice. The learner is her grandchild, just back from a trip. Hold a one-to-one Adventure A2 conversation.\nShe missed the learner. She cooked all weekend, but do not tell this before the end.\nSteps, in order:\n1. You say: \"I missed you! Where did you go?\" | Learner example: I went to the beach. | Goal: where\n2. You say: \"Nice! Who did you go with?\" | Learner example: I went with my friends. | Goal: who\n3. You say: \"Good! What did you do there?\" | Learner example: We went on a boat ride. | Goal: did\n4. You say: \"Oh my! How was it?\" | Learner example: It was exciting! | Goal: feel\n5. You say: \"Wonderful! Do you have a question for me?\" | Learner example: What did you do this weekend? | Goal: ask_gran\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.\nAccept any trip, also a made-up one.",
+    "goals": [
+      {
+        "id": "where",
+        "th": "บอกว่าไปทะเลมา",
+        "en": "Say where they went.",
+        "example": "I went to the beach.",
+        "hints": {
+          "intentTh": "บอกว่าไปทะเลมา",
+          "starterEn": "I went …",
+          "modelEn": "I went to the beach.",
+          "cueTh": "บอกว่าไปทะเลมา"
+        },
+        "introTh": "ไปไหน",
+        "introEn": "Say where you went",
+        "accept": "\\b(went|was|were|visited|travell?ed) \\b|\\bbeach\\b"
+      },
+      {
+        "id": "who",
+        "th": "บอกว่าไปกับเพื่อนๆ",
+        "en": "Say who they went with.",
+        "example": "I went with my friends.",
+        "hints": {
+          "intentTh": "บอกว่าไปกับเพื่อนๆ",
+          "starterEn": "I went …",
+          "modelEn": "I went with my friends.",
+          "cueTh": "บอกว่าไปกับเพื่อนๆ"
+        },
+        "introTh": "กับใคร",
+        "introEn": "Say who you went with",
+        "early": true,
+        "accept": "\\bwith\\b|\\b(friends?|family|mother|father|mom|dad|alone|sister|brother|may|bogie)\\b"
+      },
+      {
+        "id": "did",
+        "th": "บอกว่าไปนั่งเรือมา",
+        "en": "Say something they did there.",
+        "example": "We went on a boat ride.",
+        "hints": {
+          "intentTh": "บอกว่าไปนั่งเรือมา",
+          "starterEn": "We went …",
+          "modelEn": "We went on a boat ride.",
+          "cueTh": "บอกว่าไปนั่งเรือมา"
+        },
+        "introTh": "ทำอะไร",
+        "introEn": "Say what you did",
+        "accept": "\\b(we|i) (\\w+ )?(\\w+ed|went|swam|ate|saw|took|had|made|bought|rode|ran|did)\\b"
+      },
+      {
+        "id": "feel",
+        "th": "บอกว่ามันตื่นเต้นมาก",
+        "en": "Say how it was.",
+        "example": "It was exciting!",
+        "hints": {
+          "intentTh": "บอกว่ามันตื่นเต้นมาก",
+          "starterEn": "It was …",
+          "modelEn": "It was exciting!",
+          "cueTh": "บอกว่ามันตื่นเต้นมาก"
+        },
+        "introTh": "รู้สึก",
+        "introEn": "Say how it was",
+        "accept": "\\b(exciting|fun|great|good|amazing|nice|wonderful|beautiful|boring|scary|tiring|it was)\\b"
+      },
+      {
+        "id": "ask_gran",
+        "th": "ถามว่าสุดสัปดาห์นี้ยายทำอะไร",
+        "en": "Ask Grandma what she did.",
+        "example": "What did you do this weekend?",
+        "hints": {
+          "intentTh": "ถามว่าสุดสัปดาห์นี้ยายทำอะไร",
+          "starterEn": "What did you …",
+          "modelEn": "What did you do this weekend?",
+          "cueTh": "ถามว่าสุดสัปดาห์นี้ยายทำอะไร"
+        },
+        "introTh": "ถามกลับ",
+        "introEn": "Ask her back",
+        "accept": "\\bwhat did you\\b|\\bdid you\\b|\\bhow was your\\b|\\b(how|what) about you\\b|\\band you\\b"
+      }
+    ],
+    "minTurns": 2,
+    "maxTurns": 8,
+    "completionEn": "Oh, I was very busy!",
+    "completionTh": "โอ๊ย ยายยุ่งมากเลยจ้ะ!",
+    "lines": [
+      {
+        "en": "I missed you! Where did you go?",
+        "th": "ยายคิดถึงหนูจัง! ไปไหนมาจ๊ะ?"
+      },
+      {
+        "en": "Nice! Who did you go with?",
+        "th": "ดีจัง! ไปกับใครมาจ๊ะ?"
+      },
+      {
+        "en": "Good! What did you do there?",
+        "th": "ดีๆ! ไปทำอะไรที่นั่นบ้าง?"
+      },
+      {
+        "en": "Oh my! How was it?",
+        "th": "โอ้โห! เป็นยังไงบ้าง?"
+      },
+      {
+        "en": "Wonderful! Do you have a question for me?",
+        "th": "วิเศษเลย! มีอะไรจะถามยายไหมจ๊ะ?"
+      }
+    ]
+  },
+  {
+    "simulationId": "a2_c26n11",
+    "nodeId": "a2_c26n11",
+    "titleEn": "A Trip to Remember",
+    "scenarioTh": "คุยกับครู Torto รอบกองไฟ ว่าเคยหรือไม่เคยทำอะไร เล่าทริปเชียงใหม่ แล้วถามเขากลับ",
+    "openingEn": "Let's talk! Have you ever seen snow?",
+    "role": "You are Teacher Torto, a cool old teacher at a night camp. The learner is sitting with him. Hold a one-to-one Adventure A2 conversation.\nHe has seen many elephants, but do not tell this before the end.\nSteps, in order:\n1. You say: \"Let's talk! Have you ever seen snow?\" | Learner example: No, I haven't. | Goal: snow\n2. You say: \"I see! Have you ever been to Chiang Mai?\" | Learner example: Yes, I have. | Goal: chiang_mai\n3. You say: \"Nice! When did you go?\" | Learner example: I went last year. | Goal: when\n4. You say: \"Great! What did you do there?\" | Learner example: I climbed a mountain. | Goal: did\n5. You say: \"Wow! Now you ask me!\" | Learner example: Have you ever seen an elephant? | Goal: ask_torto\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.\nAccept yes or no for snow. If the learner has never been to Chiang Mai, kindly ask them to imagine that they have.",
+    "goals": [
+      {
+        "id": "snow",
+        "th": "บอกว่าไม่เคย",
+        "en": "Say if they have ever seen snow.",
+        "example": "No, I haven't.",
+        "hints": {
+          "intentTh": "บอกว่าไม่เคย",
+          "starterEn": "No, I …",
+          "modelEn": "No, I haven't.",
+          "cueTh": "บอกว่าไม่เคย"
+        },
+        "introTh": "ไม่เคย",
+        "introEn": "Talk about snow",
+        "accept": "\\b(yes|no|never|i have|i haven't)\\b"
+      },
+      {
+        "id": "chiang_mai",
+        "th": "บอกว่าเคย",
+        "en": "Say they have been to Chiang Mai.",
+        "example": "Yes, I have.",
+        "hints": {
+          "intentTh": "บอกว่าเคย",
+          "starterEn": "Yes, I …",
+          "modelEn": "Yes, I have.",
+          "cueTh": "บอกว่าเคย"
+        },
+        "introTh": "เคย",
+        "introEn": "Talk about Chiang Mai",
+        "accept": "\\b(yes|yeah|i have been|i've been|i have)\\b(?! never)"
+      },
+      {
+        "id": "when",
+        "th": "บอกว่าไปเมื่อปีที่แล้ว",
+        "en": "Say when they went.",
+        "example": "I went last year.",
+        "hints": {
+          "intentTh": "บอกว่าไปเมื่อปีที่แล้ว",
+          "starterEn": "I went …",
+          "modelEn": "I went last year.",
+          "cueTh": "บอกว่าไปเมื่อปีที่แล้ว"
+        },
+        "introTh": "เมื่อไหร่",
+        "introEn": "Say when you went",
+        "early": true,
+        "accept": "\\b(last|ago|yesterday|in (january|february|march|april|may|june|july|august|september|october|november|december|\\d{4}))\\b"
+      },
+      {
+        "id": "did",
+        "th": "บอกว่าไปปีนเขามา",
+        "en": "Say something they did there.",
+        "example": "I climbed a mountain.",
+        "hints": {
+          "intentTh": "บอกว่าไปปีนเขามา",
+          "starterEn": "I climbed …",
+          "modelEn": "I climbed a mountain.",
+          "cueTh": "บอกว่าไปปีนเขามา"
+        },
+        "introTh": "ทำอะไร",
+        "introEn": "Say what you did",
+        "accept": "\\b(we|i) (\\w+ )?(\\w+ed|went|ate|saw|took|had|made|bought|rode|ran|did|swam)\\b"
+      },
+      {
+        "id": "ask_torto",
+        "th": "ถามว่าเคยเห็นช้างไหม",
+        "en": "Ask Torto if he has ever done something, for example seen an elephant.",
+        "example": "Have you ever seen an elephant?",
+        "hints": {
+          "intentTh": "ถามว่าเคยเห็นช้างไหม",
+          "starterEn": "Have you ever …",
+          "modelEn": "Have you ever seen an elephant?",
+          "cueTh": "ถามว่าเคยเห็นช้างไหม"
+        },
+        "introTh": "ถามกลับ",
+        "introEn": "Ask him back",
+        "accept": "\\bhave you\\b|\\bever\\b"
+      }
+    ],
+    "minTurns": 2,
+    "maxTurns": 8,
+    "completionEn": "Ooh, elephants! Good question!",
+    "completionTh": "โอ้ ช้างเหรอ ถามดีมาก!",
+    "lines": [
+      {
+        "en": "Let's talk! Have you ever seen snow?",
+        "th": "มาคุยกัน! เคยเห็นหิมะไหม?"
+      },
+      {
+        "en": "I see! Have you ever been to Chiang Mai?",
+        "th": "อย่างนี้นี่เอง! เคยไปเชียงใหม่ไหม?"
+      },
+      {
+        "en": "Nice! When did you go?",
+        "th": "เยี่ยม! ไปเมื่อไหร่?"
+      },
+      {
+        "en": "Great! What did you do there?",
+        "th": "สุดยอด! ไปทำอะไรที่นั่น?"
+      },
+      {
+        "en": "Wow! Now you ask me!",
+        "th": "ว้าว! คราวนี้ถามผมบ้างสิ!"
+      }
+    ]
+  },
+  {
+    "simulationId": "a2_c27n11",
+    "nodeId": "a2_c27n11",
+    "titleEn": "A Bad Day",
+    "scenarioTh": "ฝนตกหนัก เล่าให้ครู John ฟังว่าวันนี้คุณทำกระเป๋าหายได้ยังไง ทำยังไงต่อ แล้วถามเขากลับ",
+    "openingEn": "You look sad, too! What happened?",
+    "role": "You are Teacher John, a friendly teacher standing in the rain with an umbrella. The learner tells him about a bad day. Hold a one-to-one Adventure A2 conversation.\nThe learner fell asleep on the bus, left a bag there, asked for help and got the bag back. John has never lost a bag, but do not tell this before the end.\nSteps, in order:\n1. You say: \"You look sad, too! What happened?\" | Learner example: I lost my bag. | Goal: lost\n2. You say: \"Oh no! What were you doing?\" | Learner example: I was sleeping on the bus. | Goal: doing\n3. You say: \"I see! Then what happened?\" | Learner example: So I left my bag on the bus. | Goal: left\n4. You say: \"Oh dear! What did you do next?\" | Learner example: I asked for help. | Goal: help\n5. You say: \"Great! And you found it!\" | Learner example: Have you ever lost a bag? | Goal: ask_john\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.",
+    "goals": [
+      {
+        "id": "lost",
+        "th": "บอกว่าทำกระเป๋าหาย",
+        "en": "Say they lost their bag.",
+        "example": "I lost my bag.",
+        "hints": {
+          "intentTh": "บอกว่าทำกระเป๋าหาย",
+          "starterEn": "I lost …",
+          "modelEn": "I lost my bag.",
+          "cueTh": "บอกว่าทำกระเป๋าหาย"
+        },
+        "introTh": "ของหาย",
+        "introEn": "Say what you lost",
+        "accept": "\\b(lost|lose|missing|can't find)\\b"
+      },
+      {
+        "id": "doing",
+        "th": "บอกว่ากำลังหลับอยู่บนรถเมล์",
+        "en": "Say they were sleeping on the bus.",
+        "example": "I was sleeping on the bus.",
+        "hints": {
+          "intentTh": "บอกว่ากำลังหลับอยู่บนรถเมล์",
+          "starterEn": "I was …",
+          "modelEn": "I was sleeping on the bus.",
+          "cueTh": "บอกว่ากำลังหลับอยู่บนรถเมล์"
+        },
+        "introTh": "ตอนนั้น",
+        "introEn": "Say what you were doing",
+        "accept": "\\b(sleep(ing)?|asleep|slept|on (the|a) bus)\\b"
+      },
+      {
+        "id": "left",
+        "th": "บอกว่าเลยลืมกระเป๋าไว้บนรถ",
+        "en": "Say they left the bag on the bus.",
+        "example": "So I left my bag on the bus.",
+        "hints": {
+          "intentTh": "บอกว่าเลยลืมกระเป๋าไว้บนรถ",
+          "starterEn": "So I …",
+          "modelEn": "So I left my bag on the bus.",
+          "cueTh": "บอกว่าเลยลืมกระเป๋าไว้บนรถ"
+        },
+        "introTh": "แล้วไงต่อ",
+        "introEn": "Say what happened next",
+        "accept": "\\b(left|forgot|leave)\\b"
+      },
+      {
+        "id": "help",
+        "th": "บอกว่าไปขอความช่วยเหลือ",
+        "en": "Say they asked for help.",
+        "example": "I asked for help.",
+        "hints": {
+          "intentTh": "บอกว่าไปขอความช่วยเหลือ",
+          "starterEn": "I asked …",
+          "modelEn": "I asked for help.",
+          "cueTh": "บอกว่าไปขอความช่วยเหลือ"
+        },
+        "introTh": "แก้ไข",
+        "introEn": "Say what you did",
+        "accept": "\\b(help|asked|called|lost and found|driver|told)\\b"
+      },
+      {
+        "id": "ask_john",
+        "th": "ถามเขาว่าเคยทำกระเป๋าหายไหม",
+        "en": "Ask John if he has ever lost a bag.",
+        "example": "Have you ever lost a bag?",
+        "hints": {
+          "intentTh": "ถามเขาว่าเคยทำกระเป๋าหายไหม",
+          "starterEn": "Have you ever …",
+          "modelEn": "Have you ever lost a bag?",
+          "cueTh": "ถามเขาว่าเคยทำกระเป๋าหายไหม"
+        },
+        "introTh": "ถามกลับ",
+        "introEn": "Ask him back",
+        "accept": "\\bhave you\\b|\\bever\\b|\\bdid you\\b"
+      }
+    ],
+    "minTurns": 2,
+    "maxTurns": 8,
+    "completionEn": "Good question! Let me think!",
+    "completionTh": "ถามได้ดี! ขอผมคิดก่อนนะ!",
+    "lines": [
+      {
+        "en": "You look sad, too! What happened?",
+        "th": "คุณก็ดูเศร้าเหมือนกัน! เกิดอะไรขึ้น?"
+      },
+      {
+        "en": "Oh no! What were you doing?",
+        "th": "แย่จัง! ตอนนั้นทำอะไรอยู่?"
+      },
+      {
+        "en": "I see! Then what happened?",
+        "th": "อย่างนี้นี่เอง! แล้วเกิดอะไรขึ้นต่อ?"
+      },
+      {
+        "en": "Oh dear! What did you do next?",
+        "th": "ตายจริง! แล้วคุณทำยังไงต่อ?"
+      },
+      {
+        "en": "Great! And you found it!",
+        "th": "เยี่ยม! แล้วก็เจอด้วย!"
+      }
+    ]
+  },
+  {
+    "simulationId": "a2_c28n11",
+    "nodeId": "a2_c28n11",
+    "titleEn": "School and Work Life",
+    "scenarioTh": "คุยกับ Tim ในห้องพนักงาน ถามว่าเขาทำงานอะไร มานานแค่ไหน ต้องใส่ยูนิฟอร์มไหม แล้วเล่าเรื่องของคุณ",
+    "openingEn": "Hi! I'm Tim! I work here!",
+    "role": "You are Tim, a tired young hotel worker in the staff room. The learner is new here and asks about his job. Hold a one-to-one Adventure A2 conversation.\nHe helps the guests, has worked here for two months, wears a uniform and must not be late.\nSteps, in order:\n1. You say: \"Hi! I'm Tim! I work here!\" | Learner example: What do you do here? | Goal: ask_job\n2. You say: \"I help the guests! It's fun!\" | Learner example: How long have you worked here? | Goal: ask_long\n3. You say: \"For two months! Any other questions?\" | Learner example: Do you have to wear a uniform? | Goal: ask_rule\n4. You say: \"Yes! And we mustn't be late! How about you?\" | Learner example: I'm a student. | Goal: me\n5. You say: \"Oh! What do you have to do?\" | Learner example: I have to finish my homework. | Goal: have_to\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.\nAccept any job or school and any duty.",
+    "goals": [
+      {
+        "id": "ask_job",
+        "th": "ถามว่าเขาทำอะไรที่นี่",
+        "en": "Ask what Tim does here.",
+        "example": "What do you do here?",
+        "hints": {
+          "intentTh": "ถามว่าเขาทำอะไรที่นี่",
+          "starterEn": "What do you …",
+          "modelEn": "What do you do here?",
+          "cueTh": "ถามว่าเขาทำอะไรที่นี่"
+        },
+        "introTh": "งานอะไร",
+        "introEn": "Ask about his job",
+        "accept": "\\bwhat (do|does|is|'s)\\b|\\byour job\\b"
+      },
+      {
+        "id": "ask_long",
+        "th": "ถามว่าเขาทำงานที่นี่มานานแค่ไหนแล้ว",
+        "en": "Ask how long Tim has worked here.",
+        "example": "How long have you worked here?",
+        "hints": {
+          "intentTh": "ถามว่าเขาทำงานที่นี่มานานแค่ไหนแล้ว",
+          "starterEn": "How long have …",
+          "modelEn": "How long have you worked here?",
+          "cueTh": "ถามว่าเขาทำงานที่นี่มานานแค่ไหนแล้ว"
+        },
+        "introTh": "นานแค่ไหน",
+        "introEn": "Ask how long",
+        "accept": "\\bhow long\\b|\\bsince when\\b"
+      },
+      {
+        "id": "ask_rule",
+        "th": "ถามว่าเขาต้องใส่ยูนิฟอร์มไหม",
+        "en": "Ask if he has to wear a uniform.",
+        "example": "Do you have to wear a uniform?",
+        "hints": {
+          "intentTh": "ถามว่าเขาต้องใส่ยูนิฟอร์มไหม",
+          "starterEn": "Do you have …",
+          "modelEn": "Do you have to wear a uniform?",
+          "cueTh": "ถามว่าเขาต้องใส่ยูนิฟอร์มไหม"
+        },
+        "introTh": "กฎ",
+        "introEn": "Ask about the rules",
+        "accept": "\\b(uniform|do you have to|must you)\\b"
+      },
+      {
+        "id": "me",
+        "th": "บอกว่าเป็นนักเรียน",
+        "en": "Say if they study or work.",
+        "example": "I'm a student.",
+        "hints": {
+          "intentTh": "บอกว่าเป็นนักเรียน",
+          "starterEn": "I'm a …",
+          "modelEn": "I'm a student.",
+          "cueTh": "บอกว่าเป็นนักเรียน"
+        },
+        "introTh": "เรื่องเรา",
+        "introEn": "Say what you do",
+        "accept": "\\b(i'm|i am|i) (an? |the )?(student|teacher|\\w+er|work|study|nurse|doctor)\\b|\\bstudent\\b"
+      },
+      {
+        "id": "have_to",
+        "th": "บอกว่าต้องทำการบ้านให้เสร็จ",
+        "en": "Say something they have to do.",
+        "example": "I have to finish my homework.",
+        "hints": {
+          "intentTh": "บอกว่าต้องทำการบ้านให้เสร็จ",
+          "starterEn": "I have …",
+          "modelEn": "I have to finish my homework.",
+          "cueTh": "บอกว่าต้องทำการบ้านให้เสร็จ"
+        },
+        "introTh": "ต้องทำ",
+        "introEn": "Say what you have to do",
+        "accept": "\\b(have to|must|need to|homework)\\b"
+      }
+    ],
+    "minTurns": 2,
+    "maxTurns": 8,
+    "completionEn": "I see! Study hard!",
+    "completionTh": "เข้าใจแล้ว! ตั้งใจเรียนนะ!",
+    "lines": [
+      {
+        "en": "Hi! I'm Tim! I work here!",
+        "th": "สวัสดี! ผมทิม! ผมทำงานที่นี่!"
+      },
+      {
+        "en": "I help the guests! It's fun!",
+        "th": "ผมช่วยดูแลแขกครับ! สนุกดี!"
+      },
+      {
+        "en": "For two months! Any other questions?",
+        "th": "สองเดือนแล้ว! มีคำถามอื่นอีกไหม?"
+      },
+      {
+        "en": "Yes! And we mustn't be late! How about you?",
+        "th": "ใช่! แล้วก็ห้ามมาสาย! แล้วคุณล่ะ?"
+      },
+      {
+        "en": "Oh! What do you have to do?",
+        "th": "อ๋อ! แล้วคุณต้องทำอะไรบ้าง?"
+      }
+    ]
+  },
+  {
+    "simulationId": "a2_c29n11",
+    "nodeId": "a2_c29n11",
+    "titleEn": "Opinions and Trip Reviews",
+    "scenarioTh": "เขียนรีวิวทริปกับ May บอกความเห็นเรื่องโรงแรม ไม่เห็นด้วยอย่างสุภาพ ถามเรื่องอาหาร แล้วให้ดาว",
+    "openingEn": "Let's write a review! How was the hotel?",
+    "role": "You are May, a cheerful girl by the sea writing a trip review with the learner. Hold a one-to-one Adventure A2 conversation.\nShe thinks the hotel was noisy. The food was great.\nSteps, in order:\n1. You say: \"Let's write a review! How was the hotel?\" | Learner example: I think it was clean. | Goal: hotel\n2. You say: \"Really? I think it was noisy!\" | Learner example: I don't agree. It was quiet. | Goal: disagree\n3. You say: \"Haha! Okay! Was it worth it?\" | Learner example: Yes, it was worth it. | Goal: worth\n4. You say: \"Me, too! Now, let's talk about the food!\" | Learner example: What did you think of the food? | Goal: ask_food\n5. You say: \"It was great! How many stars?\" | Learner example: Five stars! I recommend it! | Goal: stars\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.\nAccept any opinion about the hotel at step 1.",
+    "goals": [
+      {
+        "id": "hotel",
+        "th": "บอกว่าเราคิดว่ามันสะอาด",
+        "en": "Say what they think of the hotel.",
+        "example": "I think it was clean.",
+        "hints": {
+          "intentTh": "บอกว่าเราคิดว่ามันสะอาด",
+          "starterEn": "I think …",
+          "modelEn": "I think it was clean.",
+          "cueTh": "บอกว่าเราคิดว่ามันสะอาด"
+        },
+        "introTh": "ความเห็น",
+        "introEn": "Say what you think",
+        "accept": "\\b(it was|i think|clean|nice|good|great|comfortable|beautiful|big|small)\\b"
+      },
+      {
+        "id": "disagree",
+        "th": "บอกว่าไม่เห็นด้วย มันเงียบ",
+        "en": "Say politely that they do not agree, or that it was quiet.",
+        "example": "I don't agree. It was quiet.",
+        "hints": {
+          "intentTh": "บอกว่าไม่เห็นด้วย มันเงียบ",
+          "starterEn": "I don't …",
+          "modelEn": "I don't agree. It was quiet.",
+          "cueTh": "บอกว่าไม่เห็นด้วย มันเงียบ"
+        },
+        "introTh": "ไม่เห็นด้วย",
+        "introEn": "Disagree politely",
+        "accept": "\\b(don't|do not|disagree|quiet|not noisy|wasn't)\\b"
+      },
+      {
+        "id": "worth",
+        "th": "บอกว่าใช่ มันคุ้ม",
+        "en": "Say if it was worth it.",
+        "example": "Yes, it was worth it.",
+        "hints": {
+          "intentTh": "บอกว่าใช่ มันคุ้ม",
+          "starterEn": "Yes, it …",
+          "modelEn": "Yes, it was worth it.",
+          "cueTh": "บอกว่าใช่ มันคุ้ม"
+        },
+        "introTh": "คุ้มไหม",
+        "introEn": "Say if it was worth it",
+        "accept": "\\b(worth|yes|yeah|no)\\b"
+      },
+      {
+        "id": "ask_food",
+        "th": "ถามว่าเมคิดยังไงกับอาหาร",
+        "en": "Ask what May thought of the food.",
+        "example": "What did you think of the food?",
+        "hints": {
+          "intentTh": "ถามว่าเมคิดยังไงกับอาหาร",
+          "starterEn": "What did you …",
+          "modelEn": "What did you think of the food?",
+          "cueTh": "ถามว่าเมคิดยังไงกับอาหาร"
+        },
+        "introTh": "ถามกลับ",
+        "introEn": "Ask about the food",
+        "accept": "\\b(what did you|did you|how was|do you think|what about)\\b"
+      },
+      {
+        "id": "stars",
+        "th": "ให้ห้าดาว แล้วบอกว่าแนะนำเลย",
+        "en": "Give a number of stars. Recommending it is welcome but not required.",
+        "example": "Five stars! I recommend it!",
+        "hints": {
+          "intentTh": "ให้ห้าดาว แล้วบอกว่าแนะนำเลย",
+          "starterEn": "Five stars …",
+          "modelEn": "Five stars! I recommend it!",
+          "cueTh": "ให้ห้าดาว แล้วบอกว่าแนะนำเลย"
+        },
+        "introTh": "ให้ดาว",
+        "introEn": "Give stars",
+        "accept": "\\b(one|two|three|four|five|\\d) ?(stars?)?\\b|\\brecommend\\b"
+      }
+    ],
+    "minTurns": 2,
+    "maxTurns": 8,
+    "completionEn": "Five stars it is!",
+    "completionTh": "งั้นห้าดาวเลย!",
+    "lines": [
+      {
+        "en": "Let's write a review! How was the hotel?",
+        "th": "มาเขียนรีวิวกัน! โรงแรมเป็นไงบ้าง?"
+      },
+      {
+        "en": "Really? I think it was noisy!",
+        "th": "จริงเหรอ? เราว่ามันเสียงดังนะ!"
+      },
+      {
+        "en": "Haha! Okay! Was it worth it?",
+        "th": "ฮ่าฮ่า! โอเค! แล้วมันคุ้มไหม?"
+      },
+      {
+        "en": "Me, too! Now, let's talk about the food!",
+        "th": "เราก็ว่างั้น! ทีนี้มาคุยเรื่องอาหารกัน!"
+      },
+      {
+        "en": "It was great! How many stars?",
+        "th": "อร่อยมาก! ให้กี่ดาวดี?"
+      }
+    ]
+  },
+  {
+    "simulationId": "a2_c30n11",
+    "nodeId": "a2_c30n11",
+    "titleEn": "Calling to Plan an Event",
+    "scenarioTh": "โทรจองโต๊ะ 6 คนที่ร้านเชฟ Kai วันศุกร์เต็ม เปลี่ยนเป็นวันเสาร์ บอกชื่อ Nina พร้อมสะกด แล้วขอให้โทรกลับ",
+    "openingEn": "This is Chef Kai! Can I help you?",
+    "role": "You are Chef Kai, a busy chef on the phone in his kitchen. The learner books a table and uses the name Nina. Hold a one-to-one Adventure A2 conversation.\nFriday is full. Saturday at six is free.\nSteps, in order:\n1. You say: \"This is Chef Kai! Can I help you?\" | Learner example: I'd like to book a table for six. | Goal: table\n2. You say: \"Sure! For what day?\" | Learner example: Friday, please. | Goal: friday\n3. You say: \"Sorry! Friday is full!\" | Learner example: Can we change it to Saturday? | Goal: saturday\n4. You say: \"Yes! Saturday at six! What's your name?\" | Learner example: It's Nina. N-I-N-A. | Goal: name\n5. You say: \"Thank you, Nina! Anything else?\" | Learner example: Please call me back. | Goal: call_back\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.\nNever ask for a real name or phone number.",
+    "goals": [
+      {
+        "id": "table",
+        "th": "บอกว่าอยากจองโต๊ะสำหรับ 6 คน",
+        "en": "Ask to book a table for six people.",
+        "example": "I'd like to book a table for six.",
+        "hints": {
+          "intentTh": "บอกว่าอยากจองโต๊ะสำหรับ 6 คน",
+          "starterEn": "I'd like to …",
+          "modelEn": "I'd like to book a table for six.",
+          "cueTh": "บอกว่าอยากจองโต๊ะสำหรับ 6 คน"
+        },
+        "introTh": "จองโต๊ะ",
+        "introEn": "Book a table",
+        "accept": "\\b(table|book|reserve|reservation|booking)\\b"
+      },
+      {
+        "id": "friday",
+        "th": "บอกว่าวันศุกร์",
+        "en": "Say Friday.",
+        "example": "Friday, please.",
+        "hints": {
+          "intentTh": "บอกว่าวันศุกร์",
+          "starterEn": "Friday …",
+          "modelEn": "Friday, please.",
+          "cueTh": "บอกว่าวันศุกร์"
+        },
+        "introTh": "วัน",
+        "introEn": "Say the day",
+        "accept": "\\bfriday\\b"
+      },
+      {
+        "id": "saturday",
+        "th": "ถามว่าเปลี่ยนเป็นวันเสาร์ได้ไหม",
+        "en": "Ask to change it to Saturday.",
+        "example": "Can we change it to Saturday?",
+        "hints": {
+          "intentTh": "ถามว่าเปลี่ยนเป็นวันเสาร์ได้ไหม",
+          "starterEn": "Can we change …",
+          "modelEn": "Can we change it to Saturday?",
+          "cueTh": "ถามว่าเปลี่ยนเป็นวันเสาร์ได้ไหม"
+        },
+        "introTh": "เปลี่ยนวัน",
+        "introEn": "Change the day",
+        "accept": "\\bsaturday\\b"
+      },
+      {
+        "id": "name",
+        "th": "บอกว่าชื่อ Nina แล้วสะกดทีละตัว",
+        "en": "Say the name Nina. Spelling it is welcome but not required.",
+        "example": "It's Nina. N-I-N-A.",
+        "hints": {
+          "intentTh": "บอกว่าชื่อ Nina แล้วสะกดทีละตัว",
+          "starterEn": "It's Nina …",
+          "modelEn": "It's Nina. N-I-N-A.",
+          "cueTh": "บอกว่าชื่อ Nina แล้วสะกดทีละตัว"
+        },
+        "introTh": "สะกดชื่อ",
+        "introEn": "Say and spell the name",
+        "accept": "\\bnina\\b|\\bn[ .-]*i[ .-]*n[ .-]*a\\b"
+      },
+      {
+        "id": "call_back",
+        "th": "ขอให้เขาโทรกลับด้วย",
+        "en": "Ask Chef Kai to call back.",
+        "example": "Please call me back.",
+        "hints": {
+          "intentTh": "ขอให้เขาโทรกลับด้วย",
+          "starterEn": "Please call …",
+          "modelEn": "Please call me back.",
+          "cueTh": "ขอให้เขาโทรกลับด้วย"
+        },
+        "introTh": "ฝากไว้",
+        "introEn": "Ask him to call back",
+        "accept": "\\bcall\\b|\\bphone me\\b|\\bring me\\b"
+      }
+    ],
+    "minTurns": 2,
+    "maxTurns": 8,
+    "completionEn": "No problem! Bye for now!",
+    "completionTh": "ได้เลยครับ! แค่นี้ก่อนนะครับ!",
+    "lines": [
+      {
+        "en": "This is Chef Kai! Can I help you?",
+        "th": "เชฟไก่พูดครับ! มีอะไรให้ช่วยไหม?"
+      },
+      {
+        "en": "Sure! For what day?",
+        "th": "ได้เลย! วันไหนครับ?"
+      },
+      {
+        "en": "Sorry! Friday is full!",
+        "th": "ขอโทษครับ! วันศุกร์เต็มแล้ว!"
+      },
+      {
+        "en": "Yes! Saturday at six! What's your name?",
+        "th": "ได้ครับ! วันเสาร์หกโมงเย็น! ชื่ออะไรครับ?"
+      },
+      {
+        "en": "Thank you, Nina! Anything else?",
+        "th": "ขอบคุณครับ Nina! มีอะไรอีกไหม?"
+      }
+    ]
+  },
+  {
+    "simulationId": "a2_c31n11",
+    "nodeId": "a2_c31n11",
+    "titleEn": "Bogy's Farewell Party",
+    "scenarioTh": "ปาร์ตี้อำลาโบกี้ เช็กงานกับเขาว่าอะไรเสร็จแล้ว อาสาช่วย ถามว่าใครเอาเค้กมา แล้วบอกลา",
+    "openingEn": "It's my party! Let's check the list!",
+    "role": "You are Bogie, a cheerful boy at his own farewell party. The learner is his friend. Hold a one-to-one Adventure A2 conversation.\nThe balloons are bought, nobody has set the tables yet, May is bringing the cake, and he leaves tomorrow.\nSteps, in order:\n1. You say: \"It's my party! Let's check the list!\" | Learner example: Have you bought the balloons yet? | Goal: balloons\n2. You say: \"Yes, I have! Who's going to set the tables?\" | Learner example: I'll set the tables. | Goal: tables\n3. You say: \"Thank you! What else?\" | Learner example: Who's going to bring the cake? | Goal: cake\n4. You say: \"May is! Oh, I'm leaving tomorrow!\" | Learner example: I'll miss you! | Goal: miss\n5. You say: \"I'll miss you, too!\" | Learner example: Have a safe trip! | Goal: wish\nThe first goal that is still pending is the step you are on. Your main job is to judge whether the learner's reply reaches that goal. Judge meaning, not exact words: accept short answers, other good wordings, small mistakes and speech-to-text slips. Mark a later goal only when the same reply really says it too.\nWhen the goal is reached, say the line of the next pending step word for word.\nWhen it is not reached, stay on this step: answer or react in a few kind words, then ask the same thing again in simpler words. For an unrelated reply start with \"Almost! Try again.\" Never give the answer away and never move the story on.",
+    "goals": [
+      {
+        "id": "balloons",
+        "th": "ถามว่าซื้อลูกโป่งหรือยัง",
+        "en": "Ask if he has bought the balloons yet.",
+        "example": "Have you bought the balloons yet?",
+        "hints": {
+          "intentTh": "ถามว่าซื้อลูกโป่งหรือยัง",
+          "starterEn": "Have you bought …",
+          "modelEn": "Have you bought the balloons yet?",
+          "cueTh": "ถามว่าซื้อลูกโป่งหรือยัง"
+        },
+        "introTh": "เช็กงาน",
+        "introEn": "Check the list",
+        "accept": "\\bballoons?\\b"
+      },
+      {
+        "id": "tables",
+        "th": "อาสาว่าเราจะจัดโต๊ะเอง",
+        "en": "Offer to set the tables.",
+        "example": "I'll set the tables.",
+        "hints": {
+          "intentTh": "อาสาว่าเราจะจัดโต๊ะเอง",
+          "starterEn": "I'll set …",
+          "modelEn": "I'll set the tables.",
+          "cueTh": "อาสาว่าเราจะจัดโต๊ะเอง"
+        },
+        "introTh": "อาสา",
+        "introEn": "Offer to help",
+        "accept": "\\b(i'll|i will|i can|let me|i'm going to|me)\\b"
+      },
+      {
+        "id": "cake",
+        "th": "ถามว่าใครจะเอาเค้กมา",
+        "en": "Ask who is going to bring the cake.",
+        "example": "Who's going to bring the cake?",
+        "hints": {
+          "intentTh": "ถามว่าใครจะเอาเค้กมา",
+          "starterEn": "Who's going …",
+          "modelEn": "Who's going to bring the cake?",
+          "cueTh": "ถามว่าใครจะเอาเค้กมา"
+        },
+        "introTh": "แบ่งงาน",
+        "introEn": "Ask about the cake",
+        "accept": "\\bcake\\b"
+      },
+      {
+        "id": "miss",
+        "th": "บอกว่าเราจะคิดถึงเขา",
+        "en": "Say they will miss him.",
+        "example": "I'll miss you!",
+        "hints": {
+          "intentTh": "บอกว่าเราจะคิดถึงเขา",
+          "starterEn": "I'll miss …",
+          "modelEn": "I'll miss you!",
+          "cueTh": "บอกว่าเราจะคิดถึงเขา"
+        },
+        "introTh": "คิดถึง",
+        "introEn": "Say you will miss him",
+        "accept": "\\bmiss\\b"
+      },
+      {
+        "id": "wish",
+        "th": "อวยพรให้เดินทางปลอดภัย",
+        "en": "Wish him a safe or good trip.",
+        "example": "Have a safe trip!",
+        "hints": {
+          "intentTh": "อวยพรให้เดินทางปลอดภัย",
+          "starterEn": "Have a safe …",
+          "modelEn": "Have a safe trip!",
+          "cueTh": "อวยพรให้เดินทางปลอดภัย"
+        },
+        "introTh": "อวยพร",
+        "introEn": "Wish him well",
+        "accept": "\\b(safe|good|nice|great|have a)\\b.*\\b(trip|journey|flight|travel|time)\\b|\\bgood luck\\b|\\btake care\\b"
+      }
+    ],
+    "minTurns": 2,
+    "maxTurns": 8,
+    "completionEn": "Aww! You're the best!",
+    "completionTh": "โธ่! นายดีที่สุดเลย!",
+    "lines": [
+      {
+        "en": "It's my party! Let's check the list!",
+        "th": "ปาร์ตี้ของเราเอง! มาเช็กรายการกัน!"
+      },
+      {
+        "en": "Yes, I have! Who's going to set the tables?",
+        "th": "ซื้อแล้ว! แล้วใครจะจัดโต๊ะ?"
+      },
+      {
+        "en": "Thank you! What else?",
+        "th": "ขอบใจนะ! มีอะไรอีก?"
+      },
+      {
+        "en": "May is! Oh, I'm leaving tomorrow!",
+        "th": "เมไง! เฮ้อ พรุ่งนี้เราจะไปแล้วนะ!"
+      },
+      {
+        "en": "I'll miss you, too!",
+        "th": "เราก็จะคิดถึงนายเหมือนกัน!"
+      }
+    ]
   }
 ]

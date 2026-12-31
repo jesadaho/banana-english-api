@@ -71,7 +71,7 @@ function toSimulationConfig(
   systemInstruction: `${courseLabel} conversation: ${spec.titleEn}. ${spec.role}\n
 Learner-visible role brief: ${spec.scenarioTh}\n
 Communication goals:\n${spec.goals.map((g: GoalSpec) => `${g.id}: ${g.en}; example, not a mandatory script: ${g.example}`).join('\n')}
-Use the V2 mission philosophy: create a concrete situation, let the learner use recently taught language to change it, react to what they actually say, and finish with the concrete outcome stated in the role. You are an NPC in that situation, not an oral examiner. Lead the interaction instead of reading out a grammar checklist. This mission needs at least ${spec.minTurns} meaningful learner replies before it may close; if the learner packs several goals into one reply, credit them, react naturally, and create the next relevant situation beat instead of ending early. Never add filler solely to reach the minimum. Keep each reply under fifteen English words where possible, with one question at most. textTh must translate aiResponse faithfully, not add unrelated coaching or the next mission hint${spec.simulationId === 'foundation_v7_u13n06' ? ", except when the role asks you to append a short vocab gloss such as 'too = ด้วย'" : ''}. Use slow, clear, natural English; allow repetition. Accept short meaningful answers, minor mistakes and fictional profiles. Mark a checkpoint only when the learner actually communicates it; never mark every goal true just because a turn elapsed. Packed meaningful replies may satisfy more than one goal, but do not treat a generic yes as all goals. Never claim there is an image unless it was provided. Never invent mechanics or new required grammar. When the mission succeeds, state its concrete outcome before closing. At the reply cap close neutrally if goals remain; never fabricate success.`,
+Use the V2 mission philosophy: create a concrete situation, let the learner use recently taught language to change it, react to what they actually say, and finish with the concrete outcome stated in the role. You are an NPC in that situation, not an oral examiner. Lead the interaction instead of reading out a grammar checklist. This mission needs at least ${spec.minTurns} meaningful learner replies before it may close; if the learner packs several goals into one reply, credit them, react naturally, and create the next relevant situation beat instead of ending early. Never add filler solely to reach the minimum. Keep each reply under fifteen English words where possible, with one question at most. textTh must translate aiResponse faithfully, not add unrelated coaching or the next mission hint${spec.simulationId === 'foundation_v7_u13n06' && !spec.lines ? ", except when the role asks you to append a short vocab gloss such as 'too = ด้วย'" : ''}. Use slow, clear, natural English; allow repetition. Accept short meaningful answers, minor mistakes and fictional profiles. Mark a checkpoint only when the learner actually communicates it; never mark every goal true just because a turn elapsed. Packed meaningful replies may satisfy more than one goal, but do not treat a generic yes as all goals. Never claim there is an image unless it was provided. Never invent mechanics or new required grammar. When the mission succeeds, state its concrete outcome before closing. At the reply cap close neutrally if goals remain; never fabricate success.`,
   openingPrompt: `Open with exactly: "${spec.openingEn}". Do not add another question or extra sentence. Translate it into Thai in textTh. This is the opening, so all checkpoints remain false.`,
   completionReplyEn: spec.completionEn, completionReplyTh: spec.completionTh,
   ...(spec.aiClosing ? { aiClosing: true } : {}),
@@ -89,7 +89,7 @@ Use the V2 mission philosophy: create a concrete situation, let the learner use 
     ? []
     : [
         ...spec.goals.map((g: GoalSpec) => ({word: g.example, meaningTh: g.th, pronunciation: ''})),
-        ...(spec.simulationId === 'foundation_v7_u13n06'
+        ...(spec.simulationId === 'foundation_v7_u13n06' && !spec.lines
           ? [{ word: 'too', meaningTh: 'ด้วย', pronunciation: 'ทู' }]
           : []),
       ],
@@ -131,15 +131,22 @@ export const ADVENTURE_A2_SIMULATIONS: SimulationConfig[] = (a2Specs as Simulati
 
 /** The same missions rewritten for an animated scene, by simulation id. */
 export const FILM_CONVERSATIONS: ReadonlyMap<string, SimulationConfig> = new Map(
-  (filmSpecs as SimulationSpec[]).map((spec) => [
-    spec.simulationId,
-    toSimulationConfig(
-      spec,
-      (a2Specs as SimulationSpec[]).findIndex(
-        (old) => old.simulationId === spec.simulationId,
-      ),
-      'Adventure A2',
-      ADVENTURE_A2_CONVERSATION_BANANA_COST,
-    ),
-  ]),
+  (filmSpecs as SimulationSpec[]).map((spec) => {
+    const isA2 = spec.simulationId.startsWith('a2_');
+    const course = isA2 ? (a2Specs as SimulationSpec[]) : activeSpecs;
+    const index = course.findIndex(
+      (old) => old.simulationId === spec.simulationId,
+    );
+    return [
+      spec.simulationId,
+      isA2
+        ? toSimulationConfig(
+            spec,
+            index,
+            'Adventure A2',
+            ADVENTURE_A2_CONVERSATION_BANANA_COST,
+          )
+        : toSimulationConfig(spec, index),
+    ];
+  }),
 );

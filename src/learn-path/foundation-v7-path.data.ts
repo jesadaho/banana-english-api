@@ -337,8 +337,11 @@ export function isFoundationV7EmojiPool(id: string): boolean {
   );
 }
 
+/** Off the path for now (A1 8 "Join the Class"); a phone that still shows it can open it. */
+const OFF_PATH_SIMULATIONS: ReadonlySet<string> = new Set(['foundation_v7_u08n10']);
+
 export function isFoundationV7SimulationId(simulationId: string): boolean {
-  return ALL_LEARN_PATH_NODES.some(
+  return OFF_PATH_SIMULATIONS.has(simulationId) || ALL_LEARN_PATH_NODES.some(
     (n) =>
       n.type === 'conversation' && n.contentRef.simulationId === simulationId,
   );
