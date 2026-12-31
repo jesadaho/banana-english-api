@@ -36,3 +36,14 @@ export function nameVoiceForThisApp(): boolean {
   const min = process.env.NAME_VOICE_MIN_APP?.trim() || '1.0.393';
   return appVersionAtLeast(requestApp.getStore(), min);
 }
+
+/**
+ * Clip plays instead of free clips: free learners get 3 plays paid in bananas
+ * and then need Pro, Pro pays bananas every time, Pro Max never pays.
+ * Older apps have no page to send the learner to, so they keep 3 free clips.
+ * CLIP_PLAYS_MIN_APP=off keeps the old rule for everyone.
+ */
+export function clipPlaysForThisApp(): boolean {
+  const min = process.env.CLIP_PLAYS_MIN_APP?.trim() || '1.0.397';
+  return appVersionAtLeast(requestApp.getStore(), min);
+}

@@ -2,6 +2,8 @@
 export const CLIP_UNLOCK_COST = 2;
 /** Clips a user can practise without bananas (lifetime, distinct clips). */
 export const CLIP_FREE_UNLOCKS = 3;
+/** Rounds a free learner can pay for in all, on apps with clip plays. After that: Pro. */
+export const CLIP_FREE_PLAYS = 3;
 /** Thailand time (UTC+7, no DST): a banana unlock lasts until midnight there. */
 const BANGKOK_OFFSET_MS = 7 * 60 * 60 * 1000;
 
@@ -78,7 +80,9 @@ export const finishedKind = (mode: ClipMode) => `${mode}_done`;
 export type ClipModeDecision =
   | { status: 'open'; kind: ClipAccessKind | 'round'; unlockId?: string }
   | { status: 'create_free' }
-  | { status: 'price' };
+  | { status: 'price' }
+  /** A free learner who has used every play. */
+  | { status: 'pro_required' };
 
 /** What opening [mode] costs right now. */
 export function decideClipMode(p: {
@@ -87,6 +91,8 @@ export function decideClipMode(p: {
   existing: ExistingUnlock[];
   freeUsed: number;
   mode: ClipMode;
+  /** Apps with clip plays: bananas from the first clip, and a limit on the free plan. */
+  plays?: { freePlan: boolean; used: number };
   now?: Date;
 }): ClipModeDecision {
   if (!p.lockEnabled) return { status: 'open', kind: 'off' };
@@ -99,8 +105,16 @@ export function decideClipMode(p: {
   if (clip) return { status: 'open', kind: 'banana', unlockId: clip.id };
   const round = p.existing.find((u) => u.kind === p.mode && unlockValid(u, now));
   if (round) return { status: 'open', kind: 'round', unlockId: round.id };
+  if (p.plays) {
+    return p.plays.freePlan && p.plays.used >= CLIP_FREE_PLAYS
+      ? { status: 'pro_required' }
+      : { status: 'price' };
+  }
   return p.freeUsed < CLIP_FREE_UNLOCKS ? { status: 'create_free' } : { status: 'price' };
 }
+
+/** Kinds of a paid round, open or finished: what counts as one play. */
+export const CLIP_ROUND_KINDS: string[] = CLIP_MODES.flatMap((m) => [m, finishedKind(m)]);
 
 /**
  * Line to open a mode at. A round goes on after its furthest line; so does a

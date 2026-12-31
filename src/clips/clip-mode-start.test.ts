@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { runWithAppVersion } from '../common/request-app';
 import type { EconomyService } from '../economy/economy.service';
 import type { FirebaseAdminService } from '../firebase/firebase-admin.service';
 import type { PrismaService } from '../prisma/prisma.service';
@@ -23,7 +24,10 @@ function setup(p: { balance: number; freeUsed?: number; tier?: string; lock?: bo
   }));
   const progress: { mode: string; lastIdx: number; completedAt: Date | null }[] = [];
   const match = (r: Row, w: Partial<Row>) =>
-    Object.entries(w).every(([k, v]) => r[k as keyof Row] === v);
+    Object.entries(w).every(([k, v]) => {
+      const list = (v as { in?: unknown[] } | null)?.in;
+      return list ? list.includes(r[k as keyof Row]) : r[k as keyof Row] === v;
+    });
   const prisma = {
     clip: { findUnique: async () => ({ status: 'published', _count: { sentences: 12 } }) },
     clipSentence: { findMany: async () => [{ idx: 4, startMs: 72_000 }] },
@@ -134,5 +138,53 @@ describe('clip mode prices', () => {
 
   it('refuses an unknown mode', async () => {
     await assert.rejects(setup({ balance: 5 }).access.startMode('u', 'c', 'free', 9));
+  });
+});
+
+describe('clip plays (apps from 1.0.397)', () => {
+  const app = <T>(work: () => Promise<T>) => runWithAppVersion('1.0.397', work);
+
+  it('free: three plays paid in bananas, then Pro', async () => {
+    const { access, user, rows } = setup({ balance: 9, freeUsed: 0 });
+    let v = await app(() => access.modes('u', 'c'));
+    assert.deepEqual([v.freeClip, v.freeLeft, v.playsLeft, v.proRequired], [false, 0, 3, false]);
+    assert.deepEqual(v.modes.map((m) => m.cost), [1, 1, 2]);
+    for (const [clip, mode] of [['c', 'watch'], ['c', 'shadowing'], ['d', 'dictation']] as const) {
+      const s = await app(() => access.startMode('u', clip, mode, 2));
+      assert.equal(s.status, 'unlocked');
+    }
+    assert.equal(user.bananaBalance, 5);
+    v = await app(() => access.modes('u', 'e'));
+    assert.deepEqual([v.playsLeft, v.proRequired], [0, true]);
+    const s = await app(() => access.startMode('u', 'e', 'watch', 2));
+    assert.deepEqual([s.status, s.charged, user.bananaBalance, rows.length], ['pro_required', 0, 5, 3]);
+    // The play already paid for goes on, and still counts once it is finished.
+    assert.equal((await app(() => access.startMode('u', 'c', 'watch', 0))).status, 'unlocked');
+    await access.finishRound('u', 'c', 'watch');
+    assert.equal((await app(() => access.startMode('u', 'c', 'watch', 2))).status, 'pro_required');
+  });
+
+  it('a clip opened free before the update stays open', async () => {
+    const { access } = setup({ balance: 0, freeUsed: 1 });
+    assert.equal((await app(() => access.startMode('u', 'other0', 'watch', 0))).status, 'unlocked');
+  });
+
+  it('Pro pays every time without a limit; Pro Max never pays', async () => {
+    const pro = setup({ balance: 20, freeUsed: 0, tier: 'PRO' });
+    for (let i = 0; i < 5; i++) {
+      const s = await app(() => pro.access.startMode('u', `c${i}`, 'watch', 1));
+      assert.deepEqual([s.status, s.charged], ['unlocked', 1]);
+    }
+    assert.equal((await app(() => pro.access.modes('u', 'z'))).playsLeft, null);
+    const max = setup({ balance: 0, freeUsed: 0, tier: 'PRO_MAX' });
+    assert.equal((await app(() => max.access.modes('u', 'c'))).open, true);
+  });
+
+  it('older apps and requests without a version keep three free clips', async () => {
+    for (const version of ['1.0.396', undefined]) {
+      const { access, user } = setup({ balance: 5, freeUsed: 0 });
+      const s = await runWithAppVersion(version, () => access.startMode('u', 'c', 'watch', 0));
+      assert.deepEqual([s.status, s.kind, user.bananaBalance], ['unlocked', 'free', 5]);
+    }
   });
 });
