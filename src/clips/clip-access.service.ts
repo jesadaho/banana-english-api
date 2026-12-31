@@ -1,12 +1,15 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { clipPlaysForThisApp } from '../common/request-app';
 import { EconomyService } from '../economy/economy.service';
 import { FirebaseAdminService } from '../firebase/firebase-admin.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { effectiveSubscriptionTier } from '../subscriptions/subscription.constants';
 import {
+  CLIP_FREE_PLAYS,
   CLIP_FREE_UNLOCKS,
   CLIP_MODE_COST,
   CLIP_MODES,
+  CLIP_ROUND_KINDS,
   CLIP_UNLOCK_COST,
   type ClipMode,
   type ClipModeDecision,
@@ -50,11 +53,16 @@ export type ClipModesView = {
   freeClip: boolean;
   /** Free clips left after this one. */
   freeLeft: number;
+  /** Plays left on the free plan; null when there is no limit (or an older app). */
+  playsLeft: number | null;
+  /** No plays left: every mode not already paid for needs Pro. */
+  proRequired: boolean;
   modes: ClipModeOffer[];
 };
 
 export type ClipModeStart = {
-  status: 'unlocked' | 'locked' | 'insufficient';
+  /** pro_required only goes to apps with clip plays. */
+  status: 'unlocked' | 'locked' | 'insufficient' | 'pro_required';
   kind: string | null;
   token: string | null;
   cost: number;
@@ -168,7 +176,8 @@ export class ClipAccessService {
       select: { status: true, _count: { select: { sentences: true } } },
     });
     if (!clip || clip.status !== 'published') throw new NotFoundException('clip_not_found');
-    const [user, existing, freeUsed, lockEnabled, progress] = await Promise.all([
+    const newPlays = clipPlaysForThisApp();
+    const [user, existing, freeUsed, lockEnabled, progress, playsUsed] = await Promise.all([
       this.prisma.user.findUniqueOrThrow({ where: { id: userId } }),
       this.prisma.clipUnlock.findMany({
         where: { userId, clipId },
@@ -181,11 +190,18 @@ export class ClipAccessService {
         where: { userId, clipId },
         select: { mode: true, lastIdx: true, completedAt: true },
       }),
+      newPlays
+        ? this.prisma.clipUnlock.count({ where: { userId, kind: { in: CLIP_ROUND_KINDS } } })
+        : Promise.resolve(0),
     ]);
+    const tier = effectiveSubscriptionTier(user);
+    const plays = newPlays ? { freePlan: tier === 'FREE', used: playsUsed } : undefined;
     const total = clip._count.sentences;
     return {
       user,
       freeUsed,
+      plays,
+      lockEnabled,
       total,
       startIdx: (mode: ClipMode, d: ClipModeDecision) =>
         clipStartIdx({
@@ -196,17 +212,18 @@ export class ClipAccessService {
       decide: (mode: ClipMode) =>
         decideClipMode({
           lockEnabled,
-          proMax: effectiveSubscriptionTier(user) === 'PRO_MAX',
+          proMax: tier === 'PRO_MAX',
           existing,
           freeUsed,
           mode,
+          plays,
         }),
     };
   }
 
   /** Prices for the mode sheet. Reading them uses nothing up. */
   async modes(userId: string, clipId: string): Promise<ClipModesView> {
-    const { freeUsed, decide, startIdx, total } = await this.modeState(userId, clipId);
+    const { freeUsed, plays, lockEnabled, decide, startIdx, total } = await this.modeState(userId, clipId);
     const all = CLIP_MODES.map((mode) => {
       const d = decide(mode);
       return { mode, d, startIdx: startIdx(mode, d) };
@@ -217,13 +234,17 @@ export class ClipAccessService {
     });
     const first = all[0]!.d;
     const newFree = first.status === 'create_free';
+    const playsLeft =
+      lockEnabled && plays?.freePlan ? Math.max(0, CLIP_FREE_PLAYS - plays.used) : null;
     return {
       open: first.status === 'open' && (first.kind === 'off' || first.kind === 'pro_max'),
       freeClip: newFree || (first.status === 'open' && first.kind === 'free'),
-      freeLeft: Math.max(0, CLIP_FREE_UNLOCKS - freeUsed - (newFree ? 1 : 0)),
+      freeLeft: plays ? 0 : Math.max(0, CLIP_FREE_UNLOCKS - freeUsed - (newFree ? 1 : 0)),
+      playsLeft,
+      proRequired: playsLeft === 0,
       modes: all.map(({ mode, d, startIdx: at }) => ({
         mode,
-        cost: d.status === 'price' ? CLIP_MODE_COST[mode] : 0,
+        cost: d.status === 'price' || d.status === 'pro_required' ? CLIP_MODE_COST[mode] : 0,
         resume: d.status === 'open' && (d.kind === 'round' || d.kind === 'banana'),
         startIdx: at,
         startMs: at > 0 ? (lines.find((l) => l.idx === at)?.startMs ?? 0) : 0,
@@ -269,6 +290,7 @@ export class ClipAccessService {
       const row = await this.prisma.clipUnlock.create({ data: { userId, clipId, kind: 'free' } });
       return view('unlocked', 'free', row.id);
     }
+    if (decision.status === 'pro_required') return view('pro_required');
     if (cost > maxCost) return view('locked');
     if (user.bananaBalance < cost) return view('insufficient');
 
