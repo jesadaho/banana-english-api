@@ -118,6 +118,7 @@ describe('animated conversations', () => {
     for (const c of FILM_CONVERSATIONS.values()) {
       const none = Object.fromEntries(c.successCriteria.map((k) => [k, false]));
       assert.deepEqual(clearFilmAnswers(c, none, 'banana'), [], c.simulationId);
+      assert.deepEqual(clearFilmAnswers(c, none, "I don't know"), [], c.simulationId);
     }
   });
 
@@ -148,6 +149,7 @@ describe('animated conversations', () => {
       assert.equal(r('We have fried rice and curry. What would you like to eat?'), 'We have fried rice and curry. What would you like to eat?');
       assert.equal(r('Here you are! One hot curry!'), 'Almost! Try again. Hi! What would you like?');
       assert.equal(r(''), 'Almost! Try again. Hi! What would you like?');
+      assert.equal(r('Almost! Try again.'), 'Almost! Try again. Hi! What would you like?');
     });
     it('counts clear words the model missed, only when asked for', () => {
       const lost = FILM_CONVERSATIONS.get('a2_c23n12')!;

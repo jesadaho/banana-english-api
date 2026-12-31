@@ -18,6 +18,8 @@ export function clearFilmAnswers(
   const goals = config.successCriteria;
   const text = userText.trim().replace(/\u2019/g, "'");
   const asked = goals.findIndex((key) => !before[key]);
+  // "I don't know" is a call for help, not a no.
+  if (/\b(don't|do not|didn't) (know|understand|get it)\b/i.test(text)) return [];
   if (asked < 0 || !steps[asked]?.accept?.test(text)) return [];
   const reached = [goals[asked]!];
   for (let i = asked + 1; steps[i]?.early && steps[i]!.accept?.test(text); i++) {
@@ -64,7 +66,9 @@ export function followFilmScript(
 
   const said = plain(reply.aiResponse);
   const isScripted = steps.some((step) => said.includes(plain(step.en)));
-  if (said && !isScripted) return { checkpoints, reply };
+  // A bare "Almost! Try again." would leave the learner without the question.
+  const isBare = said === 'almost try again' || said === 'almost' || said === 'try again';
+  if (said && !isScripted && !isBare) return { checkpoints, reply };
   return {
     checkpoints,
     reply: {
