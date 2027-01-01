@@ -49,6 +49,9 @@ export type AdsMonth = { month: string; adsThb: number };
 /** AdMob estimated earnings for one report month, in baht. */
 export type AdRevenueMonth = { month: string; adRevenueThb: number };
 
+/** Together project usage for one Bangkok month. Absent means the bill could not be read. */
+export type TogetherMonthCost = { month: string; netUsd: number };
+
 export type MonthlyCostRow = {
   month: string;
   label: string;
@@ -68,6 +71,11 @@ export type MonthlyCostRow = {
   /** Null when the Gemini bill was not available. Zero is a real empty month. */
   tokenUsd: number | null;
   /**
+   * Together project usage in dollars. Null when the Together bill was not
+   * available. Zero is a real empty month.
+   */
+  togetherUsd: number | null;
+  /**
    * Facebook ad spend in baht. Null when no stored pull is available. Zero is a
    * real empty month after spend has been stored.
    */
@@ -79,11 +87,12 @@ export type MonthlyCostRow = {
    */
   adRevenueThb: number | null;
   /**
-   * Revenue minus the store fee, Railway, development AI, Live Talk, and the
-   * token bill. Dollar bills are converted at [usdThb]. Null when the token
-   * bill is missing. Facebook ads and AdMob earnings stay out of this figure so
-   * an older admin page keeps the same profit. Accounting subtracts [adsThb]
-   * and adds [adRevenueThb] when it shows those columns.
+   * Revenue minus the store fee, Railway, development AI, Live Talk, the
+   * token bill, and Together when that bill was read. Dollar bills are converted
+   * at [usdThb]. Null when the token bill is missing, or when a Together pull
+   * was requested and failed. Facebook ads and AdMob earnings stay out of this
+   * figure so an older admin page keeps the same profit. Accounting subtracts
+   * [adsThb] and adds [adRevenueThb] when it shows those columns.
    */
   netThb: number | null;
 };
@@ -197,6 +206,8 @@ export function buildMonthlyCosts(
   usdThb = USD_THB_FALLBACK,
   ads?: readonly AdsMonth[] | null,
   adRevenue?: readonly AdRevenueMonth[] | null,
+  together?: readonly TogetherMonthCost[] | null,
+  togetherCovered?: readonly string[] | null,
 ): MonthlyCosts {
   const counts = new Map<string, number>();
   for (const row of sessions) {
@@ -222,8 +233,12 @@ export function buildMonthlyCosts(
   if (adRevenue) {
     for (const row of adRevenue) addAmount(adEarn, row.month, Number(row.adRevenueThb));
   }
+  const togetherNets = new Map<string, number>();
+  if (together) {
+    for (const row of together) addAmount(togetherNets, row.month, Number(row.netUsd));
+  }
   const current = bangkokMonthKey(now);
-  const keys = [...counts.keys(), ...tokenNets.keys(), ...revenue.keys(), current].sort();
+  const keys = [...counts.keys(), ...tokenNets.keys(), ...revenue.keys(), ...togetherNets.keys(), current].sort();
   const rate = Number.isFinite(usdThb) && usdThb > 0 ? usdThb : USD_THB_FALLBACK;
   const tokenInBaht = !tokenCurrency || tokenCurrency === 'THB';
   const railwayThb = usdToThb(RAILWAY_USD_PER_MONTH, rate);
@@ -237,8 +252,15 @@ export function buildMonthlyCosts(
     const liveTalkThb = held * LIVE_TALK_THB_PER_SESSION;
     const tokenUsd = tokens ? Math.round(token * 1_000_000) / 1_000_000 : null;
     const tokenThb = tokenUsd == null ? 0 : tokenInBaht ? tokenUsd : tokenUsd * rate;
+    const togetherKnown =
+      Boolean(together) && (togetherCovered == null || togetherCovered.includes(key));
+    const togetherUsd = togetherKnown
+      ? Math.round((togetherNets.get(key) ?? 0) * 1_000_000) / 1_000_000
+      : null;
+    const togetherThb = togetherUsd == null ? 0 : togetherUsd * rate;
     const adsThb = ads ? Math.round(adSpend.get(key) ?? 0) : null;
     const adRevenueThb = adRevenue ? Math.round(adEarn.get(key) ?? 0) : null;
+    const billsReady = tokenUsd != null && (together === undefined || togetherUsd != null);
     months.push({
       month: key,
       label: labelFor(key),
@@ -251,12 +273,12 @@ export function buildMonthlyCosts(
       devAiThb,
       liveTalkThb,
       tokenUsd,
+      togetherUsd,
       adsThb,
       adRevenueThb,
-      netThb:
-        tokenUsd == null
-          ? null
-          : Math.round(revenueThb - storeFeeThb - railwayThb - devAiThb - liveTalkThb - tokenThb),
+      netThb: billsReady
+        ? Math.round(revenueThb - storeFeeThb - railwayThb - devAiThb - liveTalkThb - tokenThb - togetherThb)
+        : null,
     });
   }
   months.reverse();

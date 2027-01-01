@@ -8,6 +8,8 @@ import { FacebookAdSpendService } from './facebook-ad-spend.service';
 import { FACEBOOK_PULL_FAILED_NOTE } from './facebook-ad-spend';
 import { AdMobAdRevenueService } from './admob-ad-revenue.service';
 import { ADMOB_PULL_FAILED_NOTE } from './admob-ad-revenue';
+import { TogetherBillingService } from './admin-together-billing.service';
+import type { TogetherMonth } from './together-billing';
 import {
   buildMonthlyCosts,
   currentUsdThb,
@@ -25,9 +27,10 @@ export class AdminMonthlyCostController {
     private readonly billing: BillingExportService,
     private readonly facebookSpend: FacebookAdSpendService,
     private readonly admobRevenue: AdMobAdRevenueService,
+    private readonly togetherBilling: TogetherBillingService,
   ) {}
 
-  /** Railway, Live Talk, Gemini token spend, Facebook ads, and AdMob earnings by month. */
+  /** Railway, Live Talk, Gemini, Together, Facebook ads, and AdMob earnings by month. */
   @Get('monthly-costs')
   async monthlyCosts() {
     const pay = matchLiveTalkPay(...(await this.liveTalkPayInputs()));
@@ -71,11 +74,41 @@ export class AdminMonthlyCostController {
       adRevenue = null;
       adRevenueNote = ADMOB_PULL_FAILED_NOTE;
     }
+    let together: TogetherMonth[] | null = null;
+    let togetherCovered: string[] | null = null;
+    let togetherNote: string | null = null;
+    try {
+      const bill = await this.togetherBilling.months(
+        tokenQueryStart(sessions.map((row) => row.month), now),
+        now,
+      );
+      if (bill.configured) {
+        together = bill.months;
+        togetherCovered = bill.complete ? null : bill.coveredMonths;
+        if (!bill.complete) togetherNote = 'together_billing_loading';
+      } else {
+        togetherNote = bill.reason;
+      }
+    } catch (error) {
+      togetherNote = error instanceof Error ? error.message : 'together_billing_failed';
+    }
     return {
-      ...buildMonthlyCosts(sessions, now, tokens, revenue, tokenCurrency, fx.rate, ads, adRevenue),
+      ...buildMonthlyCosts(
+        sessions,
+        now,
+        tokens,
+        revenue,
+        tokenCurrency,
+        fx.rate,
+        ads,
+        adRevenue,
+        together,
+        togetherCovered,
+      ),
       usdThbSource: fx.source,
       tokenCurrency,
       tokenNote,
+      togetherNote,
       adsNote,
       adRevenueNote,
       hostLives,

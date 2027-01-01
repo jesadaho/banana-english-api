@@ -20,6 +20,7 @@ describe('monthly operating costs', () => {
         storeFeeThb: 0,
         liveTalkThb: 0,
         tokenUsd: null,
+        togetherUsd: null,
         adsThb: null,
         adRevenueThb: null,
         netThb: null,
@@ -179,6 +180,59 @@ describe('monthly operating costs', () => {
         ['2026-11', 80, Math.round(500 - overhead - 1500)],
       ],
     );
+  });
+
+  it('subtracts Together usage and leaves profit blank when that bill is missing', () => {
+    const ready = buildMonthlyCosts(
+      [{ month: '2026-12', sessions: 1 }],
+      dec,
+      [{ month: '2026-12', netUsd: 2 }],
+      [{ month: '2026-12', revenueThb: 1000, storeThb: 0 }],
+      'USD',
+      34,
+      null,
+      null,
+      [{ month: '2026-12', netUsd: 10.3932 }],
+    );
+    const overhead = 20 * 34 + 70 * 34;
+    assert.equal(ready.months[0]?.togetherUsd, 10.3932);
+    assert.equal(ready.months[0]?.netThb, Math.round(1000 - overhead - 200 - 2 * 34 - 10.3932 * 34));
+
+    const missing = buildMonthlyCosts(
+      [{ month: '2026-12', sessions: 1 }],
+      dec,
+      [{ month: '2026-12', netUsd: 2 }],
+      [{ month: '2026-12', revenueThb: 1000, storeThb: 0 }],
+      'USD',
+      34,
+      null,
+      null,
+      null,
+    );
+    assert.equal(missing.months[0]?.togetherUsd, null);
+    assert.equal(missing.months[0]?.netThb, null);
+
+    const partial = buildMonthlyCosts(
+      [
+        { month: '2026-11', sessions: 1 },
+        { month: '2026-12', sessions: 1 },
+      ],
+      dec,
+      [
+        { month: '2026-11', netUsd: 1 },
+        { month: '2026-12', netUsd: 2 },
+      ],
+      [],
+      'USD',
+      34,
+      null,
+      null,
+      [{ month: '2026-12', netUsd: 10.3932 }],
+      ['2026-12'],
+    );
+    assert.equal(partial.months.find((row) => row.month === '2026-12')?.togetherUsd, 10.3932);
+    assert.equal(partial.months.find((row) => row.month === '2026-11')?.togetherUsd, null);
+    assert.equal(partial.months.find((row) => row.month === '2026-11')?.netThb, null);
   });
 
   it('reads a mid-market baht quote and rejects a rate that cannot be a baht price', () => {

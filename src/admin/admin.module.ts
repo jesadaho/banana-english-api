@@ -38,6 +38,7 @@ import { AdminLlmCostController, BillingExportService } from './admin-llm-cost.c
 import { AdminMonthlyCostController } from './admin-monthly-costs.controller';
 import { FacebookAdSpendService } from './facebook-ad-spend.service';
 import { AdMobAdRevenueService } from './admob-ad-revenue.service';
+import { TogetherBillingService } from './admin-together-billing.service';
 import { AdminMetricsService } from './admin-metrics.service';
 import { AdminReferralsController } from './admin-referrals.controller';
 import { AdminSubscriptionsController } from './admin-subscriptions.controller';
@@ -93,6 +94,7 @@ import { AdminEventsController } from './admin-events.controller';
     BillingExportService,
     FacebookAdSpendService,
     AdMobAdRevenueService,
+    TogetherBillingService,
   ],
 })
 export class AdminModule {}
