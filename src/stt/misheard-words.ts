@@ -26,6 +26,7 @@ const NEVER_AN_ANSWER: Record<string, string[]> = {
   fish: ['fitch'],
   good: ['goose', 'ghost'],
   great: ['create'],
+  jog: ['chalk', 'chuck', 'ciao'],
   mother: ['martin', 'marty'],
   pen: ['pain'],
   red: ['lit', 'less'],
@@ -38,7 +39,7 @@ const NEVER_AN_ANSWER: Record<string, string[]> = {
 };
 
 const ALSO_AN_ANSWER: Record<string, string[]> = {
-  bag: ['back', 'bye'],
+  bag: ['back'],
   bake: ['big'],
   cold: ['cool'],
   dawn: ['done'],

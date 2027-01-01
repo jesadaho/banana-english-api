@@ -1,8 +1,12 @@
-import { BadRequestException, Body, Controller, Post, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Post, Req, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { AnonymousUserGuard } from '../users/anonymous-user.guard';
 import { RateLimit, RateLimitGuard } from '../common/rate-limit';
 import { PrismaService } from '../prisma/prisma.service';
+import type { User } from '@prisma/client';
+import {
+  acceptsHint, hintFor, lastMissedWord, retryHintEnabled, wordFromPrompt,
+} from './expected-word';
 import { fixMisheardWord } from './misheard-words';
 import { lessonAudioUpload, transcribeRailwayAudio } from '../sessions/lesson-audio-upload';
 
@@ -15,15 +19,45 @@ export class AudioFlowController {
   @Post('railway-transcribe')
   @UseInterceptors(FileInterceptor('file', { limits: { fileSize: 4 * 1024 * 1024, files: 1 } }))
   async transcribe(@UploadedFile() file: Express.Multer.File | undefined,
-    @Body() body: { language?: string; prompt?: string }) {
+    @Body() body: { language?: string; prompt?: string }, @Req() req: { user?: User }) {
     if (!file?.buffer?.length) throw new BadRequestException('Audio is required');
     let upload: ReturnType<typeof lessonAudioUpload>;
     try { upload = lessonAudioUpload(file.buffer, file.originalname, file.mimetype || 'application/octet-stream'); }
     catch { throw new BadRequestException('Invalid compressed audio'); }
     const started = performance.now();
-    const { transcript } = await transcribeRailwayAudio(upload, body);
-    const text = fixMisheardWord(transcript, body?.prompt);
+    const text = await this.hear(upload, body ?? {}, req?.user?.id);
     return { text, serverSttMs: Math.round(performance.now() - started) };
+  }
+
+  /** Hears the take with and without the awaited word, when one is known. */
+  private async hear(
+    upload: ReturnType<typeof lessonAudioUpload>,
+    body: { language?: string; prompt?: string },
+    userId: string | undefined,
+  ): Promise<string> {
+    const named = wordFromPrompt(body.prompt);
+    const other = body.prompt?.trim() && !named;
+    const expected = !retryHintEnabled() || other
+      ? null
+      : named
+        ? { word: named, contentId: null }
+        : userId
+          ? await lastMissedWord(this.prisma, userId).catch(() => null)
+          : null;
+    if (!expected) {
+      const { transcript } = await transcribeRailwayAudio(upload, body);
+      return fixMisheardWord(transcript, body.prompt);
+    }
+    const [plain, hinted] = await Promise.all([
+      transcribeRailwayAudio(upload, { language: body.language }),
+      transcribeRailwayAudio(upload, { language: body.language, prompt: hintFor(expected.word) }, false, 4000)
+        .catch(() => null),
+    ]);
+    if (hinted && acceptsHint(plain.transcript, hinted.transcript, expected)) {
+      // The app may already be on its next word, so what was heard stays too.
+      return named ? hinted.transcript : `${expected.word}, ${plain.transcript}`;
+    }
+    return fixMisheardWord(plain.transcript, undefined);
   }
 
   @Post('flow-metrics')
