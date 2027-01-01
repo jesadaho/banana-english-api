@@ -61,6 +61,7 @@ import {
   renderOpeningPrompt,
   teachingLanguageFromConfig,
 } from '../lessons/lesson-prompt';
+import { hedgeAfterDelay, matchesHedgeSchema, repairHedgeReply } from './llm-hedge';
 import { TogetherChatService } from './together-chat.service';
 import { ThaiLlmChatService } from './thaillm-chat.service';
 import { LlmUsageService } from '../llm-usage/llm-usage.service';
@@ -3506,7 +3507,54 @@ ${text}`,
         this.groq.generateJson<T>(options),
       );
     }
+    if (
+      provider === 'thaillm' &&
+      !providerOverride &&
+      options.retryPolicy === 'liveTurn' &&
+      this.lessonsAskTogetherFirst()
+    ) {
+      return this.generateLessonJson<T>(options);
+    }
     return this.generateJson<T>(options, provider);
+  }
+
+  /**
+   * Lessons only need a fast, exact verdict on the learner's answer, and the
+   * Together model judges better than ThaiLLM. LESSON_LLM_PRIMARY=thaillm undoes it.
+   */
+  private lessonsAskTogetherFirst(): boolean {
+    return this.config.get<string>('LESSON_LLM_PRIMARY')?.trim().toLowerCase() !== 'thaillm';
+  }
+
+  /** Together first; ThaiLLM joins after 1.2 s or a failure; Gemini is last. */
+  private async generateLessonJson<T>(
+    options: GenerateJsonOptions,
+  ): Promise<GeminiGenerationResult<T>> {
+    const checked = (result: GeminiGenerationResult<T>) => {
+      const value = repairHedgeReply(result.value, options.schema) as T;
+      if (!matchesHedgeSchema(value, options.schema)) {
+        throw new Error(`Invalid ${result.aiDebug.source} schema`);
+      }
+      return { ...result, value };
+    };
+    try {
+      return await hedgeAfterDelay<GeminiGenerationResult<T>>({
+        delayMs: 1200,
+        primary: (signal) =>
+          this.withLlmUsage('together', this.together.activeModel(), async () =>
+            checked(await this.together.generateJson<T>({ ...options, timeoutMs: 4000, singleAttempt: true, signal })),
+          ),
+        secondary: (signal) =>
+          this.withLlmUsage('thaillm', this.thaiLlm.activeModel(), async () =>
+            checked(await this.thaiLlm.generateJson<T>({ ...options, timeoutMs: 8000, signal })),
+          ),
+      });
+    } catch (error) {
+      this.logger.warn(
+        `Lesson LLMs failed; falling back to Gemini: ${error instanceof Error ? error.message : error}`,
+      );
+      return this.generateJson<T>(options, 'gemini');
+    }
   }
 
   private async generateJson<T>(
