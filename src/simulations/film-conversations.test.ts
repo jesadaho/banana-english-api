@@ -60,7 +60,7 @@ describe('animated conversations', () => {
         const sim = getSimulation(id)!;
         assert.equal(sim, FILM_CONVERSATIONS.get(id));
         assert.equal(sim.goalsTh.length, 5);
-        assert.equal(sim.bananaCost, 4);
+        assert.equal(sim.bananaCost, 3);
         assert.ok(sim.goalHints?.every((h) => h?.cueTh));
         assert.equal(conversationVoiceFor(id)?.speaker, who);
         assert.equal(getAllSimulations().find((s) => s.simulationId === id), sim);

@@ -49,7 +49,7 @@ function introGoals(goals: GoalSpec[]) {
 
 /** Chapter 1's first conversation (simulations.data.ts) stays at 1 banana. */
 export const FOUNDATION_CONVERSATION_BANANA_COST = 3;
-export const ADVENTURE_A2_CONVERSATION_BANANA_COST = 4;
+export const ADVENTURE_A2_CONVERSATION_BANANA_COST = 3;
 
 function toSimulationConfig(
   spec: SimulationSpec,
