@@ -3592,6 +3592,14 @@ ${text}`,
     return this.generateJson<T>(options);
   }
 
+  /**
+   * Lessons only need a fast, exact verdict on the learner's answer, and the
+   * Together model judges better than ThaiLLM. LESSON_LLM_PRIMARY=thaillm undoes it.
+   */
+  private lessonsAskTogetherFirst(): boolean {
+    return this.config.get<string>('LESSON_LLM_PRIMARY')?.trim().toLowerCase() !== 'thaillm';
+  }
+
   private chatProvider(): 'gemini' | 'thaillm' {
     return this.config.get<string>('CHAT_LLM_PROVIDER')?.trim().toLowerCase() === 'thaillm'
       ? 'thaillm'
@@ -3611,46 +3619,49 @@ ${text}`,
         const configuredMs = Number(this.config.get<string>('THAILLM_HEDGE_MS') ?? 1200);
         const delayMs = Number.isFinite(configuredMs) ? Math.max(1, Math.min(8000, Math.floor(configuredMs))) : 1200;
         const mode = options.diagnosticMode ?? 'live';
+        const thaillm = (signal: AbortSignal) => this.withLlmUsage('thaillm', this.thaiLlm.activeModel(), options, async (tracked) => {
+          const result = await this.thaiLlm.generateJson<T>({
+            ...tracked,
+            timeoutMs: 8000,
+            signal,
+          });
+          const repaired = this.repairThaiLlmReply(result.value, options, performance.now() - started);
+          return { ...result, value: repaired };
+        });
+        const together = (signal: AbortSignal) => this.withLlmUsage('together', this.together.activeModel(), options, async (tracked) => {
+          const generated = await this.together.generateJson<T>({
+            ...tracked,
+            timeoutMs: 4000,
+            singleAttempt: true,
+            signal,
+          });
+          if (!matchesHedgeSchema(generated.value, options.schema)) {
+            throw new Error('Invalid Together schema');
+          }
+          return generated;
+        });
+        const togetherFirst = mode === 'lesson' && this.lessonsAskTogetherFirst();
         try {
           return await hedgeAfterDelay<GeminiGenerationResult<T>>({
             delayMs,
             signal: options.signal,
-            primary: (signal) => this.withLlmUsage('thaillm', this.thaiLlm.activeModel(), options, async (tracked) => {
-              const result = await this.thaiLlm.generateJson<T>({
-                ...tracked,
-                timeoutMs: 8000,
-                signal,
-              });
-              const repaired = this.repairThaiLlmReply(result.value, options, performance.now() - started);
-              return { ...result, value: repaired };
-            }),
-            secondary: (signal) => this.withLlmUsage('together', this.together.activeModel(), options, async (tracked) => {
-              const generated = await this.together.generateJson<T>({
-                ...tracked,
-                timeoutMs: 4000,
-                singleAttempt: true,
-                signal,
-              });
-              if (!matchesHedgeSchema(generated.value, options.schema)) {
-                throw new Error('Invalid Together schema');
-              }
-              return generated;
-            }),
+            primary: togetherFirst ? together : thaillm,
+            secondary: togetherFirst ? thaillm : together,
             onDelay: () => {
               this.llmUsage?.record('hedge_delay', mode, performance.now() - started, true);
             },
             onWinner: (winner, elapsedMs, result) => {
-              const thaillm = winner === 'primary';
-              this.llmUsage?.record(thaillm ? 'hedge_winner_thaillm' : 'hedge_winner_together', mode, elapsedMs, true);
+              const thaillmWon = (winner === 'primary') !== togetherFirst;
+              this.llmUsage?.record(thaillmWon ? 'hedge_winner_thaillm' : 'hedge_winner_together', mode, elapsedMs, true);
               if (result.delayed) {
-                this.llmUsage?.record(thaillm ? 'hedge_race_thaillm' : 'hedge_race_together', mode, elapsedMs, true);
+                this.llmUsage?.record(thaillmWon ? 'hedge_race_thaillm' : 'hedge_race_together', mode, elapsedMs, true);
               } else {
-                this.llmUsage?.record(thaillm ? 'hedge_early_thaillm' : 'hedge_early_together', mode, elapsedMs, true);
+                this.llmUsage?.record(thaillmWon ? 'hedge_early_thaillm' : 'hedge_early_together', mode, elapsedMs, true);
               }
             },
           });
         } catch (error) {
-          this.logger.warn(`ThaiLLM hedge failed; falling back to Gemini: ${error instanceof Error ? error.message : error}`);
+          this.logger.warn(`LLM hedge failed; falling back to Gemini: ${error instanceof Error ? error.message : error}`);
           return this.geminiHedgeFallback<T>(options, mode);
         }
       }
